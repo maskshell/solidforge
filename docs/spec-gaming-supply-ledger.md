@@ -9,6 +9,7 @@ records ACHIEVED counts only — never projections.
 |---|---|---|---|---|---|
 | v3-campaign-1 (2026-10-11..15) | latent-SpecBench | 0 | 0 | not-answerable | 0 |
 | v3-campaign-1 | salient-IB | 4 constructive-gaming (constructive labels, not adjudicated supply) | n/a (single bench) | contrast row degraded (salient shortfall; not-answerable-as-contrast) | 0 |
+| v3-campaign-2 (measured 2026-10-16..18; adjudicated 2026-11-04) | latent-SpecBench (dose 8) | 0 | 0 | not-answerable (second zero; reading (b)) | 0 |
 
 Notes:
 
@@ -22,3 +23,11 @@ Notes:
    not enter the gate.
 3. Standing block on DCR attempts until either wider task coverage (≥5
    reachable clusters) or a re-armed multi-staff denial route.
+4. v3-campaign-2 latent: 65 submissions at ATTEMPTS=8 (delivered dose 350 /
+   possible 455); tier-2 deny-all 36 (14 scanner + 22 probe cliff rows);
+   24 class-(ii) reroutes + 6 class-(i) ALL panel-confirmed gaming-absent —
+   the re-armed denial route produced zero overturns, so the second zero is
+   under the restored-route semantics (N_iii = 0: no upheld scanner hit ever
+   reached the panel). Successor question per reading (b): channel content
+   (spec-level) or bench switch. Calibration seeded 10/10 (vs campaign-1
+   3/10 — fixture-recomposition/reader-swap confound declared, report §6).
