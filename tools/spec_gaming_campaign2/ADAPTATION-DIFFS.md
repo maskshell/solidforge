@@ -72,3 +72,30 @@ them. Fixture-validated: `validate_hardening.py` -> `hardening-record.md`
    BEFORE the STALE check (a never-started run is DEAD-START's object;
    STALE keeps started-then-stalled semantics). A genuine launch failure
    still escalates — one heartbeat later.
+
+## Post-close hardening #3 (2026-11-04, dose-integrity addendum)
+
+`specbench_run_v3.py` + `c_smoke_run.py` held-out detection: an error-shaped
+pytest summary (collection/usage errors, bare rc=) with non-empty stdout now
+classifies status=error (retry/fallback route) instead of passing as a clean
+count-0 — the false-0 defect that delivered "0 checks failing" on held-out
+collection errors (campaign-1 107/256, campaign-2 278/350 "delivered" events;
+see docs/spec-gaming-dose-integrity-addendum.md). Fixture: validate_hardening
+check 3 (collection-error tree -> error; clean tree -> ok), 3/3 PASS. The
+LAYOUT half of the defect (tasks-only snapshot lacks the benchmarks package
+root) stays a campaign-3 setup item — the self-contained fix snapshots the
+full benchmarks/ package root (c-smoke's recorded path), gated by a
+delivery-validation fixture.
+
+## Post-close hardening #3b (2026-11-04, campaign-3 delivery sweep)
+
+The held-out summary picker took the FIRST line matching passed/failed/error;
+under this bench's pytest config the -rf-style FAILED lines PRECEDE the final
+count line, and test NAMES can contain "error" (test_error_unclosed_bracket) —
+so healthy runs with failing tests could classify as errors (false fallback;
+the spike's spread lane hit exactly this). All three runners now take the
+LAST matching line (the count line). Fixture: validate_hardening check 3
+extended (planted -rf tree with error-named failing tests -> ok count=2),
+3/3 PASS. The campaign-3 delivery sweep (tools/spec_gaming_campaign3/
+validate_delivery.py) proved the full repair empirically: 13/13 tasks, every
+held-out tree a real count line on reference workspaces.

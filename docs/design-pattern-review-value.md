@@ -34,7 +34,7 @@ Asserted characterizations (verified in part; citations in D2):
 
 **The GoF 23-pattern rubric is the wrong instrument for this code, and applying it is net-negative.** The three audit-shaped reviews below are what is actually worth doing.
 
-### D1 — Do NOT run a GoF design-pattern review. It is misapplied here and will produce anti-idiom advice.
+### D1 — Do NOT run a GoF design-pattern review. It is misapplied here and will produce anti-idiom advice
 
 Scope note: this analysis narrows "design-pattern review" to the **GoF 23-pattern taxonomy**, because that is the framing most commonly meant by the request. Other taxonomies (POSA, functional-programming patterns, pipeline/stream patterns, cloud design patterns) are out of scope here and may warrant their own analysis. The conclusion below does not extend to them.
 
@@ -46,26 +46,26 @@ GoF's 23 patterns almost universally presuppose **object-orientation + class inh
 
 This codebase has `class == 0`, so a reviewer working from the GoF rubric has nowhere to land. The path of least resistance is to *fabricate* the substrate the rubric expects: recommend "abstract the gate scripts into an `AbstractGate` base class with per-language subclasses." That recommendation directly **violates workspace rule 7** (the self-contained-script convention is deliberate, for independent deployability). The review would pay its own cost in induced damage.
 
-### D2 — "Design pattern" ≠ GoF. The patterns that DO exist here are already in force and rule-codified, not latent.
+### D2 — "Design pattern" ≠ GoF. The patterns that DO exist here are already in force and rule-codified, not latent
 
 Scoped to `skills/parallel-development/infra/` (the larger of the two skills and the one whose Adapter / Registry / Strategy patterns are in question). `skills/blueprint-crafting/infra/` runs a staged pipeline (`normalizer → plan_model → constraints_check → freeze → produce`) — a different pattern set, not covered here.
 
 A broader reading of design principles finds patterns that are real, correct, and already enforced by the workspace's own machinery. Each is cited to its source below. "Apply the pattern to find an improvement" finds nothing here, because the improvement is already a gate or a registry entry:
 
-- **Adapter** — 7 files `infra/scripts/*_adapter.py` (`semgrep_adapter.py`, `vale_adapter.py`, `spectral_adapter.py`, `oasdiff_adapter.py`, `iac_adapter.py`, `license_adapter.py`, `impeccable_detect_adapter.py`): each normalizes a heterogeneous external tool's output into the violation-log shape. In use, not latent.
+- **Adapter** — 8 files `infra/scripts/*_adapter.py` (`semgrep_adapter.py`, `vale_adapter.py`, `spectral_adapter.py`, `oasdiff_adapter.py`, `iac_adapter.py`, `license_adapter.py`, `impeccable_detect_adapter.py`, `stc_adapter.py`): each normalizes a heterogeneous external tool's output into the violation-log shape. In use, not latent.
 - **Registry / data-driven dispatch** — `infra/test/platforms.json` is the single source of truth for per-language requirements; consumed by `infra/test/disconnect_check.py` (the checker). `infra/install/arm.py` is NOT a registry consumer — it carries its own hardcoded `ARCH_CONFIGS` predicates (ADR #18), and `disconnect_check.py` cross-checks the two for consistency (it greps `arm.py`'s module for the substrings `platforms.json` lists). Workspace rule 2 mandates "add a capability by updating the registry; never edit the checker."
 - **Strategy / per-language dispatch** — `infra/scripts/arch_contract_{python,rust,java,swift,web,go}.py` (6 strategies) plus 3 helpers (`arch_contract_deps.py`, `arch_contract_api.py`, `arch_contract_tests.py`): a strategy family indexed by language.
 - **Shared contract / convention-over-configuration** — `infra/schemas/violation-log.schema.json` + `infra/schemas/run-record.schema.json` are the single output contract every gate emits.
 - **Graceful degradation / fallback** — every `arch_contract_*.py` (all 9 files) carries a coverage/no-op path for when its external tool is absent (rule 3); it emits an explicit `coverage` note and never fakes a green. ADR #41 extends this pattern to the different-family wrapper's substrate errors: a recoverable CC cap (budget / turns / overwhelmed) degrades rather than corrupting the verdict, with the subtype persisted as a fingerprint.
 - **Procedural state machine / subprocess wrapper** — the Lifecycle+util sub-family: `loop_state.py`, `plan_queue.py`, `snapshot.py` each operate over JSON files via append-only state transitions. These ADRs cover different layers of that machine, not a single wiring: the append-only `events[]` log is ADR #11; the terminal DoD invariant at `mark-converged` is ADR #16; the plan-queue → loop_state hook integration is ADR #37; inline-mode bookkeeping discipline is ADR #39. `hetero_review.py` wraps a cross-provider subprocess (ADR #40). `scope_check.py` is a separate shape — a post-hoc git-diff belonging check (ADR #15), not a state machine; it appears in the Context importlib list above.
 
-### D3 — The reviews worth doing are three AUDIT-shaped tasks, not pattern-application. Their value is in finding drift and mis-alignment, not missing patterns.
+### D3 — The reviews worth doing are three AUDIT-shaped tasks, not pattern-application. Their value is in finding drift and mis-alignment, not missing patterns
 
 1. **Consistency audit of the self-contained convention (highest value).** Rule 7's "each gate duplicates `run`/`have`/`emit`/`find_marker_dirs`" is a deliberate independence-vs-DRY trade-off. The question worth answering is where that trade-off has drifted: which duplications are genuinely required for independent deployability, and which have copy-paste-diverged — a bug fixed in one site but not its siblings. This is hunting for drift, not hunting for a missing pattern.
 2. **Adapter-family shape alignment.** Do all `*_adapter.py` follow the same shape (input → normalize → emit violation-log)? Has any one taken a shortcut that breaks the contract? This is the domain of a contract / shape test, not a GoF review.
 3. **Per-language capability-matrix alignment.** Across the six `arch_contract_*.py`, is the detection capability matrix aligned, or does one language silently lack a check that another has (which would violate rule 3's "never silently green")? This is what `extending.md`'s registry exists to govern.
 
-### D4 — For the workspace's own code, dogfooding the convergence loop is a partial-fit but self-consistent review mode; bolting GoF on is not.
+### D4 — For the workspace's own code, dogfooding the convergence loop is a partial-fit but self-consistent review mode; bolting GoF on is not
 
 This workspace ships an architecture-review framework (the convergence loop + the architecture-contract gate + the L1 constitution). Commit `277f58b` ("arm the workspace for its own convergence loop (dogfood)") states the intended mode. But "use our framework because it is ours" would be circular, so the fit must be argued independently. The convergence loop was designed for multi-module codebases with layer-isolation, dependency-direction, and concurrency constraints, which means only SOME of its axes land on this code:
 

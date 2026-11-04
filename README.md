@@ -83,6 +83,9 @@ Solid Forge does not reinvent capabilities that exist as maintained official plu
 - **Docs prose governance — Vale** (`vale`).
   Arm it (`brew install vale` / GitHub release) with a committed `.vale.ini` + `styles/` and the convergence loop integrates it: `vale_adapter.py` becomes the prose-quality gate (advisory convergence sweep over docs for terminology/voice/spelling/inclusiveness). This fills the docs-QUALITY axis — blueprint-crafting checks upstream-doc structure and the language arch gates lint code, but neither lints prose.
   See `parallel-development/references/external-skills.md`.
+- **Chinese docs prose governance — STC** (`simplified-technical-chinese`).
+  Vendored (zero-dependency checker + 规范/词表 at `infra/vendor/stc/`, upstream draft 0.1 — thresholds uncalibrated) so there is no arm step; the convergence loop integrates it directly: `stc_adapter.py` becomes the Chinese prose gate (advisory sweep over `*.zh-CN.md` / `*.zh.md` for controlled-Chinese form — one-meaning-one-word, sentence length, calque-prone patterns). Vale and STC split the docs-QUALITY axis by language; term CHOICE stays with `docs/terminology.zh-CN.md` (STC checks form, not terms).
+  See `parallel-development/references/external-skills.md`.
 - **API breaking-change detection — oasdiff** (`oasdiff`).
   Arm it (`brew install oasdiff`) and the convergence loop integrates it: `oasdiff_adapter.py` becomes the backward-compat gate (advisory sweep diffing each tracked OpenAPI spec against its git HEAD version — removed required fields, changed types, deleted endpoints). Complementary to Spectral (spec style) and `arch_contract_api` (presence/path); neither of those diffs versions.
   See `parallel-development/references/external-skills.md`.

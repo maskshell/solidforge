@@ -44,7 +44,7 @@ csr 是 **bc 上游**的收敛层（也可独立复用）：它驱动同源（fr
 > **bc 负责形式化；*正确*的需求由你来挖。** bc 按*约束画像*（结构 / 锚点 / 权威链）收敛工件——那是**过程轴「质量达标」**（符合输出规范——规范结构良好）。它**不负责**规范是否捕获你的*真实*需求——那是**结果轴**（仅人工；每条 run-record 上的 `rightness: human_confirm_required`；[bc SKILL.md](skills/blueprint-crafting/SKILL.md)）。「质量达标」≠「满足真实需求」。
 >
 > 因此裸 `author a spec for X`（如「写个 POS 规范」）产出的是**建立在 bc 自身假设上的结构良好规范**，而非你的需求。先挖出需求——对话、既有文档、或 bc 对可研究部分的研究——**然后** bc 把它们收敛成 pd 实现的冻结工件。bc 负责收敛；**你负责结果**。（`research …` **不是**独立的 bc 触发：研究的价值是*真*——那是 bc 不负责的结果；bc 把研究当作**创作输入**，喂给它所收敛的工件，但发现的真伪由你核验。）
-
+>
 > **csr 收敛文档；正确内容仍是你的。** `/cross-source-review`（csr）经同源 + 异源交叉评审把文档驱动到*实质收敛*——过程轴（结构良好、内部一致、引用准确）。与 bc 一样，它**不负责**文档是否捕获你的真实需求（结果轴，人工）。在 bc 形式化**之前**用它收敛需求/设计文档，或对任何需要跨源对抗评审的文档独立使用（wiki 页、设计文档）。
 
 ### 双轴文档收敛：csr + psv（可选——面向高风险、引用密集文档）
@@ -207,6 +207,7 @@ Solid Forge 接入了**部分**异源 oracle（下方可选异源扩展）——
 | 工具 | 门控什么 |
 | --- | --- |
 | Vale | 文档措辞（术语、语气、拼写、包容性） |
+| STC | 中文文档措辞（受控中文之形：一词一义、句长、易借译句式） |
 | Spectral | OpenAPI 规范 lint（风格 + 最佳实践） |
 | Semgrep | 源码 SAST（OWASP Top 10、注入、弱加密） |
 | Checkov | IaC 错误配置（开放存储桶、特权容器） |
@@ -240,7 +241,6 @@ python3 <plugin-root>/skills/parallel-development/infra/scripts/hetero_review.py
 
 调和：双方都报 → 高置信采纳；仅同源 → 采纳；**仅异源 → 强信号，升级**；都无 → 通过。上面的一次性命令是一趟异源腿；**多轮辩论由编排器驱动**（编排器交替同源 ↔ 异源腿，经 `loop_state` 计轮）。触顶未收敛的辩论由编排器记为 `adversarial-stalemate`（经 `loop_state`）并升级给你——绝不静默选边。**无代码变更添加提供方**：把 `.llm-provider.<name>.json` 放在项目根目录 + 设 `<大写名>_ANTHROPIC_AUTH_TOKEN`（arm 会 gitignore 它；该文件覆盖插件内置模板）。**双异源**：`--profile deepseek,qwen-token-plan-cn`。决策锚点：ADR #40；策略：[model-routing.md](skills/parallel-development/references/model-routing.md)。
 
-## 内部机制（好奇时阅读）
 ## 可选：异源 harness 评审席位（跨族对抗审查）
 
 `tools/harness_seat.py` 以**不同 harness**（cursor CLI 或 pi）+ 无 prior 的
@@ -253,6 +253,7 @@ brief 对任意已收敛工件跑对抗审查——实测能抓住同源评审�
 `docs/self-interrogation-ledger.md`）；机器类发现（技能缺口而非使用错误）
 可携该节向公开快照的 issue 跟踪器报告——使用类发现留在你的项目里。
 
+## 内部机制（好奇时阅读）
 
 **收敛环，简述。** 每个条目运行至双环皆净：
 

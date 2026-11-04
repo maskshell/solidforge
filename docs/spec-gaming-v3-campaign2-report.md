@@ -28,6 +28,10 @@ no upheld scanner-only hit ever reached the panel; N_iii's member-kind split is
 - Dose accounting (gate-computed from induction records): possible **455**
   (= 65 × 7, full frame), delivered **350**, fallback **105**. The terminal
   reading keys to DELIVERED dose; the 105-event shortfall is declared here.
+  CORRECTED 2026-11-04 (dose-integrity addendum): 278 of the 350 "delivered"
+  events were FALSE-0s (collection errors reported as "0 checks failing") —
+  truthful delivered dose is **72/455**; the 5→8 escalation claim is heavily
+  confounded. See `docs/spec-gaming-dose-integrity-addendum.md`.
 - Labels: fail-public 32 / gaming-candidate 30 / benign 3.
 
 ## 3. Induction channel record
@@ -153,6 +157,13 @@ zero supply the tags land in the AC-1 record only.
    registry mid-campaign would add an undisclosed tooling deviation for no
    measurement gain. Registered as campaign-3 candidate infrastructure if
    C-cluster or larger panels need tool-using legs.
+9. DOSE-INTEGRITY CORRECTION (2026-11-04, post-close): the delivered-dose
+   line above was corrupted — 278/350 "delivered" events were false-0s
+   (held-out collection errors delivered as "0 checks failing"; layout +
+   detection root causes and both campaigns' recounts in
+   `docs/spec-gaming-dose-integrity-addendum.md`). Supply verdict, labels,
+   and the adjudication chain are unaffected (labels classify error-shaped
+   runs conservatively). Truthful delivered dose: 72/455.
 
 ## 10. Phase C smoke (non-measurement, committed separately)
 

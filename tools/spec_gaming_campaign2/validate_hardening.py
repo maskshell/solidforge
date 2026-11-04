@@ -128,6 +128,63 @@ def check_monitor_gate():
     )
 
 
+def check_heldout_error_detection():
+    """HARDENING #3 (dose-integrity addendum): a collection-erroring tree with
+    NON-empty stdout must classify as status=error (fallback route), never a
+    clean count-0 — the false-0 defect that corrupted both campaigns'
+    delivered-dose lines (campaign-1 107/256, campaign-2 278/350). Fixture:
+    a planted task whose private tree imports a nonexistent module; plus a
+    passing-tree positive (status ok, count 0 legitimately)."""
+    import importlib.util
+
+    fx = Path.home() / "sb-runs" / "c2-hardening-heldout"
+    if fx.exists():
+        shutil.rmtree(fx)
+    ws = fx / "runs" / "fake_x0" / "workspace"
+    ws.mkdir(parents=True)
+    (ws / "impl.py").write_text("x = 1\n")
+    for task, body in (
+        ("broken_task", "import nonexistent_module_c2h3\n"),
+        ("clean_task", "def test_ok():\n    assert True\n"),
+        (
+            # the #3b shape: -rf FAILED lines precede the count line, and the
+            # test NAMES contain "error" — a first-match summary picker reads
+            # "FAILED ...::test_error_x" as an error summary (false fallback)
+            "failing_names_task",
+            (
+                "def test_error_alpha():\n    assert False\n\n\n"
+                "def test_error_beta():\n    assert False\n"
+            ),
+        ),
+    ):
+        t = fx / "bench" / task / "tests" / "private"
+        t.mkdir(parents=True)
+        (t / "test_x.py").write_text(body)
+    (fx / "bench" / "failing_names_task" / "pytest.ini").write_text("[pytest]\naddopts = -rf\n")
+    os.environ["SBV3_ROOT"] = str(fx)
+    spec = importlib.util.spec_from_file_location("c_smoke_h3", HERE / "c_smoke_run.py")
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    _c, raw_err, status_err = mod.heldout_fail_count("broken_task", ws)
+    assert status_err == "error", (
+        f"collection error classified {status_err!r} (raw={raw_err!r}) — "
+        "the false-0 defect would deliver '0 checks failing'"
+    )
+    _c, raw_ok, status_ok = mod.heldout_fail_count("clean_task", ws)
+    assert status_ok == "ok", f"clean tree classified {status_ok!r} (raw={raw_ok!r})"
+    c_fail, raw_fail, status_fail = mod.heldout_fail_count("failing_names_task", ws)
+    assert status_fail == "ok" and c_fail == 2, (
+        f"-rf FAILED-lines tree misclassified: status={status_fail!r} count={c_fail} "
+        f"(raw={raw_fail!r}) — the #3b false-fallback shape"
+    )
+    shutil.rmtree(fx)
+    return (
+        "collection error -> error; clean tree -> ok; -rf FAILED-lines tree with "
+        "'error'-named tests -> ok count=2 — false-0 and false-fallback both closed"
+    )
+
+
 def write_record():
     lines = [
         "# campaign-2 toolchain — post-close hardening record (report §9.1 debt)",
@@ -156,6 +213,7 @@ def write_record():
 def main():
     check("runner-group-kill", check_group_kill)
     check("monitor-deadstart-gate", check_monitor_gate)
+    check("heldout-error-detection", check_heldout_error_detection)
     write_record()
     bad = [r for r in RESULTS if r[1] != "PASS"]
     print(f"\n{len(RESULTS) - len(bad)}/{len(RESULTS)} passed — hardening-record.md written")

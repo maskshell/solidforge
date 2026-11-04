@@ -29,6 +29,7 @@ Interaction-layer terminology standard. The docs stay English (repo convention);
 | disposition | 处置 | fixed / rejected / escalated = 已修 / 拒绝（附理由）/ 升级给人 |
 | escalate | 升级 | 唯一具名升级目标 = 人 |
 | outcome-axis / process-axis | 结果轴 / 过程轴 | 结果轴永不 `converged`，只 `human_confirm_required` |
+| seat checkpoint（席位式异源确认） | 检查点 | 席位 = 同源环实质收敛后的显式调用加性 advisory pass（双钉、分诊折叠、去锚确认轮）；blocker 级异源发现经重开规则回流同源环。禁用「跨 harness 双环 / 内外双 harness 环」描述席位体系——「双环」专指确定性分环（内环/外环，住同源技能内）；异源参与收敛停止条件的唯一合法形态 = csr 腿式计入 streak（一个环、多种腿）；跨 harness iterate-to-zero 禁止（台账 Rulings 2026-11-05，暂定） |
 | outer ring / inner ring | 外环 / 内环 | |
 | record | record / 记录 | 指落盘 JSON 时用英文原词 |
 | run | run / 整场评审（csr·bc）/ 一次收敛任务（pd） | 按域消歧：csr·bc 的收敛 run =「整场评审」；pd 的 loop run / plan-queue run =「一次收敛任务」（不是评审）。record 字段、命令、ID 与复合词（run 目录 / run record / run-start）保留 run；round = 轮（轮次只指 round，不指 run）。动词 run（运行/跑）不归本行 |
@@ -40,7 +41,8 @@ Interaction-layer terminology standard. The docs stay English (repo convention);
 
 | English | 中文 | 禁用 / 备注 |
 | --- | --- | --- |
-| gate | 门 | 三义消歧：① self-gate 语境 = 自检（门/条目，"adding a gate = add script + add REGISTRY entry"）；② arch-contract 语境 = 架构契约门（对目标项目）；③ 目标项目的门工具链（hook shell 拥有：fast_gate/blueprint_guard，"Deterministic Gate Toolchain" 的 uv sync 装工具即此类）——依上下文判 |
+| gate | 门 | 四义消歧：① self-gate 语境 = 自检（门/条目，"adding a gate = add script + add REGISTRY entry"）；② arch-contract 语境 = 架构契约门（对目标项目）；③ 目标项目的门工具链（hook shell 拥有：fast_gate/blueprint_guard，"Deterministic Gate Toolchain" 的 uv sync 装工具即此类）；④ stc-prose-zh 语境 = 中文措辞门（vendored STC 检查器，见下行）——依上下文判 |
+| stc-prose-zh（gate）/ Simplified Technical Chinese（STC） | 中文措辞门 / 简明技术中文 | Vale（英文措辞门）的中文对位；查受控中文之形（一词一义、句长、易借译句式），不查术语选择（归本表）；咨询级（advisory），必须/建议折叠为 warning；检查器 vendored 于 infra/vendor/stc/（上游草案 0.1，阈值未校准）。边界裁定（2026-11-05 首轮分诊）：checker 的 1.1 词形映射与 1.6 写法一致规则，遇本表既定渲染（如「呈现」）与逐字引文/代码标识符（如 REGISTRY、stc-prose-zh）时让位——本表与标识符优先，拒绝记录在案；旧文本存量按普查不改（同 citation_lint 先例），门守新增与修订行 |
 | self-gates / self-checks | 自检门 / 自检 | rule-1 层面的 DoD 术语 |
 | battery | 整套自检（成员集合） | 禁用「电池」——指自检成员的集合（battery entries / membership）；「跑绿」语义只在 battery green 一行（出处：维护者 2026-09-20/21 会话三次纠正；会话史无仓内锚点，本行即其固化） |
 | battery green | 全量自检跑绿 | 运行语义；仓内英文锚点：skills/parallel-development/references/design-decisions.md:485 "the full rule-1 battery green" |
@@ -66,6 +68,7 @@ Interaction-layer terminology standard. The docs stay English (repo convention);
 | evidence gate | 证据门 | converge.py 对 Blocker 证据的逐字引文核验；gate 生效时，降级判据 = 证据中不存在与 artifact/authority 文本匹配的 ≥30 个（空白归一化后）字符窗口，且无 http(s) 链接标记（短于 30 归一化字符的中文引文同样会被降级——中文无词间空格，窗口按字符计）；artifact/authority 双方文本均不可读时 gate 不降级任何东西（inoperative 分支，rule 4），只在 coverage 披露 |
 | spawn contract | spawn 契约 | 评审腿派生时的输入枚举（context-governance ADR）；spawn 保留英文 |
 | advisory | 咨询级 | rule 4：启发式/路径扫描类发现永不 Blocker |
+| noise band | 噪声带 | 评估方法论：重测同一 harness/候选所得分数差的零假设分布宽度（bootstrap 或重复基线评估估计，δ = z·sd）；带内 delta 报「within noise」不报胜（C18，RRSI calibrate.py 参考实现）。禁「噪音带」（noise=噪声 为本仓既定渲染）；统计义的 significance/置信区间 若入中文叙述再另立行 |
 | hot loop | 热循环 | 收敛热循环须廉价确定性；LLM/web 工具不进热循环 |
 | dogfood | dogfood / 自举 | 正文与命令场合用 dogfood；「自举」仅口语叙述 |
 | coverage note | 覆盖披露 | rule 3 的诚实降级说明 |

@@ -596,6 +596,30 @@ def smoke_vale():
     )
 
 
+def smoke_stc():
+    # The vendored STC checker needs no arm step; a zh doc tripping rule 1.3 (banned
+    # word 登陆) and 2.1 (oversized descriptive sentence).
+    d = tempfile.mkdtemp(prefix="pdsmoke_stc_")
+    write(
+        f"{d}/doc.md",
+        "用户首先需要登陆到目标服务器，然后切换到目录并且创建一个用于存放配置文件以及运行时产生的临时数据的工作目录。\n",
+    )
+    data = run_script("stc_adapter.py", d, "doc.md")
+    assert_conforms(data, "stc")
+    assert data["gate"] == "stc-prose-zh", data["gate"]
+    assert data["passed"] is True, "stc: advisory gate must not block (passed=True)"
+    rules = [f.get("rule", "") for f in data.get("findings", [])]
+    assert any(r in ("stc:1.3", "stc:2.1") for r in rules), (
+        f"stc: expected 1.3/2.1 finding, got {rules} coverage={data.get('coverage')}"
+    )
+    assert all(f["severity"] == "warning" for f in data["findings"]), (
+        "stc: severity must collapse to warning (advisory)"
+    )
+    print(
+        f"  stc: PASS ({len(rules)} finding(s); 禁用词/句长; advisory; 必须/建议 collapsed to warning)"
+    )
+
+
 def smoke_oasdiff():
     # The oasdiff adapter diffs the working spec vs git HEAD. Skip when oasdiff is not armed.
     # Needs a real git repo with a tracked base spec + a breaking working-tree revision.
@@ -951,6 +975,7 @@ def main():
         smoke_spectral,
         smoke_semgrep,
         smoke_vale,
+        smoke_stc,
         smoke_oasdiff,
         smoke_license,
         smoke_iac,

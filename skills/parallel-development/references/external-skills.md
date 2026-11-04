@@ -40,6 +40,15 @@ External-skill linter gates at the convergence point whose **ruleset is repo-wid
 - `complementary_to` — blueprint-crafting (which checks upstream-doc STRUCTURE — anchors + authority-chain — not prose quality) + the language arch gates (which lint CODE). Vale is the prose-QUALITY axis.
 - `coverage_gap` — suggestion/warning/error collapse to `warning` (schema enum); requires `.vale.ini`; technical accuracy / example correctness / link validity → outer ring (Vale is prose-style only).
 
+### STC (Chinese docs / controlled Chinese prose)
+
+- `skill_ref` — `mzopedia/simplified-technical-chinese`; VENDORED (zero-dependency `tools/check.py` + `规范.md` + `词表.md`) at `infra/vendor/stc/` — no arm step (override with `$STC_CHECK` pointing at a newer checkout's `check.py` (a file path — the adapter checks `os.path.isfile`); provenance in `infra/vendor/stc/VENDORED.md`).
+- `skill_domain` — Chinese docs/prose quality (`*.zh-CN.md` / `*.zh.md`): controlled-Chinese FORM (one-meaning-one-word vocabulary, sentence length, banned calque-prone patterns — 进行+verb nominalizations, 以上/以下 endpoint ambiguity, open lists).
+- `ruleset` — the vendored 规范/词表 (upstream draft 0.1; thresholds explicitly uncalibrated upstream — advisory by design).
+- `gate` — `check.py --json` convergence sweep via `infra/scripts/stc_adapter.py` → 越权日志 (advisory; 必须/建议 collapsed to `warning`).
+- `complementary_to` — Vale (English prose): together they cover the docs-QUALITY axis in both languages. Term CHOICE stays with `docs/terminology.zh-CN.md` (the interaction-layer authority) — STC checks form, not terms.
+- `coverage_gap` — 必须/建议 collapse to `warning` (schema enum); thresholds are draft-uncalibrated values; form-only (term correctness → terminology.zh-CN.md; factual accuracy → outer ring).
+
 ### oasdiff (API breaking-change)
 
 - `skill_ref` — `oasdiff`; install via `brew install oasdiff`.

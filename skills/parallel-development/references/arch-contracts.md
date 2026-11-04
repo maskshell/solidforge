@@ -87,6 +87,17 @@ Beyond the per-language architecture-contract gate, three cross-ecosystem gates 
   authority-chain) and the language arch gates lint CODE, but neither lints prose. NOT a
   hand-rolled gate — an external engine leveraged at the convergence point. See
   [external-skills.md](external-skills.md).
+- **Chinese-prose gate (STC, vendored)** — no arm step: the zero-dependency STC checker is
+  vendored at `infra/vendor/stc/` (upstream draft 0.1, commit `c33a937`, thresholds
+  UNCALIBRATED — provenance in `infra/vendor/stc/VENDORED.md`; `$STC_CHECK` overrides with a newer
+  checkout's `check.py` (a file path), so a convergence sweep ALWAYS runs via `infra/scripts/stc_adapter.py` (shells
+  out to the checker's `--json --kind 描述` mode, wraps findings into 越权日志; advisory,
+  必须/建议 collapsed to `warning`). A DEPTH-1 rule gate covering the CHINESE half of the
+  docs-QUALITY axis (Vale covers English): controlled-Chinese form — one-meaning-one-word
+  vocabulary, sentence length, calque-prone patterns — over `*.zh-CN.md` / `*.zh.md`. Term CHOICE stays
+  with `docs/terminology.zh-CN.md` (the interaction-layer authority); STC checks form, not
+  terms. NOT a hand-rolled gate — a vendored external engine leveraged at the convergence
+  point. See [external-skills.md](external-skills.md).
 - **External-skill breaking-change gate (oasdiff)** — when a project arms oasdiff
   (`brew install oasdiff`), a convergence sweep runs via `infra/scripts/oasdiff_adapter.py`
   (shells out to `oasdiff breaking --format json`, diffs each tracked OpenAPI/Swagger spec

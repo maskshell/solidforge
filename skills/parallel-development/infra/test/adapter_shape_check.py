@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """adapter_shape_check.py — adapter-family shape contract (BLOCKER; rule 4 codifiable).
 
-A self-contained (rule 7) contract test over the 7 `*_adapter.py`. Each adapter MUST
+A self-contained (rule 7) contract test over the 8 `*_adapter.py`. Each adapter MUST
 emit a `violation-log.schema.json`-valid object from its `emit(findings, coverage)`
 helper. This gate verifies that ISOLATED-DYNAMICALLY (arch-design §4 D5): it imports
 each adapter, invokes `emit()` with MOCK inputs (an empty findings list + a dummy
@@ -21,7 +21,7 @@ Self-contained (rule 7): duplicates the schema validator + emit helper rather th
 importing `violation_log_schema` / a shared lib. Pure stdlib.
 
 Usage:
-    python3 infra/test/adapter_shape_check.py        # glob + check all 7 adapters
+    python3 infra/test/adapter_shape_check.py        # glob + check all 8 adapters
 """
 
 import contextlib

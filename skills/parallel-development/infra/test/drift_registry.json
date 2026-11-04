@@ -8,6 +8,7 @@
       "siblings": [
         "infra/scripts/semgrep_adapter.py",
         "infra/scripts/vale_adapter.py",
+    "infra/scripts/stc_adapter.py",
         "infra/scripts/spectral_adapter.py",
         "infra/scripts/oasdiff_adapter.py",
         "infra/scripts/iac_adapter.py",

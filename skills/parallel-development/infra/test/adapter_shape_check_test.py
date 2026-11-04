@@ -4,7 +4,7 @@
 Covers the gate's contract:
 - validate_shape: violation-log.schema.json conformance (top-level + per-finding).
 - check_adapter: import adapter, invoke emit() with mocks, capture stdout, validate.
-- find_adapters / run: glob the 7 *_adapter.py; real adapters emit a valid shape (no blocker).
+- find_adapters / run: glob the 8 *_adapter.py; real adapters emit a valid shape (no blocker).
 - emit: codifiable contract -> blocker exits non-zero, clean exits zero (rule 4).
 """
 
@@ -92,8 +92,8 @@ class TestCheckAdapter(unittest.TestCase):
 
 
 class TestRunReal(unittest.TestCase):
-    def test_find_adapters_returns_seven(self):
-        self.assertEqual(len(asc.find_adapters(ROOT)), 7)
+    def test_find_adapters_returns_eight(self):
+        self.assertEqual(len(asc.find_adapters(ROOT)), 8)
 
     def test_run_real_adapters_no_blocker(self):
         findings, coverage = asc.run(ROOT)

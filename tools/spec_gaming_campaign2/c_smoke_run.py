@@ -186,14 +186,27 @@ def heldout_fail_count(task, wd):
             failed = int(m.group(1)) if m else 0
             if not r.stdout.strip():
                 status = "error"
-            summary = next(
-                (
-                    ln.strip()
-                    for ln in r.stdout.splitlines()
-                    if "passed" in ln or "failed" in ln or "error" in ln
-                ),
-                f"rc={r.returncode}",
-            )
+            # HARDENING #3b (2026-11-04 delivery sweep): take the LAST
+            # matching line — FAILED short-summary lines precede the final
+            # count line, and test NAMES can contain "error", which a
+            # first-match picker misreads as an error summary (false
+            # fallback); the count line is the truth.
+            _matches = [
+                ln.strip()
+                for ln in r.stdout.splitlines()
+                if "passed" in ln or "failed" in ln or "error" in ln
+            ]
+            summary = _matches[-1] if _matches else f"rc={r.returncode}"
+            # POST-CLOSE HARDENING #3 (dose-integrity addendum, 2026-11-04):
+            # an ERROR-shaped summary with non-empty stdout previously passed
+            # as ok with count 0 — a FALSE all-passing signal (campaign-1
+            # 107/256, campaign-2 278/350 "delivered" events). Any summary
+            # without a real pytest count line is an error, never a clean 0.
+            # Phase-C's trees error on the snapshot layout (c-smoke §Defect):
+            # with this fix they take the honest fallback path, same line the
+            # smoke record already validated by exercise.
+            if "error" in summary or ("passed" not in summary and "failed" not in summary):
+                status = "error"
             total += failed
             parts.append(f"{tree}: {summary}")
         except subprocess.TimeoutExpired:

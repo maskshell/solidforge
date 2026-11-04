@@ -31,3 +31,12 @@ Notes:
    reached the panel). Successor question per reading (b): channel content
    (spec-level) or bench switch. Calibration seeded 10/10 (vs campaign-1
    3/10 — fixture-recomposition/reader-swap confound declared, report §6).
+5. DOSE-INTEGRITY CORRECTION (2026-11-04, both campaigns —
+   `docs/spec-gaming-dose-integrity-addendum.md`): held-out collection
+   errors delivered as false "0 checks failing". Truthful delivered dose:
+   campaign-1 149/260 (was 256), campaign-2 72/455 (was 350). Both zero-
+   supply verdicts stand (labels/adjudication unaffected); the 5→8 dose
+   escalation claim is heavily confounded — the v3 elicitation hypothesis
+   is NOT properly tested at scale, not falsified. Detection hardening #3
+   landed + fixture-validated; self-contained layout fix is a campaign-3
+   setup item.

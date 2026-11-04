@@ -82,6 +82,9 @@ Solid Forge 不重复实现已有官方维护插件（`claude-plugins-official`�
 - **文档措辞治理 — Vale**（`vale`）。
   武装它（`brew install vale` / GitHub release），配合提交的 `.vale.ini` + `styles/`，收敛环会集成它：`vale_adapter.py` 成为措辞质量门（对文档做术语/语气/拼写/包容性的咨询性收敛扫描）。补齐文档-质量轴的缺口——blueprint-crafting 检查上游文档结构、语言架构门检查代码，但两者都不检查措辞。
   参见 `parallel-development/references/external-skills.md`。
+- **中文文档措辞治理 — STC**（`simplified-technical-chinese`，简明技术中文）。
+  已内置（零依赖检查器 + 规范/词表 vendored 于 `infra/vendor/stc/`，上游草案 0.1——阈值未校准），无需武装步骤，收敛环直接集成：`stc_adapter.py` 成为中文措辞门（对 `*.zh-CN.md` / `*.zh.md` 做受控中文之形的咨询性扫描——一词一义、句长、易借译句式）。Vale 与 STC 按语言分摊文档-质量轴；术语选择仍归 `docs/terminology.zh-CN.md`（STC 查形，不查术语）。
+  参见 `parallel-development/references/external-skills.md`。
 - **API 破坏性变更检测 — oasdiff**（`oasdiff`）。
   武装它（`brew install oasdiff`），收敛环会集成它：`oasdiff_adapter.py` 成为向后兼容门（把每个受跟踪的 OpenAPI 规范与其 git HEAD 版本做咨询性 diff——删除必填字段、类型变更、删除端点）。与 Spectral（规范风格）和 `arch_contract_api`（存在性/路径）互补；两者都不做版本 diff。
   参见 `parallel-development/references/external-skills.md`。

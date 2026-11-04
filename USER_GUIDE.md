@@ -206,6 +206,7 @@ Then `implement …` as usual — the loop detects the committed config and runs
 | Tool | What it gates |
 | --- | --- |
 | Vale | docs prose (terminology, voice, spelling, inclusiveness) |
+| STC | Chinese docs prose (controlled-Chinese form: one-meaning-one-word, sentence length, calque-prone patterns) |
 | Spectral | OpenAPI spec linting (style + best practices) |
 | Semgrep | source SAST (OWASP top-ten, injection, weak-crypto) |
 | Checkov | IaC misconfig (open buckets, privileged containers) |
@@ -241,7 +242,6 @@ Omit `--profile` — the wrapper resolves the provider(s) from `HETERO_PROFILE` 
 
 Reconciliation: both sources report → high-confidence adopt; same-family-only → adopt; **different-family-only → strong signal, escalate**; neither → pass. The one-shot command above is one different-family leg; **multi-round debate is orchestrator-driven** (the orchestrator alternates same-family ↔ different-family legs, counting rounds via `loop_state`). A debate that hits the round cap without convergence is recorded by the orchestrator as `adversarial-stalemate` (via `loop_state`) and escalated to you — never silently picks a side. **Add a provider** with no code change: drop `.llm-provider.<name>.json` at the project root + set `<UPPERCASE-NAME>_ANTHROPIC_AUTH_TOKEN` (arm gitignores it; the file overrides the bundled template). **Dual-different-family**: `--profile deepseek,qwen-token-plan-cn`. Decision anchor: ADR #40; policy: [model-routing.md](skills/parallel-development/references/model-routing.md).
 
-## Under the hood (read when curious)
 ## Optional: hetero-harness review seat (cross-family adversarial passes)
 
 `tools/harness_seat.py` runs an adversarial review of any converged artifact
@@ -257,6 +257,7 @@ set in `docs/self-interrogation-ledger.md`); machine-class findings (a skill
 gap, not a usage error) can be reported with that block to the public
 snapshot's issue tracker — usage-class findings stay in your project.
 
+## Under the hood (read when curious)
 
 **The convergence loop, briefly.** Each item runs until both rings pass:
 
