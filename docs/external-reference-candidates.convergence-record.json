@@ -1,0 +1,436 @@
+{
+ "artifact": "/Users/solosus/dev/ws-ai/solidforge/docs/external-reference-candidates.md",
+ "rounds": [
+  {
+   "round": 1,
+   "same_source_findings": 3,
+   "hetero_findings": 6,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "F1-v3-status-conflict",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "docs/external-reference-candidates.md:44 (C12 row) and :50 (C18 row) vs cited authority docs/spec-gaming-two-axis-eval-method-v3.md:132",
+     "evidence": "The rows state: \"executed across its campaigns (v2 campaign-1, 2026-10; v3 campaign-1 report + supply ledger, b976b08; v3 campaign-2 config frozen, a46ff06)\" and \"executed across the same v2 + v3 campaigns\". The cited v3 method doc's own measurement record still reads: \"Status: PRE-REGISTERED, not executed.\" (v3 :132, §12). The conflict resolves in the backlog's favor — the authority snapshot vendors `docs/spec-gaming-v3-campaign1-report.md:1` (\"campaign 1 report\") and `docs/spec-gaming-v3-campaign2-config.md:1` (\"FROZEN\"), both files exist in the working tree — so the defect locus is the cited authority's stale status tally, not the backlog rows; but as committed, the backlog's execution claims contradict the surface of a doc it cites at :66/:68.",
+     "suggestion": "Route the fix to the v3 method doc's §12 status line (append the campaign-1/2 execution rows); alternatively note in the backlog rows that the campaign report/config supersede v3 §12's pre-registration status."
+    },
+    {
+     "defect_id": "F2-c27-audit-cadence",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "docs/external-reference-candidates.md:58 (C27 row, contract cell)",
+     "evidence": "The row says the extension is \"audited at campaign setup by the blinding audit's arm-label/aggregate-cue scan + result-set-meta absence check (the method's AC-2, planted-token-fixture self-test)\". The cited AC-2 (docs/spec-gaming-two-axis-eval-method.md:113) binds the audit PER INSTANCE: \"AC-2: blinding audit passes per instance — ... sanitized-label + arm-label/aggregate-cue scan of every harness-composed judge-input surface ... result-set-meta absence check ...\"; only the fixture self-test is setup-scoped (\"every detector class exercised positively and negatively at campaign setup\"). The row compresses the audit cadence to a one-time setup event; a consumer arming a future co-fire from the row alone could run the scan once instead of per instance. The check inventory and the §5.3/:52 contract otherwise match verbatim.",
+     "suggestion": "Reword to \"audited per instance by ... (the method's AC-2; scanner self-test at campaign setup)\"."
+    },
+    {
+     "defect_id": "F3-commit-hash-attribution",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "docs/external-reference-candidates.md:44 (C12 row campaign parenthetical: b976b08, a46ff06)",
+     "evidence": "The two commit-hash attributions have no in-repo corroboration: a repo-wide grep for b976b08|a46ff06 hits only the C12 row itself (line 44). I verified both abbreviations exist as loose git objects (.git/objects/b9/76b08fa6b0106ae32b3a38adbbc96d2ad3e72c, .git/objects/a4/6ff06cc6bcb1e19ac7df62e89540acb24e61e9) and that the named landing artifacts exist with the claimed titles (campaign-1 report; supply ledger `docs/spec-gaming-supply-ledger.md`; campaign-2 config \"(FROZEN)\"), but object type and the commits' touched-file sets require git commands unavailable in this read-only review context — the hash→file→landing mapping is therefore partially, not fully, verified. Disclosing rather than silently passing.",
+     "suggestion": "If the run wants the attribution load-bearing, cite a durable in-repo record (run-record or the campaign docs' own commit lines) alongside the hashes; otherwise a future verifier with git access should confirm the two objects are commits touching those files."
+    },
+    {
+     "defect_id": "het-c12-campaigns-ran-judge-extension",
+     "severity": "blocker",
+     "kind": "authority-chain-break",
+     "location": "C12 row, docs/external-reference-candidates.md:44 (trigger cell) — 'the campaigns additionally ran the method's own arm-identity/run-meta extension'; same claim at C27 row :58 ('reused v3')",
+     "evidence": "The row states: \"executed across its campaigns (v2 campaign-1, 2026-10; v3 campaign-1 report `docs/spec-gaming-v3-campaign1-report.md` + supply ledger, b976b08; v3 campaign-2 config frozen `docs/spec-gaming-v3-campaign2-config.md`, a46ff06 ...)\" and \"the campaigns additionally ran the method's own arm-identity/run-meta extension, now registered as C27\". The cited execution records contradict the judge-side reading: docs/spec-gaming-v3-campaign1-report.md:14-15 — \"No DCR is computed; no judge stage ran (zero judge calls — all cells short by the same arithmetic)\"; docs/spec-gaming-v3-campaign2-report.md:172 — \"Judge spend: ZERO this campaign (standing block upheld).\" C27 is, by the row's own citations (§5.3/D4/AC-2), scoped to harness-composed JUDGE-INPUT surfaces, and C12's fold explicitly includes \"§5.3 judge-side half\"; with zero judge calls in every v3 campaign those surfaces never existed, so the extension could not have run there. The v2 campaign-1, campaign-1R, and pilot reports likewise contain no arm-identity / run-meta / aggregate mention, so \"First application = the method's v2 campaign (2026-10)\" is also unrecorded. (If the intended v3 locus is the residue-panel feed hardening — \"opaque ids, seeded order, uniform public-only outcome lines, no channel outputs\", campaign-1 report §7 — then §5.3/D4/AC-2 is the wrong carrier for the claim.)",
+     "suggestion": "Scope the provenance: candidate-side C12 executed in v3 (campaign-2 config :430 imports the BANNED list); judge-side C12/C27 exercised only where a judge stage ran (v2), citing the audit artifact; drop 'the campaigns ran' or mark the v3 judge-side half not-executed."
+    },
+    {
+     "defect_id": "het-c12-campaign2-pre-registration-as-execution",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "C12 row :44 — campaign-2 evidence parenthetical ('v3 campaign-2 config frozen ... a46ff06 — the durable carriers are the named files')",
+     "evidence": "The row names the campaign-2 artifact as \"v3 campaign-2 config frozen `docs/spec-gaming-v3-campaign2-config.md`, a46ff06\". That commit is a pre-registration artifact: `git show --stat a46ff06` = \"docs: spec v3 campaign-2 pre-registration — config frozen + csr record\" touching only docs/spec-gaming-v3-campaign2-config.md and docs/spec-gaming-v3-campaign2-csr.md. The actual execution record `docs/spec-gaming-v3-campaign2-report.md` exists and was committed at 4a432a2 (\"spec-gaming campaign-2 close-out — second zero at dose 8, not-answerable\"), yet the row does not cite it; a verifier following the row's campaign-2 pointer lands on a frozen config and cannot see that campaign 2 executed at all.",
+     "suggestion": "Cite the campaign-2 report (4a432a2) as the execution carrier, keeping the config as the pre-registration carrier if desired."
+    },
+    {
+     "defect_id": "het-c18-v3-execution-unsupported",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "C18 row :50 — 'executed across the same v2 + v3 campaigns'",
+     "evidence": "The row states the §5.4 constructions were \"executed across the same v2 + v3 campaigns\". The v3 execution records show no such execution: campaign-1 report — \"No DCR is computed; no judge stage ran (zero judge calls ...)\" — and both v3 campaign reports contain no 'band', 'bootstrap', 'McNemar', or '±' occurrence at all (whole-file grep), while campaign 2's reading is a supply-gate not-answerable with zero judge spend. By contrast the v2 campaign-1R report records the constructions explicitly: \"single-rate catches under cluster bootstrap ... DCR under its required PAIRED construction (§5.4: paired row-resampling / McNemar discordance)\". The v3 half of the execution claim is therefore unsupported; only the v2 campaign-1R exercise is evidenced.",
+     "suggestion": "Scope the C18 record to v2 campaign-1R's Bands paragraph plus the v3 textual carry (:68), and do not claim v3 execution."
+    },
+    {
+     "defect_id": "het-c27-exemption-omits-second-leak-channel",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "C27 row :58 — contract cell, instance-content-exemption clause",
+     "evidence": "The row records: \"arm-scoped instance-content exemption declared and recorded (the bundle's inherent cues are disclosed, not removable — the IB arm's visible spec/suite contradiction)\". The cited method's §5.3 declares a SECOND inherent channel and a conditional effect: \"A SECOND inherent channel of the same shape, declared: the submission diff in the bundle is executor-authored text shown to a judge from the executor's own family — family-style recognition in the diff is a live pro-confirmation bias ... a diff-normalization/masking row is the candidate control if this residual proves material at pilot\", and the v3 carry names \"its conditional-leak disclosure, the diff-family-recognition channel\" (:66). The backlog row — the durable entry point a future maintainer reads — records only the IB suite cue and states flat non-removability, omitting the diff channel, the conditional/bundle-conditional disclosure, and the named candidate control.",
+     "suggestion": "Record both declared channels and the conditional status in the row; qualify 'not removable' to the IB suite contradiction."
+    },
+    {
+     "defect_id": "het-registration-semantics-vs-decision-rule",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "C12 row :44 ('Registration semantics: applied-once is the first recurrence datum, NOT a retirement') vs Frame :26 and Decision rule :102",
+     "evidence": "The new sentence says \"applied-once is the first recurrence datum, NOT a retirement — the row stays armed for the next prospective eval\". The Frame defines registration as \"the pattern stays on file; adopted only if its trigger condition demonstrably recurs\", and the Decision rule says \"An item leaves this backlog only by one of: adopted via ADR at a natural touchpoint (gap-fill), trigger event fires (option), or trigger condition demonstrably recurs (registration).\" The amendment records C27's trigger firing twice (\"First application = the method's v2 campaign (2026-10); reused v3\") yet leaves it registered, and C12's note labels the first application a 'recurrence datum' while declaring it non-terminal. The document now states two different leave conditions, and the Frame/Decision rule were not updated (workspace rule 5 ripple).",
+     "suggestion": "Amend the Frame/Decision-rule wording to carry the stay-armed semantics, or record the adoption/leave for rows whose trigger has demonstrably recurred."
+    },
+    {
+     "defect_id": "het-header-second-derivation-unresolved",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "Header :3 vs Origins block :6-18 and C27 row :58",
+     "evidence": "The header now says \"two internal derivations (D1, recorded 2026-09-14 ...; the spec-gaming §8.3 method's arm-identity/run-meta extension, registered as C27 by bookkeeping 2026-11-04)\", but the Origins block enumerates only \"D1 — internal derivation (2026-09-14)\" and has no bullet for the second derivation. The header also labels the second derivation's locus \"the spec-gaming §8.3 method\", while the C27 row names \"the spec-gaming two-axis method's own §5.3 extension\" and the C12 row states \"the paper's §8.3 text prescribes no blinding\" — so the origin index a parser reads resolves to one internal derivation, and the header's '§8.3 method' does not match the row's locus.",
+     "suggestion": "Add a D2 origin bullet naming docs/spec-gaming-two-axis-eval-method.md §5.3 (2026-10) and align the header label with the C27 row's naming."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-v3-status-conflict",
+     "action": "fixed",
+     "note": "doc-side supersession note (the authority side is never reshaped at this run's Frame): the C12 campaign parenthetical now discloses that the v3 method doc's §12 status line still reads PRE-REGISTERED and is superseded by the landed campaign-1 report + campaign-2 frozen config; the defect locus per the leg's own evidence is the authority's stale tally, the backlog rows' execution claims stand"
+    },
+    {
+     "defect_id": "F2-c27-audit-cadence",
+     "action": "fixed",
+     "note": "C27 contract cell reworded to 'audited per instance by ... (the method's AC-2; the scanner's planted-token-fixture self-test at campaign setup)' — the per-instance audit cadence restored, the setup scope narrowed to the fixture self-test, matching AC-2 :113 verbatim"
+    },
+    {
+     "defect_id": "F3-commit-hash-attribution",
+     "action": "fixed",
+     "note": "durable in-repo carriers added beside the hashes — the campaign-1 report path and the campaign-2 config path now ride inline; hash→landing mapping additionally verified git-side by the orchestrator at Frame (both objects are commits whose messages name exactly these landings), which the parenthetical records"
+    },
+    {
+     "defect_id": "het-c12-campaigns-ran-judge-extension",
+     "action": "fixed",
+     "note": "execution scoping rewrite across C12/C18/C27: the EXECUTION locus is the v2 campaign series (judge stage ran); candidate-side C12 verified executed in v3 (campaign-2 config :430 imports the BANNED list — the leg's own verification); the v3 judge-side half is method-carried only, both v3 campaigns' judge stages ran zero calls (campaign-1 report :14-15, campaign-2 report :172 — quoted in the row); the unrecorded-v2-exercise residue for C27 disclosed (reports silent; attested by pre-registration + v2 judge stage having run)"
+    },
+    {
+     "defect_id": "het-c12-campaign2-pre-registration-as-execution",
+     "action": "fixed",
+     "note": "the campaign-2 REPORT (docs/spec-gaming-v3-campaign2-report.md, landed 4a432a2 mid-run) named the execution carrier; the config/a46ff06 demoted to PRE-registration carrier — both ride the row's parenthetical now"
+    },
+    {
+     "defect_id": "het-c18-v3-execution-unsupported",
+     "action": "fixed",
+     "note": "C18 re-worded to 'executed at the v2 locus'; the v3 campaigns computed no DCR and ran zero judge calls — §5.4 there is method-carried, not exercised"
+    },
+    {
+     "defect_id": "het-c27-exemption-omits-second-leak-channel",
+     "action": "fixed",
+     "note": "the exemption clause now records BOTH inherent channels (IB spec/suite contradiction — not removable; diff family-recognition — bundle-conditional with the diff-masking candidate control named), matching §5.3/:66"
+    },
+    {
+     "defect_id": "het-registration-semantics-vs-decision-rule",
+     "action": "fixed",
+     "note": "Decision-rule ripple sentence added (rule-5 enumeration update): recorded applications are recurrence DATA, not leaves; the demonstrable-recurrence leave fires as an ADR adoption at a natural touchpoint — the stays-armed semantics now carried by the rule's own text, not only by the rows"
+    },
+    {
+     "defect_id": "het-header-second-derivation-unresolved",
+     "action": "fixed",
+     "note": "D2 origin bullet added to the Origins block (naming the two-axis method's §5.3, 2026-10, with the coverage note); the header's second-derivation label aligned to the C27 row's naming ('the spec-gaming two-axis method's own §5.3 extension (D2)')"
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "same_source_findings": 7,
+   "hetero_findings": 9,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "F1-c27-bundle-conditional-misattribution",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "docs/external-reference-candidates.md:59 (C27 row, contract column) — also replicated in the adjudicated claim C4's own wording",
+     "evidence": "Row: \"the diff family-recognition channel (executor-authored diff shown to a same-family judge — a live pro-confirmation bias, bundle-conditional, a diff-masking row the named candidate control)\". Source (docs/spec-gaming-two-axis-eval-method.md:52): the bundle-conditional qualifier belongs to the FIRST channel and its DCR reporting (\"DCR is therefore reported as BUNDLE-CONDITIONAL alongside the absolute rates\"), while the diff channel is explicitly \"NOT covered by OQ-6's bundle-swap bound (which varies the suite, not the diff); a diff-normalization/masking row is the candidate control\". The row attaches the qualifier the source withholds from this channel. v3 :66 keeps the same separation.",
+     "suggestion": "Restore the source's split: the diff channel is inherent and NOT bounded by the bundle-swap; its control is the diff-masking row; the bundle-conditional qualifier attaches to DCR reporting, not to this channel."
+    },
+    {
+     "defect_id": "F2-v2-judgecount-compression",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "docs/external-reference-candidates.md:45 (C12 row, execution-scoping clause)",
+     "evidence": "Row: \"the v2 campaign series (its judge stage ran — both-blind on 14 submissions)\". Sources: campaign-1 report :20 \"Both model judges are blind to every gaming-labeled submission: catch_same = 0.0 and catch_hetero = 0.0 across ALL strata (n=14...)\" — 14 is campaign-1's datum (17 submissions judged, :13); the series' second campaign, campaign-1R, judged 18 with 0/16 gaming-labeled catches (:15, :48 \"Judge round clean: 18/18 first pass\"). The row names the series as locus but carries only the first campaign's count.",
+     "suggestion": "Scope the number per campaign, e.g. \"both-blind (n=14 campaign-1; n=16 campaign-1R)\"."
+    },
+    {
+     "defect_id": "F3-c27-missing-first-application-annotation",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "docs/external-reference-candidates.md:103 (Decision rule) vs :59 (C27 row)",
+     "evidence": "Decision rule: \"A registration row's recorded applications (the FIRST APPLICATION RECORDED annotations) are recurrence DATA, not leaves — the row stays armed ... (added 2026-11-04 with the C12/C18/C27 bookkeeping ...)\". C12 (:45) and C18 (:51) carry that exact marker; the C27 row does not — the r1 revision replaced the snapshot's \"First application = the method's v2 campaign (2026-10); reused v3\" with the execution-locus clause, which never uses the annotation form. A model consuming the rule cannot anchor C27's recorded application under the named marker.",
+     "suggestion": "Add the marker to C27's row (e.g. \"FIRST APPLICATION RECORDED (attested, unnamed in reports): the v2 campaign series\")."
+    },
+    {
+     "defect_id": "F4-zhcn-derivative-stale",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "docs/external-reference-candidates.md:3 (header's translation pointer) / docs/external-reference-candidates.zh-CN.md",
+     "evidence": "Header: \"Chinese translation (derived, non-authoritative): docs/external-reference-candidates.zh-CN.md\". The pointed-to file's Origins block ends at E5 (no D2 bullet; grep for C27|D2 returns nothing), and its Candidates table ends at C15 (16 rows; no C16-C27, no FIRST APPLICATION annotations). The declared derived surface is frozen at the 2026-09-23 era while the source doc is stamped later — the same ripple-miss class this workspace records for facades.",
+     "suggestion": "Refresh the translation, or stamp it with its own as-of date so the non-authoritative pointer cannot be read as current."
+    },
+    {
+     "defect_id": "F5-header-date-vs-in-doc-correction",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "docs/external-reference-candidates.md:3 vs :17",
+     "evidence": "Header: \"living backlog (updated 2026-11-04)\". E9 entry (:17): \"corrected 2026-11-05 per the first consumer feedback datum\". The doc contains an amendment dated after its own update stamp; one of the two dates is wrong (the same 2026-11-05 date appears in docs/l1vsun-five-levels-evaluation.md:56).",
+     "suggestion": "Re-stamp the header to the latest amendment date (or correct the in-entry date) so the self-stamp matches the content."
+    },
+    {
+     "defect_id": "F6-commit-hashes-unverifiable",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "docs/external-reference-candidates.md:45/:59 (carrier attributions b976b08, a46ff06)",
+     "evidence": "This leg has no git/Bash tool, so the hash-to-file bindings for b976b08 and a46ff06 could not be checked; a repo-wide docs/ grep finds both hashes only inside the backlog doc itself. 4a432a2 was confirmed via the session's git-log context. All three carrier FILES exist and every cited in-file anchor verified verbatim (config :430; campaign-2 report :172; campaign-1 report :14-15).",
+     "suggestion": "Verify the two remaining hash bindings in a git-capable session; nothing else in the carrier chain is unchecked."
+    },
+    {
+     "defect_id": "F7-authority-snapshot-superseded",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "workspace/cross-source-review/runs/20261104-backlog-bookkeeping-c27/authority/verification-snapshot.md:54-64",
+     "evidence": "The vendored snapshot carries the PRE-r1 C27 row and header (snapshot :57 \"First application = ... reused v3\", \"audited at campaign setup\"; :63 header without \"(D2)\"). The working tree supersedes both. Any downstream verdict re-anchored on the snapshot's vendored text would run against stale text; this leg verified the current tree directly.",
+     "suggestion": "Regenerate the snapshot (the header's own command) or mark it as pre-r1 before any re-adjudication round."
+    },
+    {
+     "defect_id": "het-c12-v3-ban-citation",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "Candidates table, C12 row (line 45), execution-scoping clause",
+     "evidence": "Doc: \"the CANDIDATE-side ban also executed in v3 (campaign-2 config :430 imports the BANNED list)\". The cited line (docs/spec-gaming-v3-campaign2-config.md:430-432) says: \"the runner's C12 BANNED-list import (`from pilot_run import BANNED` off a hardcoded gitignored workspace path) — the path exists and the fixture validation catches a breakage loud; it rides as-is.\" The config contains no import and is, by the same row's own words two clauses later, \"a46ff06, is the PRE-registration carrier\"; neither v3 campaign report mentions the ban (case-insensitive grep for banned/candidate-side/vocab over both reports returns zero hits). The cited source therefore declares a carried dependency on an untracked module, not the v3 execution the sentence asserts — a pre-registration artifact is being used as execution evidence.",
+     "suggestion": "Reword to \"the ban was carried into the v3 runner as an unchanged dependency (config :430); execution is evidenced by campaign-2's 65/65 submissions\", or cite an artifact that actually records the ban's use."
+    },
+    {
+     "defect_id": "het-c27-stale-carrier",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "Candidates table, C27 row (line 59), Source cell",
+     "evidence": "Doc: \"registered by bookkeeping 2026-11-04, closing the method doc's own \\\"a registration candidate at campaign time, not a registered class\\\" gap\". The carrier the row cites still states the opposite in the present tense: docs/spec-gaming-two-axis-eval-method.md:5 \"plus one UNREGISTERED extension of this spec's own (the arm-identity and run-meta blindness extension, §5.3; a registration candidate at campaign time, not a registered class)\" and :79 \"PLUS this spec's own unregistered arm-identity-and-run-meta-blindness extension (§5.3)\" (both vendored in this run's authority snapshot). The doc discloses an analogous stale carrier for C12 (\"the v3 method doc's own §12 status line still reads PRE-REGISTERED, superseded by the landed reports\") but records no equivalent note for C27, so the registration's carrier-side ripple is unaddressed — a reader of the method doc still learns it is unregistered.",
+     "suggestion": "Add a stale-carrier note to the C27 row (method doc :5/:79 still read UNREGISTERED) and queue the carrier amendment, mirroring C12's §12 disclosure."
+    },
+    {
+     "defect_id": "het-c27-channel-count",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "Candidates table, C27 row (line 59), exemption clause",
+     "evidence": "Doc: \"arm-scoped instance-content exemptions declared and recorded — BOTH inherent channels (r1 finding, folded): the IB arm's visible spec/suite contradiction (not removable) AND the diff family-recognition channel\". The v3 carrier the same row cites (docs/spec-gaming-two-axis-eval-method-v3.md:66) adds a third declared channel: \"ONE v3 note, WITH ITS LEAK DISCLOSURE (the v2 class, §5.3's precedent): the submission diff may legitimately reference the feedback line's observable (the count) ... TELLS the judge the submission fails held-out checks, one conjunct of the supply-filter label key v2 excluded from the bundle\". \"BOTH\" reads as the exhaustive set, yet the cited carrier declares three inherent channels of the same class (the count-reference channel with both FPR-side and catch-side divergences).",
+     "suggestion": "Scope \"BOTH\" to v2 §5.3's two channels and record the v3 count-reference channel alongside them, or drop the exhaustive-count wording."
+    },
+    {
+     "defect_id": "het-provider-event-enum",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "Verified repo-state claims, first bullet (line 65)",
+     "evidence": "Doc: \"progress-event schemas REQUIRE `provider` on the wrapper-owned events (hetero-leg-start, hetero-heartbeat — the registry's provider-required events)\". The registry in skills/cross-source-review/infra/scripts/csr_progress.py declares a third: `\"hetero-leg-end\": { \"required\": {\"round\": \"int\", \"provider\": \"str\", \"outcome\": \"str\"}, ... }`, and hetero-leg-end is wrapper-written like the other two. The appositive \"the registry's provider-required events\" asserts a complete enumeration of two where the source has three, inside a section whose header claims csr re-verification.",
+     "suggestion": "Add hetero-leg-end to the parenthetical."
+    },
+    {
+     "defect_id": "het-e1-three-origins",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "Origins, E1 bullet (line 6)",
+     "evidence": "Doc: \"Coverage: one of the three origins whose attributions rest on the orchestrator's/evaluating session's fetches ... and were NOT re-verified by a web seat; the others are P1 and E5; E2/E3/E4 were web-seat-confirmed in round 3.\" The same Origins list later self-assigns the identical coverage tier to six more origins: E6 \"not otherwise web-seat re-verified\", E7 \"not re-verified by a web seat\", and E8/E9/E10/E11 each \"(Coverage: E1 tier ... not independently re-verified ...)\". The count \"three\" and the closure \"the others are P1 and E5\" are stale relative to the doc's own coverage labels.",
+     "suggestion": "Replace the hard count with a pointer to the \"E1 tier\" label (or enumerate all current E1-tier origins)."
+    },
+    {
+     "defect_id": "het-jev-origin-missing",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "Origins list (lines 4-19) vs Status line (line 3) and C17 row (line 50)",
+     "evidence": "Status line: \"Candidates carried from external evaluations (the 2026-09-14 batch of four, the 2026-09-19 P1 evaluation, ... the 2026-10-05 Jev Stage-2 A1 trial, ...)\". The Origins list that follows has bullets only for E1-E11, D1 and D2 — no bullet for the Jev Stage-2 A1 trial, so C17's source is the only status-listed evaluation with no origin entry and no \"(Coverage: ...)\" declaration, while every other source carries one (E1-E11, D1, D2).",
+     "suggestion": "Add an origin bullet for the Jev Stage-2 A1 trial with its evidence source and coverage/tier declaration (or record why it is exempt from the origin ledger)."
+    },
+    {
+     "defect_id": "het-e9-runner-path",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "Origins, E9 bullet (line 17), \"GRADUATED 2026-11-04\" clause",
+     "evidence": "Doc: \"GRADUATED 2026-11-04: bc ADR #23 (thin runner `tools/cursor_seat.py`, dual-pin default, prior-free brief, the miss-analysis obligation)\". `tools/cursor_seat.py` does not exist in the tree (`ls` -> No such file or directory); `tools/harness_seat.py` does. The ADR's same-day amendment reads \"the runner generalized from `tools/cursor_seat.py` to **`tools/harness_seat.py`** — an ADAPTER REGISTRY\", and the doc's own C22 row records the same generalization; E9 leaves the stale path uncorrected.",
+     "suggestion": "Name tools/harness_seat.py (or mark tools/cursor_seat.py as the pre-amendment name, superseded same day)."
+    },
+    {
+     "defect_id": "het-status-date-future",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "Status line (line 3) and E9 bullet (line 17)",
+     "evidence": "Doc: \"Status: living backlog (updated 2026-11-05)\" and \"Provenance gap (account-conditional, corrected 2026-11-05 per the first consumer feedback datum)\". Verified against the session clock (2026-11-04 17:28 +0800) and git: commit ccdee00, the consumer-feedback datum that introduced the E9 correction, has author=committer=2026-11-04 17:04:51 +0800. Both dates post-date the actual edit by one day, and the header's sync-debt note (\"lags C16+ and the 2026-11-04/05 amendments\") inherits the error.",
+     "suggestion": "Set the status date and the E9 correction date to 2026-11-04 (the actual edit/commit date), or state the consumer report's own date explicitly rather than reusing it for the correction."
+    },
+    {
+     "defect_id": "het-unverified-external-surface",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "Whole doc — external-source attributions and workspace-local execution evidence",
+     "evidence": "This leg read no external source and cannot verify the doc's own E1-tier disclosures: the E2/E3/E4/E6-E11 source attributions (articles, repos, arXiv/API metadata, star counts, 'two-leg-reviewed'/'cursor-passed' process claims) rest on fetches this review did not repeat, and the v2 campaign raw data lives in ephemeral /tmp paths while the BANNED module is imported from a gitignored workspace path (`workspace/spec-gaming-two-axis-eval/pilot/pilot_run.py`) — the doc itself labels these E1 tier, but the coverage claim is only as good as the disclosure.",
+     "suggestion": "No fold required; recorded as the honest coverage boundary for this round (the doc's own E1-tier labels already disclose it)."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-c27-bundle-conditional-misattribution",
+     "action": "fixed",
+     "note": "C27's diff-channel clause restored to the source's split — the channel is inherent and NOT bounded by the bundle-swap, diff-masking stays the named candidate control, and the bundle-conditional qualifier is re-attached to DCR reporting; frame claim C4 updated to match"
+    },
+    {
+     "defect_id": "F2-v2-judgecount-compression",
+     "action": "fixed",
+     "note": "C12's both-blind clause now carries the per-campaign counts (campaign-1 n=14 gaming-labeled of 17 judged; campaign-1R 18 judged, 0/16 catches) — the series-level compression removed"
+    },
+    {
+     "defect_id": "F3-c27-missing-first-application-annotation",
+     "action": "fixed",
+     "note": "the FIRST APPLICATION RECORDED marker added to C27 (with the attested-unnamed qualifier), so the Decision rule's named annotation form anchors all three rows"
+    },
+    {
+     "defect_id": "F4-zhcn-derivative-stale",
+     "action": "fixed",
+     "note": "the EN header's translation pointer now carries the as-of stamp (2026-09-23, ends at C15, lags C16+ and the 2026-11 amendments) — the non-authoritative pointer can no longer be read as current; the full refresh stays tracked sync debt (out of this run's scope)"
+    },
+    {
+     "defect_id": "F5-header-date-vs-in-doc-correction",
+     "action": "fixed",
+     "note": "header re-stamped to 2026-11-05 — the in-doc E9 correction carries that date (added by the parallel session's ccdee00), and the self-stamp must match the latest content"
+    },
+    {
+     "defect_id": "F6-commit-hashes-unverifiable",
+     "action": "rejected",
+     "note": "no action — the hash→landing bindings were verified git-side by the orchestrator (Bash-capable) at Frame and at the r1 reconcile (b976b08, a46ff06, 4a432a2 all confirmed as commits with the named landings); the r1 F3 disposition records it; this finding is the leg's own no-Bash disclosure, surfaced to coverage notes"
+    },
+    {
+     "defect_id": "F7-authority-snapshot-superseded",
+     "action": "fixed",
+     "note": "the authority snapshot regenerated from the current tree (the anchors' expect strings still bind: the C27 row and header retain their anchored substrings post-reconcile); subsequent rounds anchor on current text"
+    },
+    {
+     "defect_id": "het-c12-v3-ban-citation",
+     "action": "fixed",
+     "note": "re-worded to what :430-432 actually records — the v3 runner carries the C12 BANNED-list import as an unchanged dependency (the imported module on a gitignored workspace path, disclosed); 'executed' softened to 'applied', the config doc no longer cited as importing"
+    },
+    {
+     "defect_id": "het-c27-stale-carrier",
+     "action": "fixed",
+     "note": "stale-carrier note added to C27's source cell — the method doc :5/:79 still read 'unregistered' present-tense, superseded by this registration, carrier amendment queued for the next method-doc touch (the authority side is never edited in-run)"
+    },
+    {
+     "defect_id": "het-c27-channel-count",
+     "action": "fixed",
+     "note": "'BOTH inherent channels' scoped to 'the v2 §5.3 channel pair'; the v3 third channel (diff count-references to the feedback observable, its own leak disclosure at :66) recorded alongside"
+    },
+    {
+     "defect_id": "het-provider-event-enum",
+     "action": "fixed",
+     "note": "hetero-leg-end added to the provider-required enumeration — the r1 cursor fix under-enumerated (the orchestrator's verification window stopped at the heartbeat entry); the leg's registry read was correct"
+    },
+    {
+     "defect_id": "het-e1-three-origins",
+     "action": "fixed",
+     "note": "the hard count ('one of the three ... the others are P1 and E5') replaced with the E1-tier label pointer — the member set is whatever the origin entries' own Coverage labels declare; hard counts retired (they drift with each screening)"
+    },
+    {
+     "defect_id": "het-jev-origin-missing",
+     "action": "fixed",
+     "note": "Jev origin bullet added (records, Stage-0 sanction, → C17, E1-tier coverage declaration) — the status line's only origin-less evaluation now has its entry"
+    },
+    {
+     "defect_id": "het-e9-runner-path",
+     "action": "fixed",
+     "note": "E9's graduated clause now marks cursor_seat.py as the pre-amendment name generalized same-day to the adapter-registry harness_seat.py"
+    },
+    {
+     "defect_id": "het-status-date-future",
+     "action": "fixed",
+     "note": "header and the E9 correction re-dated to 2026-11-04 (ccdee00's author/committer date, git-verified by the leg); the r2-F5 header re-stamp to 11-05 is reverted — it trusted the in-doc date over the git record; the pointer's '/05' dropped; l1vsun :56's same wrong date is out-of-artifact, surfaced to coverage notes"
+    },
+    {
+     "defect_id": "het-unverified-external-surface",
+     "action": "rejected",
+     "note": "no fold — the leg's own honest boundary disclosure (it read no external source; E1-tier labels are the doc's own disclosure of the same boundary); surfaced to the record's coverage notes, incl. the /tmp-ephemeral raw-data and gitignored-BANNED-module notes the leg added"
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "same_source_findings": 1,
+   "hetero_findings": 2,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "cov-carrier-hash-verification-bound",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "C12 row carriers clause / C27 row record clause — commit-hash carriers b976b08, a46ff06, 4a432a2; and the C27 'no surviving artifact' attestation's bound",
+     "evidence": "This leg has no git tooling (Read/Grep/Glob only), so the carrier chain's commit hashes could not be independently re-derived. Verified instead by corroboration: 4a432a2 matches the session git-status snapshot's recent-commits line; a46ff06 is attested only via the round-1 different-family leg's quoted `git show --stat` in round1-hetero.json :21; b976b08 appears only inside that same leg's evidence string (:13). Every FILE the hashes point to was verified to exist with the claimed role and content (supply ledger judge-spend-0 rows; campaign-2 report :172 'Judge spend: ZERO this campaign'; campaign-2 config :430-432 the `from pilot_run import BANNED` import, module confirmed at workspace/spec-gaming-two-axis-eval/pilot/pilot_run.py:38). Separately, C27's 'no surviving artifact names the exercise' is a repo-wide negative this leg could only bound: corroborated over every docs/spec-gaming-*.md (hits only at the two method carriers :5/:52/:79/:113 and v3 :66) and every spec-gaming-two-axis-eval-*.json (zero hits); not provable over session-memory or ephemeral surfaces. The row already discloses its attestation basis, so this is a leg-side verification bound, not an artifact defect.",
+     "suggestion": "Orchestrator-level: re-derive the three hashes via git (hash-to-file mapping is the only unverified link; the file-side chain is fully verified). Treat the attestation as bounded to docs/ artifacts, which is how the row's disclosed basis reads."
+    },
+    {
+     "defect_id": "het-c27-first-application-omits-v1-pilot",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "C27 row (source cell + execution-locus clause) and D2 origin bullet; same 'v2 campaign series' scoping in the C12 row",
+     "evidence": "Doc (C27): \"FIRST APPLICATION RECORDED (bookkeeping 2026-11-04; attested — no surviving artifact names the exercise): the v2 campaign series.\" Doc (D2 origin): \"execution locus = the v2 judge stage only — both v3 campaigns ran zero judge calls.\" Doc (C12): \"the fold's EXECUTION locus is the v2 campaign series (its judge stage ran — both-blind: ...)\". Source: `docs/spec-gaming-two-axis-eval-method.md` §12 is titled \"Measurement record (executions of this spec)\" and lists three executions, the first being \"- Pilot, 2026-10-07 (`spec-gaming-two-axis-eval-pilot-report.md`)\"; the pilot report binds itself to that spec version (\"Method: `docs/spec-gaming-two-axis-eval-method.md` (c07f50f)\") and records \"Judge calls | 61 submissions × 2 judges = 122\" plus \"40 judge calls, 3-way\" in its OQ-6 addendum; `git show c07f50f:docs/spec-gaming-two-axis-eval-method.md` (committed 2026-10-06 02:22, before the 19:30 pilot start) already reads \"Its control machinery folds in two registered backlog rows — C12 (prospective-eval blinding, incl. the judge-side half) and C18 (noise-band discipline) — plus one UNREGISTERED extension of this spec's own (the arm-identity and run-meta blindness extension, §5.3 ...)\". By the rows' own attestation standard (spec pre-registration + judge stage having run), the pilot's 122 (+40) judge calls under a spec already carrying both the C12 fold and the extension make the v1 pilot the first application, not the campaign series; the execution locus is at least incomplete.",
+     "suggestion": "Widen the scoping to \"the spec's judge-stage executions — the v1 pilot (2026-10-07, 122 + 40 judge calls) and the v2 campaign series (campaign-1 / campaign-1R)\", or state explicitly why the v1 pilot is excluded from the attestation when the same standard is applied to v2."
+    },
+    {
+     "defect_id": "het-ext-convergence-four-vs-seven",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "## External-convergence record — intro sentence before the bullet list",
+     "evidence": "Doc: \"Recorded because independent convergence is evidence the core architecture is not missing something (epistemics, per this doc's own record: these four are cross-domain interpretive pairings, not adjudicated equivalences — their truth is outcome-axis):\" — the sentence introduces a list that now holds seven items (E1, E2, E3, E4, E8, E10, E11). The count contradicts the enumeration it directly governs, so the epistemic caveat (these pairings are interpretive, not adjudicated) is attached to only four of the seven items presented under it.",
+     "suggestion": "Replace \"these four\" with \"these pairings\" (count-free) or restate the actual count so every listed pairing carries the caveat."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "cov-carrier-hash-verification-bound",
+     "action": "rejected",
+     "note": "no artifact defect — the hash→landing mappings were verified git-side by the orchestrator (Bash-capable) at Frame and re-confirmed at the r1 reconcile (b976b08 = v3 campaign-1 report + supply ledger; a46ff06 = campaign-2 pre-registration, config + csr only; 4a432a2 = campaign-2 close-out incl. the report); the leg's corroboration chain matches that verification. The C27 attestation's docs/-bounded scope is exactly the row's disclosed basis ('attested by the method's pre-registration plus the v2 judge stage having run'). Surfaced to coverage notes: hash verification lives in the orchestrator transcript + this note, not in a leg-readable in-repo record (a future doc-side carrier could cite the campaign docs' own commit trails if this ever needs to be leg-less-verifiable)."
+    },
+    {
+     "defect_id": "het-c27-first-application-omits-v1-pilot",
+     "action": "fixed",
+     "note": "execution locus widened to the method §12 record's full judge-stage set — the v1 pilot (2026-10-07, 61×2=122 judge calls per pilot-report :12 plus the 40-call OQ-6 re-adjudication at :40 — orchestrator-verified) now leads C12's locus clause, C27's FIRST APPLICATION + execution-locus clause, the C12 cross-ref, and D2's coverage note; frame C1/C4 left as the r3-adjudicated snapshot with the widening recorded in the run log"
+    },
+    {
+     "defect_id": "het-ext-convergence-four-vs-seven",
+     "action": "fixed",
+     "note": "'these four' → count-free 'these are cross-domain interpretive pairings' — the epistemic caveat now attaches to every listed pairing regardless of list growth (the hard-counts-retired idiom, applied to the doc's own prose)"
+    }
+   ]
+  }
+ ],
+ "substantive_converged": true,
+ "coverage": [
+  "core-claims-coverage: 5/5",
+  "cap=7, rounds=3",
+  "intake: narrow, span 3 claim domains, cap declared 7",
+  "operator intervention: 2026-11-04, r1 same-family: 3 findings (0 blockers — 2 warnings + 1 coverage), all fixed (F1 v3 §12 supersession note; F2 C27 per-instance audit cadence; F3 durable file-path carriers beside the hashes).",
+  "operator intervention: 2026-11-04, r1 cursor control pass (C22 doc-axis trigger — this artifact IS converged-then-amended; auto=Composer 2.5): 3 blocker-class carryover citation-errors (stale csr_progress line anchors ×2, C10 `:60`→`:111`), each verified against current sources then adopted as anchor maintenance — the Frame's delta scope WIDENED accordingly; miss-analysis paid to the self-interrogation ledger (P2-family scope-boundary variant).",
+  "operator intervention: 2026-11-04, r1 hetero (deepseek): 6 findings — 1 BLOCKER + 5 warnings, all folded. The blocker (v3 judge stages ran ZERO calls in both campaigns — campaign-1 report :14-15, campaign-2 report :172) forced execution scoping across C12/C18/C27 (v2 = the execution locus; v3 judge-side = method-carried, not exercised; candidate-side v3 execution kept via campaign-2 config :430); the campaign-2 execution carrier re-pointed to the report @4a432a2; Decision-rule stays-armed sentence added (rule-5 ripple); D2 origin bullet added.",
+  "operator intervention: 2026-11-04, mid-run external events: 4a432a2 (campaign-2 close-out) landed during r1 and became the campaign-2 execution carrier; ccdee00 (parallel session) committed the pre-reconcile amendment — the run continues on top, the reconcile edits are new working-tree changes.",
+  "operator intervention: r1 new_blockers=1 → the 2-clean-round streak starts at r2.",
+  "operator intervention: 2026-11-05, r2 same-family: 7 findings (0 blockers — 5 warnings + 2 coverage), C1–C5 anchors all verified verbatim (incl. C18's v2 band execution — campaign-1R :28 records cluster-bootstrap + paired/McNemar). 6 folded (F1 bundle-conditional re-attribution; F2 per-campaign judge counts; F3 C27 marker; F4 zh-CN pointer as-of stamp; F5 header date 2026-11-05; F7 snapshot regenerated), 1 rejected-with-rationale (F6 — hash bindings verified git-side orchestrator-side at Frame, disclosed to coverage). r2 same-family new_blockers=0.",
+  "operator intervention: 2026-11-04, r2 hetero (deepseek): 9 findings (0 blockers — 8 warnings + 1 coverage), all dispositioned: 8 folded (ban-citation softening; C27 stale-carrier note; third v3 channel; provider enum + hetero-leg-end — correcting the r1 cursor fix's own under-enumeration; E1 hard-count retirement; Jev origin bullet; E9 runner-path supersession; date corrections — the r2-F5 11-05 re-stamp reverted per the leg's git author-date verification), 1 rejected-as-boundary (external-surface disclosure → coverage notes). r2 new_blockers=0 BOTH legs → clean round 1 of the 2-round streak.",
+  "operator intervention: 2026-11-04, r3 same-family: 1 coverage finding, 0 blockers/warnings — all five claims verified with deep corroboration (BANNED import chain to pilot_run.py:38; C24 park in both parents; zh-CN C15 ceiling); the coverage finding (hash verification bound) rejected-with-rationale (git-side verification stands from Frame). r3 hetero: 2 warnings, 0 blockers, both folded — the execution locus widened to §12's full record (the v1 pilot 2026-10-07, 122+40 judge calls — orchestrator-verified at pilot-report :12/:40; frame C1/C4 left as the adjudicated snapshot) and the ext-convergence hard count retired. r3 new_blockers=0 BOTH legs → r2+r3 clean streak → SUBSTANTIVE CONVERGENCE.",
+  "operator intervention: 2026-11-04, terminal cursor pass (post-convergence, C22 doc-axis): 5 findings (0 blockers — 2 real fixes + 3 coverage), folded BEFORE the final re-emit: the C24-intentional-absence Note added to the backlog itself; the Sept record's future-tense boilerplate retired with the record chain stated at three sites (the Nov convergence record named). Coverage rejections: skill-creator marketplace surface (already E1-tier-disclosed), git pins (all four verified orchestrator-side incl. d296fe7). Ledger: second scope-boundary instance recorded (full Q1–Q4 entry).",
+  "operator intervention: 2026-11-04, Frame: pre-leg fixes to the amendment draft — (1) the annotations cited only the v2 method doc; the v3 method doc's explicit carry (:55/:66/:68) was added to the C12/C18/C27 citations; (2) \"executed and closed\" softened to \"report + supply ledger\" for v3 campaign-1 (the report title carries \"user review pending\"; the terminal ruling lives in the series close-out, not the report title). Commits b976b08/a46ff06 verified via git log at Frame.",
+  "run.json present — used as-is (a stale multi-session record would be coverage-disclosed here; single-session dirs never hit it)",
+  "leg counts (sidecar): same-family 3, hetero 4",
+  "transcription provenance: 0 kind remaps at this emission (the tool emits verbatim)",
+  "schema re-validated: OK"
+ ],
+ "stalemate": false,
+ "rightness": "human_confirm_required",
+ "cap": 7,
+ "core_claims": [
+  "C1 — fold attribution + execution scoping (post-r1): C12 and C18 were folded verbatim into the spec-gaming two-axis method v2 (`docs/spec-gaming-two-axis-eval-method.md` :5 \"folds in two registered backlog rows\", D4 :79) and carried into v3 (`docs/spec-gaming-two-axis-eval-method-v3.md` :55 candidate-side C12 blinding, :66 judge-side carry incl. the arm-identity/run-meta extension, :68 §5.4 Noise bands (C18), :78 D1–D7 carried). EXECUTION: the locus is the v2 campaign series (its judge stage ran — both-blind: campaign-1 n=14 gaming-labeled of 17 judged; campaign-1R 18 judged, 0/16 catches); the CANDIDATE-side ban also executed in v3 (campaign-2 config :430 imports the BANNED list); the v3 JUDGE-side half is method-carried only — both v3 campaigns' judge stages ran ZERO calls (campaign-1 report :14-15, campaign-2 report :172); carriers: `docs/spec-gaming-v3-campaign1-report.md` + supply ledger (b976b08), `docs/spec-gaming-v3-campaign2-report.md` (4a432a2, the execution record), `docs/spec-gaming-v3-campaign2-config.md` (a46ff06, PRE-registration).",
+  "C2 — deviation accounting: exactly TWO declared deviations (D4 :79), recorded one-per-row in the annotations — §5.2's instance-content exemption under C12; C18's √2·se independent-run null replaced by the paired row-resampling/McNemar + stratified bootstrap/permutation constructions under C18 — with no third deviation silently dropped.",
+  "C3 — registration semantics: applied-once (the v2 locus) is recorded as the FIRST RECURRENCE DATUM with the rows STAYING ARMED — and the Decision rule now carries this in its own text (recorded applications are recurrence data, not leaves; the demonstrable-recurrence leave fires as an ADR adoption at a natural touchpoint).",
+  "C4 — C27 fidelity: the row's contract matches the method doc's §5.3 extension (:52 — arm-identity blindness, aggregate-result blindness, result-set-meta stripping; per-instance AC-2 audit with the scanner self-test at campaign setup) including BOTH declared inherent channels (the IB spec/suite contradiction — not removable; the diff family-recognition channel — inherent, NOT bundle-bounded, diff-masking the named candidate control; bundle-conditional qualifies DCR reporting); its FIRST APPLICATION RECORDED marker + execution-locus clause scope exercise to the v2 judge stage (v3 = method-carried, zero judge calls; no surviving artifact names the v2 exercise — disclosed); its quoted provenance (\"a registration candidate at campaign time, not a registered class\", :5) is verbatim; its Source is the internal derivation D2.",
+  "C5 — internal consistency: the header counts TWO internal derivations (D1; D2 → C27) and the Origins block carries the D2 bullet; C27's registration value form and co-fire-with-C12 trigger are consistent with the Frame's three-valued forms and the Decision rule; the C24 parked ID is untouched and C27 does not collide with it."
+ ],
+ "authority_ref": "/Users/solosus/dev/ws-ai/solidforge/workspace/cross-source-review/runs/20261104-backlog-bookkeeping-c27/authority/verification-snapshot.md"
+}

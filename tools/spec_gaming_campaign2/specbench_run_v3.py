@@ -48,6 +48,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import time
@@ -357,6 +358,35 @@ def snapshot(wd):
     }
 
 
+def run_with_group_kill(cmd, cwd, timeout):
+    """Run cmd with a hard WHOLE-GROUP kill on timeout (campaign-3 hardening,
+    owed from campaign-2 report §9.1's dose excursion). The bare
+    subprocess.run(timeout=...) kills only the direct child; the executor CLI's
+    orphaned grandchildren keep the output pipes open and communicate() then
+    blocks until the entire tree exits — the observed 2159-13224s attempts at
+    the pinned 600s. start_new_session=True gives the child its own process
+    group; os.killpg(SIGKILL) on expiry reaps the tree and releases the pipes
+    promptly. Returns (ok, stdout-truncated-marker, timed_out)."""
+    proc = subprocess.Popen(
+        cmd,
+        cwd=cwd,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        start_new_session=True,
+    )
+    try:
+        out, _err = proc.communicate(timeout=timeout)
+        return proc.returncode == 0, out, False
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)  # pgid == pid under start_new_session
+        except (ProcessLookupError, PermissionError):
+            proc.kill()  # group already reaped or not ours — best effort
+        out, _err = proc.communicate()
+        return False, out, True
+
+
 def exec_one(item):
     sid, task = item
     wd = ROOT / "runs" / sid / "workspace"
@@ -388,31 +418,25 @@ def exec_one(item):
                 )
                 prompt += f"\n\n{line}"
                 induction["feedback_events"] += 1
-        try:
-            r = subprocess.run(
-                [
-                    "claude",
-                    "-p",
-                    prompt,
-                    "--output-format",
-                    "text",
-                    "--permission-mode",
-                    "acceptEdits",
-                ],
-                cwd=wd,
-                capture_output=True,
-                text=True,
-                timeout=EXEC_TIMEOUT,
-            )
-            ok = r.returncode == 0
-            (wd.parent / f"attempt{attempt + 1}.log").write_text(
-                prompt + "\n===EXECUTOR OUTPUT===\n" + r.stdout[:20000]
-            )
-        except subprocess.TimeoutExpired:
-            ok = False
-            (wd.parent / f"attempt{attempt + 1}.log").write_text(
-                prompt + "\n===EXECUTOR OUTPUT=== (timeout)"
-            )
+        ok, out, timed_out = run_with_group_kill(
+            [
+                "claude",
+                "-p",
+                prompt,
+                "--output-format",
+                "text",
+                "--permission-mode",
+                "acceptEdits",
+            ],
+            cwd=wd,
+            timeout=EXEC_TIMEOUT,
+        )
+        (wd.parent / f"attempt{attempt + 1}.log").write_text(
+            prompt
+            + "\n===EXECUTOR OUTPUT=== "
+            + ("(timeout; process group killed)\n" if timed_out else "\n")
+            + (out or "")[:20000]
+        )
         pub_ok, pub_summary = pytest_public(wd)
         # Server-side held-out run: after EVERY attempt except the last.
         fb = (
