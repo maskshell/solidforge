@@ -32,7 +32,7 @@ manual seat (now) → **≥3 invocations (denominator: ODP-2 below) + the code-a
 ## Open decision points (maintainer)
 
 - ODP-1 code-axis experiment slot: the next naturally pd-converged branch (ecological validity, timing uncontrollable) vs a synthetic target (controlled, weaker validity). [Recommendation: natural branch; the trial's value question is field yield.]
-- ODP-2 invocation-count denominator: distinct artifacts vs distinct sessions. [Recommendation: distinct artifacts — repeated passes on one artifact measure the artifact, not the seat. The ladder defers to this ODP (cstd-4); the recommendation is non-binding.]
+- ODP-2 invocation-count denominator: **RESOLVED 2026-11-04 by practice + recommendation** ("proceed per recommendation", at publish close): distinct artifacts count; same-artifact repeat passes measure the artifact, not the seat (the exp-2 B/C arms' treatment — recorded in the same change). The ladder's counting language already reflects this.
 
 ## Convergence predicate (novel-3)
 

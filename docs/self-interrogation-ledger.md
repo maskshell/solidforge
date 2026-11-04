@@ -38,3 +38,4 @@
 ## Audit log
 
 - 2026-11-04 — first audit (the maintainer's topic check): caught E-e's execution debt (exp-2 batch lacked its entry) and E-a's never-applied form; both closed same-day; this ledger opened as the consolidation.
+- 2026-11-04 — maintainer ruling ("proceed per recommendation", at publish close): the ~188 pre-existing citation-lint warnings STAND AS CENSUS — historical docs are never rewritten (the never-relabel precedent binds here too); the lint guards new and amended docs only. Rationale: the census itself is documentation; a bulk historical rewrite is churn without a reader.
