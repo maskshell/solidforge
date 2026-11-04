@@ -1,0 +1,1488 @@
+{
+ "artifact": "/Users/solosus/dev/ws-ai/solidforge/docs/cap-truth-hygiene-proposal.md",
+ "rounds": [
+  {
+   "round": 1,
+   "same_source_findings": 7,
+   "hetero_findings": 8,
+   "hetero_degraded": false,
+   "blockers": 3,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "cap-1",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "doc Status + SS2.2",
+     "evidence": "Presents as pending what is already applied-uncommitted (SKILL.md:54 + schema description).",
+     "suggestion": "Re-baseline."
+    },
+    {
+     "defect_id": "cap-2",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "doc SS2.1 vs verify.py:62-69",
+     "evidence": "Pinned string lacks the asserted substring 'cap derived from the legacy size-tier default' — verbatim implementation would fail the landed gate.",
+     "suggestion": "Embed the substring."
+    },
+    {
+     "defect_id": "cap-3",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "doc SS1.1/SS5",
+     "evidence": "Half-landed tree state omitted; SKILL.md/ADR claims presently false in-tree; fixture gate RED. [evidence-gate: blocker->warning — evidence carries no verbatim quote (>=30-char normalized window) matching artifact/authority, and no URL marker]",
+     "suggestion": "Current-tree-state section."
+    },
+    {
+     "defect_id": "cap-4",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "doc SS4",
+     "evidence": "DoD names policy_check but the assertion machinery is verify.py's (outside the battery); no negative-assertion mechanism exists.",
+     "suggestion": "Both sites + mechanism."
+    },
+    {
+     "defect_id": "cap-5",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "doc SS1.2/SS5",
+     "evidence": "'SIX shapes' vs the 2+2+4=8 enumeration.",
+     "suggestion": "Eight."
+    },
+    {
+     "defect_id": "cap-6",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "doc SS2.1/SS1.1",
+     "evidence": "Trigger/wording mismatches: 'not declared' vs non-int; 'assembly omission' mislabels legacy; 'no note' vs :363's always-on line.",
+     "suggestion": "Re-word."
+    },
+    {
+     "defect_id": "cap-7",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "doc SS5/SS1.2",
+     "evidence": "Census volatile; mapping-recorded-nowhere not exhaustively provable.",
+     "suggestion": "None."
+    },
+    {
+     "defect_id": "cap-h1",
+     "severity": "blocker",
+     "kind": "authority-chain-break",
+     "location": "§5 Coverage notes, line 74 (vs the run's frame)",
+     "evidence": "Doc: \"The tier-vocabulary census (eight shapes, 32 runs) is volatile-class evidence (gitignored sidecars, machine-local); verified 2026-09-24, recorded in the run's frame.\" The cited recording site states a different figure — workspace/cross-source-review/runs/20260924-cap-hygiene/frame.md:14: \"C5 — the six-shape sidecar vocabulary census + the observed wide→long invented mapping (five 2026-09-24 records)\". A live recount of every run-start event in workspace/cross-source-review/runs/*/progress.jsonl yields exactly 8 distinct tier values ('short','long','narrow','wide' + 'whole-target-span4-cleancut','whole-target-span5-cleancut','wide-resumed-r11','delta-verification-r1'), so the doc's 'eight' is correct and the frame is stale; and grepping docs/ shows no other recording of the census anywhere, making the frame the doc's only claimed provenance for its central tier-vocabulary evidence. Note this inverts round-1 finding cap-5 (which attributed 'SIX' to the doc): the doc says EIGHT, the frame says six.",
+     "suggestion": "Point the census provenance at a site that states eight (or correct frame.md C5 to eight) instead of at the frame."
+    },
+    {
+     "defect_id": "cap-h2",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§2.2 (line 55)",
+     "evidence": "The replacement record-side trace is \"the intake class rides in a coverage note (`\\\"intake: <narrow|wide>, cap declared <N>\\\"`)\" — a class label only. The ADR the doc invokes as the cap/intake authority (§1.1, §2.1) requires more to be recorded: skills/cross-source-review/docs/design-decisions.md:45 (ADR #6) says \"span (claim-domain count over the core-claims enumeration, recorded in the convergence-record coverage notes so the axis is re-derivable)\". The doc never states whether the claim-domain count survives once size_tier stops being written, so the axis ADR #6 declares re-derivable has no stated home in the proposed convention.",
+     "suggestion": "State whether the intake coverage note also carries the span count (claim-domain count), or where the axis is recorded after the field stops being written."
+    },
+    {
+     "defect_id": "cap-h3",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§2.2 (line 55) + §4 Definition of done (lines 67-70)",
+     "evidence": "§2.2's second half is convention-only — \"SKILL.md's Emit step ... gains one sentence: new records OMIT `size_tier`\" — yet §4's DoD enumerates assertion sites for the sibling cap note (\"`converge_fixtures/verify.py` ... AND `convergence_policy_check.py`\") and none for the omit-convention, with no rule-3 \"not enforced deterministically\" disclosure. Nothing in the tree gates it: grepping size_tier across skills/cross-source-review/infra/ returns only convergence-record.schema.json:19, converge.py:255, converge.py:526-527 (\"if \\\"size_tier\\\" in run: record[\\\"size_tier\\\"] = run[\\\"size_tier\\\"]\"), the five fixtures, and verify.py:171 — i.e. converge.py still copies the field straight through and no harness asserts its absence.",
+     "suggestion": "Either name an assertion site for the omit-convention or add an explicit coverage note that the convention is unenforced by construction."
+    },
+    {
+     "defect_id": "cap-h4",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§2.1 (line 51)",
+     "evidence": "Doc: \"Fixture: `convergence_fixtures/stalemate.json` (or a new `cap_derived_note.json`) asserts the note's presence when cap is absent\". No such directory exists: the file is skills/cross-source-review/infra/scripts/converge_fixtures/stalemate.json. `find . -type d -name convergence_fixtures` returns nothing, and the string 'convergence_fixtures' occurs in the repo only on this line of this doc (grep over all .md/.py), while the doc's own §1.3 (§4) correctly write 'converge_fixtures/verify.py'.",
+     "suggestion": "Write `converge_fixtures/stalemate.json`."
+    },
+    {
+     "defect_id": "cap-h5",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§1.3 (line 30)",
+     "evidence": "Doc: \"`docs/design-decisions.md:55` — the ADR #7 landing-debt annotation (\\\"the `_resolve_cap` fallback is now LOUD\\\")\". The path resolves from neither plausible base: `ls docs/design-decisions.md` → \"No such file or directory\" (the artifact itself lives in docs/, so a reader takes this as repo-root-relative), and the doc's other anchors in the same list are relative to different roots anyway ('converge_fixtures/verify.py' is under infra/scripts/). The file is skills/cross-source-review/docs/design-decisions.md:55 (verified: that line carries the annotation), and the repo holds two ADR logs — that one plus skills/parallel-development/references/design-decisions.md (workspace rule 6) — so the bare 'docs/design-decisions.md' names neither unambiguously.",
+     "suggestion": "Cite the full path skills/cross-source-review/docs/design-decisions.md:55."
+    },
+    {
+     "defect_id": "cap-h6",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§1.1 (line 12)",
+     "evidence": "Doc quotes the source as \"one line before the stalemate computation `stalemate = (not substantive_converged) and len(rounds) >= cap`\". skills/cross-source-review/infra/scripts/converge.py:485 reads \"stalemate = (not substantive_converged) and len(reconciled_rounds) >= cap\" — the quoted fragment swaps `reconciled_rounds` for `rounds`, a name the doc never defines, so the quoted line cannot be found by grepping the file it cites.",
+     "suggestion": "Quote verbatim (len(reconciled_rounds)), or mark the fragment as a paraphrase."
+    },
+    {
+     "defect_id": "cap-h7",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§2.1 (lines 39-47): the pinned note string vs its own trigger spec",
+     "evidence": "§2.1's trigger is \"if `run.get(\\\"cap\\\")` is NOT a valid int (≥0)\", but the pinned string it appends is asserted to read \"run.cap absent or non-int; ADR #6: the Frame intake diagnosis declares the cap\". The two disagree on the trigger domain: converge.py:253's guard is \"if isinstance(cap, int) and cap >= 0:\" — a negative int (cap: -1) is an int and is present, yet the guard falls through to the tier default. The diagnostic the fixture will pin therefore reports a cause ('absent or non-int') that is false for the negative-int input it also fires on.",
+     "suggestion": "Word the pinned string to match the guard (e.g. 'run.cap absent, non-int, or negative')."
+    },
+    {
+     "defect_id": "cap-h8",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§5 (line 74), the run-count clause",
+     "evidence": "Doc: \"The tier-vocabulary census (eight shapes, 32 runs) ... verified 2026-09-24, recorded in the run's frame.\" I could not verify the '32 runs' half: frame.md records no run count, and a live recount over workspace/cross-source-review/runs/*/progress.jsonl gives 34 run-start events across 33 run directories — the census universe (run dirs / run-start events / runs with a completed record) is unstated and each yields a different number. Recorded as an honest coverage disclosure; the shape count (8) I did verify against the same corpus.",
+     "suggestion": "State the census universe and the cut-off so the run count is re-derivable."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "cap-1",
+     "action": "fixed",
+     "note": "SS1.3 current-tree-state section + Status NB — the baseline is now ratify-and-complete."
+    },
+    {
+     "defect_id": "cap-2",
+     "action": "fixed",
+     "note": "Pinned string embeds the landed substring; the near-miss recorded."
+    },
+    {
+     "defect_id": "cap-3",
+     "action": "fixed",
+     "note": "The four applied-uncommitted edits listed; the false-in-tree claims + red gate named; revert named as the rejected alternative."
+    },
+    {
+     "defect_id": "cap-4",
+     "action": "fixed",
+     "note": "Both assertion sites + the rule-7 sync + the negative-assertion mechanism."
+    },
+    {
+     "defect_id": "cap-5",
+     "action": "fixed",
+     "note": "Eight, all three sites."
+    },
+    {
+     "defect_id": "cap-6",
+     "action": "fixed",
+     "note": "Provenance framing; absent-or-non-int wording; legacy/post-#6 scoping."
+    },
+    {
+     "defect_id": "cap-7",
+     "action": "rejected",
+     "note": "Coverage."
+    },
+    {
+     "defect_id": "cap-h1",
+     "action": "escalated",
+     "note": "BLOCKER — census provenance made self-contained (restated in-doc; 34 dirs; frame synced to eight). Operator-ratified 2026-09-25."
+    },
+    {
+     "defect_id": "cap-h2",
+     "action": "escalated",
+     "note": "Intake note carries class + span count + cap — ADR #6's re-derivability axis has a home."
+    },
+    {
+     "defect_id": "cap-h3",
+     "action": "escalated",
+     "note": "Omit-convention explicitly NOT enforced deterministically (coverage disclosure, not a gate)."
+    },
+    {
+     "defect_id": "cap-h4",
+     "action": "escalated",
+     "note": "Fixture paths made full (infra/scripts/converge_fixtures/)."
+    },
+    {
+     "defect_id": "cap-h5",
+     "action": "escalated",
+     "note": "ADR path made full."
+    },
+    {
+     "defect_id": "cap-h6",
+     "action": "escalated",
+     "note": "Verbatim :485 quote (reconciled_rounds)."
+    },
+    {
+     "defect_id": "cap-h7",
+     "action": "escalated",
+     "note": "Trigger domain three-state wording matching the :253 guard."
+    },
+    {
+     "defect_id": "cap-h8",
+     "action": "rejected",
+     "note": "Coverage (run-count volatile)."
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "same_source_findings": 6,
+   "hetero_findings": 5,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "cap-1",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "SS1.3/SS2.2 vs landed SKILL.md:54",
+     "evidence": "Landed note format span-less vs the doc's span-inclusive spec; no completion item reconciled them. [evidence-gate: blocker->warning — evidence carries no verbatim quote (>=30-char normalized window) matching artifact/authority, and no URL marker]",
+     "suggestion": "Amend both landed sentences (added to the completion set)."
+    },
+    {
+     "defect_id": "cap-2",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "SS5",
+     "evidence": "'frame still says six' stale — frame synced to eight.",
+     "suggestion": "Drop."
+    },
+    {
+     "defect_id": "cap-3",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "SS5/SS1.2",
+     "evidence": "34 vs the derivable 33 (incl. the in-flight run).",
+     "suggestion": "Timestamped count."
+    },
+    {
+     "defect_id": "cap-4",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "SS4",
+     "evidence": "policy_check defines only CASES; the other two tables exist solely in the docstring — CREATE not sync; the docstring/file divergence itself unflagged drift.",
+     "suggestion": "Correct the premise."
+    },
+    {
+     "defect_id": "cap-5",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "SS2.1",
+     "evidence": "'exact-output assertions' mischaracterizes both harnesses; verify.py already expects the note.",
+     "suggestion": "Rewrite."
+    },
+    {
+     "defect_id": "cap-6",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "SS1.3/SS4",
+     "evidence": "Gate states verified statically; execution requested.",
+     "suggestion": "Run verify.py."
+    },
+    {
+     "defect_id": "df-1",
+     "severity": "blocker",
+     "kind": "structural-gap",
+     "location": "§2.2 (L55) — the intake/span coverage note, vs §1.3 completion set (L33)",
+     "evidence": "Artifact §2.2: \"new records OMIT `size_tier`; the intake class AND SPAN COUNT ride in a coverage note (`\"intake: <narrow|wide>, span <N> claim domains, cap declared <M>\"`) — ADR #6 declares the span axis re-derivable from the record's coverage notes; the note is where it lives once the field stops being written.\" The record's `coverage` list has no assembler-supplied write path: the authority snapshot's converge.py:487-516 builds it as `coverage = _build_coverage_notes(degraded_rounds, core_claims, covered_union, cap, len(reconciled_rounds))` then `\"coverage\": coverage`, and the engine consumes only artifact / authority_ref / cap / size_tier / core_claims / rounds from run.json (live converge.py:252, 255, 386, 467, 513, 525, 527). §2.1 (L49) itself models the note as engine-appended ('appended to the same `coverage` list `_build_coverage_notes` returns'). So an orchestrator following §2.2 cannot place the intake/span note in the record: §2.1's engine item covers only the cap-provenance note, and neither §1.3's SIX items nor §4's DoD adds a carrier (a new run.json intake/span field read by _reconcile_run, or an explicit post-emit append instruction). The landing site §2.2 calls ADR #6's only new-records one is unreachable as specified.",
+     "suggestion": "Add the carrier to the completion set and name it: either read `intake`/`span` from run.json inside _reconcile_run and append, or instruct the Emit step to append the note post-build (say which)."
+    },
+    {
+     "defect_id": "df-2",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§2.1 (L51) + §4 (L68) — the negative-case (cap-declared) fixture",
+     "evidence": "Artifact §2.1: \"asserts the note's presence when cap is absent; an explicit-cap run asserts its ABSENCE\"; §4: \"The NEGATIVE case (note ABSENT when cap is declared) gains a mechanism in the same tables — neither harness implements negative coverage assertions today.\" No such run exists: `grep '\"cap\"' skills/cross-source-review/infra/scripts/converge_fixtures/*.json` returns nothing — all five fixtures (converged, stalemate, core_claims_uncovered, degraded, warnings_dont_block) declare only `\"size_tier\": \"short\"` and no `cap`, so every fixture exercises the tier-default path and the absence assertion has no carrier. The required deliverable (a cap-declared fixture) is named in neither §1.3's completion set (\"converge.py (the note), policy_check.py (the coverage table), and the two sentence amendments\") nor §4's DoD list; adding it also ripples into verify.py's CASES/COUNT_INVARIANTS/COVERAGE_CONTAINS, policy_check.py's duplicated tables, and both harnesses' '5 fixtures' strings (convergence_policy_check.py:6, :118).",
+     "suggestion": "Add 'create the cap-declared negative fixture (+ its entries in both harnesses' tables and the 5-fixtures strings)' to the completion set and DoD."
+    },
+    {
+     "defect_id": "df-3",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§1.1 (L14) vs §1.2 (L22) + the cited code",
+     "evidence": "Artifact §1.1: \"A record whose intake declared cap 7 but whose run.json omits `cap` gets cap 2 silently; a 4-round unconverged run then satisfies `rounds >= cap` and the terminal verdict flips to `stalemate`.\" The derivation the doc cites is tier-dependent — authority snapshot converge.py:255-256: `tier = run.get(\"size_tier\", \"short\")` / `return CAP_DEFAULT_LONG if tier == \"long\" else CAP_DEFAULT_SHORT` — while §1.2 records the observed assembler convention as \"the five 2026-09-24 evaluation records all wrote `size_tier: \"long\"`\" (verified: all five records carry size_tier='long'). Under that convention the omitted-cap record derives 7, not 2, so the stated stalemate flip at 4 rounds does not follow; the silent error runs the other direction (a declared cap below 7 is silently raised to 7 — the five eval records declare cap=6).",
+     "suggestion": "State the tier condition the example depends on (flip requires size_tier short/absent) or add the long-convention case, which derives 7."
+    },
+    {
+     "defect_id": "df-4",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§2.1 (L42-44) — the pinned note's trigger parenthetical",
+     "evidence": "The pinned string's trigger clause reads \"run.cap absent, non-int, or negative (the :253 guard's fail set)\". The guard it claims equivalence with is authority-snapshot converge.py:253 `if isinstance(cap, int) and cap >= 0:` — in Python `isinstance(True, int)` is True, so `{\"cap\": true}` takes the early `return cap` branch and yields cap=True (==1) with NO provenance note. §2.1's own trigger spec ('if `run.get(\"cap\")` is NOT a valid int (≥0)') inherits the same hole. A json-boolean cap therefore produces `rounds >= cap` true from round 1 with no disclosure — the silent-wrong-cap class §1.1 exists to kill survives the fix as specified.",
+     "suggestion": "Tighten the guard to `type(cap) is int` (and mirror that wording in the note text), or add bools to the stated fail set."
+    },
+    {
+     "defect_id": "df-5",
+     "severity": "coverage",
+     "kind": "citation-error",
+     "location": "§5 (L75) census claim; §1.3 (L33) gate state — disclosure on the prior leg's cap-2/cap-3/cap-5",
+     "evidence": "I re-derived the contested claims and could not reproduce three prior-leg premises. (a) Census: 33 run dirs under workspace/cross-source-review/runs carry a `run-start` line (34 entries minus the LATEST symlink), with 8 distinct tier values — short/long/narrow/wide + whole-target-span5-cleancut, wide-resumed-r11, whole-target-span4-cleancut, delta-verification-r1 — exactly §5's \"33 run-start-bearing run dirs\" and \"eight distinct tier values\"; frame.md:14 C5 already reads \"the eight-shape sidecar vocabulary census\", so cap-2 (\"'frame still says six' stale\") and cap-3 (\"34 vs the derivable 33\") do not describe this artifact (grep for \"frame still says six\" in docs/cap-truth-hygiene-proposal.md: no match). (b) cap-5's quoted phrase \"exact-output assertions\" does not occur in the artifact (grep: no match). (c) cap-6's requested execution is now done: `python3 skills/cross-source-review/infra/scripts/converge_fixtures/verify.py` → \"1 failure(s)\", exit 1, the failure being stalemate.json's missing cap-provenance note — matching §1.3's \"the fixture gate is RED (verify.py: 1 failure)\" exactly.",
+     "suggestion": "Disposition cap-2/cap-3/cap-5 as not-reproducible (no doc amendment), and cap-6 as verified-by-execution; do not amend §5 or the frame's C-claim on those premises."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "cap-1",
+     "action": "fixed",
+     "note": "Completion set now SIX items incl. the two span-inclusive sentence amendments."
+    },
+    {
+     "defect_id": "cap-2",
+     "action": "fixed",
+     "note": "Synced-state wording."
+    },
+    {
+     "defect_id": "cap-3",
+     "action": "fixed",
+     "note": "33-with-timestamp + volatile framing."
+    },
+    {
+     "defect_id": "cap-4",
+     "action": "fixed",
+     "note": "CREATE premise + the docstring drift named."
+    },
+    {
+     "defect_id": "cap-5",
+     "action": "fixed",
+     "note": "Assertion-style rewrite."
+    },
+    {
+     "defect_id": "cap-6",
+     "action": "rejected",
+     "note": "Coverage — the requested execution DONE by the orchestrator: verify.py rc=1, one failure entry, the RED state confirmed by run."
+    },
+    {
+     "defect_id": "df-1",
+     "action": "escalated",
+     "note": "BLOCKER — the intake note's CARRIER added as completion item 7 (read intake/span in _reconcile_run; Emit-only instruction unenforceable). Operator-ratified 2026-09-25."
+    },
+    {
+     "defect_id": "df-2",
+     "action": "escalated",
+     "note": "cap_declared.json negative fixture created in the completion set (all five existing fixtures lack cap)."
+    },
+    {
+     "defect_id": "df-3",
+     "action": "escalated",
+     "note": "The flip example's tier condition stated with both branches."
+    },
+    {
+     "defect_id": "df-4",
+     "action": "escalated",
+     "note": "The bool hole — guard tightened to type(cap) is int in the completion set."
+    },
+    {
+     "defect_id": "df-5",
+     "action": "rejected",
+     "note": "Coverage (census 33-vs-34 derivation notes)."
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "same_source_findings": 5,
+   "hetero_findings": 6,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "r3-sf-1",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "SS2.1",
+     "evidence": "'disclosure-only' vs the guard tightening's behavior change for cap:true (>=1 today vs derive+note after).",
+     "suggestion": "Scope the claim; state the corner."
+    },
+    {
+     "defect_id": "r3-sf-2",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "SS1.3",
+     "evidence": "'SEVEN items' enumerated as six slots; rule-10 extraction breaks.",
+     "suggestion": "Seven explicit bullets."
+    },
+    {
+     "defect_id": "r3-sf-3",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "SS1.1",
+     "evidence": "Two-member trigger misses negative (both vs the code and the doc's own SS2.1).",
+     "suggestion": "Three-member + bool-only-after-tightening."
+    },
+    {
+     "defect_id": "r3-sf-4",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "SS2.1/SS4",
+     "evidence": "The bool corner ships with no fixture.",
+     "suggestion": "cap_boolean.json."
+    },
+    {
+     "defect_id": "r3-sf-5",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "leg bounds",
+     "evidence": "Gate state static-only; census instant not independently checkable.",
+     "suggestion": "None (the framing covers)."
+    },
+    {
+     "defect_id": "cap-hyg-r3-1",
+     "severity": "blocker",
+     "kind": "structural-gap",
+     "location": "§2.2 bullet 1 (CARRIER) / §1.3 completion item 2",
+     "evidence": "Doc §2.2: \"so the completion set SEVENTH item reads `intake`/`span` fields from run.json inside `_reconcile_run` and appends the note (deterministic carrier; the Emit-step instruction alone would have no enforcement)\"; §1.3 item 2: \"converge.py — the intake-note carrier (read `intake`/`span` from run.json inside `_reconcile_run`)\". Verified against the tree: every assembled run.json under workspace/cross-source-review/runs/*/ (e.g. 20260924-pd-programmability, 20260924-csr-programmability, 20260924-190140-claude-mods-impact) carries exactly ['artifact','authority_ref','size_tier','cap','rounds','coverage','core_claims'] — no `intake`, no `span` (grep-zero over run.json); no fixture in infra/scripts/converge_fixtures/ carries them either. The seven completion items contain no item that produces those fields: item 5 only 'amend[s] the landed sentence to the span-inclusive note format' (SKILL.md:54's sentence is about what the RECORD's coverage note carries — it amends the note text, not the run.json writer, and §1.3 concedes 'the Emit-step instruction alone would have no enforcement'). §4's assertion sites cover only the cap-provenance note. Consequence: as specified, the deterministic carrier reads inputs nothing writes, so for every real run the intake note silently never fires, and neither harness can catch it — the silent truth source class this doc exists to remove.",
+     "suggestion": "Add a completion item that makes run.json `intake`/`span` a producer contract (Emit-step instruction for the assembler + the fields on a fixture), or specify the absent-field behavior and disclose it (rule 3)."
+    },
+    {
+     "defect_id": "cap-hyg-r3-2",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§1.3 item 7 / §4 DoD first bullet",
+     "evidence": "§4: \"The NEGATIVE case rides the new `cap_declared.json` fixture — the mechanism is a per-fixture expected-substring table plus a new note-ABSENT assertion on the declared-cap fixture (neither harness implements negative coverage assertions today).\" But the enumerated completion set has no item for that new assertion: items 3/4 create the two policy_check.py tables (COUNT_INVARIANTS, COVERAGE_CONTAINS — containment only), and item 7 creates the fixtures \"with entries in both harnesses' tables and the fixtures' expected-strings list (the 5-fixture count becomes 7)\". verify.py's mechanism is positive-only — `assert any(substr in note for note in rec[\"coverage\"])` (verify.py:154-155) — and convergence_policy_check.py defines no coverage table at all (only CASES exists; the docstring's three-table claim is the drift §4 itself names). §4's own mechanism sentence therefore has no owner in the enumerated seven.",
+     "suggestion": "Add the note-ABSENT assertion mechanism as an explicit item (or fold it into item 7's wording)."
+    },
+    {
+     "defect_id": "cap-hyg-r3-3",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§2.1 fixture paragraph + §1.3 item 7 (derivation branches)",
+     "evidence": "§1.1's analysis leans on the long branch (\"7 under the series' own `\\\"long\\\"` convention (no flip; the silent value merely disagrees with the declared 7's provenance)\"), and §2.1 says the new fixture asserts \"the note PRESENT and the tier derivation\". Verified: all five fixtures declare `size_tier: \"short\"` (converged.json, core_claims_uncovered.json, degraded.json, stalemate.json, warnings_dont_block.json), so no fixture covers `return CAP_DEFAULT_LONG if tier == \"long\"` (converge.py:256); `cap_boolean.json`'s tier value is never specified in the doc, and `cap_declared.json` is the note-ABSENT case by construction. The derivation branch whose value the doc's flip/no-flip analysis distinguishes ships unexercised while the DoD asserts the mechanism by fixture.",
+     "suggestion": "Pin the new (or a seventh) fixture's size_tier to `long` to exercise the 7-derivation, or disclose the branch as uncovered (rule 3)."
+    },
+    {
+     "defect_id": "cap-hyg-r3-4",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§2.2 bullet 2 (`size_tier.description`) vs §1.3 item 6 / §1.3 lead-in",
+     "evidence": "§2.2: \"`convergence-record.schema.json`'s `size_tier.description` gains one sentence: post-2026-09-24 runs omit this field …\". §1.3: the landed \"schema description sentences carry the SPAN-LESS note format (`intake: <class>, cap declared <n>`) while §2.2 specifies span-inclusive — the completion set AMENDS both sentences to the span-inclusive format\", and item 6 = \"the schema's `size_tier.description` — the same span-inclusive amendment\". The description already contains that sentence (verified live: \"New records (2026-09-24 convention) OMIT this field — the intake class rides as a coverage note ('intake: <class>, cap declared <n>')\"). Additive 'gains' leaves the stale span-less sentence in place beside the new span-inclusive one — two note formats in the same field, the drift class rule 14 names.",
+     "suggestion": "Write 'amends' in §2.2 to match §1.3 item 6 (replace, don't append)."
+    },
+    {
+     "defect_id": "cap-hyg-r3-5",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§2.1 (boolean-corner behavior-change statement) + §4 DoD",
+     "evidence": "§2.1 bounds the corner's change to \"`cap: true` resolves cap=True (stalemate compares >= 1) today and joins the fail set (derives 2/7 + the note) after — stated here rather than folded into the disclosure claim; the corner is asserted by its own fixture\". The emitted-record surface is not mentioned: converge.py's record build emits `\"cap\": cap` and the schema declares `\"cap\": {\"type\": \"integer\", \"minimum\": 0}` with additionalProperties:false, so a `cap: true` run.json today also produces a schema-INVALID record — jsonschema 4.26.0 returns `cap: True is not of type 'integer'` — which convergence_policy_check.py's record-schema check reports as a Blocker finding once cap_boolean.json enters its CASES (item 7). The fixture's declared assertion scope (\"the note PRESENT and the tier derivation\") does not name this second surface.",
+     "suggestion": "State the record-schema-validity surface (invalid today → valid after the tightening) and assert it from cap_boolean.json."
+    },
+    {
+     "defect_id": "cap-hyg-r3-6",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§2.2 bullet 1 — \"the completion set SEVENTH item\"",
+     "evidence": "§2.2 attributes the intake-note carrier to \"the completion set SEVENTH item\", but §1.3's numbered list places the carrier at item 2 (\"2. converge.py — the intake-note carrier (read `intake`/`span` from run.json inside `_reconcile_run`)\") and item 7 is \"fixtures — CREATE `cap_declared.json` (note ABSENT) and `cap_boolean.json`\". The cross-reference resolves to the fixtures item, so a reader acting on §2.2's pointer implements the wrong change.",
+     "suggestion": "Re-point the cross-reference to item 2 (or drop the ordinal)."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "r3-sf-1",
+     "action": "fixed",
+     "note": "Disclosure-only scoped to the three stable members; the bool corner's behavior change stated with its fixture."
+    },
+    {
+     "defect_id": "r3-sf-2",
+     "action": "fixed",
+     "note": "Seven explicit numbered bullets."
+    },
+    {
+     "defect_id": "r3-sf-3",
+     "action": "fixed",
+     "note": "Three-member trigger."
+    },
+    {
+     "defect_id": "r3-sf-4",
+     "action": "fixed",
+     "note": "cap_boolean.json added (item 7 split into two fixtures; the count now 7 fixtures)."
+    },
+    {
+     "defect_id": "r3-sf-5",
+     "action": "rejected",
+     "note": "Coverage — the empirical run was already done by the orchestrator (r2, rc=1)."
+    },
+    {
+     "defect_id": "cap-hyg-r3-1",
+     "action": "escalated",
+     "note": "BLOCKER — the producer contract added as item 8 (SKILL.md Emit fields + the intake_absent fixture making it gate-observable). Operator-ratified 2026-09-25."
+    },
+    {
+     "defect_id": "cap-hyg-r3-2",
+     "action": "escalated",
+     "note": "coverage_not_contains table in both harnesses as an explicit deliverable."
+    },
+    {
+     "defect_id": "cap-hyg-r3-3",
+     "action": "escalated",
+     "note": "Long branch pinned in both new fixtures; the both-branch example now fixture-exercised."
+    },
+    {
+     "defect_id": "cap-hyg-r3-4",
+     "action": "escalated",
+     "note": "'amends/replaces' wording."
+    },
+    {
+     "defect_id": "cap-hyg-r3-5",
+     "action": "escalated",
+     "note": "The bool corner's record-schema surface stated and asserted."
+    },
+    {
+     "defect_id": "cap-hyg-r3-6",
+     "action": "escalated",
+     "note": "Item-number mismatch fixed by the re-enumeration."
+    }
+   ]
+  },
+  {
+   "round": 4,
+   "same_source_findings": 6,
+   "hetero_findings": 4,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "cap-r4-1",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "SS2.1 vs SS1.3 item 7",
+     "evidence": "cap_declared exercises NO derivation (explicit cap short-circuits) — 'both branches by the two new fixtures' overcounts.",
+     "suggestion": "Long branch by cap_boolean alone."
+    },
+    {
+     "defect_id": "cap-r4-2",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "SS4 vs item 8",
+     "evidence": "Two distinct notes, ambiguous 'the note'; intake_absent's cap unstated (absent cap would fire the provenance note, unsatisfiable row).",
+     "suggestion": "Per-note rows + explicit cap."
+    },
+    {
+     "defect_id": "cap-r4-3",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "SS4",
+     "evidence": "Source docstring's literal spelling is COUNT_INVARANTS (missing I).",
+     "suggestion": "Quote + fix alongside."
+    },
+    {
+     "defect_id": "cap-r4-4",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "SS2.1",
+     "evidence": "'expected-strings list' matches no artifact; the real touch points are the 5-fixtures literals + README tables.",
+     "suggestion": "Concrete names."
+    },
+    {
+     "defect_id": "cap-r4-5",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "SS1.3",
+     "evidence": "Item 8 runs into the rejection sentence — a parse hazard on the load-bearing list.",
+     "suggestion": "Line break."
+    },
+    {
+     "defect_id": "cap-r4-cov-1",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "SS1.3/SS4",
+     "evidence": "Execution claims static-only here; the r2 hetero leg's record independently executed verify.py (1 failure).",
+     "suggestion": "Re-run after landing (DoD already requires)."
+    },
+    {
+     "defect_id": "cap-hr4-1",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "SS4 (Definition of done), assertion matrix; with SS2.1 fixture specs and SS1.3 items 7/8",
+     "evidence": "The assertion matrix covers the intake-note's ABSENCE only, never its PRESENCE, so item 2's carrier is never positively exercised anywhere in the battery. Doc SS4: 'the intake-note's absence asserted on intake_absent.json alone ... with PER-NOTE rows: the cap-provenance note's absence asserted on cap_declared.json AND intake_absent.json (both declare explicit caps); the intake-note's absence asserted on intake_absent.json alone'. Contrast the cap note, which gets both polarities -- SS2.1: 'cap_boolean.json (cap: true, size_tier LONG ...): the note PRESENT' plus the absence rows. Verified against the tree: none of the five fixtures carries `intake`/`span` (their keys are exactly artifact/authority_ref/size_tier/core_claims/rounds -- e.g. converge_fixtures/stalemate.json), `cap_declared.json`'s intake/span composition is nowhere stated (SS1.3 item 7 describes it only as 'explicit cap, size_tier long, otherwise converged-shaped'; SS2.1 as 'the note-ABSENT negative case'), and `intake_absent.json` is defined by their absence (SS1.3 item 8: 'no intake/span fields in run.json'). Per SS2.2 the carrier's whole point is 'the note is where it lives once the field stops being written' -- yet the offline battery stays green if item 2's append is absent or broken, which is precisely the failure SS4 names for policy_check: 'CREATE those two tables ... not update -- else the battery never sees the note'.",
+     "suggestion": "Add a fixture with run.json `intake`/`span` present and a positive expected-substring row for the intake note in BOTH harnesses, so item 2 cannot land dead."
+    },
+    {
+     "defect_id": "cap-hr4-2",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "SS2.1 (cap_declared.json fixture spec) vs SS2.2 (the OMIT convention)",
+     "evidence": "SS2.1 has the completion set create a fixture whose `size_tier` is functionally dead and which the same completion set's convention forbids: 'the completion set CREATES `cap_declared.json` (explicit cap, size_tier long, otherwise converged-shaped)' while SS2.1 also states 'cap_declared.json declares an explicit cap, so `_resolve_cap` returns it without consulting the tier -- it covers the note-ABSENT negative case, not a derivation branch'. SS2.2 then rules: 'new records OMIT `size_tier` ... the field serving pre-ADR-#6 records whose cap derived from the tier'. Verified in-tree that the field propagates into the record the fixture emits: converge.py:526-527 'if \"size_tier\" in run: record[\"size_tier\"] = run[\"size_tier\"]'. So the new fixture pins a field its own case never consults, and its emitted record carries the field the convention reserves for pre-ADR-#6 records -- the doc never states that cap_declared.json is a deliberately legacy-shaped input (as it implicitly does for cap_boolean, whose case does require the tier).",
+     "suggestion": "Drop `size_tier` from cap_declared.json (its explicit cap short-circuits the tier), or state it as an intentional legacy-shape fixture alongside cap_boolean.json."
+    },
+    {
+     "defect_id": "cap-hr4-3",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "SS2.2 (span axis / carrier note-ABSENT) vs SS1.1 (the loudification principle)",
+     "evidence": "The doc loudifies the cap's silent-fallback case but leaves the symmetric span case silent, and never addresses it (the deferred list in SS3 does not cover it). SS1.1 names the defect class: 'No PROVENANCE note is emitted -- the always-on `cap={cap}, rounds={n_rounds}` coverage line (converge.py:363) does not distinguish \"declared 2\" from \"forgot to declare\"'. SS2.2 makes the same omission structurally reachable for the span: 'new records OMIT `size_tier`' plus 'the intake class AND SPAN COUNT ride in a coverage note ... the note is where it lives once the field stops being written', while 'the carrier's note-ABSENT behavior when the fields are missing is itself asserted' and 'The OMIT convention is NOT enforced deterministically -- a coverage disclosure, not a gate'. Verified in converge.py:351-364 and :487-510: `_build_coverage_notes` emits only the core-claims/cap/degraded/evidence-gate/skip-validation notes, so a new record that omits `size_tier` and carries no `intake`/`span` loses both the intake class and the span count with no disclosure at all -- the cap-side analogue of exactly the case SS2.1 exists to make loud ('for post-ADR-#6 runs an assembly omission is likely').",
+     "suggestion": "State explicitly whether the missing-span case is disclosed (a note like the cap one) or deliberately silent, and record that decision here rather than leaving it unaddressed."
+    },
+    {
+     "defect_id": "cap-hr4-4",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "SS2.1 (touch-point enumeration for the new fixtures)",
+     "evidence": "The doc enumerates the consumers of the fixture directory and misses one -- a third harness that globs the same directory and is one of the 8 battery commands the DoD requires green. Doc SS2.1: 'with entries in both harnesses' tables; the third touch points are the literal \"5 fixtures\" strings (verify.py:233 \"5 fixtures pass\"; policy_check.py:6/:118) and converge_fixtures/README.md's two fixture tables -- all updated to the count of 8.' Verified in-tree: infra/test/findings_shape_check.py:253-254 'fixture_files = sorted(glob.glob(os.path.join(FIXTURES, \"*.json\")))' / 'coverage.append(f\"prong-3 fixtures: {len(fixture_files)} file(s)\")', then :255-293 validates every fixture's same_findings/hetero_findings against $defs/finding and emits a blocker ('fixture-finding-shape') on failure. The three new fixtures land in that glob automatically, so their finding shape is a hard constraint on the landing that the doc's touch-point list never names (contrast the doc's care in naming the other two harnesses' tables and the README tables).",
+     "suggestion": "Add findings_shape_check.py's prong-3 fixture scan to the SS2.1 touch-point list (and state that the new fixtures' findings must satisfy $defs/finding)."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "cap-r4-1",
+     "action": "fixed",
+     "note": "Derivation-branch count corrected."
+    },
+    {
+     "defect_id": "cap-r4-2",
+     "action": "fixed",
+     "note": "Per-note rows; intake_absent declares an explicit cap."
+    },
+    {
+     "defect_id": "cap-r4-3",
+     "action": "fixed",
+     "note": "Literal spelling quoted; typo-fix folded into the create."
+    },
+    {
+     "defect_id": "cap-r4-4",
+     "action": "fixed",
+     "note": "The three concrete touch-point classes named."
+    },
+    {
+     "defect_id": "cap-r4-5",
+     "action": "fixed",
+     "note": "Paragraph break before the rejection sentence."
+    },
+    {
+     "defect_id": "cap-r4-cov-1",
+     "action": "rejected",
+     "note": "Coverage; the empirical run exists in the r2 hetero record."
+    },
+    {
+     "defect_id": "cap-hr4-1",
+     "action": "escalated",
+     "note": "intake_present.json added — the carrier's positive exercise; per-note rows now presence+absence."
+    },
+    {
+     "defect_id": "cap-hr4-2",
+     "action": "escalated",
+     "note": "cap_declared.json drops size_tier (dead field + the convention omits it)."
+    },
+    {
+     "defect_id": "cap-hr4-3",
+     "action": "escalated",
+     "note": "The span case's missing-when-intake-present gets the same loud treatment; recorded in SS3's neighborhood as a stated decision."
+    },
+    {
+     "defect_id": "cap-hr4-4",
+     "action": "escalated",
+     "note": "findings_shape_check's prong-3 scan named as the third harness; count literals to 9."
+    }
+   ]
+  },
+  {
+   "round": 5,
+   "same_source_findings": 3,
+   "hetero_findings": 4,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "cap-hr5-1",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "SS1.3 vs SS4",
+     "evidence": "No enumerated item touches verify.py though SS4 requires its rows + not-contains; items 4/7/8 attribute a different scope than SS4.",
+     "suggestion": "Items 9/10; re-enumerate to ten."
+    },
+    {
+     "defect_id": "cap-hr5-2",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "SS2.2 + item 8",
+     "evidence": "The intake note's 'cap declared <M>' is unconditional — with cap omitted it would state a derived M, reintroducing SS1.1's misstatement; intake_present's cap status unpinned.",
+     "suggestion": "Conditional segment + explicit cap."
+    },
+    {
+     "defect_id": "cap-hr5-cov-1",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "leg bounds",
+     "evidence": "Battery not executed here; policy_check via grep; prior-round ids spot-checked.",
+     "suggestion": "None."
+    },
+    {
+     "defect_id": "cap-hr5-3",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "§2.2 (the SPAN case's silence) vs §4 (the assertion matrix)",
+     "evidence": "§2.2 specifies a THIRD note: 'The SPAN case's silence (r4 finding cap-hr4-3): a missing `span` when `intake` IS present gets the SAME loud treatment as a missing cap — the carrier appends `\"span not declared\"` beside the intake note'. §4's matrix, however, counts two and grants no row or fixture to the third: 'the intake-note's PRESENCE asserted on intake_present.json and its ABSENCE on intake_absent.json — two distinct notes, named per row, never an ambiguous \"the note\"'. The fixture set confirms the hole: §1.3 item 8 creates only `intake_present.json` (item 8: 'intake/span fields present → the intake-note PRESENT') and `intake_absent.json` ('no intake/span fields'), so the intake-present/span-missing branch — the exact defect class §2.2 says it makes loud by construction — has no fixture, no `coverage_not_contains` row, and no place in the DoD. This is the fix for r4 cap-hr4-3 introducing a new unasserted surface: §4's own principle ('the producer contract is gate-observable, not prose-only', §2.2) is violated by the note §2.2 adds in the same paragraph.",
+     "suggestion": "Either add a third fixture (`intake_no_span.json`) plus its PRESENCE row, or drop the span note; and change §4's 'two distinct notes' to the note count the set actually lands."
+    },
+    {
+     "defect_id": "cap-hr5-4",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§1.1 (the 'SILENT second cap truth source' inventory) and §5",
+     "evidence": "§1.1 enumerates the cap surfaces as run.json's `cap`, the `size_tier` fallback, and the always-on line '`cap={cap}, rounds={n_rounds}` coverage line (converge.py:363)'; §5's census counts only `tier` ('eight distinct tier values'). Neither names the run-start sidecar's own required cap, which is the machine-readable record of the declared cap §2.1's note claims to restore provenance for: csr_progress.py:56 `\"required\": {\"artifact\": \"str\", \"tier\": \"str\", \"cap\": \"int\"}` (strict registry — 'ANY other key is rejected'), mirrored at SKILL.md:64 '`run-start` — artifact / tier / cap (+authority) — writer: orchestrator, once at Frame'. The omission is verifiable in the corpus: all five 2026-09-24 eval runs carry `\"cap\": 6` in `progress.jsonl` (tier `wide`) while their records wrote `size_tier: \"long\"` — i.e. the declared cap §1.1 hypothesises as unrecoverable was in fact written to the sidecar at Frame. Whether the note should read it from there is a design call (outcome axis, not mine), but a truth-source inventory that omits a required, independently-written cap field is incomplete on its own framing.",
+     "suggestion": "Name the run-start sidecar's required `cap` in §1.1's surface inventory (and state why the record-side note does or does not consult it), or record it in §3's deferred list."
+    },
+    {
+     "defect_id": "cap-hr5-5",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§2.2 — the CARRIER sentence (r2 finding df-1 attribution)",
+     "evidence": "§2.2 asserts 'the record's `coverage` list has NO assembler-supplied write path — `_build_coverage_notes` is the sole builder — so the completion set pairs a PRODUCER contract with the carrier'. The load-bearing half (no assembler-supplied write path) holds, but 'sole builder' is contradicted by the file the doc cites elsewhere: converge.py:487 `coverage = _build_coverage_notes(...)` is followed by three appends outside that function — :495 (evidence gate inoperative), :502 (evidence gate downgraded), :510 `coverage.append(SKIP_FINDINGS_VALIDATION_NOTE)`. A builder told the function is the sole builder may fold the item-1/item-2 notes into it and not notice the three sibling append sites (or the ordering relative to them), which §2.1 leaves as 'after its call, or folded into it — implementer's choice'.",
+     "suggestion": "Replace 'is the sole builder' with the accurate claim ('no run.json-supplied write path; `_reconcile_run` also appends the evidence-gate and skip-validation notes')."
+    },
+    {
+     "defect_id": "cap-hr5-6",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§4 (Definition of done) — the line budget vs §1.3 items 1/2 + §2.2",
+     "evidence": "§4 sets the code budget as '`converge.py` change ≤ ~8 lines; no schema SHAPE change (description sentence only)', but the enumerated set puts three notes and a carrier into that one file: item 1 ('the cap-provenance note (the pinned string)' plus the guard tightening) whose pinned string §2.1 renders as five wrapped lines ('cap derived from the legacy size-tier default (value {N}) — / run.cap absent, non-int, boolean, or negative (the TIGHTENED guard's fail set); ADR #6: the Frame intake diagnosis / declares the cap; ...'), item 2 ('converge.py — the intake-note carrier (read `intake`/`span` from run.json inside `_reconcile_run`)'), and §2.2's 'the carrier appends `\"span not declared\"`'. Even at converge.py's existing longest line (111 chars at :450) the ~195-char pinned string alone cannot be one line, and the per-skill format discipline the sibling harness states ('all lines <=88', convergence_policy_check.py docstring) forces wrapping; the enumerated change therefore exceeds the stated budget roughly twofold, so the DoD's own acceptance number is not satisfiable by the work the DoD enumerates.",
+     "suggestion": "State the budget against the enumerated change (or raise it), so the DoD number and the completion set agree."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "cap-hr5-1",
+     "action": "fixed",
+     "note": "Items 9 (verify.py rows + not-contains) and 10 (literals+README) added; ten-item enumeration. [ANNOTATED r6: this fix was a PHANTOM — recorded as landed at r5 but absent from the tree; re-landed and grep-verified at r6 (cap-hr6-sf-1/sf-2).]"
+    },
+    {
+     "defect_id": "cap-hr5-2",
+     "action": "fixed",
+     "note": "Conditional cap segment (declared vs DERIVED); intake_present pins an explicit cap. [ANNOTATED r6: this fix was a PHANTOM — recorded as landed at r5 but absent from the tree; re-landed and grep-verified at r6 (cap-hr6-sf-1/sf-2).]"
+    },
+    {
+     "defect_id": "cap-hr5-cov-1",
+     "action": "rejected",
+     "note": "Coverage."
+    },
+    {
+     "defect_id": "cap-hr5-3",
+     "action": "escalated",
+     "note": "BLOCKER — the third note (span not declared) gets intake_no_span.json + its PRESENCE row; three-note count. Operator-ratified 2026-09-25."
+    },
+    {
+     "defect_id": "cap-hr5-4",
+     "action": "escalated",
+     "note": "The sidecar's required cap field named in the surface inventory; the non-consult rationale stated."
+    },
+    {
+     "defect_id": "cap-hr5-5",
+     "action": "escalated",
+     "note": "'sole builder' corrected to base-list + _reconcile_run's own appends (:495+)."
+    },
+    {
+     "defect_id": "cap-hr5-6",
+     "action": "escalated",
+     "note": "Budget restated against the enumerated change (20-30 lines); the 8-line figure marked superseded."
+    }
+   ]
+  },
+  {
+   "round": 6,
+   "same_source_findings": 3,
+   "hetero_findings": 4,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "cap-hr6-sf-1",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "SS1.3 vs SS2.1/SS2.2/SS4",
+     "evidence": "'EIGHT items' vs the doc's own DoD (verify.py rows, not-contains, literals+README, the Emit producer instruction unowned). Root cause found at r6: the r5 same-family fixes were a PHANTOM — disposition recorded 'fixed' but the tree never carried the items 9/10 or the EIGHT->TEN edit.",
+     "suggestion": "Eleven items; every SS4 deliverable owned."
+    },
+    {
+     "defect_id": "cap-hr6-sf-2",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "SS2.2 + item 8",
+     "evidence": "The intake note's cap segment unconditional ('declared <M>' with M derived = SS1.1's misstatement reintroduced); no DERIVED variant in the text (the phantom fix's other half).",
+     "suggestion": "Conditional segment."
+    },
+    {
+     "defect_id": "cap-hr6-cov-1",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "leg bounds",
+     "evidence": "Gates static-only; corroborated by the r2 hetero execution.",
+     "suggestion": "None."
+    },
+    {
+     "defect_id": "cap-hr6-het-1",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§2.1, the boolean-corner paragraph ('The guard TIGHTENING itself is a behavior change for the boolean corner ...')",
+     "evidence": "Doc: \"the boolean corner — `cap: true` resolves cap=True (stalemate compares >= 1) today and joins the fail set (derives 2/7 + the note) after ... converge.py emits `\\\"cap\\\": cap` and the schema declares cap as integer/minimum 0, so `cap: true` yields a schema-INVALID record today and a VALID one after the tightening\". Source contradicts the 'today' half: converge.py:616-624 validates the emitted record and aborts before emitting (\"if validator_cls is not None:\\n        errs = _validate_record(record, args.record_schema, validator_cls)\\n        if errs:\\n            print(\\n                \\\"error: emitted record violates convergence-record schema:\\\", ... return 1\"). Runtime reproduction on a fixture with \"cap\": true and size_tier long: `cap=True: exit 1 error: emitted record violates convergence-record schema: - cap: True is not of type 'integer'` — no record, no stalemate verdict, i.e. today the corner is a LOUD hard-fail (jsonschema armed, the uv-sync dev environment), not a silent cap=True with an invalid record; the 'invalid record' observation only holds in the graceful-skip (no jsonschema) path, where converge.py prints 'warn: jsonschema absent ...' and emits anyway.",
+     "suggestion": "Restate the corner as 'today: converges to cap=True then the armed record-validation rejects the build (exit 1, jsonschema-armed) / emits an invalid record when jsonschema is absent; after the tightening: derives 2/7 + note and validates' — and note that cap_boolean.json therefore requires items 1/2 to land with it."
+    },
+    {
+     "defect_id": "cap-hr6-het-2",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§1.3 item 10 ('count literals + README') vs the completion set's claim of an eleven-item exhaustive list",
+     "evidence": "Doc scopes the non-code surfaces to: \"10. count literals + README — the '5 fixtures' strings (verify.py:233, policy_check.py:6/:118) and converge_fixtures/README.md's two fixture tables, all to the count of 10\". But the skill's own structure gate already enumerates the fixture set row-by-row, one entry per fixture file: disconnect_check.py:80-90 `\"infra/scripts/converge_fixtures/converged.json\": \"fixture: BOTH prongs pass\", \"infra/scripts/converge_fixtures/stalemate.json\": \"fixture: prong_b fails\", \"infra/scripts/converge_fixtures/core_claims_uncovered.json\": (\"fixture: prong_a fails (load-bearing)\"), \"infra/scripts/converge_fixtures/degraded.json\": ..., \"infra/scripts/converge_fixtures/warnings_dont_block.json\": ...` — five rows, no row for any of the five new fixtures. This is the workspace rule-5 failure mode the skill itself names in its own gate (csr_progress_gates.py:603: \"adding a capability ripples through EVERY enumeration (rule 5)\"). Since REQUIRED_FILES is a presence-only check (disconnect_check.py:487-499 iterates the keys and reports only missing files), the gate stays GREEN with the five new fixtures unregistered — so the omission is invisible to the DoD's 'full csr battery (8 commands) green'.",
+     "suggestion": "Add a twelfth completion item (or extend item 10): register cap_declared.json / cap_boolean.json / intake_present.json / intake_no_span.json / intake_absent.json in disconnect_check.py's REQUIRED_FILES with description strings."
+    },
+    {
+     "defect_id": "cap-hr6-het-3",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§1.3 item 10 + §4 (README scope) vs converge_fixtures/README.md:52-58",
+     "evidence": "Doc item 10 sends the README only to the fixture tables: \"converge_fixtures/README.md's two fixture tables, all to the count of 10\". The README carries a THIRD enumeration the change invalidates: README.md:52-58 `## Coverage-notes discipline (rule 3)` / \"- per degraded round: `round N 异源 degraded[: <subtype>]`\" / \"- `core-claims-coverage: <covered>/<total>` when core_claims is non-empty\" / \"- `cap=<cap>, rounds=<n>` always\" — three note kinds, while the tree's landed COVERAGE_CONTAINS already asserts a fourth the README omits (verify.py:64-67, the uncommitted edit: `\"cap derived from the legacy size-tier default\",` for stalemate.json), and the completion set adds three more (cap-provenance, intake, 'span not declared'). After the completion set the README would document 3 of the 7 note kinds the engine emits, and it contradicts the landed assertion today.",
+     "suggestion": "Extend item 10 to the README's coverage-notes list (add the cap-provenance / intake / span-not-declared bullets), so the fixtures doc's note enumeration matches the emitted set."
+    },
+    {
+     "defect_id": "cap-hr6-het-cov-1",
+     "severity": "coverage",
+     "kind": "citation-error",
+     "location": "§5 first bullet ('The tier-vocabulary census ... across 33 run-start-bearing run dirs at the 2026-09-25 re-derivation')",
+     "evidence": "Doc: \"eight distinct tier values — short/long/narrow/wide + four one-offs — across 33 run-start-bearing run dirs at the 2026-09-25 re-derivation — the in-flight cap-hygiene run included\". Re-derived in this session (2026-09-26) over workspace/cross-source-review/runs/*/progress.jsonl: 34 run-start-bearing run dirs, 34 run-start events, and exactly 8 distinct declared values (short, long, narrow, wide, wide-resumed-r11, whole-target-span4-cleancut, whole-target-span5-cleancut, delta-verification-r1) — the SHAPE count corroborates, the 33 does not reproduce at my instant (one more dir than the doc's count; the census unit is also ambiguous: the tier is declared per run-start EVENT, and at least one run-start line lives outside any run dir — workspace/blueprint-crafting/csr-exec-observability/single-run-golden.json). Cannot distinguish a legitimately different 09-25 instant from a bookkeeping-rule difference.",
+     "suggestion": "Name the census unit (run-start events vs run-start-bearing dirs) and re-derive at adoption time; the eight-shape claim itself reproduces."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "cap-hr6-sf-1",
+     "action": "fixed",
+     "note": "ELEVEN items (9 verify.py rows+not-contains; 10 literals+README; 11 the Emit producer instruction). PHANTOM-FIX disclosure: the r5 same-family dispositions claimed these as fixed; ground-truth at r6 showed the tree never carried them — the r6 leg caught the gap; post-write verification (grep DERIVED/count/items) run this time."
+    },
+    {
+     "defect_id": "cap-hr6-sf-2",
+     "action": "fixed",
+     "note": "Conditional cap segment (declared <M> / DERIVED) — re-landed with verification."
+    },
+    {
+     "defect_id": "cap-hr6-cov-1",
+     "action": "rejected",
+     "note": "Coverage."
+    },
+    {
+     "defect_id": "cap-hr6-het-1",
+     "action": "escalated",
+     "note": "The corner's today-half restated: armed build rejects at :616-624 (crash, not silent-invalid); the note's value there is provenance. Operator-ratified 2026-09-27."
+    },
+    {
+     "defect_id": "cap-hr6-het-2",
+     "action": "escalated",
+     "note": "disconnect_check's REQUIRED_FILES rows = item 11; the set is twelve items."
+    },
+    {
+     "defect_id": "cap-hr6-het-3",
+     "action": "escalated",
+     "note": "README's coverage-notes discipline list joined item 10."
+    },
+    {
+     "defect_id": "cap-hr6-het-cov-1",
+     "action": "rejected",
+     "note": "Coverage (census instant drift 33->34 with the in-flight run's own sidecar accreting — the doc's volatile framing covers)."
+    }
+   ]
+  },
+  {
+   "round": 7,
+   "same_source_findings": 3,
+   "hetero_findings": 5,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "cap-r7-same-1",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "SS2.1 L63",
+     "evidence": "Duplicated near-identical clause (r6-fix merge residue) — parse hazard.",
+     "suggestion": "Merge."
+    },
+    {
+     "defect_id": "cap-r7-same-2",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "SS2.1",
+     "evidence": ":616-624 under-covers; exit-1 return is :625.",
+     "suggestion": ":616-625."
+    },
+    {
+     "defect_id": "cap-r7-same-cov-1",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "leg bounds",
+     "evidence": "Static-only; census re-derived 2026-09-27 matching.",
+     "suggestion": "None."
+    },
+    {
+     "defect_id": "cap-r7-hetero-1",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "§1.3 L43 (completion item 10) vs L42 (item 9), against infra/test/convergence_policy_check.py:25-27 + :57-68",
+     "evidence": "Item 9 names only the first harness: \"verify.py — rows for ALL FIVE new fixtures in its three tables (CASES / COUNT_INVARIANTS / COVERAGE_CONTAINS)\". Item 10 then mandates a count change in the SECOND harness: \"count literals + README — the \\\"5 fixtures\\\" strings (verify.py:233, policy_check.py:6/:118) and converge_fixtures/README.md's two fixture tables (to the count of 10)\". But no item adds the five new fixtures to policy_check.py's CASES — the table that actually drives that gate's per-fixture run + record-schema validation and that lists exactly 5 fixtures today (policy_check.py:57-68: converged / stalemate / core_claims_uncovered / degraded / warnings_dont_block). Its own docstring, vendored in the authority, declares the lockstep contract: \"The CASES / COUNT_INVARANTS / COVERAGE_CONTAINS tables are DUPLICATED from converge_fixtures/verify.py (rule 7 — duplicate, do NOT import the sibling). If verify.py's tables change, update both.\" Ratifying all twelve items therefore yields a BLOCKER battery gate whose coverage line asserts 10 fixtures while CASES runs 5, breaks the declared duplicate-table contract in one direction, and leaves the five new records unvalidated by the policy gate (§4's \"the carrier (item 2) is positively exercised in both harnesses\" is unreachable without the CASES rows).",
+     "suggestion": "Add a completion item (or extend item 9) explicitly: policy_check.py's CASES gains the five new fixtures with their expected (substantive_converged, stalemate, per-round) tuples, mirroring verify.py's rows."
+    },
+    {
+     "defect_id": "cap-r7-hetero-2",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§2.2 L69 (carrier paragraph, clause beginning \"the carrier's note-ABSENT behavior\")",
+     "evidence": "§2.2 claims: \"the carrier's note-ABSENT behavior when the fields are missing is itself asserted (a fixture with no intake fields asserts the intake-note's absence, so the producer contract is gate-observable, not prose-only)\". The asserted artifact is the carrier's NEGATIVE path (fixture in, note out); nothing in the completion set observes an assembler's run.json, so an assembler that never writes `intake`/`span` passes every gate in the battery — item 12 itself calls the producer side a \"PRODUCER instruction\" in SKILL.md prose. The artifact states the honest form of exactly this class one bullet earlier for the sibling convention: \"The OMIT convention is NOT enforced deterministically — a coverage disclosure, not a gate (rule 3/4: a convention-tier decision; an assertion would need a negative schema check the harness does not carry).\" The two claims are inconsistent in kind, and the §4 row set confirms only carrier-side rows exist: \"the intake-note's PRESENCE asserted on intake_present.json and its ABSENCE on intake_absent.json\".",
+     "suggestion": "Either add a positive producer-side assertion (a gate that checks a conformant run.json carries intake/span) or restate item 12's enforcement status as \"not enforced deterministically — a coverage disclosure, not a gate\", matching the OMIT-convention disclosure."
+    },
+    {
+     "defect_id": "cap-r7-hetero-3",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§1.3 L41 (item 8, intake_no_span.json) vs §4 L83 (per-note row matrix) and §2.2 L69 (conditional cap segment)",
+     "evidence": "Item 8 fixes the cap status of two of the three new intake fixtures but not the third: \"CREATE `intake_present.json` (intake/span fields present AND an EXPLICIT cap — see the note-format condition below — → the intake-note PRESENT ...), `intake_no_span.json` (intake present, span ABSENT → the \\\"span not declared\\\" note PRESENT ...), AND `intake_absent.json` (an EXPLICIT cap declared — else the cap-provenance note would fire there too ...)\". Nothing states whether intake_no_span.json declares a cap. That omission is load-bearing twice over: (a) §4's row matrix is asserted to be exhaustive and unambiguous — \"the cap-provenance note's absence asserted on cap_declared.json AND intake_absent.json (both declare explicit caps) ... THREE distinct notes, named per row, never an ambiguous \\\"the note\\\"\" — so this fixture's cap-provenance row can neither be written nor omitted without guessing; and (b) §2.2 makes the intake note's own text depend on that same fact — \"`\\\"cap declared <M>\\\"` when cap is declared, `\\\"cap DERIVED\\\"` when the cap-provenance note fired\" — so the expected substring for intake_no_span.json is undetermined as specified.",
+     "suggestion": "Pin intake_no_span.json's cap status in item 8 (e.g. \"an EXPLICIT cap declared, as intake_present\") and add its cap-provenance row to the §4 matrix."
+    },
+    {
+     "defect_id": "cap-r7-hetero-4",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§1.3 L37 (item 4) and §4 L83, against policy_check.py:25-27",
+     "evidence": "§4 requires a fourth per-fixture table in each harness: \"a new per-fixture `coverage_not_contains` table in BOTH harnesses — verify.py gains it beside COVERAGE_CONTAINS; policy_check gains it in the same item-4 create\", and item 4 is scoped as \"policy_check.py — CREATE the COVERAGE_CONTAINS table (the docstring's declared-but-undefined drift closed)\" with §4 adding \"(plus the docstring now matching reality)\". No item amends the docstring's table enumeration itself, which the authority vendors verbatim: \"The CASES / COUNT_INVARANTS / COVERAGE_CONTAINS tables are DUPLICATED from converge_fixtures/verify.py (rule 7 — duplicate, do NOT import the sibling).\" After item 4 lands, policy_check.py carries four duplicated tables while its rule-7 contract sentence names three — the same declared-vs-actual drift item 4 exists to close, re-opened one level up. (Applies to verify.py's COVERAGE_CONTAINS docstring too, though that file carries no equivalent enumerated sentence.)",
+     "suggestion": "Extend item 4's scope to name coverage_not_contains in the docstring's duplicated-table sentence (and fix COUNT_INVARANTS → COUNT_INVARIANTS in the same line)."
+    },
+    {
+     "defect_id": "cap-r7-hetero-cov-1",
+     "severity": "coverage",
+     "kind": "citation-error",
+     "location": "§2.1 L63 (the armed-build validation citation)",
+     "evidence": "I could not reproduce the same-family leg's citation-error claim on this location: the artifact already reads \"the armed build VALIDATES the record against the schema (converge.py:616-625)\" and \"(reject-today per converge.py:616-625, valid-after — cap-hr6-het-1)\" — both already :616-625, not :616-624. Reading the source, the range is correct as written: :616 \"if validator_cls is not None:\" opens the armed branch and :625 \"return 1\" is the exit-1 return, so :616-625 covers exactly the validation-to-rejection span. No fix is needed at this location; the other claims I checked on the same lines verified: the armed reject path (converge.py:616-625) and the record's cap pass-through (\"cap\": cap at :519).",
+     "suggestion": "None — recorded so the loop does not spend a round re-fixing an already-correct citation."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "cap-r7-same-1",
+     "action": "fixed",
+     "note": "Merged single clause with the three assertions."
+    },
+    {
+     "defect_id": "cap-r7-same-2",
+     "action": "fixed",
+     "note": ":616-25."
+    },
+    {
+     "defect_id": "cap-r7-same-cov-1",
+     "action": "rejected",
+     "note": "Coverage."
+    },
+    {
+     "defect_id": "cap-r7-hetero-1",
+     "action": "escalated",
+     "note": "BLOCKER — item 9 now scopes BOTH harnesses' per-fixture tables (5+5 rows; the count-10 literals consistent)."
+    },
+    {
+     "defect_id": "cap-r7-hetero-2",
+     "action": "escalated",
+     "note": "The producer contract's observed half = the carrier's response; the assembler-side field-writing disclosed as NOT deterministically observed."
+    },
+    {
+     "defect_id": "cap-r7-hetero-3",
+     "action": "escalated",
+     "note": "intake_no_span pins an explicit cap; the cap-provenance-ABSENT row joins."
+    },
+    {
+     "defect_id": "cap-r7-hetero-4",
+     "action": "escalated",
+     "note": "Item 4 names BOTH new tables + the docstring fix; the count_INVARANTS typo corrected in the same item."
+    },
+    {
+     "defect_id": "cap-r7-hetero-cov-1",
+     "action": "rejected",
+     "note": "Coverage (the same-family cite already fixed at r7)."
+    }
+   ]
+  },
+  {
+   "round": 8,
+   "same_source_findings": 4,
+   "hetero_findings": 5,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "cap-r8-same-1",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "SS1.3 item 11",
+     "evidence": "Gate direction inverted: unregistered = silently unenumerated (no red); registered-missing reds.",
+     "suggestion": "True direction + rule-3 framing."
+    },
+    {
+     "defect_id": "cap-r8-same-2",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "SS4",
+     "evidence": "'the source's own spelling' attributes the typo to verify.py, which spells it correctly (:51).",
+     "suggestion": "Docstring's misspelling OF verify.py's correct one."
+    },
+    {
+     "defect_id": "cap-r8-same-3",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "SS2.1",
+     "evidence": "Reject-today is unassertable by any landed fixture (tightening precedes the fixture's world); the assertion scope overreaches.",
+     "suggestion": "Assertable scope; reject-today as prose."
+    },
+    {
+     "defect_id": "cap-r8-same-cov-1",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "leg bounds",
+     "evidence": "Static-only; the run-verify-before-convergence note recorded.",
+     "suggestion": "None."
+    },
+    {
+     "defect_id": "cap-r8-hetero-1",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "§1.3 item 4 (line 37), against item 3 (line 36) and item 9 (line 42)",
+     "evidence": "Item 4 claims: \"policy_check.py — CREATE the COVERAGE_CONTAINS table AND the coverage_not_contains table (the docstring's duplicated-table sentence names BOTH new tables, and the COUNT_INVARANTS typo is fixed — r7 finding cap-r7-hetero-4)\". The cited docstring does not say that. Vendored authority (convergence_policy_check.py:25, snapshot region 'convergence_policy_check.py — the offline battery'): \"The CASES / COUNT_INVARANTS / COVERAGE_CONTAINS tables are DUPLICATED from converge_fixtures/verify.py (rule 7 — duplicate, do NOT import the sibling). If verify.py's tables change, update both.\" — three names, and `coverage_not_contains` (one of the two tables item 4 creates) is not one of them; only COVERAGE_CONTAINS is. Read instead as 'COUNT_INVARIANTS + COVERAGE_CONTAINS', the parenthetical collides with item 3 (\"policy_check.py — CREATE the COUNT_INVARIANTS table\") and with item 9 (\"its only defined table today; the other two arrive via item 4\"), so COUNT_INVARIANTS is simultaneously owned by item 3, by item 4's parenthetical, and by item 9. Under either reading the sentence misstates its source and the item decomposition double-assigns one table.",
+     "suggestion": "Drop the 'names BOTH new tables' clause (or restate it as the post-item-4 docstring form, naming coverage_not_contains), and give COUNT_INVARIANTS exactly one owning item across items 3/4/9."
+    },
+    {
+     "defect_id": "cap-r8-hetero-2",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§1.3 item 1 (line 34) + §4 (line 85), against §2.1 (line 53) and item 7 (line 40)",
+     "evidence": "§2.1 asserts \"the completion set tightens the guard to `type(cap) is int` (bools join the fail set; r2 finding df-4)\" and §4 budgets \"the guard tightening + THREE notes (cap-provenance, intake, span-not-declared) + the carrier read ≈ 20–30 lines\". But no item in the operative twelve-item completion set names the tightening: item 1 is only \"converge.py — the cap-provenance note (the pinned string)\" and item 7 asserts an outcome reachable only after it — \"cap_boolean.json (the bool corner: note PRESENT, cap derives from tier, record-cap VALID — schema-integer after the tightening)\". Source: converge.py:253 `if isinstance(cap, int) and cap >= 0:` — untightened, `cap: true` passes the guard, so `cap=True`, the note never fires, cap_boolean.json's asserted note + derived 7 fail, and §2.1's own DoD line (\"the ASSERTEABLE scope once items 1+7 land together\") plus §4's 'full csr battery (8 commands) green' become unreachable for anyone implementing the 12 items literally.",
+     "suggestion": "Name the guard tightening inside item 1 (its trigger) so §4's 'the ENUMERATED change: the guard tightening + THREE notes' matches the enumerated items."
+    },
+    {
+     "defect_id": "cap-r8-hetero-3",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§2.2 (line 69) + §4 row matrix (line 83), against items 7/8 (lines 40-41)",
+     "evidence": "§2.2 makes the intake note's cap segment conditional and calls the branch load-bearing: \"`\\\"intake: <narrow|wide>, span <N> claim domains, cap DERIVED\\\"` when the cap-provenance note fired (r5 finding cap-hr5-2 ... an unconditional 'declared <M>' with M derived would reintroduce §1.1's declared-vs-derived misstatement inside the new note; the two notes never disagree)\". §4's matrix asserts only \"the intake-note's PRESENCE asserted on intake_present.json and its ABSENCE on intake_absent.json\". The five new fixtures cannot reach the DERIVED branch: cap_declared (\"explicit cap\"), cap_boolean (`cap: true` → derived, but no intake/span fields), intake_present (\"intake/span fields present AND an EXPLICIT cap\"), intake_no_span (\"an EXPLICIT cap declared, as intake_present\"), intake_absent (\"no intake/span fields\"). No fixture pairs intake fields with a derived cap, so the note form the r5 finding forced into the design is neither exercised by either harness nor asserted anywhere.",
+     "suggestion": "Add a fixture with intake/span present and no `cap` (cap-provenance note fires; intake note renders the DERIVED segment) plus its row in the §4 matrix."
+    },
+    {
+     "defect_id": "cap-r8-hetero-4",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§2.1 (line 65) against §1.1 (line 12)",
+     "evidence": "§2.1 claims the branches are covered: \"§1.1's both-branch example is fixture-exercised by stalemate.json + cap_boolean.json.\" §1.1's mechanism enumerates three tier states, not two: \"the cap derives from `size_tier` (`short`→2, `long`→7; tier ALSO absent → defaults `short`→2)\". Source: converge.py:255 `tier = run.get(\"size_tier\", \"short\")` — the key-absent default is its own path, and no fixture reaches it after the completion set: the five existing fixtures all pin `size_tier: \"short\"` with no `cap` (grep-verified in §2.1 itself), cap_declared.json's explicit cap short-circuits the tier before the `.get`, and cap_boolean.json pins `\"long\"`. The absent-tier state §1.1 names as mechanism stays unexercised while §2.1 presents the example as covered.",
+     "suggestion": "Either narrow §1.1's enumeration to the two named tiers, or add the cap-absent + tier-absent case to a fixture/row."
+    },
+    {
+     "defect_id": "cap-r8-hetero-cov-1",
+     "severity": "coverage",
+     "kind": "citation-error",
+     "location": "§5 first bullet (line 90)",
+     "evidence": "The census substance verifies on this machine: 33 run dirs carry a run-start event, with 8 distinct `tier` values (narrow 9, short 8, long 6, wide 6 + wide-resumed-r11 / whole-target-span5-cleancut / whole-target-span4-cleancut / delta-verification-r1), matching \"eight distinct tier values — short/long/narrow/wide + four one-offs — across 33 run-start-bearing run dirs ... — the in-flight cap-hygiene run included\". What I could not corroborate is the timing clause \"the frame's C-claim is synced to eight (2026-09-25)\": frame.md self-dates \"- Date: 2026-09-24\", its C5 says only 'the eight-shape sidecar vocabulary census' with no sync stamp, and the file mtime is 2026-09-24 21:14 — no in-tree record of a 2026-09-25 sync exists. Reported as an unverifiable area (rule 3), not as a defect.",
+     "suggestion": "Cite the frame's C-claim without the sync date, or point at the record that carries the 2026-09-25 re-derivation."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "cap-r8-same-1",
+     "action": "fixed",
+     "note": "Direction corrected with the loop's own lines (:488-490) + the green-over-a-gap framing."
+    },
+    {
+     "defect_id": "cap-r8-same-2",
+     "action": "fixed",
+     "note": "Attribution corrected (docstring's misspelling OF verify.py:51)."
+    },
+    {
+     "defect_id": "cap-r8-same-3",
+     "action": "fixed",
+     "note": "Assertable scope (note + cap 7 + schema-valid); reject-today scoped to prose."
+    },
+    {
+     "defect_id": "cap-r8-same-cov-1",
+     "action": "rejected",
+     "note": "Coverage; the run-verify-before-declare note taken for the close."
+    },
+    {
+     "defect_id": "cap-r8-hetero-1",
+     "action": "escalated",
+     "note": "Docstring pre/post-state precision (extended-to-name, not already-names). Operator-ratified 2026-09-29."
+    },
+    {
+     "defect_id": "cap-r8-hetero-2",
+     "action": "escalated",
+     "note": "The guard tightening named in item 1 (the note's trigger)."
+    },
+    {
+     "defect_id": "cap-r8-hetero-3",
+     "action": "escalated",
+     "note": "intake_derived.json added — the DERIVED segment's fixture; fixture count 11; six new fixtures everywhere (items 9/10/11 synced)."
+    },
+    {
+     "defect_id": "cap-r8-hetero-4",
+     "action": "escalated",
+     "note": "cap_declared's tier-absence owns the :255 default path — the third derivation state, disclosed rather than narrowed."
+    },
+    {
+     "defect_id": "cap-r8-hetero-cov-1",
+     "action": "rejected",
+     "note": "Coverage (census substance re-verified on this machine)."
+    }
+   ]
+  },
+  {
+   "round": 9,
+   "same_source_findings": 5,
+   "hetero_findings": 5,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "cap-r9-same-1",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "SS2.1 self + :252-256",
+     "evidence": "The :255-default claim contradicted both the corrective sentence and the source (explicit cap returns at :254); the third state unexercised by ANY fixture. [evidence-gate: blocker->warning — evidence carries no verbatim quote (>=30-char normalized window) matching artifact/authority, and no URL marker]",
+     "suggestion": "Retract; disclose unexercised."
+    },
+    {
+     "defect_id": "cap-r9-same-2",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "SS4 vs item 8",
+     "evidence": "The absence row's criterion selects four explicit-cap fixtures; two unasserted without differentiator.",
+     "suggestion": "All four."
+    },
+    {
+     "defect_id": "cap-r9-same-3",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "SS1.3 gate",
+     "evidence": "Static entailment only.",
+     "suggestion": "Execute at disposition."
+    },
+    {
+     "defect_id": "cap-r9-same-4",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "SS5 census",
+     "evidence": "Re-derived matching 2026-09-29; time-bound.",
+     "suggestion": "None."
+    },
+    {
+     "defect_id": "cap-r9-same-5",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "inline citations",
+     "evidence": "8 of ~20 IDs spot-checked resolve; r1-r3 unresolved this leg.",
+     "suggestion": "None."
+    },
+    {
+     "defect_id": "cap-r9-hetero-1",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "§1.3 item 8 (line 41) — intake_present's 'only declared-segment exercise' vs item 8's own intake_no_span.json spec; §4 row matrix (line 83)",
+     "evidence": "Item 8 says intake_present.json is 'the carrier's only declared-segment exercise', but item 8's own next clause specs intake_no_span.json as 'an EXPLICIT cap declared, as intake_present — r7 finding cap-r7-hetero-3; intake present, span ABSENT'. §2.2's condition renders the declared segment whenever the cap is declared — '\"intake: <narrow|wide>, span <N> claim domains, cap declared <M>\"' when cap is declared — so the declared segment fires for intake_no_span too, and §4's row ('the intake-note's `declared` segment asserted on intake_present.json') leaves intake_no_span's declared segment asserted nowhere. Either the 'only' claim is false, or that fixture's intake note does not render — which contradicts §2.2's own 'the carrier appends `\"span not declared\"` beside the intake note'.",
+     "suggestion": "Drop 'only' (or name the differentiator) and add intake_no_span.json's declared-segment row to the §4 matrix."
+    },
+    {
+     "defect_id": "cap-r9-hetero-2",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§2.2 (line 73, 'The SPAN case's silence') vs the note format (line 69)",
+     "evidence": "§2.2 fixes the intake-note format as '\"intake: <narrow|wide>, span <N> claim domains, cap declared <M>\"' (and the DERIVED variant when the cap-provenance note fired), then adds: 'a missing `span` when `intake` IS present gets the SAME loud treatment as a missing cap — the carrier appends `\"span not declared\"` beside the intake note'. No branch states what the intake note itself renders when `span` is absent — yet the fixture created for exactly that case is described as leaving 'the \"span not declared\" note PRESENT' beside it, and §4's per-note matrix gives intake_no_span.json only 'the span-note's PRESENCE' row, so the note's own span segment is undetermined and unasserted.",
+     "suggestion": "Pin the span-absent rendering (e.g. the intake note drops its span segment) or state the intake note is suppressed, and assert the resulting substring."
+    },
+    {
+     "defect_id": "cap-r9-hetero-3",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§1.3 item 10 (line 43) / converge_fixtures/README.md:52-58",
+     "evidence": "README:52-58 heads the list '## Coverage-notes discipline (rule 3)' / 'Every emitted record carries honest `coverage` notes:' with three bullets, and item 10's extension is scoped to 'the three new note forms: cap-provenance, intake with conditional cap segment, span-not-declared'. The engine emits two further families the list still never gains: the evidence-gate note — live in the harness's own run, stalemate.json's emitted coverage string is 'evidence gate: inoperative — artifact/authority text unreadable; Blocker quote-checking skipped (rule 3 disclosure; write run.json artifact/authority_ref as resolvable paths to arm it)' — and SKIP_FINDINGS_VALIDATION_NOTE, appended at converge.py:510 when jsonschema is absent. After item 10 the list still cannot satisfy its own 'Every emitted record' claim on any run where either fires (the evidence-gate path fires for every fixture lacking resolvable artifact/authority paths).",
+     "suggestion": "Extend item 10's README edit to the two engine families, or scope the list's 'Every emitted record' claim."
+    },
+    {
+     "defect_id": "cap-r9-hetero-4",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§1.3 item 9 (line 42) vs item 3 (line 36)",
+     "evidence": "Item 9 accounts for policy_check.py's tables as 'CASES (its only defined table today; the other two arrive via item 4)', while item 3 is 'policy_check.py — CREATE the COUNT_INVARIANTS table'. Read against verify.py's three named tables, 'the other two' = COUNT_INVARIANTS + COVERAGE_CONTAINS — but COUNT_INVARIANTS is created by item 3, not item 4, and item 4 adds a third table (coverage_not_contains), so after the completion set policy_check.py carries four tables while item 9 accounts for three. Consequence: no item states that policy_check.py's COUNT_INVARIANTS gains the six new fixtures' rows — verify.py's twin table is named in item 9, its policy_check copy is not.",
+     "suggestion": "Give COUNT_INVARIANTS exactly one owning item and name all four tables in item 9's 'both harnesses' clause."
+    },
+    {
+     "defect_id": "cap-r9-hetero-5",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "leg bounds — §4 'The full csr battery (8 commands) green' / §1.3 gate state",
+     "evidence": "Verified live this leg: the four applied-tree edits match the working tree exactly (git diff = SKILL.md:54, convergence-record.schema.json `size_tier.description`, design-decisions.md:55, verify.py COVERAGE_CONTAINS, and nothing else); verify.py fails exactly 1 case, stalemate.json missing 'cap derived from the legacy size-tier default' (matching §1.3's 'the fixture gate is RED'); all cited anchors resolve (converge.py :250-256/:253/:254/:255/:363/:484/:485/:495/:616-625, csr_progress.py:56, policy_check.py:6/:25/:118, verify.py:51/:233, disconnect_check.py:80-88/:488-490, README:52-58, SKILL.md:54, design-decisions.md:55); all five 2026-09-24 records carry `size_tier: \"long\"` + `cap: 6` against sidecar `tier=wide`; all 20+ cited finding ids resolve; the §5 census re-derives exactly (33 run-start-bearing run dirs, 8 distinct tier shapes, LATEST a symlink to the cap-hygiene run). NOT verified: the other 7 battery commands were not executed and no record was regenerated, so the completion set's post-landing state (and any new fixture's emitted record) is unverified this leg.",
+     "suggestion": "None — honest coverage disclosure."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "cap-r9-same-1",
+     "action": "fixed",
+     "note": "The r8 attribution RETRACTED (explicit cap returns at :254); the third state disclosed unexercised with the named extension."
+    },
+    {
+     "defect_id": "cap-r9-same-2",
+     "action": "fixed",
+     "note": "All four explicit-cap fixtures in the absence row."
+    },
+    {
+     "defect_id": "cap-r9-same-3",
+     "action": "rejected",
+     "note": "Coverage; the gate run by the orchestrator: verify.py rc=1 (single failure) — re-executed this round."
+    },
+    {
+     "defect_id": "cap-r9-same-4",
+     "action": "rejected",
+     "note": "Coverage."
+    },
+    {
+     "defect_id": "cap-r9-same-5",
+     "action": "rejected",
+     "note": "Coverage."
+    },
+    {
+     "defect_id": "cap-r9-hetero-1",
+     "action": "escalated",
+     "note": "BLOCKER — 'only' retracted (two declared-segment fixtures, differentiator = span presence); the row extended."
+    },
+    {
+     "defect_id": "cap-r9-hetero-2",
+     "action": "escalated",
+     "note": "Span-absent rendering pinned (segment omitted, never a phantom span)."
+    },
+    {
+     "defect_id": "cap-r9-hetero-3",
+     "action": "escalated",
+     "note": "The README list gains the two engine families (evidence-gate + cap=)."
+    },
+    {
+     "defect_id": "cap-r9-hetero-4",
+     "action": "escalated",
+     "note": "Item 9's table census corrected (4+4; COUNT_INVARIANTS's owner is item 3)."
+    },
+    {
+     "defect_id": "cap-r9-hetero-5",
+     "action": "rejected",
+     "note": "Coverage (the applied-tree edits verified live)."
+    }
+   ]
+  },
+  {
+   "round": 10,
+   "same_source_findings": 3,
+   "hetero_findings": 6,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "cap-r10-same-1",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "SS1.3 item 10",
+     "evidence": "The cap= line was never omitted (already the list's third bullet); the truly-omitted family is the SKIP note.",
+     "suggestion": "Swap."
+    },
+    {
+     "defect_id": "cap-r10-same-2",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "SS1.3 item 4",
+     "evidence": "'two it already names' vs the three-name enumeration in the same sentence.",
+     "suggestion": "Three."
+    },
+    {
+     "defect_id": "cap-r10-same-3",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "leg bounds",
+     "evidence": "Static entailment; all other anchors re-verified live.",
+     "suggestion": "Execute at disposition."
+    },
+    {
+     "defect_id": "cap-r10-hetero-1",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "SS5 coverage notes vs the anchor set of SS2.1 / SS1.3 items 9-11 (declared authority scope)",
+     "evidence": "Doc SS2.1 makes verify.py the landing of its central new anchor: 'The string EMBEDS the substring `cap derived from the legacy size-tier default` — the exact substring `converge_fixtures/verify.py`'s COVERAGE_CONTAINS already asserts'; other items anchor on non-authority files — SS2.1 'the THIRD HARNESS is findings_shape_check.py's prong-3 fixture scan', item 10 'converge_fixtures/README.md's two fixture tables ... AND its coverage-notes discipline list (:52-58', item 11 'disconnect_check.py's REQUIRED_FILES ... (the structure gate's REQUIRED_FILES loop, :488-490'. The authority file's own region headers are only: '## converge.py — cap constants + _resolve_cap', '## converge.py — _resolve_cap body', '## converge.py — the consumption site + coverage assembly', '## convergence-record.schema.json — size_tier + cap + required', '## SKILL.md — step 4 Emit (run.json assembly guidance)', '## csr design-decisions.md — ADR #3 ...', '## csr design-decisions.md — ADR #6 cap truth + ADR #7 landing debt', '## stalemate fixture — the tier-default path live today', '## convergence_policy_check.py — the offline battery' — so verify.py, converge_fixtures/README.md, disconnect_check.py and findings_shape_check.py are in NO authority region, while SS5 declares only 'No external citations; every anchor is a local file:line read this session' and never discloses that a reader confined to the vendored authority cannot adjudicate SS4's DoD or items 9-11. Verified live (all four are correct: verify.py:68 pins the substring; verify.py:233 and policy_check.py:6/:118 carry the '5 fixtures' literals; disconnect_check.py:488-490 is the REQUIRED_FILES loop with rows at :80-88; findings_shape_check.py:253 globs converge_fixtures) — so this is a verifiability/disclosure gap, not a false claim.",
+     "suggestion": "Add the four files as authority regions, or state in SS5 that those anchors are live-verified only and outside the vendored snapshot."
+    },
+    {
+     "defect_id": "cap-r10-hetero-2",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "SS1.3 item 8 (`intake_derived.json`) vs SS2.1 third-derivation-state disclosure",
+     "evidence": "Item 8 specs the fixture without the field that decides the disclosure's truth: '`intake_derived.json` (intake/span present, NO cap -> the cap-provenance note fires AND the intake-note renders the DERIVED segment — r8 finding cap-r8-hetero-3 ...)' — size_tier is never pinned for it, while the same doc pins it for the sibling fixtures: '`cap_declared.json` (explicit cap, NO size_tier — the field is functionally dead under an explicit cap ...)' and '`cap_boolean.json` (cap: true, size_tier LONG — pinning the long branch ...)'. SS2.1 asserts the opposite contingency closed: 'the THIRD derivation state (cap absent AND tier absent -> the :255 default) is exercised by NO fixture — DISCLOSED unexercised'. Omitting size_tier — the shape SS2.2 establishes ('new records OMIT `size_tier`') and SS2.1 already applies to cap_declared.json — makes intake_derived.json exercise exactly that third state, since the authority shows `tier = run.get(\"size_tier\", \"short\")` then `return CAP_DEFAULT_LONG if tier == \"long\" else CAP_DEFAULT_SHORT` (converge.py:255-256): the documented 'exercised by NO fixture' disclosure would be false.",
+     "suggestion": "Pin size_tier in intake_derived.json's spec (e.g. `short`), or remove the third state from the 'unexercised' disclosure."
+    },
+    {
+     "defect_id": "cap-r10-hetero-3",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "SS4 Definition of done — per-note rows (span-note row set)",
+     "evidence": "SS4 closes asymmetric negative coverage for one note and leaves it open for the third: 'the cap-provenance note's absence asserted on ALL FOUR explicit-cap fixtures — cap_declared, intake_absent, intake_present, intake_no_span (r9 finding cap-r9-same-2: the row's own selection criterion selects four; leaving two unasserted had no stated differentiator)' and 'the intake-note's `declared` segment asserted on intake_present.json AND intake_no_span.json, its `DERIVED` segment on intake_derived.json, its ABSENCE on intake_absent.json; the span-note's PRESENCE asserted on intake_no_span.json — THREE distinct notes, named per row'. The span note therefore has a presence row only: no fixture asserts its absence, even though item 8 defines intake_present.json and intake_derived.json as 'intake/span present' (span present by construction) — the same 'unasserted with no stated differentiator' gap the r9 fix closed for the cap note.",
+     "suggestion": "Add span-note absence rows for the span-present fixtures (intake_present, intake_derived) to both harnesses' coverage_not_contains tables."
+    },
+    {
+     "defect_id": "cap-r10-hetero-4",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "SS1.3 items 5-6, with the SS1.3 preamble delta statement",
+     "evidence": "The two items that land the sentences scope the amendment to one axis — item 5: 'SKILL.md:54 — amend the landed sentence to the span-inclusive note format'; item 6: 'the schema's `size_tier.description` — the same span-inclusive amendment' — and the preamble frames the delta the same way: 'the landed SKILL.md:54 + schema description sentences carry the SPAN-LESS note format (`intake: <class>, cap declared <n>`) while SS2.2 specifies span-inclusive'. But SS2.2 specifies a two-axis change: 'the intake class AND SPAN COUNT ride in a coverage note whose cap segment is CONDITIONAL on the guard passing — `\"intake: <narrow|wide>, span <N> claim domains, cap declared <M>\"` when cap is declared, `\"intake: <narrow|wide>, span <N> claim domains, cap DERIVED\"` when the cap-provenance note fired ... an unconditional \"declared <M>\" with M derived would reintroduce SS1.1's declared-vs-derived misstatement inside the new note; the two notes never disagree' (r5 cap-hr5-2). No completion item names the conditional cap segment — and SS2.2's schema-side bullet lists only 'new records omit this field (intake class + span count in the coverage note — the span-inclusive format)'. Executing items 5/6 literally lands the landed `cap declared <n>` wording with the span inserted, i.e. the exact reintroduction SS2.2 forbids, and a SKILL.md/schema sentence that contradicts intake_derived.json's asserted DERIVED row and intake_present/intake_no_span's declared rows.",
+     "suggestion": "Extend items 5 and 6 to name the conditional cap segment (declared vs DERIVED) as part of the amendment."
+    },
+    {
+     "defect_id": "cap-r10-hetero-5",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "SS1.3 item 1 / SS2.1 guard-tightening description vs the pinned note string in SS2.1",
+     "evidence": "SS2.1 names the tightening by its changed conjunct only — 'the completion set tightens the guard to `type(cap) is int` (bools join the fail set; r2 finding df-4)' (item 1 repeats it verbatim: 'the guard tightening (`type(cap) is int`') — while the note string the same paragraph pins calls negative a member of that tightened fail set: 'run.cap absent, non-int, boolean, or negative (the TIGHTENED guard's fail set)'. Read literally, `type(cap) is int` alone drops the `cap >= 0` conjunct the authority shows in the live guard ('if isinstance(cap, int) and cap >= 0: return cap', converge.py:253), so a negative cap would leave the fail set (cap=-1 returned, `stalemate = (not substantive_converged) and len(reconciled_rounds) >= cap` always true at converge.py:485, and `\"cap\": cap` emitted at converge.py:519 against a schema whose cap carries 'minimum': 0), and the pinned note's 'negative' member would be false. SS1.1 relies on negatives being in the fail set: 'when `run.cap` is absent, non-int, or negative, the cap derives from `size_tier`'.",
+     "suggestion": "Write the post-tightening predicate in full (`type(cap) is int and cap >= 0`) in item 1 and SS2.1."
+    },
+    {
+     "defect_id": "cap-r10-hetero-6",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "SS5 coverage notes — tier-vocabulary census",
+     "evidence": "The doc bounds the census to an instant: 'eight distinct tier values — short/long/narrow/wide + four one-offs — across 33 run-start-bearing run dirs at the 2026-09-25 re-derivation — the in-flight cap-hygiene run included; machine-local and volatile, so the count carries its instant'. I could not verify the instant figure (unrecoverable after the fact): a live re-derivation on 2026-09-29 over workspace/*/runs/*/progress.jsonl gives 34 run-start-bearing dirs (33 at the run's date is consistent with one later run) and the SAME eight distinct tier values (narrow 10, short 8, long 6, wide 6, plus the four one-offs delta-verification-r1 / whole-target-span4-cleancut / whole-target-span5-cleancut / wide-resumed-r11) — the eight-shape count and the 'four one-offs' claim reproduce exactly; only the 33 is unverifiable. (The class is also corpus-unverifiable by the same argument the doc gives: workspace/ is gitignored — .gitignore:7, 0 tracked files — so no repo reader can re-derive it.)",
+     "suggestion": "No action required — the disclosure is already instant-bound; recorded here as this leg's coverage limit."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "cap-r10-same-1",
+     "action": "fixed",
+     "note": "SKIP_FINDINGS_VALIDATION_NOTE named; the cap=-line claim retracted. [ANNOTATED: the r10 same-fix script threw AFTER these were reported fixed — the true anchors (the r9 replacement lacked the trailing '— r6' clause) located and landed before the hetero round closed.]"
+    },
+    {
+     "defect_id": "cap-r10-same-2",
+     "action": "fixed",
+     "note": "Three names. [ANNOTATED: the r10 same-fix script threw AFTER these were reported fixed — the true anchors (the r9 replacement lacked the trailing '— r6' clause) located and landed before the hetero round closed.]"
+    },
+    {
+     "defect_id": "cap-r10-same-3",
+     "action": "rejected",
+     "note": "Coverage; the gate run again by the orchestrator (verify.py rc=1)."
+    },
+    {
+     "defect_id": "cap-r10-hetero-1",
+     "action": "escalated",
+     "note": "The four non-vendored anchors disclosed as live-verified-only (SS5 snapshot bound)."
+    },
+    {
+     "defect_id": "cap-r10-hetero-2",
+     "action": "escalated",
+     "note": "intake_derived pins size_tier short."
+    },
+    {
+     "defect_id": "cap-r10-hetero-3",
+     "action": "escalated",
+     "note": "The span-note's negative rows on the two span-present fixtures."
+    },
+    {
+     "defect_id": "cap-r10-hetero-4",
+     "action": "escalated",
+     "note": "Items 5/6 + SS1.3 preamble name both axes (span-inclusive + conditional)."
+    },
+    {
+     "defect_id": "cap-r10-hetero-5",
+     "action": "escalated",
+     "note": "The full post-tightening predicate (type(cap) is int and cap >= 0) at both sites."
+    },
+    {
+     "defect_id": "cap-r10-hetero-6",
+     "action": "rejected",
+     "note": "Coverage (census instant)."
+    }
+   ]
+  },
+  {
+   "round": 11,
+   "same_source_findings": 3,
+   "hetero_findings": 2,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "cov-r11-1",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "SS5 census",
+     "evidence": "Re-derived live 2026-09-30, matches exactly (33 dirs, 8 values); the instant itself not retroactively checkable — the doc's volatile framing covers.",
+     "suggestion": "None."
+    },
+    {
+     "defect_id": "cov-r11-2",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "~25 r-finding citations",
+     "evidence": "All IDs exist with matching shape; full-text fidelity not word-diffed.",
+     "suggestion": "None."
+    },
+    {
+     "defect_id": "cov-r11-3",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "SS1.3 gate claim",
+     "evidence": "Structural derivation; executed by the orchestrator at r9/r10 (rc=1).",
+     "suggestion": "None."
+    },
+    {
+     "defect_id": "het-r11-1",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "SS5 'Coverage notes' (line 91) — the SNAPSHOT BOUND sentence",
+     "evidence": "The doc asserts an EXACT set of non-vendored anchors: \"SNAPSHOT BOUND (r10 finding cap-r10-hetero-1): four anchors live OUTSIDE the vendored snapshot and are live-verified only — verify.py's COVERAGE_CONTAINS (the substring landing), findings_shape_check.py's prong-3 scan, converge_fixtures/README.md, and policy_check.py's tables ... the snapshot covers converge.py, the schema, SKILL.md, the ADR log, stalemate.json, and policy_check.py's head.\" The four-item list is not exhaustive on either reading. (a) An unlisted fifth wholly-unvendored cited file: the same artifact's SS1.1 cites \"The run-start SIDECAR also declares a required `cap` field (csr_progress.py:56's run-start registry)\" and item 11 cites \"disconnect_check.py's REQUIRED_FILES ... (the structure gate's REQUIRED_FILES loop, :488-490 ... the row-per-fixture convention matches :80-88)\" — yet the authority snapshot contains ZERO occurrences of 'csr_progress' and ZERO of 'disconnect_check' (grep -c over the authority file returns 0 for both; its region headers are only converge.py:88-96 / converge.py:248-258 / converge.py:478-516 / convergence-record.schema.json:20-33 / SKILL.md:52-58 / design-decisions.md:19-26 / design-decisions.md:40-56 / stalemate.json:1-20 / convergence_policy_check.py:1-40). r10-hetero-1's own requested list named disconnect_check.py explicitly; the landed disclosure dropped it and substituted policy_check.py. (b) The same sentence's \"the snapshot covers converge.py\" reads as covering the file's cited anchors, but SS1.1 cites converge.py:363, item 10 cites converge.py:104, and SS2.1 cites converge.py:616-625 twice — none of the three falls inside the vendored spans (:88-96, :248-258, :478-516). A reader confined to the vendored authority therefore cannot adjudicate SS1.1's sidecar claim, item 11's REQUIRED_FILES claim, or the three out-of-span converge.py anchors — the verifiability gap r10-hetero-1 raised is closed only partially.",
+     "suggestion": "Either add csr_progress.py:56 and disconnect_check.py:488-490/:80-88 to the outside-the-snapshot list (and qualify \"the snapshot covers converge.py\" to the three vendored spans), or vendor those regions into the authority."
+    },
+    {
+     "defect_id": "het-r11-2",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "SS1.3 item 10 (line 43) — the README coverage-notes-list clause",
+     "evidence": "Item 10 scopes the README edit to \"gains the three new note forms (cap-provenance, intake with conditional cap segment, span-not-declared) AND the engine family its 'Every emitted record' head implies but omits — the SKIP_FINDINGS_VALIDATION_NOTE (jsonschema-absent skip, converge.py:104, appended :510)\" — one engine family, named with the definite singular. The r9 source this closes names TWO: cap-r9-hetero-3 (warning, coverage-gap) reads \"The engine emits two further families the list still never gains: the evidence-gate note — live in the harness's own run, stalemate.json's emitted coverage string is 'evidence gate: inoperative — artifact/authority text unreadable; Blocker quote-checking skipped (rule 3 disclosure; write run.json artifact/authority_ref as resolvable paths to arm it)' — and SKIP_FINDINGS_VALIDATION_NOTE, appended at converge.py:510 when jsonschema is absent.\" The run's own disposition records both as landed: {\"defect_id\": \"cap-r9-hetero-3\", \"action\": \"escalated\", \"note\": \"The README list gains the two engine families (evidence-gate + cap=).\"}. The landed README list still lacks the evidence-gate bullet: converge_fixtures/README.md:52-58 = \"## Coverage-notes discipline (rule 3)\" / \"Every emitted record carries honest `coverage` notes:\" / \"- per degraded round: `round N 异源 degraded[: <subtype>]`\" / \"- `core-claims-coverage: <covered>/<total>` when core_claims is non-empty\" / \"- `cap=<cap>, rounds=<n>` always\" — three bullets, none for the evidence gate. The omission is load-bearing, not hypothetical: executing the gate this session, the emitted coverage for the committed stalemate.json is 'core-claims-coverage: 1/1, cap=2, rounds=2, evidence gate: inoperative — artifact/authority text unreadable; Blocker quote-checking skipped (rule 3 disclosure; write run.json artifact/authority_ref as resolvable paths to arm it)' — so after item 10 lands the list still cannot satisfy its own \"Every emitted record carries honest coverage notes\" head on any fixture lacking resolvable artifact/authority paths.",
+     "suggestion": "Name the evidence-gate note family (inoperative / downgraded) alongside the SKIP note in item 10's README edit, or scope the list's \"Every emitted record\" head to the always-on notes."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "cov-r11-1",
+     "action": "rejected",
+     "note": "Coverage."
+    },
+    {
+     "defect_id": "cov-r11-2",
+     "action": "rejected",
+     "note": "Coverage."
+    },
+    {
+     "defect_id": "cov-r11-3",
+     "action": "rejected",
+     "note": "Coverage; execution record exists."
+    },
+    {
+     "defect_id": "het-r11-1",
+     "action": "escalated",
+     "note": "Six anchors; 'covers converge.py' qualified to the cited region."
+    },
+    {
+     "defect_id": "het-r11-2",
+     "action": "escalated",
+     "note": "Both engine families named (SKIP + evidence-gate)."
+    }
+   ]
+  }
+ ],
+ "substantive_converged": true,
+ "coverage": [
+  "core-claims-coverage: 6/6",
+  "cap=7, rounds=11",
+  "evidence gate: downgraded 3 blocker finding(s): round 1:cap-3, round 2:cap-1, round 9:cap-r9-same-1",
+  "intake: narrow, span 4 claim domains, cap declared 7 — written per this record's own converged §2.2 producer convention (new records OMIT size_tier; this record dogfoods it); the deterministic carrier is NOT yet implemented — this note is the assembler-side manual path the landed SKILL.md:54 Emit step prescribes",
+  "Round 11 supplied the covered union (its same-family leg was a ZERO-blocker ZERO-warning round — every load-bearing claim verified against live source, the census re-derived and matching on 2026-09-30); its hetero leg passed with two polish warnings, ratified. Rounds 1-10 attested no per-claim sets.",
+  "Every round ran BOTH legs — no protocol deviation; deepseek 11/11 clean completions. One same-family agent stalled on infrastructure (r6) and was re-spawned fresh; no partial findings were produced.",
+  "r1=1 r2=1 r3=1 r5=1 r7=1 r9=1 blockers (r4/r6/r8/r10/r11 clean) — the streak landed r10+r11. Every blocker a fix-wording or census residue of prior rounds' own repairs, caught by the next round's legs.",
+  "PHANTOM-FIX DISCLOSURE (twice): the r5 same-family dispositions and the r10 same-family dispositions each recorded fixes the tree never carried — caught by the r6 and r10-hetero legs respectively, annotated in the disposition files, and re-landed with post-write grep verification. The lesson (a script's 'applied' print is not tree evidence) is recorded here because it materialized twice in this single run.",
+  "The proposal is RATIFY-AND-COMPLETE over a half-landed tree: a parallel session had applied the doc-tier edits (SKILL.md:54, schema description, ADR #7 annotation, verify.py assertion) while converge.py stayed unimplemented, leaving the fixture gate RED — re-baselined at SS1.3 with the four (later six) applied-uncommitted edits enumerated. The decision before the human covers twelve completion items.",
+  "Unmeasured claims stay disclosed in the artifact's own SS5 (the volatile census instant; the recorded-nowhere mapping negative). The SKIP-note and evidence-gate families, the span-absent rendering, and the third derivation state's unexercised disclosure are all in-text."
+ ],
+ "stalemate": false,
+ "rightness": "human_confirm_required",
+ "cap": 7,
+ "core_claims": [
+  "C1 — `_resolve_cap`'s fallback (converge.py:250-256) is a SILENT second cap truth source: cap absent → tier-derived (short→2/long→7; tier absent too → 2); consumed at :484 one line before stalemate; ADR #6 makes the intake-declared cap the truth, so the fallback silently substitutes the legacy source — including for assembly omissions.",
+  "C2 — the stalemate verdict consumes cap directly, so a silently-derived wrong cap can flip the terminal verdict; the stalemate.json fixture exercises the tier-default path today.",
+  "C3 — the loudification: after `cap = _resolve_cap(run)` (:484), if run.cap is not a valid int ≥0, append the pinned note string naming the derived value and ADR #6's rule; semantics unchanged (disclosure-only, rule 3).",
+  "C4 — `size_tier` is schema-OPTIONAL (not in required), enum [short,long] (pre-ADR-#6 vocabulary); new records can omit it with ZERO schema shape change.",
+  "C5 — the eight-shape sidecar vocabulary census + the observed wide→long invented mapping (five 2026-09-24 records) motivate the stop-writing convention: SKILL.md emit guidance + ONE description sentence in the schema; the enum/retirement/registry-freedom decisions are DEFERRED to module K's ADR (§3 boundary explicit).",
+  "C6 — ADR #3's discipline is not invoked (no breaking change); landed records are NOT retro-edited."
+ ],
+ "authority_ref": "/Users/solosus/dev/ws-ai/solidforge/workspace/cross-source-review/runs/20260924-cap-hygiene/authority/verification-snapshot.md"
+}

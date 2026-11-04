@@ -1,0 +1,1140 @@
+{
+  "artifact": "/Users/solosus/dev/ws-ai/solidforge/docs/self-evolution-rule-system-assessment.md",
+  "rounds": [
+    {
+      "round": 1,
+      "same_source_findings": 6,
+      "hetero_findings": 8,
+      "hetero_degraded": false,
+      "blockers": 2,
+      "verdict": "rewrite",
+      "findings": [
+        {
+          "defect_id": "F1-claude-md-line-anchor",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "artifact §3 table row 1, evidence cell: \"CLAUDE.md:6 lists 4 skills\"",
+          "evidence": "The four-skill enumeration is at /Users/solosus/dev/ws-ai/solidforge/CLAUDE.md line 4 (\"under `skills/` — `parallel-development`, `blueprint-crafting`, `cross-source-review`, `primary-source-verification`\"); line 6 reads \"Both apply; this file adds the skill-update-specific rules.\" — no skills there. The row's substance is fully confirmed: glob skills/*/SKILL.md returns exactly 5 skill dirs (prior-art-search missing from the header list), and USER_GUIDE.md:25-29, .claude-plugin/plugin.json:4, and docs/prompt-content-spec.md:180 (\"disconnect_check in all five skills\") each enumerate five including prior-art-search. The artifact grades this row \"first-hand\", so a wrong line anchor is a self-inconsistency, not just imprecision.",
+          "suggestion": "Correct the anchor to CLAUDE.md:4."
+        },
+        {
+          "defect_id": "F2-gate-census-undercount",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "artifact §3 table row 2: \"lacks 3 functional gates ... each with independent gate semantics (not helper libs)\"",
+          "evidence": "The 3 named files are genuinely runnable self-gates absent from the 14-command list (CLAUDE.md:17-30 = exactly 14 entries) — confirmed, and infra/scripts/scope_check.py (the gate proper) has no rule-1 coverage at all. But the implied binary (the other unlisted files are helper libs) is inaccurate: infra/test/ holds 24 .py files vs the 14 listed, and beyond the 3 named + 2 genuine schema-lib helpers (violation_log_schema.py, run_record_schema.py), 5 MORE runnable test entry points are unlisted: adapter_shape_check_test.py, drift_check_test.py, arch_contract_java_test.py, arch_deps_parsers.py, arch_tests_parsers.py (each carries a \"Run: python3 infra/test/...\" docstring; grep shows no gate or smoke_gates invokes them — only docstring self-references). The artifact's own thesis (\"what 'run the full set before commit' covers is left ambiguous\") is stronger than its count of 3 implies.",
+          "suggestion": "Widen the census to all 10 unlisted files with a three-way classification (schema lib / contract test of a listed gate / independent gate test)."
+        },
+        {
+          "defect_id": "F3-fetched-quote-locus-misattribution",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "artifact §2, design-decision item 5 (the different-family-oracle bullet)",
+          "evidence": "Artifact: \"recall-grounded verdicts are invalid and downgraded to `unverifiable`, enforced deterministically by `fetched_quote_gate.py`\" — stated inside the bullet about the different-family (DeepSeek/GLM/Qwen hetero) legs. Verified: the file exists and does exactly that (\"refuted WITHOUT a quote is DOWNGRADED to claim-unverifiable by coverage_driver.enforce_fetched_quote\", skills/primary-source-verification/infra/test/fetched_quote_gate.py:5) — but only under primary-source-verification and prior-art-search; skills/cross-source-review, the hetero engine the bullet discusses, has zero fetched_quote/recall references (grep across the skill: no matches). The csr-side deterministic quote enforcement is converge.py's evidence gate (\"a Blocker whose evidence carries NO verbatim quote ... is downgraded to warning\", converge.py:35-39), which the artifact separately and correctly describes in §2 item 3 — so the bullet names the wrong enforcer for the surface it is about.",
+          "suggestion": "State the enforcement locus per surface (psv/pas: fetched_quote_gate.py; csr hetero: converge.py evidence gate), per the spec's own L4 declaration discipline."
+        },
+        {
+          "defect_id": "F4-desc-char-count-inconsistent",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "artifact §3 closing paragraph: \"pd's SKILL.md description is ~1030 characters, pressed against the 1024-character gate ceiling ... (not a violation)\"",
+          "evidence": "The ceiling is real and deterministic: skills/parallel-development/infra/test/disconnect_check.py:278-283 emits an integrity issue when description_length() > 1024 (\"description is N chars (>1024 max)\") — so a 1030-char description would be a FAILING self-gate, contradicting the \"not a violation\" framing and rule 1's all-gates-green DoD. The in-repo authoritative measurement contradicts the figure: docs/go-first-class-plan.md:38 and :207 record 959 by \"the checker's exact description_length() algorithm\", 1016 after the Go entry (+57), \"authoritatively under 1024\". The qualitative point survives (near-ceiling pressure; the desc_keywords substring probe at disconnect_check.py:180-181 does reward stuffing), but the artifact's number cannot be right as stated.",
+          "suggestion": "Re-measure with disconnect_check's description_length() and cite the exact number; drop the ~1030 subagent estimate."
+        },
+        {
+          "defect_id": "F5-git-history-unverifiable",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "artifact §4.2 (\"[first-hand] CLAUDE.md's 24 commits are almost purely additive ... without a single deletion or demotion\") and §2 loop diagram (\"rules 10–15, each landing in its own commit\")",
+          "evidence": "Not verifiable in this leg: this reviewer's function set (Read/Grep/Glob) has no git log/diff access; .git/logs/HEAD reflog subjects name no files (80 reflog commits total), so per-file commit counts and additivity cannot be checked. Partially corroborated: reflog line 61 confirms commit 1756134 = \"docs: ODP-1 promotion — L4 and L6 land as workspace rules 14/15\", and spec:199 plus spec:179-181 confirm the D5 promotion narrative. Unchecked: the 24-commit count, one-commit-each for rules 10-13, and zero deletions/demotions (needs git log --follow + diffs).",
+          "suggestion": "A leg with git access should run git log --follow --oneline on CLAUDE.md and diff-stat the claimed 24 commits before this is relied on."
+        },
+        {
+          "defect_id": "F6-graphiti-episodic-claim-unverifiable",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "artifact §4.4: \"the 89-day-old snapshot sampled this session showed zero episodes in the project group at that time — suspected long-term provisioned-but-unused\"",
+          "evidence": "Config anchors verified: /Users/solosus/dev/ws-ai/solidforge/.graphiti.json is 63 lines, write_strategy \"llm_based\" (line 62), 43 shared_patterns (≈ the \"~40 keywords\"). The episodic-content claim itself is not re-verifiable in this leg — this reviewer's function set includes no graphiti query tool. The artifact self-discloses the staleness (\"the snapshot may itself be stale; re-verify before relying on it\") and hedges the conclusion as \"suspected\"; disclosed here so the gap is not silent.",
+          "suggestion": "A graphiti-connected leg should run one search_nodes against group_id solidforge before the provisioned-but-unused suspicion is cited further."
+        },
+        {
+          "defect_id": "diff-1-tier1-sole-unguarded",
+          "severity": "blocker",
+          "kind": "contradiction",
+          "location": "§1 Overall Judgment (line 12) — \"the only tier-1 artifact in the entire system with no deterministic guardian whatsoever is the constitution itself ... That is a measured fact, not a hypothesis.\"",
+          "evidence": "Artifact (line 12): \"the survey found that the only tier-1 artifact in the entire system with no deterministic guardian whatsoever is the constitution itself — and drift has already happened there. That is a measured fact, not a hypothesis.\" The artifact's own cited authority, docs/prompt-content-spec.md:50 (the tier model the header says it uses: \"tier-1/tier-2/tier-3 refer to the workspace's three-tier reader model (prompt-content-spec.md §3)\"), names a SECOND tier-1 rule file alongside CLAUDE.md: \"rule files (CLAUDE.md and `.graphiti.json` instantiated at repo root; AGENTS.md and `.mdc` are enumerated by the global rule with no instances in this repo today)\". Applying the artifact's own §3-row-3 test (\"no checker reads or validates it\") to `.graphiti.json`: a repo-wide grep over *.py/*.json/*.md/*.sh/*.toml (excluding workspace/) returns ZERO checkers — the only hits are agents/graphiti-config-generator.agent.md (a generator, not a guardian) and prose in docs/papers/evidence-corpus/**; hooks/hooks.json, plugin_layout.py (plugin.json + hooks.json + agents only) and lint_self.py (TARGETS = pd's own infra/hooks|scripts|install|test) never touch it. So the artifact's absolute \"the ONLY tier-1 artifact\" claim excludes at least one other unguarded tier-1 artifact, and the §1 judgment built on it (\"That is a measured fact\") inherits the error. Corroboration that drift does live there unnoticed: the untracked evidence corpus records \"CLAIM: .graphiti.json '13 cascaded subagents' — pre-existing two-generation staleness surfaced by the term grep; joins the ripple\" (docs/papers/evidence-corpus/analysis/rq2-coding-input.json:385, untracked — disclosed, not load-bearing). A weaker second counterexample on the same spec line: repo-root docs/*.md (tier-1 \"design/plan docs\") are outside lint_self.py's TARGETS and fast_gate.py's dispatch (check_python/check_swift/check_rust/check_java/check_go/check_web — no markdown/JSON branch), so they too have no deterministic guardian.",
+          "suggestion": "Re-scope to \"the only tier-1 artifact with no deterministic guardian that this survey audited\" (and name the audit set), or list `.graphiti.json`/repo-root docs as additional ungated tier-1 surfaces — the §1 claim is currently falsified by the spec §3 tier list the artifact itself cites."
+        },
+        {
+          "defect_id": "diff-2-purely-additive-refuted",
+          "severity": "blocker",
+          "kind": "contradiction",
+          "location": "§4 Structural Tensions item 2 (line 60) — \"[first-hand] CLAUDE.md's 25 commits ... are almost purely additive ... without a single deletion or demotion.\"",
+          "evidence": "Artifact (line 60): \"are almost purely additive (rules 10→11→12→13→14/15 landed one by one), without a single deletion or demotion.\" Note: the same-family leg disclosed this exact claim as UNVERIFIABLE (F5-git-history-unverifiable: \"Unchecked: the 24-commit count, one-commit-each for rules 10-13, and zero deletions/demotions (needs git log --follow + diffs)\"); with git access I ran it, and the claim is not merely unverified — it is refuted. Commit 46f4170 (\"workspace: line-length-off across all lint tools + repo-wide format pass\", 2026-06-25) deletes rule 12's entire body: the diff removes \"## 12. Confirm-before-propose in infra — match the tool to the query, with fallback (reading discipline; not a project gate)\" plus its bullets and substitutes unrelated content (\"+## 12. CodeGraphContext (CGC) — MCP code-graph queries\"). The same commit's CLAUDE.md hunk header is `@@ -1,163 +1,108 @@` — the file SHRANK 163→108 lines. A case-insensitive repo-wide grep for \"confirm-before\" / \"confirm before propos\" over *.md/*.py/*.json (excluding workspace/) returns zero files, so the displaced text was deleted, not demoted to a reference doc. (f4f6653 had already rewritten the same rule's heading the day before, so rule 12's slot carries two non-additive rewrites.)",
+          "suggestion": "Restate as \"the rule NUMBERING is monotonic, but the file is not purely additive: rule 12's body was replaced wholesale in 46f4170 and the displaced reading-discipline text is carried nowhere\" — and add a demotion path that would have preserved it (which is exactly what §5.3 recommends)."
+        },
+        {
+          "defect_id": "diff-3-each-own-commit-refuted",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§2 loop diagram (line 22) — \"→ written law (CLAUDE.md rules 10–15, each landing in its own commit)\" — contradicted by the same section's line 26.",
+          "evidence": "Artifact line 22: \"→ written law (CLAUDE.md rules 10–15, each landing in its own commit)\"; artifact line 26, two paragraphs later: \"rules 14/15 landed only after the spec's own convergence run satisfied that condition (commit 1756134)\". Source: `git show 1756134` = \"docs: ODP-1 promotion — L4 and L6 land as workspace rules 14/15\", CLAUDE.md | 16 ++++++++++ — one commit adds BOTH \"+## 14. Tier-1 prompt content — no unlabelled gate duplication (spec L4)\" and \"+## 15. Runtime-assembled prompts — assembly discipline (spec L6)\". Rule 12's CGC land is likewise not its own commit: it arrives inside 46f4170, whose subject is a line-length/format pass. (Same-family F5 flagged this phrase as unverifiable; verified here as false.)",
+          "suggestion": "\"rules 10–15 landed as written law (14/15 jointly in commit 1756134; rule 12's CGC text arrived inside the 46f4170 format commit)\"."
+        },
+        {
+          "defect_id": "diff-4-graphiti-pattern-count",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§4 item 4 (line 62) — \"(.graphiti.json, 63 lines, llm_based routing, 43 shared patterns)\"",
+          "evidence": "Artifact (line 62): \"graphiti's configuration is complete (.graphiti.json, 63 lines, llm_based routing, 43 shared patterns)\". Measured: `json.load(open('.graphiti.json'))` -> line count 63 ✓, write_strategy \"llm_based\" ✓, but `len(shared_patterns)` = 42, not 43 — the array runs 规范, 约定, 标准, convention … Vale, prose (42 entries). The same-family leg asserted the same figure (F6 evidence: \"43 shared_patterns\") without counting, so this number has now been propagated twice; it is the only wrong figure in an otherwise-verified triple.",
+          "suggestion": "42."
+        },
+        {
+          "defect_id": "diff-5-500-line-precedent-severity",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§5 item 3 (line 72) — \"add an advisory line ceiling mirroring SKILL.md's 500-line precedent (advisory, per rule 4)\" — vs §4 item 2 (line 60) — \"pd's SKILL.md has a 500-line gate\".",
+          "evidence": "Artifact line 72: \"add an advisory line ceiling mirroring SKILL.md's 500-line precedent (advisory, per rule 4)\"; artifact line 60 calls the same mechanism \"pd's SKILL.md has a 500-line gate\". Source: skills/parallel-development/infra/test/disconnect_check.py:273-276 — `n_lines = len((read(SKILL) or \"\").splitlines())` / `if n_lines > 500:` / `issues.append(f\"SKILL.md is {n_lines} lines (>500 ideal) — extract detail to references/\")` — and those issues are FATAL, not advisory: line 352-353 `if failures or integrity: sys.exit(1)`. A line count is not a heuristic, so workspace rule 4 does not make it advisory; the cited precedent is deterministic-and-blocking, and the artifact both mislabels it as the advisory precedent it proposes to mirror and contradicts its own §4.2 wording.",
+          "suggestion": "Say the precedent is a blocking gate and state that the proposed constitution ceiling deliberately diverges (advisory) with the reason."
+        },
+        {
+          "defect_id": "diff-6-at-convergence-vs-header",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "Header line 4 (\"Nature: single-session exploratory assessment. Not csr-converged; no sidecar convergence record.\") vs §4 item 2 (line 60) — \"re-counted 2026-09-21 at convergence\".",
+          "evidence": "Artifact line 4: \"Nature: single-session exploratory assessment. Not csr-converged; no sidecar convergence record.\" Artifact line 60: \"[first-hand] CLAUDE.md's 25 commits (re-counted 2026-09-21 at convergence — 24 at authoring; a Terminology section landed in between ...)\". The referenced convergence has not happened: `ls docs/` shows only docs/self-evolution-rule-system-assessment.md and no *.convergence-record.json / *.csr-record.json sidecar, and the doc is currently round 1 of workspace/cross-source-review/runs/20260921-181409-rule-system-assessment/ (round1-same.json, round1-deepseek.stream.jsonl present; no record). \"at convergence\" therefore cites an event with no referent. (The 25-commit count itself is correct: `git log --oneline -- CLAUDE.md | wc -l` = 25.)",
+          "suggestion": "Drop \"at convergence\" (e.g. \"re-counted 2026-09-21 — 24 at authoring\") or name the actual basis of the re-count."
+        },
+        {
+          "defect_id": "diff-7-description-length-anchor",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§3 pressure-signal paragraph (line 55) — \"by the checker's own `description_length()` (disconnect_check.py:278-283)\"",
+          "evidence": "Artifact line 55: \"pd's SKILL.md description is 1016 characters by the checker's own `description_length()` (disconnect_check.py:278-283), pressed against the 1024-character ceiling with an 8-character margin.\" The measurement is right — running the checker's own function gives `m.description_length(SKILL.md) = 1016` (1024-1016 = 8 ✓). The anchor is wrong: lines 278-283 are the CALL SITE plus the ceiling check (`desc_len = description_length(read(SKILL) or \"\")` at 278, `if desc_len > 1024:` at 279-283); the function itself is defined at disconnect_check.py:59 (`def description_length(text):`). A reader following 278-283 never sees how the length is computed (the \"checker's own\" claim, which is the point of the sentence).",
+          "suggestion": "Cite `disconnect_check.py:59` (def) or `:278` (call) instead of the 278-283 range."
+        },
+        {
+          "defect_id": "diff-8-memory-snapshot-unverifiable",
+          "severity": "coverage",
+          "kind": "citation-error",
+          "location": "§4 item 4 (line 62) — \"an 89-day-old memory snapshot showed zero at that time\" (the first of the two \"independent observations\").",
+          "evidence": "Artifact (line 62): \"two independent observations agree the project group carries no episodes: an 89-day-old memory snapshot showed zero at that time, and a live 2026-09-21 `get_episodes` probe returned only shared-group episodes (std-*/kb-tech) — none carrying group_id solidforge.\" I verified the SECOND observation first-hand: a live `get_episodes(group_ids=[\"solidforge\"])` probe returned 5 episodes, every one carrying group_id std-arch / std-design / std-coding / kb-tech and none carrying group_id solidforge — the artifact's claim holds. I could NOT verify the FIRST: no 89-day-old memory-snapshot artifact is locatable in the repo (`find . -iname '*snapshot*'` yields only workspace/blueprint-crafting/skill-snapshot.md, a csr run oracle-snapshot, a csr verification-snapshot.md, and the untracked evidence-corpus copy; grep for \"89-day\" hits only this artifact and the round-1 same-family output), so the snapshot's existence, its date, and the \"zero episodes\" reading remain unverified from the repo. Disclosed rather than silenced (workspace rule 3). The same-family leg disclosed the same gap for the same reason (F6: no graphiti tool in its function set), and its disposition says the orchestrator verified it instead — the repo leaves no trace of that verification.",
+          "suggestion": "Cite the snapshot's provenance (path or session + timestamp) the way the sibling observation cites the probe date, or downgrade it to the primary observation being the live probe."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "F1-claude-md-line-anchor",
+          "action": "fixed",
+          "note": "Anchor corrected to CLAUDE.md:4 in §3 row 1."
+        },
+        {
+          "defect_id": "F2-gate-census-undercount",
+          "action": "fixed",
+          "note": "Census widened to all 10 unlisted files with the three-way classification (schema libs / contract-test entry points / independent gates); scope_check's infra/scripts home noted."
+        },
+        {
+          "defect_id": "F3-fetched-quote-locus-misattribution",
+          "action": "fixed",
+          "note": "Per-surface enforcement locus stated: psv/prior-art-search → fetched_quote_gate.py; csr → converge.py evidence gate."
+        },
+        {
+          "defect_id": "F4-desc-char-count-inconsistent",
+          "action": "fixed",
+          "note": "Re-measured via disconnect_check.description_length(): 1016 (margin 8); artifact cites the exact number and the measuring algorithm."
+        },
+        {
+          "defect_id": "F5-git-history-unverifiable",
+          "action": "fixed",
+          "note": "Closed by orchestrator git access in the same round: git log --follow → 25 commits as of 2026-09-21 (24 at authoring; commit d296fe7 'Terminology table' landed in between — a fresh instance of the additive pattern). Artifact updated."
+        },
+        {
+          "defect_id": "F6-graphiti-episodic-claim-unverifiable",
+          "action": "fixed",
+          "note": "Closed by orchestrator graphiti probe 2026-09-21: get_episodes returned only shared-group episodes (std-*/kb-tech), none carrying group_id solidforge. Artifact updated to cite both observations with residual-uncertainty note."
+        },
+        {
+          "defect_id": "diff-1-tier1-sole-unguarded",
+          "action": "fixed",
+          "note": "Orchestrator independently verified (grep: plugin_layout.py's only 'graphiti' hit is the agent-name list entry at :58; no checker validates .graphiti.json). §1 re-scoped: names .graphiti.json and repo-root docs/*.md as additional ungated tier-1 surfaces; §3 elaboration re-scoped to 'a file without a gate'."
+        },
+        {
+          "defect_id": "diff-2-purely-additive-refuted",
+          "action": "fixed",
+          "note": "Orchestrator verified via git show 46f4170: hunk @@ -1,163 +1,108, '-## 12. Confirm-before-propose' removed, '+## 12. CodeGraphContext' added. §4.2 rewritten: growth dominates, one wholesale body replacement, displaced text survives nowhere."
+        },
+        {
+          "defect_id": "diff-3-each-own-commit-refuted",
+          "action": "fixed",
+          "note": "Verified via git show 1756134 (both '+## 14' and '+## 15' in one commit). Loop diagram rewritten with joint-commit detail."
+        },
+        {
+          "defect_id": "diff-4-graphiti-pattern-count",
+          "action": "fixed",
+          "note": "Orchestrator re-counted: len(shared_patterns)=42. Corrected in §4.4."
+        },
+        {
+          "defect_id": "diff-5-500-line-precedent-severity",
+          "action": "fixed",
+          "note": "§5.3 rewritten: precedent stated as blocking integrity gate; the constitution ceiling's advisory divergence is now explicit with reason."
+        },
+        {
+          "defect_id": "diff-6-at-convergence-vs-header",
+          "action": "fixed",
+          "note": "'re-counted 2026-09-21 during this review' replaces 'at convergence' in §4.2."
+        },
+        {
+          "defect_id": "diff-7-description-length-anchor",
+          "action": "fixed",
+          "note": "Anchor corrected to disconnect_check.py:59 (def), invoked at :278."
+        },
+        {
+          "defect_id": "diff-8-memory-snapshot-unverifiable",
+          "action": "fixed",
+          "note": "§4.4 restructured: live 2026-09-21 probe is the load-bearing observation; memory note demoted to corroborating with stated provenance (session-scoped, outside repo, not repo-checkable)."
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "same_source_findings": 3,
+      "hetero_findings": 5,
+      "hetero_degraded": false,
+      "blockers": 1,
+      "verdict": "rewrite",
+      "findings": [
+        {
+          "defect_id": "F1",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "Artifact §2 item 3 (ADR #54 quotation)",
+          "evidence": "Artifact (docs/self-evolution-rule-system-assessment.md:38): ADR #54's \"phantom Blocker is the mirror of false green\" — presented inside quote marks. Source (skills/parallel-development/references/design-decisions.md:396): \"a phantom Blocker is as contract-breaking as a fake green\". The ADR contains neither the word \"mirror\" nor \"false green\"; the quoted form is a paraphrase (likely inherited from the memory index's rendering, \"幻影 Blocker=假绿的镜像\"). The ADR does exist and does carry the phantom-Blocker symmetry claim, so the authority chain holds — only the quotation is not verbatim.",
+          "suggestion": "Quote design-decisions.md:396 verbatim, or drop the quote marks and gloss the ADR's actual phrasing."
+        },
+        {
+          "defect_id": "F2",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "Artifact §4.4 (two precision nits: F2 quotation and llm_based field name)",
+          "evidence": "(a) Artifact:62: \"todo-pending F2 is exactly 'the original memory claim was stale; closed on verification'\" — source docs/todo-pending.md:73 reads \"the original memory claim was stale; closed.\" The words \"on verification\" are the artifact's insertion inside a quotation introduced by \"is exactly\" (the verify-then-close framing lives in the section heading, not the quoted string). (b) Artifact:62: \"llm_based routing\" — .graphiti.json:62 declares '\"write_strategy\": \"llm_based\"'; there is no routing field by that name. The value and the 63-line / 42-shared-patterns figures are exact; only the mechanism label is imprecise.",
+          "suggestion": "Trim the F2 quotation to the source string (or drop \"exactly\"); write \"llm_based write_strategy\" instead of \"llm_based routing\"."
+        },
+        {
+          "defect_id": "F3",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "Artifact §2, §4.2, §4.4 (git-history and live-session claims not independently checkable from this leg)",
+          "evidence": "Three areas this leg could not verify with Read/Grep/Glob alone. (1) CC-7's git-history mechanics: the 25-commit count (and the 24-at-authoring recount delta), 46f4170's date (2026-06-25), the 163→108 line shrink, and the wholesale-body-replacement characterization. This leg has no git command access; .git/logs/HEAD's earliest entry is timestamped 1786166330 (≈2026-08-08, \"record-layer auditability (ADR 1-4)\"), no reflog line contains 46f4170, and no loose object exists at .git/objects/46/f4170* (consistent with packing, not absence). Partially corroborated instead: the displaced rule-12 text survives nowhere (case-insensitive repo-wide grep for confirm-before-propose variants — sole hit is the artifact's own line 60); reflog confirms 1756134's subject \"docs: ODP-1 promotion — L4 and L6 land as workspace rules 14/15\" (joint landing) and d296fe7's CLAUDE.md Terminology entry (the in-between addition). The 2026-06-23 lint_self format-leg date, initially in this unverifiable cluster, is verbatim-confirmed by an in-repo comment at skills/parallel-development/infra/test/lint_self.py:69. (2) Session-scoped live observations: the 2026-09-21 graphiti get_episodes probe result (§4.4) and the three Explore subagent reports (header) — not repo-checkable from this leg's toolset; the artifact flags the memory-note provenance itself but presents the probe as load-bearing with only a residual-uncertainty hedge. (3) CC-4's \"byte-identical\" was verified here by full line-by-line content comparison of CLAUDE.md:154-164 against skills/parallel-development/infra/templates/claude-md-l1-constitution.md (12/12 lines identical, including the \"outer- ring\" spacing quirk) — not by a byte-level cmp, which needs a shell this leg lacks.",
+          "suggestion": "No artifact change strictly required; if the assessment is kept long-term, consider stamping the §4.2 git-history figures with the commit range they were computed over, so a future re-count (as already happened once, 24→25) has a stable comparison base."
+        },
+        {
+          "defect_id": "hetero-r2-1-zero-language-data",
+          "severity": "blocker",
+          "kind": "contradiction",
+          "location": "§2 \"The most valuable design decisions\", item 2 (doc line 37)",
+          "evidence": "Artifact: \"Registry/checker separation (rule 2 / pd ADR #10): `disconnect_check.py` contains zero language-specific data, `platforms.json` declares itself the SSOT\" — and the same sentence's closing inference \"The deterministic inner ring extends without touching gate code.\" Source (skills/parallel-development/infra/test/disconnect_check.py:36-44): \"# Deep toolchain vocabulary per language (L4 content). ... This is the layer-separation heuristic vocab, separate from the platforms.json registration registry.\\nDEEP_TOOLS = { 'python': ['ruff', 'mypy', ...], 'rust': [...], ...}\" — six per-language tool lists consumed at :239 by check_layer_separation. The checker therefore does embed per-language data, and adding a language requires editing this checker dict (plus platforms.json), so the bullet's \"without touching gate code\" inference is also false as written. The file's own comment shows the carve-out (heuristic vocab vs registration registry) that the artifact's absolute \"zero\" omits.",
+          "suggestion": "Narrow the claim to registration/loading-chain data and name the DEEP_TOOLS layer-separation carve-out; drop or qualify \"without touching gate code\"."
+        },
+        {
+          "defect_id": "hetero-r2-2-publish-coverage-note",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§4.5 Structural tensions item 5 (doc line 63)",
+          "evidence": "Artifact: \"The spec's L6 at least carries a written grandfather for the wrapper-assembly coverage gap (AC-7 arm c); the publish boundary has no written coverage note at all.\" Source (workspace/publish-public.sh:20-22, the script's own header): \"# Note: the gitleaks scan covers the exported TREE only, not commit messages — the author # is responsible for keeping private commit messages free of secrets they do not want in # the public history.\" That is a written coverage note at the publish boundary naming exactly what the gate does NOT cover (the residual author obligation) — the honesty artifact the doc says is absent. The adjacent facts (no .github/, gitleaks-only before rsync/commit/push) verified true.",
+          "suggestion": "Restate as \"the publish boundary carries a written coverage note for the secret-scan scope but no gate battery\" — keeping the real gap (§5.2) without the refuted \"at all\" clause."
+        },
+        {
+          "defect_id": "hetero-r2-3-unlisted-bucket-misclassified",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§3 table row 2 (doc line 47), the three-way split of the 10 unlisted infra/test files",
+          "evidence": "Artifact classifies 3 of the 10 unlisted files as \"3 independent functional gates (`scope_check.py`, `arm_neutral_config.py`, `plan_queue_loop_state_wiring.py` ...)\", contrasting them with \"5 runnable contract/unit-test entry points\". The cited files' own docstrings say they are tests, not gates: scope_check.py:1 \"Offline + integration tests for scope_check.py (ADR #15)\"; arm_neutral_config.py:1 \"ACF coverage: detect_root_package + _count_active_contracts + _same_content_normalized. Tests the arm placeholder arch-config fix (ADR #49)\"; plan_queue_loop_state_wiring.py:1 \"plan_queue ↔ loop_state wiring — the claim/complete/block/skip hooks drive loop_state deterministically\". The rule-1 list already treats the analogous wiring round-trip as a test (hetero_review_wiring.py, described in CLAUDE.md:27 as a \"round-trip\"), so the same file class splits across two buckets. Correct census: 2 helper libs + 8 runnable test entry points, 0 functional gates in infra/test/.",
+          "suggestion": "Recount as 2 schema-lib helpers + 8 runnable test entry points, and re-aim §5.1's \"functional-gate census\" at infra/scripts/ gates (where scope_check.py's gate proper lives) rather than infra/test/."
+        },
+        {
+          "defect_id": "hetero-r2-4-drift-registry-scope",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "§4.1 (doc line 59) and §5.1 recommendation 1 (doc line 69)",
+          "evidence": "Artifact §5.1 proposes \"a sync check between the template and the constitution section (a new drift_registry site family, or an extension of disconnect_check's integrity section)\". Source: drift_check.py:57-69 `extract_function_body` is Python-AST scoped (`tree = ast.parse(source)`; `isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == fn_name`), and drift_registry.json declares a site as `\"kind\": \"function\", \"function\": \"emit\", \"siblings\": [...]` — Python sibling functions only; its own _comment scopes future sites to \"have / run / find_marker_dirs across arch_contract_*.py\" and says \"add a site here, never edit the checker\". A markdown template ↔ CLAUDE.md-section sync therefore cannot be expressed as a registry site without editing the comparator (which rule 2 forbids, and which §5.1 itself invokes as \"the registry-first + ADR procedure\").",
+          "suggestion": "Name the template↔section sync as a new comparator (or as an extension of disconnect_check's integrity section), not as a drift_registry site family — or state that the registry gains a section-level site kind first."
+        },
+        {
+          "defect_id": "hetero-r2-5-only-entry-point",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§1 Overall Judgment (doc line 12)",
+          "evidence": "Artifact: \"CLAUDE.md occupies a unique position in it: it is the only entry point loaded in every session, and it currently performs that role adequately.\" Authority (CLAUDE.md:5-6): \"Complements — does not duplicate — the global `~/.claude/CLAUDE.md` ... Both apply; this file adds the skill-update-specific rules.\" The global rule file is also loaded every session, so the absolute \"only\" is false; and the paragraph's ungated-tier-1 census (constitution, `.graphiti.json`, repo-root `docs/*.md`) omits it — leaving the doc's \"no deterministic guardian whatsoever\" survey silent on the one rule file that applies to every repo on the machine and is untracked by any of this workspace's guardians.",
+          "suggestion": "Scope the claim to the repo's entry point (\"the only workspace entry point loaded in every session\") and either add a line to the census covering the global `~/.claude/CLAUDE.md` or declare it explicitly out of the repo-scoped assessment's boundary."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "F1",
+          "action": "fixed",
+          "note": "ADR #54 quoted verbatim from design-decisions.md:396 with anchor."
+        },
+        {
+          "defect_id": "F2",
+          "action": "fixed",
+          "note": "todo-pending quotation trimmed to the source string with :73 anchor; 'llm_based routing' → 'llm_based write_strategy'."
+        },
+        {
+          "defect_id": "F3",
+          "action": "fixed",
+          "note": "HEAD stamp adopted (§4.2 now reads 'as of d296fe7, HEAD at review time'); the git mechanics were first-hand-verified by the orchestrator in round 1 (git show 46f4170 / 1756134); residual session-scoped-observation limits carried in the record's coverage notes."
+        },
+        {
+          "defect_id": "hetero-r2-1-zero-language-data",
+          "action": "fixed",
+          "note": "Orchestrator verified DEEP_TOOLS at disconnect_check.py:36-44 verbatim (incl. the self-describing carve-out comment). §2 item 2 narrowed to 'zero language-specific data in its registry-driven loading-chain path' with the carve-out named; 'without touching gate code' replaced by the precise touch-set."
+        },
+        {
+          "defect_id": "hetero-r2-2-publish-coverage-note",
+          "action": "fixed",
+          "note": "Verified publish-public.sh:20-22 verbatim. §4.5 restated: secret-scan coverage note exists, gate battery does not."
+        },
+        {
+          "defect_id": "hetero-r2-3-unlisted-bucket-misclassified",
+          "action": "fixed",
+          "note": "Docstring classification adopted (2 helpers + 8 test entry points, 0 gates in infra/test/); §3 row 2 recounted; §5.1 census re-aimed at infra/scripts/ gate propers. This partially reverses round-1 F2's 'functional gates' label — hetero r2's docstring reading is the correct one."
+        },
+        {
+          "defect_id": "hetero-r2-4-drift-registry-scope",
+          "action": "fixed",
+          "note": "§5.1 rewritten: disconnect_check integrity-section extension or new comparator, with the registry's function-scoped limitation stated inline."
+        },
+        {
+          "defect_id": "hetero-r2-5-only-entry-point",
+          "action": "fixed",
+          "note": "§1 scoped to 'the only workspace entry point', global ~/.claude/CLAUDE.md declared outside the repo-scoped survey's boundary."
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "same_source_findings": 5,
+      "hetero_findings": 4,
+      "hetero_degraded": false,
+      "blockers": 0,
+      "verdict": "pass",
+      "findings": [
+        {
+          "defect_id": "F1-graphiti-pattern-count",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§4 item 4: '(.graphiti.json, 63 lines, llm_based write_strategy, 42 shared patterns)'",
+          "evidence": "Doc claims 42 shared patterns. .graphiti.json: the shared_patterns array spans lines 19-59 with exactly one entry per line = 41 entries (规范 … prose); line 60 closes the array.",
+          "suggestion": "Correct 42 -> 41."
+        },
+        {
+          "defect_id": "F2-runnable-split-dichotomy",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§3 table row 2: '2 schema-lib helpers ... and 8 runnable test entry points ... 14 gates or 22 runnable entry points'",
+          "evidence": "The doc splits the 10 unlisted files into non-runnable helpers vs runnable entry points, but the docstrings of both helpers declare them runnable: violation_log_schema.py:8-10 'Run directly for the validator's own self-tests: python3 infra/test/violation_log_schema.py' (same in run_record_schema.py:8-10). So all 24 files in infra/test/ are runnable entry points; the '22 runnable' figure contradicts the cited source.",
+          "suggestion": "Rephrase as '2 validator libs (imported as helpers, self-running) + 8 pure test entry points; all 24 runnable' — the ambiguity point survives with 24 instead of 22."
+        },
+        {
+          "defect_id": "F3-arm-neutral-config-location",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§3 table row 2: 'the first three test gates whose proper lives in `infra/scripts/` (scope_check's twin, ADR #15)'",
+          "evidence": "True for two of the three named files (scope_check.py -> infra/scripts/scope_check.py; plan_queue_loop_state_wiring.py -> infra/scripts/plan_queue.py + loop_state.py). False for arm_neutral_config.py: its docstring targets arm.py's own functions, and arm.py lives at infra/install/arm.py (glob-verified) — a provisioning script, not a gate. Only its _count_active_contracts leg reaches infra/scripts/arch_contract_python.py.",
+          "suggestion": "Attribute arm_neutral_config.py to infra/install/arm.py + infra/scripts/arch_contract_python.py, or drop it from the 'proper lives in infra/scripts/' clause."
+        },
+        {
+          "defect_id": "COV1-git-history-prong",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "§4 item 2 / CC-7 git-history mechanics",
+          "evidence": "Could NOT verify in this leg (Read/Grep/Glob only). The reflog begins ~2026-08-07, so 46f4170 (2026-06-25) is absent from it; the per-file 25-commit count and the 163→108 shrink need git log/git show. Partially corroborated: d296fe7 and 1756134 exist with matching subjects; the displaced-text absence claim VERIFIED (repo-wide grep returns exactly one file, the artifact itself).",
+          "suggestion": "No doc change required; a future leg with git access should re-run git log/git show before treating the numbers as load-bearing."
+        },
+        {
+          "defect_id": "COV2-nonreproducible-prongs",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "§4 item 4 (live probe, memory provenance) and §3 row 4 (byte-identity)",
+          "evidence": "Three prongs outside this leg's verification boundary: the live get_episodes probe (no MCP tools here); 'byte-identical' (line-content identity verified 12/12 including the shared 'outer- ring' typo, but byte equality is beyond text-read tools); session-scoped memory provenance (outside the repo, as the artifact discloses).",
+          "suggestion": "No doc change required; byte-level diff belongs in the future deterministic sync gate (§5.1), which would subsume it."
+        },
+        {
+          "defect_id": "third-selfcheck-enumeration-missing",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "§3 table row 2 and §5.1's second bullet",
+          "evidence": "Source: skills/parallel-development/references/install.md:143-144 '## Self-checks (the skill's own definition of done)' / 'Before committing a skill change, the deterministic inner ring must pass green:' followed by 18 python3 infra/test/... entries (install.md:145-162). That third enumeration is neither the rule-1 list nor the on-disk inventory: it adds four files the rule-1 list omits (violation_log_schema.py, arch_deps_parsers.py, arch_tests_parsers.py, arch_contract_java_test.py) and omits the six on-disk files both lists miss. Two in-repo DoD statements disagree (CLAUDE.md's 14 vs install.md's 18) — both claiming to be the pre-commit set — and the doc names neither the third list nor the disagreement.",
+          "suggestion": "Report all three enumerations (rule-1 14 / install.md 18 / 24 on disk) as the measured drift, and extend §5.1's census to cover both DoD statements."
+        },
+        {
+          "defect_id": "csr-evidence-gate-outcome-miscited",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "§2 item 5, cross-referencing §2 item 3",
+          "evidence": "Doc line 40 cited converge.py's evidence gate as enforcing 'downgraded to unverifiable' on the csr surface; converge.py:35-37's gate downgrades Blocker→warning (verbatim-quote rule), as the doc's own item 3 correctly states. The item-5 sentence cited a second enforcement mechanism that does not produce the named outcome.",
+          "suggestion": "Split the clause: psv/pas → refuted/narrowed downgrade to unverifiable (fetched_quote_gate.py); csr → Blocker downgrade to warning (converge.py evidence gate)."
+        },
+        {
+          "defect_id": "graphiti-json-enumeration-uncensused",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "§1 naming .graphiti.json, against §3 row 1 and §5.1's first bullet",
+          "evidence": ".graphiti.json's description names only the specify→implement pair (blueprint-crafting, parallel-development) — two of the five skill directories — while .claude-plugin/plugin.json's description names all five. The doc declares .graphiti.json an ungated tier-1 rule file one section before reporting its enumeration-drift class, yet never examines that file's content; scoping-vs-drift is left unsettled.",
+          "suggestion": "Census the skill-listing enumerations across all tier-1 files (including .graphiti.json) and state the scoping verdict explicitly — or scope §5.1's audit and record why the .graphiti.json description is deliberately loop-scoped."
+        },
+        {
+          "defect_id": "graphiti-probe-enumeration-not-reproducible",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§4 item 4, the live get_episodes probe clause",
+          "evidence": "Reproduced this session through the graphiti MCP (get_episodes, default args, 15 episodes): the substance holds — no episode carried group_id solidforge — but the returned groups were std-arch, std-coding, std-design, kb-tech AND personal-prefs; the doc's parenthetical omitted personal-prefs. The probe's parameters were not recorded, so the enumerated set was not reproducible as written.",
+          "suggestion": "Record the probe parameters, and either drop the parenthetical enumeration or complete it."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "F1-graphiti-pattern-count",
+          "action": "rejected",
+          "note": "Count re-settled by the orchestrator with two independent methods: json.load -> len(shared_patterns) = 42 (authoritative), and the raw line view — items occupy lines 19-60 inclusive (规范 … prose), 42 lines; the reviewer's 41 came from a line-span off-by-one (last item 'prose' sits on line 60, outside the claimed 19-59 span). The doc's 42 stands."
+        },
+        {
+          "defect_id": "F2-runnable-split-dichotomy",
+          "action": "fixed",
+          "note": "Row 2 rephrased: 2 validator libs (imported as helpers, also self-running) + 8 pure test entry points; all 24 runnable; ambiguity figure 14-vs-24."
+        },
+        {
+          "defect_id": "F3-arm-neutral-config-location",
+          "action": "fixed",
+          "note": "Per-file attribution corrected: scope_check/plan_queue_loop_state_wiring -> infra/scripts/; arm_neutral_config -> infra/install/arm.py."
+        },
+        {
+          "defect_id": "COV1-git-history-prong",
+          "action": "rejected",
+          "note": "Already first-hand-verified by the orchestrator in round 1 (git show 46f4170 and 1756134 outputs recorded in round1-hetero.json evidence; git log --follow count 25); this leg's toolset limitation is a coverage disclosure, not a defect."
+        },
+        {
+          "defect_id": "COV2-nonreproducible-prongs",
+          "action": "rejected",
+          "note": "By-design disclosures already carried in the artifact; byte-level diff subsumed by §5.1's proposed sync gate. Carried in the record's coverage notes."
+        },
+        {
+          "defect_id": "third-selfcheck-enumeration-missing",
+          "action": "fixed",
+          "note": "Orchestrator verified install.md:145-162 = exactly 18 entries (rule-1's 14 + the four named). Row 2 now reports all three enumerations (14/18/24) and names the DoD disagreement; §5.1's census covers both DoD statements."
+        },
+        {
+          "defect_id": "csr-evidence-gate-outcome-miscited",
+          "action": "fixed",
+          "note": "§2 item 5 restructured: the fetched-quote invariant with per-surface outcomes (psv/pas → unverifiable; csr → warning)."
+        },
+        {
+          "defect_id": "graphiti-json-enumeration-uncensused",
+          "action": "fixed",
+          "note": "§3 elaboration now records the observation (.graphiti.json description names two of five skills) with the scoping-vs-drift question stated as undeceded; §5.1's audit widened to skill-listing enumerations across tier-1 files."
+        },
+        {
+          "defect_id": "graphiti-probe-enumeration-not-reproducible",
+          "action": "fixed",
+          "note": "§4.4 now records both probes' parameters (max_episodes 5 and 15) and the completed shared-group enumeration incl. personal-prefs."
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "same_source_findings": 3,
+      "hetero_findings": 7,
+      "hetero_degraded": false,
+      "blockers": 1,
+      "verdict": "rewrite",
+      "findings": [
+        {
+          "defect_id": "SR-F1",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "§4.2 tension 2 (CC-7): '25 commits as of d296fe7', 'commit 46f4170 ... replaced rule 12's entire body', 'the file shrank 163→108 lines'",
+          "evidence": "Leg-side disclosure (reviewer could not check; NOT an artifact defect found). Read/Grep/Glob only — no git plumbing. Verified: reflog :61 confirms 1756134's subject, :102-103 confirm d296fe7. Unverifiable here: the 25-commit count, 46f4170's content (predates the reflog window, which starts 2026-08-04), the 163→108 shrink, and the per-commit arrival shape.",
+          "suggestion": "Maintainer with shell access re-run: git log --oneline --follow CLAUDE.md at d296fe7; git show 46f4170 -- CLAUDE.md."
+        },
+        {
+          "defect_id": "SR-F2",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "§3 pressure-signal paragraph (CC-10): the exact 1016 value",
+          "evidence": "Leg-side disclosure. All mechanism anchors verified exact (:59 def, :278 invoke, :279-283 ceiling, :60-74 block-scalar parsing). The exact value 1016 is not reliably recountable with read-only tools; arithmetic (1024-1016=8) internally consistent.",
+          "suggestion": "One-line re-derivation with the checker's own function."
+        },
+        {
+          "defect_id": "SR-F3",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§3 table row 2: 'all 24 files in infra/test/ are runnable'",
+          "evidence": "Count right, noun wrong: infra/test/ holds 26 files — the 24 .py scripts (all 24 verified self-running via one __main__ block each) plus platforms.json and drift_registry.json (data, not runnable). A file/count enumeration slip of the kind the doc's own rule-10 finding polices.",
+          "suggestion": "'all 24 scripts in infra/test/ are self-running (26 files on disk incl. the 2 registry JSONs)'."
+        },
+        {
+          "defect_id": "hetero-r4-1",
+          "severity": "blocker",
+          "kind": "contradiction",
+          "location": "§3 elaboration paragraph: 'the constitution is the only body of rules in this system that gets distributed to external projects.'",
+          "evidence": "COUNTER-EVIDENCE: arm.py distributes a SECOND body of workspace rules into consuming projects' CLAUDE.md — the Gate Toolchain note. CLAUDE.md:166 '## Deterministic Gate Toolchain' appears verbatim in arm.py's emitter: arm.py:288 with arm.py:40 TOOLCHAIN_HEADING, written by write_toolchain_note (arm.py:373), and arm.py:1140-1141 lists BOTH distributed sections: '(CONSTITUTION_HEADING, \"L1 Constitution\"), (TOOLCHAIN_HEADING, \"Gate Toolchain note\")'. A second CLAUDE.md rule body is distributed, so the uniqueness premise of the drift-amplification argument is false as written.",
+          "suggestion": "Drop the uniqueness claim; state explicitly that arm.py distributes two CLAUDE.md sections."
+        },
+        {
+          "defect_id": "hetero-r4-2",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "§3 row 4 + §5 rec 1 first bullet",
+          "evidence": "The Gate Toolchain note's source copy is inline Python string literals in arm.py (_toolchain_note_lines, arm.py:286-292) — no template file — so a template-file-vs-section diff cannot reach it, and no test references TOOLCHAIN text (only heading presence/removal). The recommended guardian would leave an identical drift surface ungated.",
+          "suggestion": "Name the Gate Toolchain note as a second duplicated-and-distributed section; its check must be code-vs-section."
+        },
+        {
+          "defect_id": "hetero-r4-3",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "§3 row 2 and §5 rec 1 second bullet",
+          "evidence": "CLAUDE.md rule 1's list is explicitly single-skill scoped (CLAUDE.md:14 'For `parallel-development/`:'); CLAUDE.md contains no self-test enumeration for any other skill. Every other skill ships its own infra/test/ entry points: blueprint-crafting 14 .py, cross-source-review 8, primary-source-verification 7, prior-art-search 7. The materially larger drift instance is that CLAUDE.md declares a DoD for 1 of 5 skills.",
+          "suggestion": "State the 1-of-5 scoping; widen the census to per-skill entry points."
+        },
+        {
+          "defect_id": "hetero-r4-4",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "§2 item 5 reconcile-rules parenthetical",
+          "evidence": "csr's table (cross-source-review/SKILL.md:50): both-report→adopt. pd ADR #40 (b) (design-decisions.md:299): 'both-report → high-confidence'. The doc stated csr's wording as the generic rule.",
+          "suggestion": "Attribute the table to the owning skill or state both variants."
+        },
+        {
+          "defect_id": "hetero-r4-5",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "§3 row 6 and §5 rec 4",
+          "evidence": "The same namespace pathology exists for ADR numbers: per-skill logs collide (pd '#58' vs csr '#6' vs bc '#20') and on heading formats ('## N.' in pd vs '## ADR #N' in bc/csr); csr SKILL.md:14 already writes '(pd ADR #40 (e))' — disambiguation tax paid in practice.",
+          "suggestion": "Add an ADR-number instance to the namespace row; fold into rec 4's gloss."
+        },
+        {
+          "defect_id": "hetero-r4-6",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§4 item 2: 'as of d296fe7, HEAD at review time'",
+          "evidence": "git log --oneline -4: HEAD is cc1385c ('docs: gate-dispatcher proposal...'); d296fe7 sits one commit below — it is the newest CLAUDE.md-TOUCHING commit, not the repo HEAD. The count (25) reproduces.",
+          "suggestion": "'the newest CLAUDE.md-touching commit, d296fe7 (2026-09-21)'."
+        },
+        {
+          "defect_id": "hetero-r4-7",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "§4 item 4 probe enumeration",
+          "evidence": "Re-ran both parameter sets: the routing conclusion and zero-solidforge finding reproduce; the five-group set does not — at max_episodes=5 only 4 of 5 groups returned (personal-prefs appears only in the 15-episode probe). The set as written was the 15-episode probe's, presented as shared.",
+          "suggestion": "Report the group set per probe or 'across the two probes, all five shared groups appeared'."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "SR-F1",
+          "action": "rejected",
+          "note": "Already first-hand-verified by the orchestrator in round 1: git log --follow count 25; git show 46f4170 hunk '@@ -1,163 +1,108' with the '-## 12. Confirm-before-propose' removal in evidence (round1-hetero.json diff-2). Leg limitation is a coverage disclosure."
+        },
+        {
+          "defect_id": "SR-F2",
+          "action": "rejected",
+          "note": "Already measured in round 1 by importing disconnect_check and calling description_length() on pd SKILL.md: 1016 (output recorded in the run transcript)."
+        },
+        {
+          "defect_id": "SR-F3",
+          "action": "fixed",
+          "note": "Noun corrected: 'all 24 scripts in infra/test/ are self-running (26 files on disk incl. the 2 registry JSONs)'."
+        },
+        {
+          "defect_id": "hetero-r4-1",
+          "action": "fixed",
+          "note": "Orchestrator verified arm.py:40/:286-292/:1140-1141 by sed. §3 elaboration rewritten: two distributed sections named with anchors."
+        },
+        {
+          "defect_id": "hetero-r4-2",
+          "action": "fixed",
+          "note": "Folded into the same rewrite + rec 1 gains the code-vs-section check for the Toolchain note (arm.py emitted text vs CLAUDE.md:166-171)."
+        },
+        {
+          "defect_id": "hetero-r4-3",
+          "action": "fixed",
+          "note": "Per-skill counts verified (14/8/7/7). Row 2 states the 1-of-5 DoD scoping; rec 1 census widened to per-skill."
+        },
+        {
+          "defect_id": "hetero-r4-4",
+          "action": "fixed",
+          "note": "Table attributed to csr with pd ADR #40 (b)'s high-confidence variant noted."
+        },
+        {
+          "defect_id": "hetero-r4-5",
+          "action": "fixed",
+          "note": "ADR-number collision added to row 6; rec 4's gloss covers L-numbers and ADR numbers."
+        },
+        {
+          "defect_id": "hetero-r4-6",
+          "action": "fixed",
+          "note": "'the newest CLAUDE.md-touching commit at review time' replaces the HEAD misidentification."
+        },
+        {
+          "defect_id": "hetero-r4-7",
+          "action": "fixed",
+          "note": "Per-probe reporting: all five groups across the two probes, personal-prefs 15-episode-only."
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "same_source_findings": 4,
+      "hetero_findings": 4,
+      "hetero_degraded": false,
+      "blockers": 0,
+      "verdict": "pass",
+      "findings": [
+        {
+          "defect_id": "F1",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§3 drift table row 6, heading-formats clause",
+          "evidence": "Artifact: 'heading formats (\"## N.\" in pd vs \"## ADR #N\" in bc/csr)'. Source check: skills/blueprint-crafting/docs/design-decisions.md uses pd's format, NOT '## ADR #N' — its headings are '## 1.' through '## 20.' (e.g. line 145: '## 20. Clean-cut authoring discipline'); a repo-wide grep of skills/blueprint-crafting for '^#{1,3} ADR #[0-9]+' returns only a Python comment (infra/scripts/plan_model.py:42). The pd half and the csr half are correct; the bc citation is flatly wrong. [evidence-gate: blocker->warning — evidence carries no verbatim quote (>=30-char normalized window) matching artifact/authority, and no URL marker]",
+          "suggestion": "Restrict the format contrast to the skills actually surveyed; verify psv/prior-art-search before asserting their formats."
+        },
+        {
+          "defect_id": "F2",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§3 drift table row 6, collision-exemplar clause",
+          "evidence": "Artifact: 'per-skill ADR logs colliding on numbers (pd #58 vs csr #6 vs bc #20)'. The three cited numbers do not pairwise collide. The literal collisions exist one digit away: pd #6 ('Breaker priority and budgets', :48) vs csr #6 (:41), and pd #20 ('Plugin manifest author must be an object...', :156) vs bc #20 (:145). The substantive finding is true; the cited exemplars do not demonstrate it.",
+          "suggestion": "Cite the actual colliding pairs (pd#6 ↔ csr#6, pd#20 ↔ bc#20)."
+        },
+        {
+          "defect_id": "F3",
+          "severity": "coverage",
+          "kind": "citation-error",
+          "location": "§2 pipeline diagram and §4 item 2 — git-history-only anchors",
+          "evidence": "Could not verify: the 25-commit count, 46f4170's date/nature, the rule-12 wholesale replacement, the 163→108 shrink (no git command execution in this leg; 46f4170 predates the reflog window). Partial corroboration: d296fe7 (:102) and 1756134 (:61) with matching subjects; 'no surviving copy' consistent with repo-wide grep (sole hit: the artifact itself).",
+          "suggestion": "Attach git-command output as the evidence record for git-object-bound claims."
+        },
+        {
+          "defect_id": "F4",
+          "severity": "coverage",
+          "kind": "citation-error",
+          "location": "§4 item 4 — live graphiti probes and out-of-repo memory note",
+          "evidence": "Could not re-run: the two live probes (MCP outside this leg's toolset) and the session-scoped memory note. The doc hedges both correctly. Every repo-side anchor in the section verified exactly (63 lines, llm_based :62, 42 shared_patterns :19-60, todo-pending:73 verbatim, A8 at :19, no infra reference to graphiti.json).",
+          "suggestion": "None needed for honesty; persist raw probe outputs if they become load-bearing."
+        },
+        {
+          "defect_id": "pas-quote-gate-vocab",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "§2 item 5: 'on psv/prior-art-search, a `refuted`/`narrowed` verdict without a fetched quote downgrades to `unverifiable`'",
+          "evidence": "The cited source says the opposite for prior-art-search: skills/prior-art-search/infra/test/fetched_quote_gate.py:4-5 'a collision/uncited-relevant verdict WITHOUT a fetched prior-art quote in `evidence` is DOWNGRADED to claim-inconclusive'; coverage_driver.py:58/:68 confirm; collision-findings.schema.json:39 names the psv vocabulary as NOT pas's own ('preserved for packet composition with psv; prior-art-search itself does not emit these'). psv's gate does match the doc (coverage_driver.py:55-56). Fresh discovery against text stable since round 1 — the round-1 same-family leg had mis-validated the pas attribution. [evidence-gate: blocker->warning — evidence carries no verbatim quote (>=30-char normalized window) matching artifact/authority, and no URL marker]",
+          "suggestion": "State pas's own pair: collision/uncited-relevant without a quote downgrades to claim-inconclusive."
+        },
+        {
+          "defect_id": "exit-code-overclaim",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§2 item 1: 'every promise in the constitution has a corresponding exit code.'",
+          "evidence": "Refuted by the doc's own §1/§3-row-3 findings: no gate guards the constitution, so none of its promises has an exit code; §3 row 1's stale enumeration is a concrete promise that drifted without one. Neither leg had flagged line 36 before.",
+          "suggestion": "Narrow to 'every promise rule 1 enumerates for parallel-development' or drop the universal quantifier."
+        },
+        {
+          "defect_id": "toolchain-emitter-nondeterminate",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§5 rec 1 second bullet: 'code-vs-section check for the Gate Toolchain note (arm.py's emitted text vs CLAUDE.md:166-171)'",
+          "evidence": "The proposed comparator has no determinate input: the emitter is a parameterized builder (_toolchain_note_lines(project_dir, lang=None), four python pm variants), and at this repo's configuration the two copies ALREADY differ — CLAUDE.md:170-171 places 'Project-local installs ...' as a bullet AFTER the ecosystem bullets; the emitter places it as a bare paragraph BEFORE them (arm.py:291). A literal or normalized diff fails on both ordering and marker today.",
+          "suggestion": "Specify the canonical emission + marker/order-normalizing compare, or reconcile the two copies first."
+        },
+        {
+          "defect_id": "publish-battery-volatile-target",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "§5 rec 2 (and §4 item 5)",
+          "evidence": "The recommended battery host is untracked and gitignored: git check-ignore -v workspace/publish-public.sh → .gitignore:7:workspace/; git ls-files workspace/ → empty. The spec's own §5 L6 calls workspace/ contents 'volatile class ... never the carrier'; a guard installed there is unversioned, absent on fresh checkouts, and itself without a guardian.",
+          "suggestion": "Promote the battery into a tracked repo-root check the publisher calls, or add the honest machine-local coverage note."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "F1",
+          "action": "fixed",
+          "note": "Orchestrator surveyed ALL five skills' heading formats first-hand: pd/bc use '## N.'; csr/psv/prior-art-search use '## ADR #N'. Row 6 now states the three-way 'ADR #N' side correctly. NOTE: this blocker was fix-introduced (the round-4 r4-5 edit created the wrong bc half) — the documented 修复引入 Blocker pattern; the round-4 escalation trigger was scoped to fresh structural discoveries, this deviation recorded here."
+        },
+        {
+          "defect_id": "F2",
+          "action": "fixed",
+          "note": "Orchestrator verified the literal pairs at pd:48/csr:41 and pd:156/bc:145. Row 6 cites pd#6 ↔ csr#6 and pd#20 ↔ bc#20."
+        },
+        {
+          "defect_id": "F3",
+          "action": "rejected",
+          "note": "Git-object-bound anchors were first-hand-verified by the orchestrator in round 1 (git show 46f4170/1756134 outputs in round1-hetero.json); leg limitation is a coverage disclosure."
+        },
+        {
+          "defect_id": "F4",
+          "action": "rejected",
+          "note": "By-design disclosures; repo-side anchors all verified by this leg. Carried in coverage notes."
+        },
+        {
+          "defect_id": "pas-quote-gate-vocab",
+          "action": "fixed",
+          "note": "Orchestrator verified both skills' gate docstrings and coverage_driver lines. §2 item 5 now states three surface-specific pairs (psv → unverifiable; pas → claim-inconclusive; csr → warning) with the vocabulary-preservation note."
+        },
+        {
+          "defect_id": "exit-code-overclaim",
+          "action": "fixed",
+          "note": "Universal quantifier dropped; scoped to rule-1-for-pd with explicit cross-reference to §3 rows 1-6."
+        },
+        {
+          "defect_id": "toolchain-emitter-nondeterminate",
+          "action": "fixed",
+          "note": "Emitter variability and the two copies' existing ordering/marker divergence stated in rec 1; pinned-config + normalized-compare (or one-time reconciliation) specified."
+        },
+        {
+          "defect_id": "publish-battery-volatile-target",
+          "action": "fixed",
+          "note": "Rec 2 states the workspace/ volatility (verified: zero tracked files) and names the tracked repo-root check as the durable form."
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "same_source_findings": 3,
+      "hetero_findings": 5,
+      "hetero_degraded": false,
+      "blockers": 1,
+      "verdict": "rewrite",
+      "findings": [
+        {
+          "defect_id": "F1-git-history-unverifiable-window",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "§4.2 / §2 — June-2026 git claims and the 25-commit count",
+          "evidence": "Leg has no git execution; reflog starts ~2026-08-07, so 46f4170's date/nature, the 163→108 shrink, rules 10-15 arrival shape, the 2026-06-23 format-leg date, and the 25-commit count are not independently re-derivable. Corroborated: d296fe7 newest CLAUDE.md-touching commit (only docs-only cc1385c follows); 1756134 subject exact; displaced rule-12 text survives nowhere else.",
+          "suggestion": "No artifact change required; maintainer re-run of git log would close the leg's gap."
+        },
+        {
+          "defect_id": "F2-graphiti-live-probes-not-rerunnable",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "§4.4 — the two live get_episodes probes",
+          "evidence": "No graphiti tool in this leg. Static anchors verified exactly (63 lines, llm_based :62, 42 shared_patterns, 5 shared_group_ids matching 'all five shared groups appeared'; no checker reads .graphiti.json). Artifact carries the residual-uncertainty note.",
+          "suggestion": "None required; recorded so the loop knows the probe leg was taken on the author's word."
+        },
+        {
+          "defect_id": "F3-fetched-quote-enforcement-locus-stratum",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§2 item 5: 'both via each skill's `fetched_quote_gate.py`'",
+          "evidence": "The named file is the SELF-TEST stratum, not the runtime enforcement locus — inconsistent with the parallel csr clause naming the runtime driver (converge.py, verified :121). Runtime enforcement lives in each skill's infra/scripts/coverage_driver.py (pas :61/:79 'rewrites finding to claim-inconclusive'; psv :56 'Downgrade a quote-less refuted/narrowed verdict to unverifiable'); the gate file itself says 'DOWNGRADED ... by coverage_driver.enforce_fetched_quote'.",
+          "suggestion": "Cite coverage_driver.py (enforce_fetched_quote) as the locus; fetched_quote_gate.py as the pinning self-test."
+        },
+        {
+          "defect_id": "r6-dup-extension-overload",
+          "severity": "blocker",
+          "kind": "contradiction",
+          "location": "§3 row 5: 'two spellings, same schema'",
+          "evidence": "Schema validation over all 16 docs/*.csr-record.json + *.convergence-record.json against convergence-record.schema.json: 15 valid, 1 invalid — docs/jev-system-one-evaluation.csr-record.json lacks required 'coverage' and carries a run-summary shape (run_type/records/totals/cap_history...). The extension carries ≥2 record shapes; 'same schema' is deterministically false for one of the two extensions.",
+          "suggestion": "Restate row 5 as extension overload; widen rec 4."
+        },
+        {
+          "defect_id": "r6-rightness-universal",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§4 item 3: 'Every record terminates at human_confirm_required.'",
+          "evidence": "rightness is optional in csr's convergence-record schema and absent on disk from the jev csr-record and both gate-records; required only in pd/bc run-record, psv coverage-record, pas collision-record schemas.",
+          "suggestion": "Qualify to schema-required record types; note the convention-not-guarantee status."
+        },
+        {
+          "defect_id": "r6-a8-institutionalized",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "§4 item 4 and §5 rec 5",
+          "evidence": "todo-pending.md:19/:20/:31 — A8 is a one-time close-out record sitting off the execution path with a re-open-on-additions clause, not an institutionalized periodic sweep; rec 5's 'fix a cadence' proposed fixing a schedule that does not exist.",
+          "suggestion": "Recast A8 as event-triggered close-out; rec 5 proposes ADDING a cadence."
+        },
+        {
+          "defect_id": "r6-arm-uninstall-cite",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§3 elaboration: '(arm.py:1140-1141)' cited for distribution",
+          "evidence": "arm.py:1140-1141 is the uninstall_claude_md_sections removal loop; the distribution path is arm.py:132 (constitution append-once) and arm.py:371-381 (write_toolchain_note). The two-section set is right; the cited lines prove the revert operation.",
+          "suggestion": "Cite the install side; keep :1140-1141 only for the shared enumeration."
+        },
+        {
+          "defect_id": "r6-retired-draft-unverifiable",
+          "severity": "coverage",
+          "kind": "citation-error",
+          "location": "Header Note line 7",
+          "evidence": "No retired-draft artifact exists in docs/ or git (the artifact is untracked); the note's provenance claim is unverifiable from the repo.",
+          "suggestion": "Name where the draft lives or state it was overwritten in place (uncommitted)."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "F1-git-history-unverifiable-window",
+          "action": "rejected",
+          "note": "Git-object-bound anchors first-hand-verified by the orchestrator in rounds 1-2 (git show outputs in round1-hetero.json); leg limitation is a standing coverage disclosure."
+        },
+        {
+          "defect_id": "F2-graphiti-live-probes-not-rerunnable",
+          "action": "rejected",
+          "note": "By-design disclosure; probes were run by the orchestrator (and independently reproduced by the round-3 hetero leg). Carried in coverage notes."
+        },
+        {
+          "defect_id": "F3-fetched-quote-enforcement-locus-stratum",
+          "action": "fixed",
+          "note": "Locus corrected to infra/scripts/coverage_driver.py (enforce_fetched_quote) with fetched_quote_gate.py named as the pinning self-test."
+        },
+        {
+          "defect_id": "r6-dup-extension-overload",
+          "action": "fixed",
+          "note": "Orchestrator re-ran the schema validation independently: 15 valid / 1 invalid, jev-system-one-evaluation.csr-record.json missing 'coverage'. Row 5 restated as extension overload with the counterexample; rec 4 widened."
+        },
+        {
+          "defect_id": "r6-rightness-universal",
+          "action": "fixed",
+          "note": "§4.3 qualified: schema-required types carry the constant; csr leaves it optional; convention-not-guarantee stated."
+        },
+        {
+          "defect_id": "r6-a8-institutionalized",
+          "action": "fixed",
+          "note": "§4.4 recast (event-triggered close-out, todo-pending.md:19); rec 5 now proposes adding a cadence."
+        },
+        {
+          "defect_id": "r6-arm-uninstall-cite",
+          "action": "fixed",
+          "note": "Install-side anchors cited (arm.py:132, :371-381) with :1140-1141 kept for the enumeration only."
+        },
+        {
+          "defect_id": "r6-retired-draft-unverifiable",
+          "action": "fixed",
+          "note": "Header note restated: in-session draft, overwritten in place, never committed — no implied repo artifact."
+        }
+      ]
+    },
+    {
+      "round": 7,
+      "same_source_findings": 3,
+      "hetero_findings": 5,
+      "hetero_degraded": false,
+      "blockers": 0,
+      "verdict": "pass",
+      "findings": [
+        {
+          "defect_id": "same-1",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§3 row 5 (echoed §5.4): 'a multi-run summary missing the required coverage field'",
+          "evidence": "docs/jev-system-one-evaluation.csr-record.json is a SINGLE-run record (one artifact, one date, one run dir, totals rounds=7 — one run summarized across 7 ROUNDS). The load-bearing parts verify: schema requires 'coverage'; 15 of 16 sidecars carry it, jev does not (only coverage_notes); jev's round objects lack the schema's required round fields — the ≥2-record-shapes claim holds.",
+          "suggestion": "Reword to 'single-run summary (7 rounds)'."
+        },
+        {
+          "defect_id": "same-2",
+          "severity": "coverage",
+          "kind": "citation-error",
+          "location": "§2 / §4.2 git-history claims",
+          "evidence": "No git tool in this leg — 25-commit count, 46f4170 details, 163→108 shrink, 14/15-jointly, 2026-06-23 format-leg date unverified (not falsified). Static corroboration: d296fe7 newest CLAUDE.md-touching commit; Terminology section at CLAUDE.md:173-175; D5 promotion text at spec:199; displaced-text grep matches only the artifact.",
+          "suggestion": "A git-equipped pass should confirm hashes/dates/line counts."
+        },
+        {
+          "defect_id": "same-3",
+          "severity": "coverage",
+          "kind": "citation-error",
+          "location": "§3 row 5: the 15/1 schema-validation result",
+          "evidence": "Could not re-execute (no code execution). Statically verified: 16-file population exact; discriminator holds ('coverage' present in 15/16, absent only in jev); jev's round shape contradicts the schema's required round fields; spec record carries 9 per-round dispositions per the contract.",
+          "suggestion": "Acceptable for convergence given the verified discriminator; a jsonschema re-run closes it formally."
+        },
+        {
+          "defect_id": "r7-df-1-registry-reminder-trigger",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "§2 bullet 2: 'on failure the checker even reminds the maintainer to edit the registry rather than the checker (disconnect_check.py:366-369)'",
+          "evidence": "The failure path is sys.exit(1) at :352-353; the reminder lives at :366-369 on the GREEN path only, glued to the passing banner. All other platforms.json mentions (docstring :4/:11, const :31, comment :36, argparse :290) are non-executing. The reminder prints on a passing run, never on failure. [evidence-gate: blocker->warning — evidence carries no verbatim quote (>=30-char normalized window) matching artifact/authority, and no URL marker]",
+          "suggestion": "Reword to a passing-run reminder or cite the docstring."
+        },
+        {
+          "defect_id": "r7-df-2-header-vs-body-review-state",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "header nature line vs §3 rows 2/5 and §4 item 2 round references",
+          "evidence": "Header said 'Not csr-converged; no sidecar convergence record' as a fixed nature while the body cites review rounds 1-6 and the live run dir exists with round1..7 artifacts — the header under-states provenance mid-run.",
+          "suggestion": "State the live review provenance; finalize at emit."
+        },
+        {
+          "defect_id": "r7-df-3-value-ranking-vs-declared-axis",
+          "severity": "warning",
+          "kind": "scope-creep",
+          "location": "§2 lines 34/40 — 'most valuable ... in order of importance' / 'strongest anti-hallucination rule'",
+          "evidence": "The header limits the body to process-axis judgments; 'most valuable'/'strongest' are unlabelled value claims (outcome-axis), with no human-bound label on the ranked list.",
+          "suggestion": "Label the ordering as author's outcome-axis judgment or restate in process terms."
+        },
+        {
+          "defect_id": "r7-df-4-unauditable-subagent-evidence",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "evidence-grading line + §3 rows 5/6 + §4 item 5 '(subagent-verified)'",
+          "evidence": "The three Explore reports have no persisted locus (no run dir, no sidecar); subagent-sourced claims are unauditable by a reader — the outlier class in a workspace whose sibling artifact names the class (prompt-content-spec.md:157 'session-carried, not repo-carried').",
+          "suggestion": "Add the session-carried marker; persist reports as a sidecar or re-verify first-hand."
+        },
+        {
+          "defect_id": "r7-df-5-probe-subclaim-unreproduced",
+          "severity": "coverage",
+          "kind": "citation-error",
+          "location": "§4 item 4 — the max_episodes=5 probe half",
+          "evidence": "This leg reproduced the 15-episode probe exactly (all five shared groups, zero solidforge) but not the 5-episode probe; the per-probe detail remains verified only by the authoring session.",
+          "suggestion": "No doc change; recorded as a leg coverage limit."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "same-1",
+          "action": "fixed",
+          "note": "Row 5 reworded to 'single-run summary over 7 rounds'."
+        },
+        {
+          "defect_id": "same-2",
+          "action": "rejected",
+          "note": "Git anchors first-hand-verified by the orchestrator in rounds 1-2 (git show outputs recorded); standing coverage disclosure."
+        },
+        {
+          "defect_id": "same-3",
+          "action": "rejected",
+          "note": "The orchestrator DID execute jsonschema validation in round 6 (15 valid / 1 invalid output recorded in the transcript); this leg's inability to re-run is the disclosure."
+        },
+        {
+          "defect_id": "r7-df-1-registry-reminder-trigger",
+          "action": "fixed",
+          "note": "Orchestrator verified the branch structure by sed (:352-353 exit precedes the green-path banner + reminder). §2 item 2 now states a passing-run reminder with both anchors (:366-369, docstring :11)."
+        },
+        {
+          "defect_id": "r7-df-2-header-vs-body-review-state",
+          "action": "fixed",
+          "note": "Header nature line now states the csr-run provenance with emit-time finalization."
+        },
+        {
+          "defect_id": "r7-df-3-value-ranking-vs-declared-axis",
+          "action": "fixed",
+          "note": "List lead-in relabeled as author's outcome-axis value ordering; 'strongest' replaced by the measurable reach statement (two coverage drivers + evidence gate)."
+        },
+        {
+          "defect_id": "r7-df-4-unauditable-subagent-evidence",
+          "action": "fixed",
+          "note": "Session-carried marker added to the evidence-grading line (prompt-content-spec.md:157 class); .github re-verified first-hand by the orchestrator (ls .github → absent) and the cell upgraded from subagent-verified."
+        },
+        {
+          "defect_id": "r7-df-5-probe-subclaim-unreproduced",
+          "action": "rejected",
+          "note": "Coverage disclosure by design; the 5-episode probe was run by the orchestrator in round 1 and the 15-episode probe independently reproduced by this leg."
+        }
+      ]
+    },
+    {
+      "round": 8,
+      "same_source_findings": 4,
+      "hetero_findings": 0,
+      "hetero_degraded": true,
+      "blockers": 0,
+      "verdict": "pass",
+      "findings": [
+        {
+          "defect_id": "F1-git-history-claims-no-persisted-locus",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "§4.2 / §2 — git-object-bound claims are session-carried with no persisted locus",
+          "evidence": "No git access in this leg; 25-commit count, 46f4170 replacement, 163→108 shrink UNCHECKED (partially corroborated: d296fe7 exists, Terminology section present, confirm-before-propose survives nowhere else). The [first-hand] grade covers authoring-session execution but no git-log excerpt is embedded in the doc.",
+          "suggestion": "Embed the load-bearing git outputs in the doc so historical claims are re-checkable without git."
+        },
+        {
+          "defect_id": "F2-adjacent-sidecar-absent-at-review-time",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "Header line 4: 'whose record sits in the adjacent sidecar (provenance finalized at emit)'",
+          "evidence": "At review time no such sidecar exists (docs/ holds 10 csr-records, none this artifact's; git status shows only the .md untracked) — a present-tense existence claim whose referent is absent.",
+          "suggestion": "Reword to emit-time future or add the sentence only when the sidecar is written."
+        },
+        {
+          "defect_id": "F3-graphiti-probes-session-carried",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "§4.4 — live probes not re-executable in this leg",
+          "evidence": "No MCP tools; static .graphiti.json anchors all verified; the doc discloses residual uncertainty and marks the memory note as corroborating.",
+          "suggestion": "Persist probe invocations + raw listings into a repo-carried record if load-bearing."
+        },
+        {
+          "defect_id": "F4-execution-dependent-counts-corroborated-not-rerun",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "1016 length / 15-of-16 census",
+          "evidence": "Both corroborated structurally (function/invocation/ceiling lines exact; go-first-class-plan.md:207's 959+57=1016 arithmetic; jev's invalidity forced by the missing required key) but not re-executed.",
+          "suggestion": "Note as corroborated-not-rerun in the evidence-grade column for uniform re-checkability."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "F1-git-history-claims-no-persisted-locus",
+          "action": "fixed",
+          "note": "Evidence Appendix added to the artifact: the five load-bearing command outputs embedded verbatim (git count, 46f4170 hunk + removed/added headings, 1756134's two added headings, description_length 1016, jsonschema 15/1)."
+        },
+        {
+          "defect_id": "F2-adjacent-sidecar-absent-at-review-time",
+          "action": "fixed",
+          "note": "Header reworded to emit-time future ('lands ... at emit')."
+        },
+        {
+          "defect_id": "F3-graphiti-probes-session-carried",
+          "action": "rejected",
+          "note": "By-design disclosure; probes were orchestrator-run and independently reproduced by the round-3 and round-7 hetero legs (the 15-episode probe twice)."
+        },
+        {
+          "defect_id": "F4-execution-dependent-counts-corroborated-not-rerun",
+          "action": "fixed",
+          "note": "Both outputs now embedded verbatim in the Evidence Appendix (description_length 1016; jsonschema valid=15/invalid=1)."
+        }
+      ]
+    },
+    {
+      "round": 9,
+      "same_source_findings": 4,
+      "hetero_findings": 4,
+      "hetero_degraded": false,
+      "blockers": 0,
+      "verdict": "pass",
+      "findings": [
+        {
+          "defect_id": "W1-self-referential-grep-claim",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§4.2 (line 60) and Evidence Appendix (line 85)",
+          "evidence": "Repo-wide case-insensitive grep for the displaced rule's phrase now returns exactly two hits — both inside the assessment doc itself (§4.2 and the appendix's verbatim quote of the removed heading, added round 8). The 'no surviving copy' statement was true of the rule systems but is false of the current tree once this doc is committed.",
+          "suggestion": "Qualify: 'no surviving copy outside this document's own evidence quotation'."
+        },
+        {
+          "defect_id": "C1-git-history-not-rederivable",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "§4.2 + appendix (CC-7's 25-count, hunk header, 46f4170 content)",
+          "evidence": "No shell/git in this leg; 46f4170 predates reflog retention. Corroborated: 1756134 (reflog :61), d296fe7 (:102), no surviving rule-system copy of the displaced phrase.",
+          "suggestion": "No fix required (appendix declares these session-carried)."
+        },
+        {
+          "defect_id": "C2-execution-dependent-values",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "1016 / jsonschema message / byte-level identity",
+          "evidence": "Not re-executable in this leg; mechanisms verified statically (anchors exact; block-scalar consistent with near-ceiling; schema required fields; template text-identical incl. the 'outer- ring' quirk).",
+          "suggestion": "None needed; an execution leg can close the three values."
+        },
+        {
+          "defect_id": "C3-runtime-state-outside-repo",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "§4.4 live probes; §4.3 memory-index annotations",
+          "evidence": "Graphiti DB state and session-scoped MEMORY.md outside the repo; config-side claims verified (63 lines, llm_based :62, 42 patterns :19-60); the doc's own scoping gloss is accurate.",
+          "suggestion": "None needed."
+        },
+        {
+          "defect_id": "mem-note-provenance-mislabel",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§4 item 4: 'session-scoped, outside the repo' memory-note label",
+          "evidence": "The note is a persisted project memory file (memory/graphiti-config.md, MEMORY.md-indexed, type: project, written 2026-06-23 by an earlier session) — findable and machine-checkable, not session-scoped; the downgrade's stated premise was false, though the tier conclusion (corroborating, not carrying) stands on the point-in-time-snapshot ground.",
+          "suggestion": "Relabel as persisted project memory with the snapshot rationale."
+        },
+        {
+          "defect_id": "rule1-universal-exit-code",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§2 item 1 vs §3 row 2",
+          "evidence": "'every promise rule 1 enumerates' still refuted by row 2: the 'run the full set before commit' instruction has no executable check; an exit code exists per listed script, not per promise.",
+          "suggestion": "Scope to the 14 scripts' exit codes; name the scope instruction's gap."
+        },
+        {
+          "defect_id": "appendix-promise-vs-content",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "Evidence Appendix preamble vs its five git/static items",
+          "evidence": "The preamble promises re-checkability of 'execution-dependent claims' but the appendix omitted the probe digest, ls .github, the CLAUDE.md grep, and the template diff. This leg re-ran all of them first-hand and each reproduces (both probes exactly: 5-episode → 4 of 5 groups; 15-episode → all five; zero solidforge either way) — the gap was in the appendix's coverage, not the claims.",
+          "suggestion": "Embed the missing outputs or narrow the preamble."
+        },
+        {
+          "defect_id": "coverage-disclosure-residual",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "Header method/evidence lines; §4 item 4 hedge",
+          "evidence": "The three Explore reports are session-carried (re-derived first-hand by this leg — every load-bearing claim holds); the routing hedge is untestable (no solidforge episode exists to probe with); the Chinese draft is unverifiable by construction.",
+          "suggestion": "Named, not silenced."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "W1-self-referential-grep-claim",
+          "action": "fixed",
+          "note": "Qualified to 'outside this document's own evidence quotation (§4.2 and the appendix)' — the self-hit was fix-introduced by the round-8 appendix."
+        },
+        {
+          "defect_id": "C1-git-history-not-rederivable",
+          "action": "rejected",
+          "note": "Standing session-carried disclosure; outputs embedded verbatim in the appendix; git-verified by the orchestrator in rounds 1-2."
+        },
+        {
+          "defect_id": "C2-execution-dependent-values",
+          "action": "rejected",
+          "note": "Values embedded in the appendix; orchestrator-executed in rounds 1/6."
+        },
+        {
+          "defect_id": "C3-runtime-state-outside-repo",
+          "action": "rejected",
+          "note": "By-design disclosure; probes reproduced by hetero legs in rounds 3 and 7."
+        },
+        {
+          "defect_id": "mem-note-provenance-mislabel",
+          "action": "fixed",
+          "note": "Relabeled: persisted project memory file (graphiti-config.md, MEMORY.md-indexed, 2026-06-23), weaker on the point-in-time-snapshot ground."
+        },
+        {
+          "defect_id": "rule1-universal-exit-code",
+          "action": "fixed",
+          "note": "Scoped to the 14 scripts' exit codes; the scope-instruction gap named inline."
+        },
+        {
+          "defect_id": "appendix-promise-vs-content",
+          "action": "fixed",
+          "note": "Appendix extended with all missing outputs: ls .github, both probe digests, shared_patterns=42, the CLAUDE.md grep trio, the template diff."
+        },
+        {
+          "defect_id": "coverage-disclosure-residual",
+          "action": "rejected",
+          "note": "Disclosures by design; the Explore reports' claims were re-derived first-hand by this leg and all hold."
+        }
+      ]
+    }
+  ],
+  "substantive_converged": true,
+  "coverage": [
+    "round 8 different-family degraded",
+    "core-claims-coverage: 12/12",
+    "cap=2, rounds=9",
+    "evidence gate: downgraded 3 blocker finding(s): round 5:F1, round 5:pas-quote-gate-vocab, round 7:r7-df-1-registry-reminder-trigger"
+  ],
+  "stalemate": false,
+  "rightness": "human_confirm_required",
+  "cap": 2,
+  "core_claims": [
+    "CC-1 header enumerates 4 skills vs 5 skill directories (prior-art-search missing)",
+    "CC-2 three skill-gate enumerations disagree (rule-1 14 pd-scoped / install.md 18 / infra-test 24 self-running + 2 registry JSONs; rule 1 declares a DoD for 1 of 5 skills)",
+    "CC-3 no checker reads or validates CLAUDE.md itself (only arm.py export path + its tests)",
+    "CC-4 L1 Constitution dual copies line-identical, zero test references; arm.py distributes TWO CLAUDE.md sections (constitution template + toolchain-note inline literals) with existing ordering/marker divergence and no sync check",
+    "CC-5 convergence-record extension overload: two extensions coexist; .csr-record.json carries >=2 record shapes (15 valid / 1 run-summary missing required coverage)",
+    "CC-6 three L1-L4/L6 ladders coexist; per-skill ADR numbers collide (pd#6<->csr#6, pd#20<->bc#20); heading formats split pd/bc '## N.' vs csr/psv/pas '## ADR #N'",
+    "CC-7 CLAUDE.md 25 commits as of d296fe7, growth-dominated, one wholesale rule-12 body replacement (46f4170) with displaced text surviving nowhere",
+    "CC-8 D5 dogfood-cycle gated promotion of spec L4/L6 to rules 14/15 (commit 1756134)",
+    "CC-9 pd design-decisions.md holds 70 ADRs",
+    "CC-10 pd SKILL.md description 1016 chars by description_length() (:59 def, :278 invoke) under the 1024 ceiling",
+    "CC-11 no CI (.github absent); publish-public.sh (gitignored) gitleaks-only with secret-scan-scope note at :20-22",
+    "CC-12 prompt-content-spec csr run: 9 rounds at cap 9, substantive_converged=false, stalemate=true"
+  ],
+  "authority_ref": "/Users/solosus/dev/ws-ai/solidforge/CLAUDE.md",
+  "size_tier": "short"
+}

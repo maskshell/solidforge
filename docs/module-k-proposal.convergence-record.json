@@ -1,0 +1,1486 @@
+{
+ "artifact": "/Users/solosus/dev/ws-ai/solidforge/docs/module-k-proposal.md",
+ "rounds": [
+  {
+   "round": 1,
+   "same_source_findings": 3,
+   "hetero_findings": 6,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "k-r1-1",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§1.3 census",
+     "evidence": "Reviewer's same-day re-derivation: 37 dirs but 11 short / 10 narrow / 6 long / 6 wide / 4 compounds; no instant reconstructs 12/9/6/6. Per-shape counts instant-sensitive; total + shape count + compound names stable.",
+     "suggestion": "Print only stable parts; mark per-shape counts provisional; re-derive at landing."
+    },
+    {
+     "defect_id": "k-r1-2",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§Origin / §2.5 / §3",
+     "evidence": "Eval §3.2 names THREE remaining debt loci; artifact resolves two, never mentions the third (ADR #6(b) '≥ 12' spelling — annotated in-tree 2026-09-24 but still TRACKED as pending by granularity-proposal :110).",
+     "suggestion": "Fold locus-3 closure (closed-by-annotation) into ADR #10's payload or name it out-of-scope."
+    },
+    {
+     "defect_id": "k-r1-3",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§2.2 points 2/4/6, §4",
+     "evidence": "converge_fixtures/README.md documents intake_derived twice (:29 fixture table 'cap note fires AND DERIVED segment'; :45 battery table) — the six-point enumeration covers neither; post-landing they become false in-tree doc claims.",
+     "suggestion": "Seventh amendment point covering README's two rows; add README to §4's grep list."
+    },
+    {
+     "defect_id": "het-k-sidecar-rounds-incomplete",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§2.1 (`rounds=<n>` — round-end count) and §5 coverage notes",
+     "evidence": "Doc: \"`rounds=<n>` (round-end count)\" and §1.1 \"The arithmetic is deterministic over data the sidecar already persists (`round-end` events carry `round`/`new_blockers`)\". §2.1's parity gate only covers \"a synthesized event stream of the same rounds\", and the only data-loss case named is torn LAST lines (\"Torn last lines: counted, never fatal\"). Source the doc leans on (granularity proposal, the C1 note's owner): \"watchdog-hardening also reached round 4 but its r4 event is record-missing, unevaluable\" — a round that occurred with no `round-end` event. A missing middle event under-counts `rounds`, so p0-hat's denominator and BOTH fire conditions (4<=rounds<=5, rounds>=cap) are computed on wrong data, and the parity gate cannot detect it because it synthesizes the event stream FROM the record rather than from the live sidecar.",
+     "suggestion": "State the sidecar-completeness assumption explicitly and define the missing-`round-end`-event behavior (reconcile against record rounds, or emit a `coverage` note naming the gap)."
+    },
+    {
+     "defect_id": "het-k-cap-line-not-cap-hit",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§2.1 — 'The CAP line, iff `rounds >= cap`'",
+     "evidence": "Doc: \"The CAP line, iff `rounds >= cap`: `CAP WINDOW: route to the SAME split-or-escalate decision (adversarial-stalemate only if the human declines the split)`\", asserted to be \"matching SKILL.md:52's prose\". Authority: SKILL.md:52 reads \"Cap-hit routes to the SAME split-or-escalate decision\", and converge.py:190 defines cap-hit as `stalemate = (not substantive_converged) and len(reconciled_rounds) >= cap`. The doc's condition omits the `not substantive_converged` conjunct, so a run that has ALREADY converged at the cap (e.g. cap=5 with r4+r5 both zero-new-blocker) still receives a spurious `CAP WINDOW` prompt — the claimed match with the cited prose is therefore false.",
+     "suggestion": "Add the convergence conjunct where the sidecar can supply it (run-end outcome), or state that the CAP line is a deliberate over-fire, not the engine's cap-hit."
+    },
+    {
+     "defect_id": "het-k-c1-note-registry-churn",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "§2.1 (C1 note invocation) + §2.3 (`note` field, `VALUE_ENUMS`)",
+     "evidence": "Doc: \"the eval's 'no new event type' C1 note agrees\". But the eval itself attributes that note elsewhere — \"no new event type, per the granularity proposal's own C1 note\" (csr-programmability-evaluation.md:87) — and the same C1 says more than the quoted fragment: \"Policy text only: no new sidecar event type ..., no STRUCTURAL schema change ..., no registry churn\" and \"C1's claim is NO NEW FIELDS\", plus \"The sidecar's `tier` field carries the SIZE vocabulary (short/long) ... diagnosis-narrow → short, diagnosis-wide → long ... normalize at the landing step\" (csr-target-granularity-proposal.md:114/110). §2.3 does the opposite: it adds a NEW `note: str` field to run-start and widens the enum to {short,long,narrow,wide} — neither honoring the normalize-at-landing directive nor disclosing the crossing.",
+     "suggestion": "Cite the C1 note by its true owner (the granularity proposal) and reconcile §2.3's new field / 4-value enum against C1's 'NO NEW FIELDS' and normalize-to-short/long directives."
+    },
+    {
+     "defect_id": "het-k-p0-boundary-unreachable",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§4 Definition of done — 'p̂₀ boundary (exactly 1/3 does NOT fire)'",
+     "evidence": "Doc §4: \"the fire window (rounds 4 AND 5), p̂₀ boundary (exactly 1/3 does NOT fire)\"; §2.1 fixes the FIRE line to \"iff `4 <= rounds <= 5` AND `p0-hat < 1/3`\" with \"p0-hat=<z/n (2dp)>\". For an integer zero-new-blocker count z and n in {4,5}, z/n can never equal 1/3 (3 does not divide 4 or 5), so the named boundary case is unreachable inside the fire window — the DoD's boundary test is either vacuous or exercises the comparison outside the very window it is meant to guard.",
+     "suggestion": "Reframe the boundary test to exercise the predicate directly (or pick a reachable in-window boundary), or drop the boundary case from the window-scoped DoD."
+    },
+    {
+     "defect_id": "het-k-skill-emit-clause-ripple",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§2.2 amendment item 3 (\"SKILL.md Emit + the schema `size_tier.description`: the conditional sentence simplifies\")",
+     "evidence": "§2.2 makes an ADR-#6-era run with a guard-failing cap REJECT (\"build-record EXITS NON-ZERO with the message naming the fix\"). But the SKILL.md Emit step (SKILL.md:54) still states \"converge.py derives a legacy tier default and DISCLOSES the derivation in coverage when absent — enforced by the cap-provenance note in converge.py\" — which after §2.2 is false for ADR-#6-era runs (they reject, not derive). The amendment list names only 'the conditional sentence', and §4's DoD greps only 'the simplified formats (old conditional strings absent, new unconditional present)', so this derive/enforced clause is an unlisted ripple (workspace rule 5: update every enumeration).",
+     "suggestion": "Add the SKILL.md:54 derive/enforced clause to §2.2's amendment enumeration and to the §4 grep set."
+    },
+    {
+     "defect_id": "het-k-census-count-live-mismatch",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§5 'The 37-dir / 8-shape census'",
+     "evidence": "Doc §5: \"The 37-dir / 8-shape census is machine-local volatile evidence\"; §1.3: \"two same-day re-derivations disagreed by one dir and a short/narrow swap ... total counts are provisional to their instant\". My live re-derivation on this machine (2026-10-05) gives 38 run dirs, 38 `progress.jsonl` files, and 38 run-start entries with 8 distinct `tier` values (11 short / 11 narrow / 6 wide / 6 long / 1 each of wide-resumed-r11, whole-target-span4-cleancut, whole-target-span5-cleancut, delta-verification-r1). The 8 shapes and all four compound names match the doc; the pinned `37-dir` count does not match the live 38, and I could not verify the doc's two-derivation history (the intermediate derivations are not persisted), so I cannot confirm which side of the stated one-dir disagreement the doc pinned.",
+     "suggestion": "Mark the §5 dir count with the same provisionality §1.3 gives it (or drop the pinned number), since §5 states it without the 'provisional to their instant' qualifier."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "k-r1-1",
+     "action": "fixed",
+     "note": "census line now carries only stable facts (shape count + compound names); per-shape/total counts marked provisional-to-instant with the two-same-day-derivations discrepancy recorded; landing re-derives. Post-write grep: 'provisional to their instant' present."
+    },
+    {
+     "defect_id": "k-r1-2",
+     "action": "fixed",
+     "note": "ADR #10 Context now carries the eval's three-locus enumeration; locus 3 = closed-by-annotation (2026-09-24 in-tree annotation is the closure; granularity-proposal :110 tracking superseded, neither doc rewritten). Post-write grep: 'CLOSED-BY-ANNOTATION' present."
+    },
+    {
+     "defect_id": "k-r1-3",
+     "action": "fixed",
+     "note": "seventh amendment point: README's two intake_derived rows (fixture table + battery table) flip to the reject-path description, census stays 11; §4 grep list extended to the README. Post-write grep: 'the census count stays 11' present."
+    },
+    {
+     "defect_id": "het-k-sidecar-rounds-incomplete",
+     "action": "fixed",
+     "note": "COMPLETENESS ASSUMPTION stated in §2.1: sidecar is the input contract; forgotten round-end under-reports (the §1.1 class shrunk to one prescribed append); record stays authoritative; emit-time reconcile named. grep-verified."
+    },
+    {
+     "defect_id": "het-k-cap-line-not-cap-hit",
+     "action": "fixed",
+     "note": "CAP line now fires iff rounds >= cap AND no run-end outcome=converged — the sidecar-suppliable conjunct of the engine predicate; deliberate-over-fire concern closed; core-claims stays engine-side, stated."
+    },
+    {
+     "defect_id": "het-k-c1-note-registry-churn",
+     "action": "fixed",
+     "note": "C1 note re-attributed to its true owner (granularity proposal, eval cites it) + the field-vs-type reconciliation sentence (optional field + value constraints on existing fields; C1's subject was types)."
+    },
+    {
+     "defect_id": "het-k-p0-boundary-unreachable",
+     "action": "fixed",
+     "note": "§4 reframed: exactly-1/3 unreachable in-window for integer z (4/3, 5/3 shown); boundary exercised at the comparator function directly."
+    },
+    {
+     "defect_id": "het-k-skill-emit-clause-ripple",
+     "action": "fixed",
+     "note": "amendment 3 extended: the Emit step's landed enforcement clause SPLITS into rejected(new-era)/derived+disclosed(legacy), rule-14 locus line updated to name both branches."
+    },
+    {
+     "defect_id": "het-k-census-count-live-mismatch",
+     "action": "fixed",
+     "note": "§5 drops the pinned 37; EIGHT-shape carries §1.3's provisionality by reference."
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "same_source_findings": 4,
+   "hetero_findings": 7,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "k-r2-1",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§2.2 enumeration",
+     "evidence": "Repo-wide sweep: eight live conditional/DERIVED surfaces; seven covered by amendments 1-7; disconnect_check.py:98-100's intake_derived registration description ('cap note fires + DERIVED segment') uncovered — asserts the retired design post-landing.",
+     "suggestion": "Eighth amendment: flip the registration description to the reject-path."
+    },
+    {
+     "defect_id": "k-r2-2",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§2.4",
+     "evidence": "ADR #3's own decision ACCEPTED this change class ('making findings+dispositions required breaks validation of old counts-only records... accept the breaking change; no migration') — it locks retro-EDITING, not field removal; ADR #9(b) treated invocation as declined, not impossible.",
+     "suggestion": "Reword: retirement would be an ADR-#3 breaking change — the discipline ADR #9(b) declined to invoke; keep the ruling."
+    },
+    {
+     "defect_id": "k-r2-3",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§2.2 discriminator",
+     "evidence": "'intake present' ambiguous: field-presence vs the engine's truthy read (if intake:) — ADR #9 disclosed falsy-but-present intake (''/false) suppresses the carrier; intake:'' + failing cap escapes the new gate.",
+     "suggestion": "Pin the discriminator (field-present) and disclose the falsy-intake residual."
+    },
+    {
+     "defect_id": "k-r2-4",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§1.3/§5",
+     "evidence": "Census re-verified (8 shapes, compounds verbatim); the two-derivations-disagreement claim has no in-repo artifact (gitignored volatile) — provisionality framing already scopes it.",
+     "suggestion": "None; recorded for the run record."
+    },
+    {
+     "defect_id": "het-k-r2-1",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "§1.2 (\"A new-era cap omission is disclosed but not enforced\"), the sentence beginning \"The era discriminator already exists and is engine-read\" (doc line 16)",
+     "evidence": "Doc: \"The era discriminator already exists and is engine-read: the `intake` FIELD present ⇒ the run.json declares itself post-ADR-#6 — PINNED to field-presence (`\\\"intake\\\" in run`), NOT the carrier's truthy render-read (`if intake:`)\". Source, converge.py:507-508 — the ONLY intake read in the engine: `intake = run.get(\"intake\")` / `if intake:`, i.e. exactly the truthy render-read the sentence disclaims. A repo-wide grep for a presence-keyed read (`\"intake\" in` / `in run`) returns zero hits in csr infra; the only presence-keyed reads anywhere are converge.py:554 `if \"authority_ref\" in run:` and :556 `if \"size_tier\" in run:`. So the presence-keyed era discriminator that §1.2 asserts \"already exists and is engine-read\" does not exist — §2.2 is the thing that would introduce it. The claim is load-bearing: §2.2's residual (\"a falsy-but-present intake renders no intake note while still gating on the reject\") only holds if the read is presence-keyed; an implementer who trusts \"already exists\" and reuses the existing truthy read silently loses that edge.",
+     "suggestion": "Restate §1.2 as: the era MARKER already exists (the producer contract writes `intake`), but the presence-keyed read does not — §2.2 ADDS `\"intake\" in run` as the engine-read discriminator, distinct from the carrier's truthy `if intake:`."
+    },
+    {
+     "defect_id": "het-k-r2-2",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§2.2, the paragraph \"Consequence, stated plainly\" (doc line 39), echoed in §2.2 item 3 (line 42) and §4 first bullet (line 72)",
+     "evidence": "Doc: \"the note format SIMPLIFIES to the unconditional `intake: <narrow|wide>, span <N> claim domains, cap declared <M>`; the `span not declared` note and the legacy cap-provenance note are untouched\"; §4 requires \"the simplified formats grep-verified ... (old conditional strings absent, new unconditional present)\". Source, converge.py:511-519 retains a span-conditional branch: `if type(span) is int:` → `f\"intake: {intake}, span {span} claim domains, cap {cap_segment}\"` / `else:` → `f\"intake: {intake}, cap {cap_segment}\"` then `coverage.append(\"span not declared\")`. The retained branch is pinned by a fixture the doc itself keeps green — verify.py:111-116 asserts intake_no_span emits \"intake: narrow, cap declared 7\" AND \"span not declared\", and §4 says \"intake_no_span ... green\". The format therefore remains span-conditional; \"unconditional\"/\"old conditional strings absent\" cannot hold simultaneously with the retained branch. (Only the CAP segment actually becomes unconditional.)",
+     "suggestion": "Scope the \"unconditional\" wording to the cap segment: \"... cap always renders `declared <M>`; the span segment stays conditional (span absent → span segment omitted + `span not declared`)\"."
+    },
+    {
+     "defect_id": "het-k-r2-3",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§2.2 \"Residual, disclosed\" (doc line 48), the parenthetical \"the `intake_absent` fixture already documents the shape\"",
+     "evidence": "Doc: \"a post-#6 assembler who omits BOTH intake and cap still rides the legacy path (intake-absent silence — the `intake_absent` fixture already documents the shape)\". Source, converge_fixtures/intake_absent.json keys are `artifact, authority_ref, cap, core_claims, rounds` with `\"cap\": 7` — an EXPLICIT cap, no intake; and verify.py:127-131 pins the cap-provenance note ABSENT for it (`\"intake_absent.json\": [\"cap derived from the legacy size-tier default\", ...]` in coverage_not_contains). The fixture therefore exercises intake-absent WITH a declared cap, not the both-omitted shape (it never enters the derive path). The both-omitted shape is documented by the five cap-less legacy fixtures (e.g. converged.json keys: `artifact, authority_ref, core_claims, rounds, size_tier` — no cap, no intake).",
+     "suggestion": "Cite the fixture that actually covers the both-omitted shape (e.g. converged.json / the legacy set), or drop the citation and note the shape is covered by the legacy fixtures."
+    },
+    {
+     "defect_id": "het-k-r2-4",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "§2.1, the paragraph opening \"A pure-reader subcommand beside `status`\" (doc line 28)",
+     "evidence": "Doc: \"the granularity proposal's C1 note — \"no new event type\", which the eval cites — agrees, and §2.3's registry change adds an optional FIELD to an existing event type plus value-level constraints on an existing field: no new TYPE is introduced, and the C1 note's subject was types\". Source, docs/csr-target-granularity-proposal.md:114 (C1): \"Policy text only: no new sidecar event type (p0-hat is computable from existing `round-end` events), no STRUCTURAL schema change ..., no registry churn.\" C1's note enumerates THREE clauses and names \"no registry churn\" explicitly, which §2.3's registry change (new `VALUE_ENUMS` table + new `note` field on run-start) contradicts on its face. The doc's quotation of the note is faithful to csr-eval:87 (\"no new event type\"), but the additional assertion \"the C1 note's subject was types\" is not supported: C1's subject included registry churn, and the doc does not address that clause.",
+     "suggestion": "Drop the \"the C1 note's subject was types\" justification; state plainly that C1's note described ITS OWN pass only (it named \"no registry churn\"), and that §2.3 deliberately departs from it for the tier-vocabulary decision ADR #9 (b) deferred to module K."
+    },
+    {
+     "defect_id": "het-k-r2-5",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§2 (Design) and §4 (Definition of done) ripple enumerations — absent the facade docs",
+     "evidence": "The doc's ripples enumerate SKILL.md, the schema `size_tier` description, converge_fixtures/README.md, both harnesses (converge_fixtures/verify.py + convergence_policy_check.py) and disconnect_check.py — but never README.md / USER_GUIDE.md, whose capability text describes exactly what this change alters: README.md:14 \"a p0-hat escalation prompt at round 4–5 alongside the cap\" and \"A run is externally observable live via its per-run progress sidecar (`csr_progress.py status`, ADR #61)\"; USER_GUIDE.md:40 the same (\"a **p0-hat escalation prompt** at round 4–5 alongside the cap\", \"`csr_progress.py status <run-dir> --watch 5`, ADR #61\"). The doc's own source names them as a required enumeration: csr-eval §5 (:89) \"Rule-5 enumeration audit per capability: SKILL.md steps 2-4, install.md, the granularity proposal's C1 landing list, PLUS THE FACADE DOCS — README / USER_GUIDE / GitHub About\", matching workspace rule 5 (\"project facade docs (README, USER_GUIDE, GitHub About)\"). §2.2 item 6's \"README discipline list\" is converge_fixtures/README.md (per ADR #9's \"README census to 11 + the discipline list\"), not the repo README.",
+     "suggestion": "Add a DoD item: repo README.md + USER_GUIDE.md (and GitHub About) facade lines updated for the new `csr_progress.py checkpoint` subcommand and the sidecar `note` field — advisory severity per rule 5, human-synced."
+    },
+    {
+     "defect_id": "het-k-r2-6",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§2.1, the CAP-line bullet (doc line 32)",
+     "evidence": "Doc: \"The CAP line, iff `rounds >= cap` AND no `run-end` with outcome `converged`\". Source, SKILL.md:52 (the prose the subcommand is specified to mirror): run-end outcome is \"converged or adversarial-stalemate or cap-hit or aborted\", and \"Cap-hit routes to the SAME split-or-escalate decision (adversarial-stalemate applies only when the human declines the split)\". Because a run-end is terminal (one per run), the stated conjunct is satisfied by ANY non-`converged` terminal outcome — so a run that already ended `aborted`, `cap-hit`, or `adversarial-stalemate` still prints \"CAP WINDOW: route to the SAME split-or-escalate decision\", i.e. re-surfaces a decision that was already taken or was superseded (the human already declined the split in the adversarial-stalemate case). The doc justifies the run-end-outcome proxy (coverage is engine-side) but never bounds it to non-terminal runs.",
+     "suggestion": "Tighten the conjunct to \"no `run-end` at all\" (a terminal run needs no checkpoint), or enumerate the outcomes that suppress the CAP line explicitly."
+    },
+    {
+     "defect_id": "het-k-r2-7",
+     "severity": "coverage",
+     "kind": "citation-error",
+     "location": "§1.3 third bullet, the `tier` census (doc line 22)",
+     "evidence": "Doc: \"live census re-derived 2026-10-05: EIGHT shapes — the four named (`short`/`narrow`/`long`/`wide`) plus four one-off compounds (`delta-verification-r1`, `whole-target-span4-cleancut`, `wide-resumed-r11`, `whole-target-span5-cleancut`) ... two same-day re-derivations disagreed by one dir and a short/narrow swap, so per-shape and total counts are provisional to their instant\". I re-derived over 43 run-start events (workspace/cross-source-review/runs/*/progress.jsonl + the skill-internal mirror): 8 distinct values, exactly the four named shapes + the four compounds named — so the SHAPE COUNT and the compound NAMES verify. What I could NOT verify: the per-shape split (my instant reads narrow 13 / short 11 / long 9 / wide 6 / one each of the compounds, which is instant-bound and differs from whatever the doc's pass saw) and the \"disagreed by one dir\" history. Disclosed rather than asserted (workspace rule 3).",
+     "suggestion": "Keep the shape count + compound names as the stable citation (they re-derive); keep the per-shape/total counts explicitly non-citable, as §5's coverage note already does."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "k-r2-1",
+     "action": "fixed",
+     "note": "eighth amendment point: disconnect_check's intake_derived registration description flips to the reject-path; row stays. grep-verified."
+    },
+    {
+     "defect_id": "k-r2-2",
+     "action": "fixed",
+     "note": "§2.4 reworded: retirement = an ADR-#3 breaking change the discipline ADR #9(b) declined to invoke (ADR #3's own precedent named); ruling unchanged. grep-verified."
+    },
+    {
+     "defect_id": "k-r2-3",
+     "action": "fixed",
+     "note": "discriminator PINNED to field-presence (gate strict) vs the carrier's truthy render (note) — both stated; falsy-intake residual added. grep-verified."
+    },
+    {
+     "defect_id": "k-r2-4",
+     "action": "rejected",
+     "note": "coverage record only — the provisionality framing already scopes the volatile-census claim; no doc change (the reviewer's own suggestion: none)."
+    },
+    {
+     "defect_id": "het-k-r2-1",
+     "action": "fixed",
+     "note": "BLOCKER: §1.2 restated — era MARKER exists (producer contract), presence-keyed READ is K's addition (engine reads truthy today); contradiction mine (the r2-same fix conflated the two). probe-verified."
+    },
+    {
+     "defect_id": "het-k-r2-2",
+     "action": "fixed",
+     "note": "'unconditional' scoped to the cap segment (span segment stays conditional); both the consequence paragraph and amendment 3."
+    },
+    {
+     "defect_id": "het-k-r2-3",
+     "action": "fixed",
+     "note": "both-omitted shape now cites the five LEGACY fixtures (cap-less AND intake-less); intake_absent correctly scoped to its explicit-cap neighbor."
+    },
+    {
+     "defect_id": "het-k-r2-4",
+     "action": "fixed",
+     "note": "C1 note scoped to its own pass; the registry churn disclosed as K's OWN (not C1-covered)."
+    },
+    {
+     "defect_id": "het-k-r2-5",
+     "action": "fixed",
+     "note": "facade advisory DoD item added (README/USER_GUIDE sync review for the checkpoint subcommand; About unchanged)."
+    },
+    {
+     "defect_id": "het-k-r2-6",
+     "action": "fixed",
+     "note": "CAP-line conjunct tightened to NO run-end AT ALL (TERMINAL_OUTCOMES enumerated)."
+    },
+    {
+     "defect_id": "het-k-r2-7",
+     "action": "rejected",
+     "note": "already the doc's form: shape count + compounds citable, per-shape/total non-citable — reviewer's confirm-record; no change."
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "same_source_findings": 4,
+   "hetero_findings": 4,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "k-r3-1",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§2.1 C1-note scoping",
+     "evidence": "C1 (:114) is a policy-text-only pass ('no new sidecar event type... no registry churn'); the verdict-subcommand framing is the eval §3.2 Sink — the sentence's parenthetical mis-attributes under its natural parse.",
+     "suggestion": "Re-attribute: C1 scoped its own policy-text pass; subcommand framing = eval §3.2 Sink; split the em-dash chain."
+    },
+    {
+     "defect_id": "k-r3-2",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§1.1/§2.1",
+     "evidence": "The checkpoint CALL stays narration-prescribed (no deterministic trigger) — a forgotten call reproduces §1.1's silent-skip class at the command step; the class is shrunk, not closed; not disclosed.",
+     "suggestion": "Add the invocation-side residual sentence."
+    },
+    {
+     "defect_id": "k-r3-3",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§2.1 COMPLETENESS ASSUMPTION last clause",
+     "evidence": "'a mismatch is the diagnosis' asserts a detection nothing owns — the subcommand reads sidecar events only; no reconciliation step is designed.",
+     "suggestion": "Restate as the orchestrator's emit-time procedure (no automated comparator designed; the parity gate covers fixtures only)."
+    },
+    {
+     "defect_id": "k-r3-4",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§2.3",
+     "evidence": "SKILL.md :64's enum text = an ungated second truth surface — csr_progress_gates' vocabulary sync compares event-type KEYS only; field/value drift unchecked; no rule-14 locus declaration.",
+     "suggestion": "Disclose: values enforced by VALUE_ENUMS at append; row-text drift not gate-checked (keys-only sync)."
+    },
+    {
+     "defect_id": "het-mk-1-install-md-audit-omitted",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§4 Definition of done — the 'Facade advisory (workspace rule 5)' bullet (doc line 75)",
+     "evidence": "Doc §4: \"Facade advisory (workspace rule 5): repo README.md + USER_GUIDE.md rows for the `checkpoint` subcommand (a user-visible capability — the sidecar's first decision-firing reader) reviewed for sync; GitHub About unchanged (dev-facing).\" The authoritative eval's own landing constraint names a wider audit set: docs/csr-programmability-evaluation.md §5 — \"Rule-5 enumeration audit per capability: SKILL.md steps 2-4, install.md, the granularity proposal's C1 landing list, plus the facade docs — README / USER_GUIDE / GitHub About (advisory, sync human...)\". The omitted file carries exactly the capability enumeration that goes stale: skills/cross-source-review/references/install.md:105 — \"`csr_progress.py` (append/status, pure stdlib).\" The new `checkpoint` subcommand therefore lands without the enumeration audit the doc's own cited authority prescribes — and that line is already stale today (stream/trace-append are live subcommands but absent from the list), so the omission perpetuates existing drift rather than being neutral.",
+     "suggestion": "Add `skills/cross-source-review/references/install.md` to §4's enumeration-audit bullet alongside README.md/USER_GUIDE.md, and note the subcommand list there needs the `checkpoint` (and currently-missing `stream`/`trace-append`) entries."
+    },
+    {
+     "defect_id": "het-mk-2-sidecar-tier-enum-vs-cited-contract",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§2.3 The sidecar tier split (doc line 52) vs the :114 line the doc quotes in §2.1 (doc line 28)",
+     "evidence": "Doc §2.3: \"`csr_progress.py`: a `VALUE_ENUMS` table beside `EVENT_REGISTRY` (`{\"run-start\": {\"tier\": {\"short\", \"long\", \"narrow\", \"wide\"}}}`); `append` rejects a `tier` outside the enum\". Doc §2.1 quotes the same cited line only for its last clause: \"the granularity proposal's C1 note (\\\"no new sidecar event type … no registry churn\\\", :114)\". That very line states a different contract for the same field — docs/csr-target-granularity-proposal.md:114: \"The sidecar's `tier` field carries the SIZE vocabulary (short/long) as a DESCRIPTIVE, non-selecting field, with the stated mapping diagnosis-narrow → short, diagnosis-wide → long (LANDING DEBT: ... normalize at the landing step).\" The doc's enum promotes the diagnosis vocabulary (`narrow`/`wide`) to first-class `tier` values — the opposite of the cited normalization — and nowhere records the departure, even though §2.1 quotes the line and §1.3 discusses the same census. (The choice itself is defensible on live data — a re-run of the census this session reproduces the doc's eight shapes with narrow=12 / short=11 / wide=6 / long=6 — the defect is that the divergence from the cited contract is undisclosed, not the direction taken.)",
+     "suggestion": "In §2.3, cite :114's short/long contract and record explicitly that K ratifies the narrow/wide divergence instead of normalizing it (and why): one sentence turns an un-reconciled contradiction into a recorded decision."
+    },
+    {
+     "defect_id": "het-mk-3-checkpoint-degenerate-inputs-undefined",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§2.1 — the 'Computes and prints one deterministic block' output contract (doc line 30)",
+     "evidence": "The output contract is arithmetic-only and enumerates no degenerate case: \"`rounds=<n>` (round-end count), `zero-new-blocker=<z>`, `p0-hat=<z/n (2dp)>`, `streak=<s>` ..., `cap=<c>`\" plus \"Exit 0 always; stdout lines are the contract\". With zero `round-end` events the printed ratio is undefined (z/0), and on a run dir with no `run-start` there is no `cap` to read for `cap=<c>` — yet the doc states the under-report case is expected (\"COMPLETENESS ASSUMPTION, stated: `rounds`/`p̂₀`/streak are computed over the round-end events THAT EXIST\") and the invocation is narration-prescribed rather than guarded (\"the CALL itself stays narration-prescribed ... with no deterministic trigger\"). Torn lines and the exit code get explicit disciplines; n=0 and a missing `run-start` get none, so a deterministic firer's output is unspecified on inputs its own text says can occur.",
+     "suggestion": "Pin the degenerate contract: state what `p0-hat` renders at rounds=0 (e.g. `p0-hat=n/a (0 rounds)`) and what `cap=` renders when `run-start` is absent/torn, then add both to §4's unit-test list."
+    },
+    {
+     "defect_id": "het-mk-4-adr7-annotation-closes-one-of-two-loci",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§2.5 The ADR (doc line 60) vs ADR #7's landing-debt annotation (design-decisions.md:55)",
+     "evidence": "Doc §2.5: \"ADR #9 annotation (2.2.5) + ADR #7's landing-debt annotation gains the tier-locus closure note (annotate-not-rewrite, both).\" The annotation it is amending names TWO module-K payloads, not one: design-decisions.md ADR #7 — \"[ANNOTATED 2026-09-24: ... The sidecar-vocabulary decision and the fallback's retirement remain module-K landing payload.]\" §2.2 settles the second payload too — its reject makes the derived-cap path unreachable for intake-declared runs and its disposition is a scope-limit, with §2.5's own Rejected list recording \"full retirement — legacy replay\" as declined. So the fallback-retirement half of that sentence is now an affirmative claim of pending work that module K has decided not to do, and the doc's annotation plan closes only the tier half — a future maintainer reading ADR #7 alone still reads \"retirement ... remain[s] module-K landing payload\".",
+     "suggestion": "Extend §2.5 to say ADR #7's annotation gains BOTH locus notes: the tier-vocabulary closure and the `_resolve_cap`-fallback disposition (scope-limited, retirement rejected) — annotate-not-rewrite applies to each settled locus."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "k-r3-1",
+     "action": "fixed",
+     "note": "C1 re-attributed (policy-text-only pass, :114); subcommand framing re-attributed to eval §3.2 Sink; em-dash chain split per rule 10."
+    },
+    {
+     "defect_id": "k-r3-2",
+     "action": "fixed",
+     "note": "INVOCATION RESIDUAL disclosed: the call is narration-prescribed, no deterministic trigger — the class is shrunk, not closed."
+    },
+    {
+     "defect_id": "k-r3-3",
+     "action": "fixed",
+     "note": "RECONCILE restated as orchestrator procedure (nothing automated owns the live-run compare; parity gate covers fixtures only)."
+    },
+    {
+     "defect_id": "k-r3-4",
+     "action": "fixed",
+     "note": "row-text vs VALUE_ENUMS split disclosed: values enforced at append; keys-only sync gate named; not a silent second truth surface."
+    },
+    {
+     "defect_id": "het-mk-1-install-md-audit-omitted",
+     "action": "fixed",
+     "note": "install.md added to the facade/enumeration-audit bullet (the csr reader surface enumerating sidecar subcommands)."
+    },
+    {
+     "defect_id": "het-mk-2-sidecar-tier-enum-vs-cited-contract",
+     "action": "fixed",
+     "note": "RATIFICATION recorded: the four-value enum embraces both eras (the corpus's union), the compounds are the rejected part; K does not normalize history."
+    },
+    {
+     "defect_id": "het-mk-3-checkpoint-degenerate-inputs-undefined",
+     "action": "fixed",
+     "note": "DEGENERATE INPUTS pinned: p0-hat=n/a at 0 rounds; cap=unknown without run-start; block always prints, exit 0."
+    },
+    {
+     "defect_id": "het-mk-4-adr7-annotation-closes-one-of-two-loci",
+     "action": "fixed",
+     "note": "ADR #7 annotation gains BOTH locus notes (tier closure + _resolve_cap disposition)."
+    }
+   ]
+  },
+  {
+   "round": 4,
+   "same_source_findings": 5,
+   "hetero_findings": 6,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "k-r4-1",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§2.1 degenerate clause vs FIRE iff",
+     "evidence": "State {no run-start, 4-5 round-ends, p0-hat<1/3} reachable (no run-start-first ordering enforced); clause A (FIRE iff) prescribes CHECKPOINT FIRED, clause B (cap=unknown suppresses both lines) prescribes none — no reconciling mechanism. [evidence-gate: blocker->warning — evidence carries no verbatim quote (>=30-char normalized window) matching artifact/authority, and no URL marker]",
+     "suggestion": "Pin: cap=unknown blocks suppress BOTH decision lines; the iff clauses apply only to cap-known blocks."
+    },
+    {
+     "defect_id": "k-r4-2",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§2.1 FIRE vs CAP terminal rationale",
+     "evidence": "CAP line gated on no-run-end (TERMINAL_OUTCOMES) but FIRE is not — an aborted-at-round-4 run with p0-hat<1/3 still fires the checkpoint prompt for a terminal run.",
+     "suggestion": "Gate FIRE on no-run-end too."
+    },
+    {
+     "defect_id": "k-r4-3",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§2.2 span-conditional restatement",
+     "evidence": "'omitted when span absent' under-states the code: the carrier omits when type(span) is int fails (also truthy non-int — ADR #9's declared-but-malformed edge); amendment-3 texts would drift the condition.",
+     "suggestion": "Restate: omitted when span is absent or non-integer."
+    },
+    {
+     "defect_id": "k-r4-4",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§2.2 eight-point enumeration",
+     "evidence": "docs/cap-truth-hygiene-proposal.md pins the conditional/DERIVED format in three live regions (items 5/6, §2.2) — no disposition stated (the doc's own convention demands one for superseded text).",
+     "suggestion": "Point 9: the sibling proposal gains a status-header annotation (annotate-not-rewrite, ADR #9's treatment)."
+    },
+    {
+     "defect_id": "k-r4-5",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§1.3/§5",
+     "evidence": "Census corroborated at shape-set level only (40-file window); provisionality disclosure covers it.",
+     "suggestion": "None; recorded."
+    },
+    {
+     "defect_id": "het-mk4-h1",
+     "severity": "blocker",
+     "kind": "structural-gap",
+     "location": "§2.2 — the list introduced by \"Amendments this supersedes over cap-hygiene's landed design, each enumerated\" (doc lines 40-48)",
+     "evidence": "The artifact promises an exhaustive enumeration and then skips an ordinal: line 46 is \"7. converge_fixtures/README.md — intake_derived's fixture-table row flips ...\", line 47 is \"9. docs/cap-truth-hygiene-proposal.md — the sibling proposal pins the conditional/DERIVED format ...\", line 48 is \"10. disconnect_check.py's REQUIRED_FILES registration ...\". There is no item 8 anywhere in the list (nothing between item 7 and item 9; the list terminates at the \"Residual, disclosed:\" paragraph, doc line 49). Because the enumeration is the landing contract for a change that touches ~9 files, a hole at ordinal 8 means a reader cannot distinguish a renumbering slip from a silently dropped amendment.",
+     "suggestion": "Restore item 8 or renumber 9→8 and 10→9 so the enumeration is contiguous and provably complete."
+    },
+    {
+     "defect_id": "het-mk4-h2",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§4 Definition of done (doc line 75) vs §2.2 items 5 and 9 (doc lines 44, 47) and §2.5 (doc line 61)",
+     "evidence": "§4 asserts: \"ADR #10 + the two annotations landed\". But the design specifies THREE annotation actions: §2.2 item 5 — \"ADR #9 gains an ANNOTATION (annotate-not-rewrite): the conditional was the honest disclosure-era design; the enforcement-era supersedes it\"; §2.5 — \"ADR #7's landing-debt annotation gains BOTH locus notes it enumerated\"; and §2.2 item 9 — \"it gains a ONE-LINE STATUS-HEADER annotation that ADR #10 supersedes its §2.2 conditional-cap design\" (docs/cap-truth-hygiene-proposal.md). Item 9 was added late (it answers the round-4 finding), and the DoD line was not updated with it, so one of the three annotations — the sibling-proposal status header — has no completion criterion.",
+     "suggestion": "Change §4 to \"ADR #10 + the three annotations landed\" (ADR #9, ADR #7's landing-debt, and the sibling proposal's status header), or name item 9's annotation explicitly."
+    },
+    {
+     "defect_id": "het-mk4-h3",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§2.2 item 4 (doc line 43), the parenthetical \"; the DERIVED-substring assertions delete\"",
+     "evidence": "Item 4 says \"Both harnesses: intake_derived's rows flip (CASES loses it — reject paths are not record-emissions; coverage_not_contains on it moves to a reject-path check); the DERIVED-substring assertions delete.\" It names CASES and coverage_not_contains explicitly but never resolves the COVERAGE_CONTAINS rows, which are not decomposable into \"DERIVED substrings\". The actual row in both harnesses is four substrings — verify.py (scripts/converge_fixtures/verify.py:105-110) and convergence_policy_check.py:124-129 (a rule-7 duplicate): '\"intake_derived.json\": [\"core-claims-coverage: 2/2\", \"cap=2, rounds=2\", \"cap derived from the legacy size-tier default\", \"intake: narrow, span 4 claim domains, cap DERIVED\"]'. Once the fixture rejects, build-record emits no record, so the first two substrings are also unmeetable; \"the DERIVED-substring assertions delete\" reads as a partial edit that would leave two stale assertions asserting coverage notes against a rejected run.",
+     "suggestion": "State that the whole COVERAGE_CONTAINS entry for intake_derived.json is deleted in BOTH harnesses (not just its DERIVED substrings), consistent with CASES losing the fixture."
+    },
+    {
+     "defect_id": "het-mk4-h4",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§4 (doc line 74, \"battery green (8 commands + verify.py)\") and §2.2 item 4 (doc line 43)",
+     "evidence": "Item 4 removes intake_derived from CASES (\"CASES loses it\"), and I confirmed all 11 fixtures currently pass through CASES (running scripts/converge.py build-record over every fixture emits a record; verify.py:299 prints \"converge.py: 11 fixtures pass + schema-valid + malformed rejected\"). After landing, 10 fixtures pass and one is a reject-path check, so that literal becomes a false in-tree claim — and the amendment set / DoD never names it. The sibling harness carries the same class of literal: convergence_policy_check.py:6 (\"Runs converge.py build-record on the 11 fixtures in converge_fixtures/\") and :210 (\"contract over converge.py. 11 fixtures + malformed-rejection +\"). This is exactly the surface class cap-truth-hygiene's landing already had to patch (its item 10: \"count literals + README — the '5 fixtures' strings\"), so it is a known, greppable enumeration.",
+     "suggestion": "Add an amendment/DoD item updating the count literals in BOTH harnesses (verify.py:299 and convergence_policy_check.py:6/:210) to match the post-landing pass/reject split."
+    },
+    {
+     "defect_id": "het-mk4-h5",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§2.1 — the FIRE-line bullet and the CAP-line bullet (doc lines 31-32)",
+     "evidence": "The doc pins many degenerate interactions but never pins what happens when both decision lines are due. FIRE fires \"iff the block is cap-known AND no `run-end` AT ALL AND `4 <= rounds <= 5` AND `p0-hat < 1/3`\"; CAP fires \"iff `rounds >= cap` AND NO `run-end` AT ALL\". SKILL.md:43 (the doc's own cited Frame text) declares \"wide → plateau budget 5–7\", so cap=5 is a sanctioned value; at rounds=5 with cap=5 and p0-hat < 1/3 BOTH conditions hold, and the block would print two prompts for the one split-or-escalate decision. No precedence, merge, or dedup rule is stated, so the subcommand's stdout contract (which tests \"assert substrings\") is ambiguous at a reachable, non-exotic input.",
+     "suggestion": "Pin the co-firing case explicitly — e.g. FIRE is suppressed when the CAP line fires, or state that both lines print and are one decision point."
+    },
+    {
+     "defect_id": "het-mk4-h6",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§2.3 (doc line 53) and §2.5 Rejected enumeration (doc line 61)",
+     "evidence": "§2.3 announces the decision against the source's own prescription: \"K does NOT normalize history to one era's vocabulary, it closes the open VALUE freedom by ratifying the union the corpus actually used\". The cited source prescribes the opposite action at exactly this landing step — docs/csr-target-granularity-proposal.md:114: \"… the schema enum stays [short,long]; normalize at the landing step)\". Yet §2.5's ADR Rejected list enumerates only four alternatives — \"(full retirement — legacy replay; keep-loud — disclosure for a codable new-era rule; keep-str tier — the enum+note split serves both uses; enum extension — moot under OMIT)\" — and the normalization route (the one the sibling proposal prescribes and K declines) is not among them, unlike §2.2 item 9 which explicitly annotates the sibling proposal's other superseded pins. Workspace rule 6 requires an ADR to record the rejected alternatives.",
+     "suggestion": "Add the normalization route to §2.5's Rejected list (and/or extend item 9's status-header annotation to cover :114's \"normalize at the landing step\" instruction) so the ADR records why the prescribed normalization was declined."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "k-r4-1",
+     "action": "fixed",
+     "note": "BLOCKER: cap=unknown blocks are arithmetic-only (report, never prompt); both iff clauses scoped to cap-known blocks; the reachable conflicting state now has one prescription. Root cause: my r3-hetero degenerate fix left the FIRE iff unreconciled."
+    },
+    {
+     "defect_id": "k-r4-2",
+     "action": "fixed",
+     "note": "FIRE gated on no-run-end AT ALL, symmetric with the CAP line."
+    },
+    {
+     "defect_id": "k-r4-3",
+     "action": "fixed",
+     "note": "span-conditional restated to its true condition (absent OR non-integer — ADR #9's edge) in the consequence paragraph AND the amendment-3 replacement-text instruction."
+    },
+    {
+     "defect_id": "k-r4-4",
+     "action": "fixed",
+     "note": "ninth amendment point: the sibling proposal gains a one-line status-header annotation (annotate-not-rewrite); renumbered — the enumeration is now ten points."
+    },
+    {
+     "defect_id": "k-r4-5",
+     "action": "rejected",
+     "note": "coverage record only (shape-set corroboration scope); provisionality disclosure stands."
+    },
+    {
+     "defect_id": "het-mk4-h1",
+     "action": "fixed",
+     "note": "BLOCKER: renumbered — the enumeration is contiguous 1-9 (sibling=8, disconnect=9); my r4-same insertion had skipped ordinal 8. Verified ordinals [1..9]."
+    },
+    {
+     "defect_id": "het-mk4-h2",
+     "action": "fixed",
+     "note": "THREE annotations (ADR #9 + ADR #7 both-loci + sibling status header)."
+    },
+    {
+     "defect_id": "het-mk4-h3",
+     "action": "fixed",
+     "note": "item 4: the whole COVERAGE_CONTAINS row deletes in both harnesses (all positive substrings — no record emits); not just the DERIVED assertions."
+    },
+    {
+     "defect_id": "het-mk4-h4",
+     "action": "fixed",
+     "note": "count literals: both harnesses read TEN record-emissions + the reject prong; FILE census stays 11 — the two counts disambiguated in item 4."
+    },
+    {
+     "defect_id": "het-mk4-h5",
+     "action": "fixed",
+     "note": "CO-FIRING pinned: CAP line wins, FIRE subsumed — same decision, one prompt carrying both facts."
+    },
+    {
+     "defect_id": "het-mk4-h6",
+     "action": "fixed",
+     "note": "normalize-to-one-era added to Rejected; :114's short/long contract gains the supersession note in the same annotation pass."
+    }
+   ]
+  },
+  {
+   "round": 5,
+   "same_source_findings": 3,
+   "hetero_findings": 6,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "k-r5-1",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§2.2 amendment 4",
+     "evidence": "Three of four tables dispositioned; COUNT_INVARIANTS unnamed (live entries at verify.py:70 + policy_check.py:91 must delete — no record emits); policy_check's count literal is in TWO sites (:6 docstring + :210 coverage string).",
+     "suggestion": "Extend amendment 4: COUNT_INVARIANTS entries delete in both harnesses; both policy_check literal sites named."
+    },
+    {
+     "defect_id": "k-r5-2",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§2.1 DEGENERATE INPUTS",
+     "evidence": "cap<=0 appends clean at run-start (int coercion only) while the engine's guard rejects the class — the two cap readers disagree on the degenerate class; unpinned.",
+     "suggestion": "Pin the third degenerate: cap-known but <=0."
+    },
+    {
+     "defect_id": "k-r5-3",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§1.3 vs §2.5/§4",
+     "evidence": "§1.3 assigns ADR #10 'records the shape count, not the split' — no landing site in the ADR payload sketch or the DoD bullet (the assign-in-problem/omit-in-design ripple class).",
+     "suggestion": "Add the recording duty to §2.5's payload and §4's DoD, or drop the §1.3 attribution."
+    },
+    {
+     "defect_id": "het-cap-zero-guard-class",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "§2.1 `csr_progress.py checkpoint <run-dir>` — DEGENERATE INPUTS bullet (doc line 30)",
+     "evidence": "Doc: \"A cap that is known but `<= 0` is the THIRD degenerate, pinned: run-start's coercion accepts it (int-level only) while the engine's guard rejects the class — the block prints `cap=<c> (invalid, <= 0)` and BOTH decision lines are suppressed ... the engine-side record remains the loud rejection.\" The authority contradicts this at the boundary value. The snapshot's converge.py `_resolve_cap` reads: \"cap = run.get(\\\"cap\\\")\\n    if type(cap) is int and cap >= 0:\\n        return cap\" — so cap == 0 PASSES the guard (0 >= 0), resolves, and is emitted; the live record schema agrees (`\"cap\": {\"type\": \"integer\", \"minimum\": 0`, required list excludes cap). The doc's own §2.2 names the same fail set correctly as \"guard-fail (absent / non-int / bool / negative)\" — negative, not `<= 0`. Only cap < 0 is rejected. A checkpoint that suppresses both decision lines at cap=0 therefore contradicts the engine it claims to mirror (`stalemate = (not substantive_converged) and len(reconciled_rounds) >= cap` is True at any round when cap=0).",
+     "suggestion": "Narrow the pinned third degenerate to `cap < 0` (or split cap==0 out with its own justified rule) so the checkpoint's suppression set equals `_resolve_cap`'s fail set."
+    },
+    {
+     "defect_id": "het-guard-site-mislocated",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§2.2 `_resolve_cap` scope-limit — first sentence (doc line 40)",
+     "evidence": "Doc: \"At the existing guard site in `_reconcile_run`: guard-fail (absent / non-int / bool / negative) AND `intake` present ⇒ build-record EXITS NON-ZERO with the message naming the fix\". The authority places the guard elsewhere: the snapshot shows \"def _resolve_cap(run):\" (converge.py:250) holding the guard `if type(cap) is int and cap >= 0`, while the eval's §3.2 names that guard as \"converge.py's `_resolve_cap` tier-default fallback (:250-256)\" and cap-truth-hygiene-proposal §1.1 states \"The consumption site is `_reconcile_run` at `:484`\" — guard and consumption site are two distinct loci. The doc names the consumption site as the guard site and never states whether `_resolve_cap`'s body itself changes, although ADR #9's annotation pins them as a lockstep pair (\"a module-K `_resolve_cap` retirement touches both or neither\").",
+     "suggestion": "Name the two loci explicitly (the added reject branch in `_reconcile_run`; `_resolve_cap`'s body unchanged-vs-amended) so the implementation site is unambiguous."
+    },
+    {
+     "defect_id": "het-iteration-plan-unsuperseded",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§2.2 item 8 / §2.5 — the supersession-annotation enumeration",
+     "evidence": "Doc item 8: \"docs/cap-truth-hygiene-proposal.md — the sibling proposal pins the conditional/DERIVED format in three live regions (§1.3 items 5-6, §2.2); it gains a ONE-LINE STATUS-HEADER annotation that ADR #10 supersedes its §2.2 conditional-cap design\". The annotation pass enumerates the proposal, granularity-proposal :110/:114, ADR #9 and ADR #7 — but not the sibling's plan artifacts, which pin the same overturned design by name: docs/cap-truth-hygiene-iteration-plan.md:13 specs \"the intake-note carrier ... with the CONDITIONAL cap segment (`declared <M>` / `DERIVED`)\" and :14 specs \"`intake_derived.json` (intake+span, NO cap, tier SHORT — cap-note fires AND `DERIVED` segment)\"; :62 adds \"the `:233` literal reads 11\". After §2.2 those landed deliverables contradict the tree, with no in-place marker, so a reader of the plan meets overturned guidance — the exact failure the doc's own annotate-not-rewrite doctrine exists to prevent.",
+     "suggestion": "Extend the annotate-not-rewrite pass to docs/cap-truth-hygiene-iteration-plan.md (and its .queue.md / .model.json), or state explicitly that plan artifacts are outside the annotation scope."
+    },
+    {
+     "defect_id": "het-note-field-registry-unstated",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§2.3 `csr_progress.py` tier split — the `note` channel (doc line 54)",
+     "evidence": "Doc: \"A NEW optional `note: str` on run-start — the annotation channel the four compounds were improvising (`tier=narrow, note=delta-verification-r1`)\". The registration edit this requires is never stated in §2.3's change list (VALUE_ENUMS + SKILL.md:43/:64), yet the authority shows it is mandatory: csr_progress.py's `_validate` rejects any undeclared field — \"return None, f\\\"unknown field '{name}' for '{etype}' (strict vocabulary)\\\"\" — so unless `EVENT_REGISTRY['run-start']['optional']` gains `note`, `append --field note=...` exits non-zero and the new channel cannot be written at all. §2.2 enumerates its own edits down to the line number; §2.3's list omits this one, so the capability as specified does not land.",
+     "suggestion": "Add the registry line to §2.3's change list (`EVENT_REGISTRY['run-start']['optional'] += {\"note\": \"str\"}`) beside the VALUE_ENUMS entry."
+    },
+    {
+     "defect_id": "het-dod-omits-degenerate-tests",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§4 Definition of done — first bullet (doc line 73)",
+     "evidence": "Doc: \"`csr_progress.py checkpoint`: unit-tested over synthesized event streams — the fire window (rounds 4 AND 5), the p̂₀ threshold boundary ..., the cap line, the no-prompt line naming the unmet condition; the parity gate green over the fixtures.\" §2.1 pins three degenerate-input contracts in detail — \"at `rounds=0` the block prints `p0-hat=n/a (0 rounds)`\", \"it prints `cap=unknown (no run-start)` and BOTH decision lines are suppressed\", \"prints `cap=<c> (invalid, <= 0)` and BOTH decision lines are suppressed\" — plus \"the block always prints, exit always 0\". None of these fail-safe paths appears in the DoD's test enumeration, so the pinned suppression behavior (the rule-3 no-silent-skip contract) is left unchecked by the definition of done.",
+     "suggestion": "Add the three degenerate inputs (rounds=0, no run-start, invalid cap) and the always-print/exit-0 contract to the checkpoint DoD bullet."
+    },
+    {
+     "defect_id": "het-census-instant-unverifiable",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§1.3 (census) / §5 Coverage notes bullet 1",
+     "evidence": "I re-derived the census live from the sidecars (workspace/cross-source-review/runs/*/progress.jsonl) and the shape SET matches §1.3 exactly: {\"short\", \"narrow\", \"long\", \"wide\", \"delta-verification-r1\", \"whole-target-span4-cleancut\", \"wide-resumed-r11\", \"whole-target-span5-cleancut\"} — eight, with the four compound names verbatim as the doc states. What I could NOT verify from the repository: the doc's §1.3 history claim (\"two same-day re-derivations disagreed by one dir and a short/narrow swap\") and the per-shape/total counts, which the doc itself declines to state; my instantaneous counts (narrow 13, short 11, wide 6, long 6, one each of the four compounds; 40 run-starts total) are a different instant and cannot confirm or refute the doc's provisional framing. The EIGHT-shape count and the compound names — the two facts §1.3 declares stable and §2.5 records — are confirmed.",
+     "suggestion": "None required — this is the reviewer's coverage disclosure; the doc already labels the split provisional."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "k-r5-1",
+     "action": "fixed",
+     "note": "amendment 4 now dispositions ALL FOUR tables (COUNT_INVARIANTS entries delete in both harnesses) and names ALL THREE literal sites."
+    },
+    {
+     "defect_id": "k-r5-2",
+     "action": "fixed",
+     "note": "cap<=0 pinned as the third degenerate: cap=<c> (invalid, <= 0), both decision lines suppressed (arithmetic-only class); engine-side record stays the loud rejection."
+    },
+    {
+     "defect_id": "k-r5-3",
+     "action": "fixed",
+     "note": "ADR #10's payload sketch + DoD bullet both record the shape-count duty (not the split)."
+    },
+    {
+     "defect_id": "het-cap-zero-guard-class",
+     "action": "fixed",
+     "note": "BLOCKER: third degenerate narrowed to NEGATIVE-only (the engine guard's true reject class); cap==0 is cap-KNOWN and CAP-line-eligible — my '<=0' pin over-narrowed against the engine's own guard. Third self-inflicted blocker of the run."
+    },
+    {
+     "defect_id": "het-guard-site-mislocated",
+     "action": "fixed",
+     "note": "two loci named: guard unchanged in _resolve_cap; the reject branch ADDED at the _reconcile_run consumption site."
+    },
+    {
+     "defect_id": "het-iteration-plan-unsuperseded",
+     "action": "fixed",
+     "note": "bc artifacts = terminal process records, NO edit; ADR #10's supersession note names them (duty discharged by the record)."
+    },
+    {
+     "defect_id": "het-note-field-registry-unstated",
+     "action": "fixed",
+     "note": "the registry line itself stated (optional += note:str) so the strict-keys validator admits the field."
+    },
+    {
+     "defect_id": "het-dod-omits-degenerate-tests",
+     "action": "fixed",
+     "note": "the three degenerates + always-print/exit-0 added to the checkpoint DoD test list."
+    },
+    {
+     "defect_id": "het-census-instant-unverifiable",
+     "action": "rejected",
+     "note": "reviewer's own coverage disclosure; the doc's provisionality stands; no change."
+    }
+   ]
+  },
+  {
+   "round": 6,
+   "same_source_findings": 3,
+   "hetero_findings": 6,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "k-r6-1",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§2.1 degenerates vs §4",
+     "evidence": "rounds=0 × cap=0 corner: CAP iff (0>=0) says CAP prints at rounds=0, but §4's blanket 'decision-line suppression' assertion for rounds=0 collides; 'eligible from round 1' also not the earliest state.",
+     "suggestion": "Pin the corner render; scope §4's per-degenerate assertions to the pinned renders (not blanket suppression)."
+    },
+    {
+     "defect_id": "k-r6-2",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§2.2 point 4",
+     "evidence": "Deleted-row enumeration lists three substrings; the live row carries four ('core-claims-coverage: 2/2' unlisted) — the 'every ... goes' claim not exhaustive.",
+     "suggestion": "'all four positive substrings' (or add the missing member)."
+    },
+    {
+     "defect_id": "k-r6-3",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§1.3/§5",
+     "evidence": "Live re-derivation (39 dirs, 8 shapes, compounds verbatim at named dirs) corroborates the pinned facts; session-history narrative taken on the doc's honesty; provisionality stands.",
+     "suggestion": "None."
+    },
+    {
+     "defect_id": "het-fireline-cap-known-policy-drift",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "docs/module-k-proposal.md §2.1 — the FIRE line bullet (line 31) + the SKILL.md:52 amendment clause (line 36)",
+     "evidence": "Doc §2.1: \"The FIRE line, iff the block is cap-known AND no `run-end` AT ALL AND `4 <= rounds <= 5` AND `p0-hat < 1/3` (a cap=unknown block suppresses BOTH decision lines — the iff clauses below apply only to cap-known blocks...)\" and, for the amendment: \"SKILL.md:52 gains the enforcement-locus line (rule 14): the prose states the POLICY (window, threshold, cut-gating); the subcommand owns the ARITHMETIC and the FIRING\". The authoritative snapshot's SKILL.md:52 clause is unconditional on cap: \"at round 4–5, if p0-hat (zero-new-blocker rounds ÷ recorded rounds, from `round-end` events) < 1/3 — a near-always-on CHECKPOINT PROMPT ... — split or escalate AT THAT POINT\". The doc's own enumeration of the policy elements the amended prose must state (window / threshold / cut-gating) omits 'cap-known', yet that precondition decides whether the prescribed split-or-escalate prompt ever fires; a cap-unknown run at rounds 4–5 with p̂₀ < 1/3 therefore gets a silent skip of exactly the class §1.1 exists to close, while the prose it amends still prescribes the checkpoint.",
+     "suggestion": "Add the cap-known precondition to the amended step-3 policy sentence (or drop it from the FIRE line and let the block report cap-unknown only), so prose policy and the firer stay a single truth source."
+    },
+    {
+     "defect_id": "het-cofiring-untested",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "docs/module-k-proposal.md §4 DoD, the checkpoint unit-test list (line 73)",
+     "evidence": "Doc §2.1 marks the behavior pinned: \"CO-FIRING, pinned: when both lines are due (rounds in-window with p̂₀ < 1/3 AND rounds >= cap), the CAP line prints and the FIRE line is SUBSUMED — both route to the SAME split-or-escalate decision (one prompt carrying both facts, never two prompts).\" §4's DoD enumerates the assertions: \"the fire window (rounds 4 AND 5), the p̂₀ threshold boundary (...), the cap line, the no-prompt line naming the unmet condition, the THREE degenerate inputs, EACH ASSERTING ITS PINNED RENDER (...), and the always-print/exit-0 contract\". No co-firing case appears: as worded, the 'cap line' case can be built cap-reached AND out-of-window, so the subsumption branch (both lines due) can land untested despite being declared pinned.",
+     "suggestion": "Add an explicit co-firing case (rounds in-window with p̂₀ < 1/3 AND rounds >= cap) asserting exactly one prompt line rendering."
+    },
+    {
+     "defect_id": "het-count-literal-sites",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "docs/module-k-proposal.md §2.2 amendment item 4 (line 44)",
+     "evidence": "Doc: \"the count literals update at ALL THREE sites (verify.py's final print; policy_check's coverage string AND its module docstring — the literal lives twice there): TEN record-emissions pass plus the reject prong — the census of FILES stays 11.\" The two named `convergence_policy_check.py` sites count fixtures build-record is RUN on, which stays 11 after K: `convergence_policy_check.py:6` reads \"Runs converge.py build-record on the 11 fixtures in converge_fixtures/\" and `:210` reads \"contract over converge.py. 11 fixtures + malformed-rejection + schema-validity.\" Only `verify.py:299` counts passes (\"converge.py: 11 fixtures pass + schema-valid + malformed rejected\") and must become 10; intake_derived is still executed by build-record (it exits non-zero, and §2.2 item 2 asserts that exit). The doc's own trailing clause (\"the census of FILES stays 11\") contradicts 'update at ALL THREE sites'.",
+     "suggestion": "Restrict the update to verify.py's pass-count literal, and reword the two convergence_policy_check.py sites explicitly (e.g. '10 record-emissions + 1 reject-path') if the count is meant to read emissions rather than fixtures exercised."
+    },
+    {
+     "defect_id": "het-annotation-loci-undercounted",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "docs/module-k-proposal.md §4 DoD, final bullet (line 76) vs §2.2 amendment item 8 (line 48)",
+     "evidence": "§2.2 item 8 mandates a fourth annotation site: \"The SAME annotation pass covers granularity-proposal :114's short/long-only sidecar contract: §2.3's four-value union RATIFIES the corpus divergence, and :114's line gains the supersession note.\" §4's DoD enumerates only three: \"ADR #10 + the THREE annotations landed (ADR #9; ADR #7's landing-debt, both its loci; the sibling proposal's status header)\" — the third named locus is `docs/cap-truth-hygiene-proposal.md`'s status header, not the granularity proposal's :114 line. A DoD-driven landing can therefore close the item list while dropping the :114 annotation, leaving the superseded short/long-only sidecar contract reading live.",
+     "suggestion": "Name the granularity-proposal :114 annotation as its own locus in §4 (or state that the sibling pass covers both proposal files)."
+    },
+    {
+     "defect_id": "het-checkpoint-test-host-unnamed",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "docs/module-k-proposal.md §4 DoD, first bullet (line 73) and §2.1 PARITY (line 36)",
+     "evidence": "§4 requires \"`csr_progress.py checkpoint`: unit-tested over synthesized event streams — the fire window ... and the always-print/exit-0 contract; the parity gate green over the fixtures\", and §2.1 requires \"The mirror is ASSERTED by a parity gate: for every converge fixture's emitted record, the streak derived from its round `blockers` fields must equal the streak the subcommand derives from a synthesized event stream of the same rounds (one test, fixture-driven — drift between the two sites reds).\" Every other deliverable in §2.2/§4 names its host site (verify.py, convergence_policy_check.py, disconnect_check.py, SKILL.md:54, the schema description, converge_fixtures/README.md, install.md), but neither the checkpoint unit tests nor the parity gate is assigned a file. The existing subcommand tests live in `infra/test/csr_progress_gates.py` (checks 4/12/13 cover status/multi-run/stream renders) and a new gate file would additionally have to be registered in `disconnect_check.py` REQUIRED_FILES plus the SKILL.md/install.md self-check lists (csr_progress_gates check 8, enumeration-sync) — none of which the amendment list mentions.",
+     "suggestion": "Name the host (csr_progress_gates.py as a new check, or a named new gate file) and, if a new file, add it to the disconnect_check REQUIRED_FILES / install.md enumeration ripple."
+    },
+    {
+     "defect_id": "het-census-rederivation-history-unverifiable",
+     "severity": "coverage",
+     "kind": "citation-error",
+     "location": "docs/module-k-proposal.md §1.3 (line 22) and §5 (line 82)",
+     "evidence": "Doc §1.3: \"two same-day re-derivations disagreed by one dir and a short/narrow swap, so per-shape and total counts are provisional to their instant\". I could verify the shape set but not the disagreement history: re-deriving from the live sidecars (40 `run-start` `tier` values under workspace/cross-source-review/runs/) yields exactly the EIGHT shapes the doc names — short 11, long 6, narrow 13, wide 6, plus the four one-off compounds `wide-resumed-r11`, `whole-target-span5-cleancut`, `whole-target-span4-cleancut`, `delta-verification-r1` — matching §1.3's names and count exactly. No in-repo artifact records the two earlier derivations, so the 'one dir / short-narrow swap' discrepancy itself is not verifiable from the tree (the doc discloses the counts as provisional, so this is a disclosure, not an asserted defect).",
+     "suggestion": "None required (disclosure only); if the discrepancy history is load-bearing for ADR #10's context, record the two derivation commands alongside it."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "k-r6-1",
+     "action": "fixed",
+     "note": "corner render pinned (rounds=0 x cap=0: CAP PRINTS — 0>=0 holds); §4's per-degenerate assertions re-scoped to pinned renders, not blanket suppression."
+    },
+    {
+     "defect_id": "k-r6-2",
+     "action": "fixed",
+     "note": "'the WHOLE ROW goes — all FOUR positive substrings' (core-claims ratio added)."
+    },
+    {
+     "defect_id": "k-r6-3",
+     "action": "rejected",
+     "note": "coverage record only (live corroboration at shape-set level, compounds verbatim); provisionality stands."
+    },
+    {
+     "defect_id": "het-fireline-cap-known-policy-drift",
+     "action": "fixed",
+     "note": "the amended step-3 policy sentence carries the block's iff preconditions (cap-unknown never prompts; terminal never prompts) — prose/subcommand drift closed."
+    },
+    {
+     "defect_id": "het-cofiring-untested",
+     "action": "fixed",
+     "note": "explicit co-firing test case added (one prompt line, the CAP line, carrying both facts)."
+    },
+    {
+     "defect_id": "het-count-literal-sites",
+     "action": "fixed",
+     "note": "the three literal sites each reworded to its TRUE referent (pass-emissions vs fixtures-through-CASES vs FILE census)."
+    },
+    {
+     "defect_id": "het-annotation-loci-undercounted",
+     "action": "fixed",
+     "note": "FOUR annotation loci (the :114 supersession line named as its own locus)."
+    },
+    {
+     "defect_id": "het-checkpoint-test-host-unnamed",
+     "action": "fixed",
+     "note": "test host named: a new check in csr_progress_gates.py (no new file, no new registration)."
+    },
+    {
+     "defect_id": "het-census-rederivation-history-unverifiable",
+     "action": "rejected",
+     "note": "disclosure only; ADR #10 records the shape count at ITS instant."
+    }
+   ]
+  },
+  {
+   "round": 7,
+   "same_source_findings": 3,
+   "hetero_findings": 6,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "k-r7-1",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§2.1 PARITY",
+     "evidence": "'the prose and the subcommand cannot drift' is an unsupported impossibility claim — nothing gate-checks the step-3 sentence's precondition clauses (the same prose-coupling shape §2.3 itself discloses as drift-possible).",
+     "suggestion": "Restate in §2.3's disclosed-residual form (precondition drift NOT gate-checked)."
+    },
+    {
+     "defect_id": "k-r7-2",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§2.1 block spec",
+     "evidence": "Multi-run-start (resume/re-Frame in one dir) unpinned while three rarer degenerates are pinned; status's own precedent is FIRST run-start wins (csr_progress.py:288).",
+     "suggestion": "Pin the fourth input shape to status's precedent (first run-start's cap)."
+    },
+    {
+     "defect_id": "k-r7-3",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§1.3 + §2.2 point 8",
+     "evidence": "Two unverifiable halves (session-history census narrative; bc artifacts' consumed/closed state) — both already disclosure-class; census shape-set independently corroborated (8 shapes, compounds verbatim).",
+     "suggestion": "None."
+    },
+    {
+     "defect_id": "het-mk-r7-dup-roundend",
+     "severity": "blocker",
+     "kind": "structural-gap",
+     "location": "§2.1 `csr_progress.py checkpoint` — the `rounds=<n>` bullet + the COMPLETENESS ASSUMPTION clause",
+     "evidence": "Doc pins the input arithmetic as \"`rounds=<n>` (round-end count)\" and discloses only one failure direction: \"COMPLETENESS ASSUMPTION, stated: `rounds`/`p̂₀`/streak are computed over the round-end events THAT EXIST — the sidecar is the input contract, and a forgotten `round-end` append under-reports\". Counting raw round-end events is falsified by the corpus the doc itself cites as its evidence: `workspace/cross-source-review/runs/20260918-151434-granularity-proposal/progress.jsonl` carries 14 round-end events over only 10 distinct rounds (duplicates at rounds 1, 2, 3, 8 — e.g. round 3 appears as `new_blockers: 2` and later `new_blockers: 3`), so the specified computation yields rounds=14 for a 10-round run. Replaying the pinned FIRE gate over that real stream: after the 4th event (which is round 3, not round 4) the count is 4 and z=0, so p̂₀=0/4 < 1/3 → the checkpoint FIRES at round 3, outside the pinned `4 <= rounds <= 5` window; the doc's `rounds` also diverges from `status`'s own `cur_round = max(round)` (csr_progress.py:288), which renders round 10 for the same dir. The doc's under-report disclosure does not cover this over-count direction, and neither the §4 DoD (no dedup test) nor the §2.1 parity gate (\"a synthesized event stream of the same rounds\" — one event per record round, so duplicates are synthesized away) exercises it.",
+     "suggestion": "Pin a dedup rule for repeated round-end events (e.g. per-round last-wins, or `rounds = max(round)` matching `status`), disclose it in the COMPLETENESS ASSUMPTION as the over-count mirror of the forgotten-append case, and add a corpus-shaped fixture to the DoD."
+    },
+    {
+     "defect_id": "het-mk-r7-readset-runend",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§2.1 — the input contract sentence vs the FIRE/CAP iff clauses",
+     "evidence": "The input contract reads \"Reads `run-start` (cap) + all `round-end` events (round, new_blockers).\" — no `run-end`. But both decision lines are gated on the event type that sentence omits: \"The FIRE line, iff the block is cap-known AND no `run-end` AT ALL AND `4 <= rounds <= 5` …\" and \"The CAP line, iff `rounds >= cap` AND NO `run-end` AT ALL (a terminal run — any of converged / adversarial-stalemate / cap-hit / aborted, the registry's TERMINAL_OUTCOMES — needs no checkpoint …)\". The read set therefore contradicts the gates that consume it: the subcommand must read the `run-end` stream (against TERMINAL_OUTCOMES, csr_progress.py:114) to evaluate either clause, yet the enumerated input contract never lists it.",
+     "suggestion": "Extend the Reads sentence to `run-start` (cap) + all `round-end` (round, new_blockers) + `run-end` presence, and state that any run-end suppresses both decision lines."
+    },
+    {
+     "defect_id": "het-mk-r7-note-no-reader",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§2.3 — the `note` channel",
+     "evidence": "The doc creates the channel as \"A NEW optional `note: str` on run-start … — the annotation channel the four compounds were improvising (`tier=narrow, note=delta-verification-r1`)\", and §4's DoD tests only the write side (\"note-field acceptance test\"). No reader is specified: `render_status` prints only artifact/tier/cap — \"f\"csr run: {run_start.get('artifact', '?')} (tier {run_start.get('tier', '?')}, cap {run_start.get('cap', '?')})\"\" (csr_progress.py:305-308). Because the compounds were previously visible IN the `tier` value, relocating them to `note` makes them invisible in the one-screen render the skill elsewhere calls the stable human-typed view (SKILL.md:62 'the stable path a human can type from memory'), so the annotation the channel exists to preserve has no display path.",
+     "suggestion": "Either specify that `status` renders the note beside the tier (e.g. `tier narrow (resumed-r11)`) and extend the §4 DoD with a render assertion, or state explicitly that the note is raw-JSONL-only and why that suffices."
+    },
+    {
+     "defect_id": "het-mk-r7-granularity-write-claim",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§2.5 (granularity-proposal :110) vs §2.2 item 8 (:114) and §4's annotation-locus list",
+     "evidence": "§2.5: \"ADR #10 records it closed and supersedes granularity-proposal :110's 'pending' tracking line without rewriting either doc.\" §2.2 item 8, on the same file: \"The SAME annotation pass covers granularity-proposal :114's short/long-only sidecar contract: §2.3's four-value union RATIFIES the corpus divergence, and :114's line gains the supersession note.\" §4 then counts that edit as one of the landed loci: \"granularity-proposal :114's supersession line — item 8's pass covers both proposals in one sweep\". One file therefore carries two opposite dispositions — declared un-rewritten (:110) and declared to receive an inline note (:114) — with no stated rule distinguishing the two lines.",
+     "suggestion": "State the distinguishing rule (e.g. record-only supersession for already-closed loci vs inline note for still-live contract pins), or apply one disposition to both :110 and :114."
+    },
+    {
+     "defect_id": "het-mk-r7-policy-check-referent",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§2.2 item 4 — the count-literal clause",
+     "evidence": "Doc: \"policy_check's coverage string AND its module docstring describe fixtures run through CASES (10 emissions — the reject prong is named beside, not inside, the count) — the census of FILES stays 11.\" The cited docstring does not describe a CASES count; its literal text is a fixture/run census — \"Runs converge.py build-record on the 11 fixtures in converge_fixtures/ and asserts substantive_converged/stalemate/per-round verdicts match expected.\" (convergence_policy_check.py:6). Following the doc's instruction to write 10 there would make that sentence false (build-record is still run on all 11 fixture files, the 11th in the new reject prong), and it collides with the same sentence's own clause pinning the file census at 11.",
+     "suggestion": "Either scope the edit to the CASES half of that docstring sentence (leaving the 11-file census intact), or verify that the 11 in :6 means CASES and record that reading."
+    },
+    {
+     "defect_id": "het-mk-r7-multistart-unexercised",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§2.1 — FOURTH INPUT SHAPE (multi-run-start resolution)",
+     "evidence": "COULD NOT VERIFY against real data: the doc pins \"a run dir carrying more than one run-start (resume / re-Frame in place) resolves to the FIRST run-start's cap — deterministic, and identical to what `status` renders for the same dir\", citing `csr_progress.py`'s first-run-start read (confirmed at csr_progress.py:288, `next((e for e in events if e.get(\"type\") == \"run-start\"), None)`). I confirmed the code path but found no corpus instance to exercise it: scanning all 40 run dirs under `workspace/cross-source-review/runs/*/progress.jsonl`, every dir carries exactly one `run-start` event (zero dirs with two), so the pinned resume/re-Frame resolution and its 'identical to status' claim have no observed case behind them.",
+     "suggestion": "Add a synthesized two-run-start case to the §4 DoD's unit tests (the doc already unit-tests the other pinned degenerates over synthesized streams), or state that the shape is code-read-only and unexercised."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "k-r7-1",
+     "action": "fixed",
+     "note": "'cannot drift' replaced by the disclosed PRECONDITION DRIFT residual (the §2.3 keys-level gap class; authoring discipline, not a gate)."
+    },
+    {
+     "defect_id": "k-r7-2",
+     "action": "fixed",
+     "note": "fourth input shape pinned: FIRST run-start wins (status's own precedent)."
+    },
+    {
+     "defect_id": "k-r7-3",
+     "action": "rejected",
+     "note": "coverage record only; both halves stay disclosure-class."
+    },
+    {
+     "defect_id": "het-mk-r7-dup-roundend",
+     "action": "fixed",
+     "note": "BLOCKER: per-round LAST-WINS dedup pinned (rounds = distinct round numbers; re-appended rounds resolve to their latest round-end; matches status; the corpus's resumed runs are the live instance)."
+    },
+    {
+     "defect_id": "het-mk-r7-readset-runend",
+     "action": "fixed",
+     "note": "the Reads contract gains run-end PRESENCE (any terminal event suppresses both lines)."
+    },
+    {
+     "defect_id": "het-mk-r7-note-no-reader",
+     "action": "fixed",
+     "note": "status renders the note beside the tier (one render change + §4 assertion)."
+    },
+    {
+     "defect_id": "het-mk-r7-granularity-write-claim",
+     "action": "fixed",
+     "note": "distinguishing rule stated: closed loci get records (:110), live pins get edits (:114)."
+    },
+    {
+     "defect_id": "het-mk-r7-policy-check-referent",
+     "action": "fixed",
+     "note": "docstring run-sentence reworded to '11 fixtures (10 record-emissions + the reject-path fixture)' — FILE census intact."
+    },
+    {
+     "defect_id": "het-mk-r7-multistart-unexercised",
+     "action": "fixed",
+     "note": "two-run-start + repeated-round-end streams added to the §4 test list."
+    }
+   ]
+  },
+  {
+   "round": 8,
+   "same_source_findings": 5,
+   "hetero_findings": 5,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "k-r8-1",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§2.3 vs §4 bullet 3",
+     "evidence": "§2.3 promises 'a §4 render assertion' for the status note-render; §4's registry bullet carries no such assertion.",
+     "suggestion": "Add the render assertion to §4 bullet 3."
+    },
+    {
+     "defect_id": "k-r8-2",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§2.1 rounds bullet",
+     "evidence": "status does NOT dedup (:289-308 renders every round-end event; granularity-proposal dir = 14 events / 10 distinct rounds) — 'matching status's render' is false; LAST-WINS is K's NEW rule (first-run-start precedent holds, round-dedup does not).",
+     "suggestion": "Rewrite: LAST-WINS is new+tested; the two renders intentionally diverge on re-appended dirs."
+    },
+    {
+     "defect_id": "k-r8-3",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§2.1 degenerates vs FIRE iff",
+     "evidence": "'cap-known' used in two senses (negative cap IS 'known' textually but must not satisfy the iff) — suppression recoverable only from pinned renders, not the iff.",
+     "suggestion": "Define once: cap-known = present, int, >= 0 (the engine guard's pass set)."
+    },
+    {
+     "defect_id": "k-r8-4",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§2.2 point 8",
+     "evidence": "Repo-wide grep: 11 files pin DERIVED; the nine points account for 10 — the 11th is docs/cap-truth-hygiene-proposal.convergence-record.json (terminal record, same class).",
+     "suggestion": "Extend point 8's name-list (no edit, same treatment)."
+    },
+    {
+     "defect_id": "k-r8-5",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§1.3/§5",
+     "evidence": "Census stable facts independently re-derived (40 files, 8 shapes, compounds verbatim); historical narrative unverifiable as disclosed.",
+     "suggestion": "None."
+    },
+    {
+     "defect_id": "het-mk8-readme-discipline-dod-scope",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§4 Definition of done, bullet 2 ('The scope-limit') vs §2.2 item 6",
+     "evidence": "Item 6 mandates an edit to a file region §4's verification never reaches. §2.2 item 6: '6. README discipline list: the intake-note bullet simplifies.' But §4's DoD scopes the README check to rows only: 'the simplified formats grep-verified in SKILL.md + the schema description + the README's intake_derived rows (old conditional strings absent, new unconditional present; the README rows flipped).' The amended artifact is converge_fixtures/README.md:72 — a bullet of the 'Coverage-notes discipline (rule 3)' list, not an intake_derived row: '- `intake: <narrow|wide>, span <N> claim domains, cap declared <M>|DERIVED` when run.json carries `intake` (the cap segment is conditional on the guard; a missing `span` omits the span segment)'. After §2.2 lands, that bullet's `|DERIVED` and 'conditional on the guard' clause are stale — yet §4's grep scope ('the README's intake_derived rows') never reaches it. The sibling plan's DoD carries exactly this line (docs/cap-truth-hygiene-iteration-plan.md:72: 'C6's census + discipline list verified'), so K's DoD drops a verification its own predecessor carried.",
+     "suggestion": "Name the README discipline-list bullet in §4's grep scope (or extend item 6 to cite file+bullet), so the amended disclosure line is not silently skipped."
+    },
+    {
+     "defect_id": "het-mk8-cofire-render-unpinned",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§2.1 CO-FIRING bullet + 'The CAP line' bullet; §4 DoD bullet 1",
+     "evidence": "§2.1 pins the CAP line's text — 'CAP WINDOW: route to the SAME split-or-escalate decision (adversarial-stalemate only if the human declines the split)' — and separately requires 'when both lines are due ... the CAP line prints and the FIRE line is SUBSUMED — both route to the SAME split-or-escalate decision (one prompt carrying both facts, never two prompts)'. §4 then makes a test of it: 'the CO-FIRING case (rounds in-window with p̂₀ < 1/3 AND rounds >= cap — asserting exactly ONE prompt line, the CAP line, carrying both facts)'. No combined co-firing render is pinned, so the pinned CAP-line string cannot 'carry both facts' and §4 has no assertable substring for the fire fact — in a doc whose stated contract is 'stdout lines are the contract (scriptable callers parse text; tests assert substrings)'.",
+     "suggestion": "Pin the co-firing CAP-line text (CAP line + the p0-hat/window fact) so §4's substring assertion has a target, or drop 'carrying both facts' from the pinned behavior."
+    },
+    {
+     "defect_id": "het-mk8-z-streak-unit-unspecified",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§2.1 block-line list (`rounds` / `zero-new-blocker` / `streak`) vs §4 DoD bullet 1",
+     "evidence": "The per-round LAST-WINS dedup is pinned for `rounds` only: '`rounds=<n>` (DISTINCT round numbers across round-end events — per-round LAST-WINS dedup: ...), `zero-new-blocker=<z>`, `p0-hat=<z/n (2dp)>`, `streak=<s>` (consecutive zero-new-blocker round-ends counting back from the latest)'. Whether z and the streak are computed over the deduped rounds or over the raw round-end events is never stated — and §2.1 itself names the case where the two diverge as live: 'a dir carrying re-appended rounds renders MORE entries than the checkpoint's distinct-round count'. Verified live: workspace/cross-source-review/runs/20260918-151434-granularity-proposal/progress.jsonl carries 14 round-end events over 10 distinct rounds, so an event-based z can make p0-hat exceed 1 (n=10, z≥11) and can desync the parity gate's streak from the record-derived streak.",
+     "suggestion": "State that z and the streak use the same per-round last-wins deduped set as n (or pin the event-based alternative) so the ratio is bounded and the parity gate is well-defined."
+    },
+    {
+     "defect_id": "het-mk8-eleventh-ordinal-unanchored",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§2.2 item 8 ('the eleventh DERIVED-pinning file')",
+     "evidence": "§2.2 item 8 calls the landed record 'the eleventh DERIVED-pinning file' inside an inventory it asserts is exhaustive — 'ADR #10's supersession note names ALL of them'. The same enumeration names ≥13 such files (converge.py; intake_derived.json; SKILL.md; the schema `size_tier.description`; verify.py; convergence_policy_check.py; design-decisions.md ADR #9; converge_fixtures/README.md; cap-truth-hygiene-proposal.md; cap-truth-hygiene-iteration-plan.md; .model.json; .queue.md; the convergence record; disconnect_check.py), and a live grep for 'DERIVED' over the tree (excluding workspace/ and the unrelated pd corpus) returns exactly 13 non-corpus files. No ordering of that set (path, first-mention, amendment-item) lands the convergence record at position eleven.",
+     "suggestion": "Drop the ordinal or restate it against an explicitly named list so the count is checkable."
+    },
+    {
+     "defect_id": "het-mk8-census-reprovisionality-unverifiable",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§1.3 bullet 3 (census provisionality)",
+     "evidence": "§1.3: 'two same-day re-derivations disagreed by one dir and a short/narrow swap, so per-shape and total counts are provisional to their instant'. That claim is the load-bearing justification for the doc's provisionality and for §2.5's 'records the census's re-derived SHAPE COUNT (not the per-shape split)', but no artifact records the two derivations (volatile, gitignored sidecars), so it cannot be adjudicated from the doc or its authority. My own same-day re-derivation reproduced the eight SHAPES exactly (four named short/narrow/long/wide + delta-verification-r1, whole-target-span4-cleancut, wide-resumed-r11, whole-target-span5-cleancut) but not the dir count — I count 39 run dirs carrying a run-start event (plus the LATEST symlink), against the sibling record's stated '33 run-start-bearing run dirs' (docs/cap-truth-hygiene-proposal.convergence-record.json) — which is consistent with the doc's own instant-provisionality claim but leaves the disagreement claim itself unverified.",
+     "suggestion": "None required — the doc already discloses provisionality; recorded so a reader knows the 'two re-derivations' basis is not artifact-checkable."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "k-r8-1",
+     "action": "fixed",
+     "note": "status render assertion added to §4 bullet 3 (note-carrying renders tier <t> (<note>); note-less shapes unchanged)."
+    },
+    {
+     "defect_id": "k-r8-2",
+     "action": "fixed",
+     "note": "LAST-WINS restated as K's NEW rule, not a status precedent (status renders every event; the two renders intentionally diverge; granularity-proposal dir = the live instance)."
+    },
+    {
+     "defect_id": "k-r8-3",
+     "action": "fixed",
+     "note": "CAP-KNOWN defined once (present, int, >= 0 — the engine guard's pass set); negative falls out of the iff; the double sense closed."
+    },
+    {
+     "defect_id": "k-r8-4",
+     "action": "fixed",
+     "note": "point 8's no-edit name-list extended to the eleventh pinning file (the landed convergence record)."
+    },
+    {
+     "defect_id": "k-r8-5",
+     "action": "rejected",
+     "note": "coverage record only (census stable facts independently re-derived and matched)."
+    },
+    {
+     "defect_id": "het-mk8-readme-discipline-dod-scope",
+     "action": "fixed",
+     "note": "README discipline-list bullet added to §4's grep scope."
+    },
+    {
+     "defect_id": "het-mk8-cofire-render-unpinned",
+     "action": "fixed",
+     "note": "co-firing CAP text pinned (extended form carrying the subsumed p0-hat/round fact)."
+    },
+    {
+     "defect_id": "het-mk8-z-streak-unit-unspecified",
+     "action": "fixed",
+     "note": "z/n/streak all on the SAME deduped per-round set (one set, three views)."
+    },
+    {
+     "defect_id": "het-mk8-eleventh-ordinal-unanchored",
+     "action": "fixed",
+     "note": "unanchored ordinal dropped; the record named by role."
+    },
+    {
+     "defect_id": "het-mk8-census-reprovisionality-unverifiable",
+     "action": "rejected",
+     "note": "coverage record only."
+    }
+   ]
+  },
+  {
+   "round": 9,
+   "same_source_findings": 3,
+   "hetero_findings": 4,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "k-r9-1",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§2.1 PARITY",
+     "evidence": "As specified, neither side of the parity equality is the ENGINE's semantics (the record carries blockers but no streak; an engine-side rule change leaves both green) — the mirror enforced at the strength the doc elsewhere discloses as authoring discipline.",
+     "suggestion": "Pin the engine side: for each prong_a-passing fixture, assert (subcommand streak >= 2) == the record's prong_b outcome."
+    },
+    {
+     "defect_id": "k-r9-2",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§2.2 point 7",
+     "evidence": "'battery-table' collides with the gate-battery concept (rule 10); the README's second table is 'Per-round verdict assertions' — an implementer grepping 'battery' finds nothing.",
+     "suggestion": "Rename to the per-round-verdict table."
+    },
+    {
+     "defect_id": "k-r9-3",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§5",
+     "evidence": "The live-verified list covers only the snapshot regions; the doc's many out-of-snapshot anchors (harness entries, README rows, granularity :110/:114, the sibling proposal, keys-only sync, install.md) all re-verified live — the disclosure under-enumerates.",
+     "suggestion": "Extend §5 per cap-hygiene's precedent shape."
+    },
+    {
+     "defect_id": "het-mk9-fireline-else-vs-cap-corender",
+     "severity": "blocker",
+     "kind": "structural-gap",
+     "location": "docs/module-k-proposal.md §2.1 — the FIRE-line bullet's else clause (doc line 32) vs the CAP-line bullet (line 34); §4 DoD bullet 1 (line 74)",
+     "evidence": "The doc pins the CAP line's iff independently of the FIRE line: \"Outside the window or at p̂₀ ≥ 1/3: `no prompt (window/fire condition unmet)` with the unmet condition named.\" (line 32) and \"The CAP line, iff `rounds >= cap` AND NO `run-end` AT ALL\" (line 34). Nothing conditions the else clause on the CAP line not firing. The CO-FIRING pin covers only the in-window overlap: \"when both lines are due (rounds in-window with p̂₀ < 1/3 AND rounds >= cap), the CAP line prints … and the FIRE line is SUBSUMED (one prompt carrying both facts, never two)\" (line 33) — the no-prompt line is not covered by that subsumption. At a sanctioned wide cap (SKILL.md:43, vendored verbatim in the authority snapshot: \"wide → plateau budget 5–7\") take rounds=6, cap=5, p̂₀=0.5: FIRE is unmet (outside `4 <= rounds <= 5`) so the else clause prints, and CAP is met (`6 >= 5`, no run-end) so the CAP line prints — the block emits BOTH `no prompt (window/fire condition unmet)` and `CAP WINDOW: route to the SAME split-or-escalate decision (adversarial-stalemate only if the human declines the split)`. §2.1 declares \"stdout lines are the contract (scriptable callers parse text; tests assert substrings)\", and §4 DoD's pinned-render enumeration (fire window 4 AND 5; threshold boundary; the cap line; the no-prompt line naming the unmet condition; the three degenerates; the fourth input shape; the repeated-round-end stream; the CO-FIRING case) contains no state that exercises rounds ≥ cap with FIRE out of window — so a caller parsing this block reads two mutually contradicting lines (`no prompt` / `route to the SAME decision`) for one state, and an implementer has no pinned render to assert. This is a distinct state from the already-fixed co-firing case (mk4-h5 / mk8-cofire-render-unpinned): there both PROMPTS were due; here the informational no-prompt line fires alongside a CAP prompt.",
+     "suggestion": "Pin the interaction: state that the `no prompt (…)` line is emitted only when the CAP line does not fire (or reword it to name only the FIRE decision, e.g. `FIRE: no prompt (window/fire condition unmet)`), and add the rounds≥cap × ¬FIRE state to §4's pinned-render assertion list."
+    },
+    {
+     "defect_id": "het-mk9-rounds-denomination-unreconciled",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "docs/module-k-proposal.md §2.1 — the `rounds=<n>` block bullet (line 30) and the CAP-line bullet's engine-predicate quote (line 34); vs the SKILL.md:52 text quoted in §1.1 (line 12)",
+     "evidence": "The artifact redefines the policy's denominator without reconciling it to the authority's term. Doc §2.1: \"`rounds=<n>` (DISTINCT round numbers across round-end events — per-round LAST-WINS dedup: a round re-appended after a stall/retry resolves to its LATEST round-end — a NEW rule K pins, NOT a status precedent …)\"; and in the same section the CAP line is described as \"the sidecar-suppliable approximation of the engine's `(not substantive_converged) and rounds >= cap`\". Authority (SKILL.md:52, vendored verbatim and quoted by the artifact itself at line 12): \"if p0-hat (zero-new-blocker rounds ÷ recorded rounds, from `round-end` events) < 1/3\". Three artifacts therefore use one token for three quantities — the prose's \"recorded rounds\", the engine predicate's round count (converge.py's `len(reconciled_rounds)`, from the record), and the block's distinct-sidecar-round count — with no stated equivalence. §2.1 asserts the amendment keeps them aligned: \"the amended policy sentence CARRIES the same preconditions as the block's iff clauses\" (line 37, the rule-14 enforcement-locus clause), but never states which denominator the amended sentence will use. The divergence is live on the corpus the artifact itself cites: `workspace/cross-source-review/runs/20260918-151434-granularity-proposal/progress.jsonl` carries 14 `round-end` events over 10 distinct rounds (round-end round sequence [1,2,3,3,4,5,6,1,2,7,8,8,9,10]), so the window test `4 <= rounds <= 5` and p̂₀'s denominator differ by 4 between the two readings; three further runs share the property (`20260915-010810-retrospective-eval-design` 7/6, `20260919-162547-context-governance-adr` 5/4, `20261005-164706-rrsi-eval` 5/4). Prior rounds fixed the computation itself (raw count → per-round last-wins) but never addressed the prose/firer term mismatch.",
+     "suggestion": "State explicitly, in §2.1 and in the amendment clause, that the amended SKILL.md:52 sentence's \"recorded rounds\" denotes the block's distinct-round count under per-round last-wins — or name the engine-side quantity differently (e.g. `reconciled_rounds`) so one term maps to one quantity across prose, engine, and block."
+    },
+    {
+     "defect_id": "het-mk9-span-cond-schema-scope",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "docs/module-k-proposal.md §2.4 (line 59, the two-axis-description clause) vs §2.2 amendment item 3 (line 44, the replacement-texts clause); §4 DoD bullet 2 (line 75)",
+     "evidence": "§2.2 item 3 says the span-conditional is preserved when the cap clause is simplified: \"SKILL.md Emit + the schema `size_tier.description`: the conditional-cap sentence simplifies to always-`declared <M>` (the span-conditional stays — carried into the replacement texts in its TRUE condition: omitted when span is absent or non-integer; …)\". §2.4 says the opposite about the same file: \"the field and its two-axis description stay as cap-hygiene left them (§2.2's simplification amends the description's conditional clause only)\". The authority contradicts the premise of item 3 — the schema description carries no span-omission clause to 'stay': convergence-record.schema.json `size_tier.description` reads \"… the intake class AND span count ride in a coverage note whose cap segment is CONDITIONAL: 'intake: <narrow|wide>, span <N> claim domains, cap declared <M>' when the cap passed the guard, '... cap DERIVED' when the cap-provenance note fired; the enum serves pre-#6 records whose cap derived from the tier\" — its only conditionality is the cap segment. So item 3 mandates ADDING a span clause to the schema description, which §2.4 ('stay as cap-hygiene left them … amends the description's conditional clause only') denies, and §4's verification scope ('the simplified formats grep-verified in SKILL.md + the schema description + the README's intake_derived rows … — old conditional strings absent, new unconditional present') names no span-clause target to check either way.",
+     "suggestion": "Pick one: either the schema description gains the span-omission clause (and §2.4's 'conditional clause only' is corrected to name it), or item 3's \"carried into the replacement texts\" is scoped to SKILL.md Emit alone and §4's grep scope is narrowed to match."
+    },
+    {
+     "defect_id": "het-mk9-supersession-phrase-vs-rule",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "docs/module-k-proposal.md §2.5 — 'supersedes granularity-proposal :110's pending tracking line without rewriting either doc' (line 63) vs the same section's DISTINGUISHING RULE and §2.2 item 8 (line 49)",
+     "evidence": "§2.5 states the :110 disposition as an absolute: \"ADR #10 records it closed and supersedes granularity-proposal :110's 'pending' tracking line without rewriting either doc.\" Two sentences later the same section prescribes an edit to that identical file: \":110 is an ALREADY-CLOSED locus … — record-only supersession, no edit; :114 is a STILL-LIVE CONTRACT PIN (the short/long-only sidecar contract governs future run-starts until K lands) — inline supersession note\"; and §2.2 item 8 mandates it: \"The SAME annotation pass covers granularity-proposal :114's short/long-only sidecar contract: §2.3's four-value union RATIFIES the corpus divergence, and :114's line gains the supersession note.\" :110 and :114 are lines of one file (docs/csr-target-granularity-proposal.md — both verified in-tree: :110 is the runtime-warning paragraph carrying \"pending the post-convergence landing step\", :114 is the C1 change bullet carrying the short/long sidecar contract). \"Without rewriting either doc\" therefore denies an edit that §2.5's own rule and §2.2 item 8 both require for that doc, leaving an implementer unable to tell whether the granularity proposal is touched. (This is the residual of the round-7 finding mk-r7-granularity-write-claim, which the added DISTINGUISHING RULE resolved for :110/:114 ownership but which leaves this sentence contradicting the rule it introduced.)",
+     "suggestion": "Scope the phrase to the locus it describes — e.g. 'supersedes :110's pending-tracking line by record only (no edit to :110), while :114 receives the inline supersession note' — so §2.5's prose and its own DISTINGUISHING RULE agree."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "k-r9-1",
+     "action": "fixed",
+     "note": "parity gate's engine side pinned to the engine's OWN OUTPUT: (streak >= 2) == record.substantive_converged over prong_a-passing fixtures — converged/stalemate partition makes engine-side rule changes red; the input-shape half asserted by the synthesized side."
+    },
+    {
+     "defect_id": "k-r9-2",
+     "action": "fixed",
+     "note": "'battery-table' renamed to the per-round-verdict table (its actual heading)."
+    },
+    {
+     "defect_id": "k-r9-3",
+     "action": "fixed",
+     "note": "§5 extended with the out-of-snapshot anchors (cap-hygiene's disclosure shape)."
+    },
+    {
+     "defect_id": "het-mk9-fireline-else-vs-cap-corender",
+     "action": "fixed",
+     "note": "BLOCKER: the no-prompt else line prints ONLY when the CAP line does not fire (a CAP-prompted block never prints 'no prompt'; the else describes the FIRE decision; co-firing subsumption covers the met case)."
+    },
+    {
+     "defect_id": "het-mk9-rounds-denomination-unreconciled",
+     "action": "fixed",
+     "note": "DENOMINATION reconciled: the amended sentence's 'recorded rounds' = the deduped count (one referent)."
+    },
+    {
+     "defect_id": "het-mk9-span-cond-schema-scope",
+     "action": "fixed",
+     "note": "§2.4 corrected: the description's amendment touches BOTH clauses (cap simplification + the span-conditional's true condition carried in)."
+    },
+    {
+     "defect_id": "het-mk9-supersession-phrase-vs-rule",
+     "action": "fixed",
+     "note": ":110's disposition scoped to BY RECORD ONLY (the distinguishing rule intact)."
+    }
+   ]
+  },
+  {
+   "round": 10,
+   "same_source_findings": 3,
+   "hetero_findings": 4,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "k-r10-1",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§2.2 item 6 + §4",
+     "evidence": "'README discipline list' — the repo-root README carries no intake-note bullet; the referent is converge_fixtures/README.md:72. The bare anchor misdirects.",
+     "suggestion": "Name the file in item 6 and §4's grep list."
+    },
+    {
+     "defect_id": "k-r10-2",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§2.1 degenerates",
+     "evidence": "'cap=unknown (no run-start)' is a false statement about the dir when the run-start is present but cap-less (near-impossible via append but contemplated).",
+     "suggestion": "Split the render by cause."
+    },
+    {
+     "defect_id": "k-r10-3",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§4",
+     "evidence": "Nothing (gate or DoD) asserts the three SKILL.md text amendments landed (:52 locus line + call narration; :43/:64 enum+note rows) — honest-ungated but unasserted.",
+     "suggestion": "One DoD line grep-asserting the three amendment texts."
+    },
+    {
+     "defect_id": "het-checkpoint-runend-presence-kills-resumed-runs",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "§2.1 `csr_progress.py checkpoint` — the `run-end` PRESENCE rule and the FIRE/CAP iff clauses (doc lines 28, 32, 34)",
+     "evidence": "Doc: \"+ `run-end` PRESENCE (any terminal event suppresses both decision lines — the iff clauses below)\" and \"The CAP line, iff `rounds >= cap` AND NO `run-end` AT ALL (a terminal run — any of converged / adversarial-stalemate / cap-hit / aborted, the registry's TERMINAL_OUTCOMES — needs no checkpoint ...)\". The doc's own cited source contradicts the premise that a run-end is terminal: it names \"the corpus's resumed runs — granularity-proposal 14 events over 10 distinct rounds among them\" as its live instance, and that run's workspace/cross-source-review/runs/20260918-151434-granularity-proposal/progress.jsonl carries run-end #1 {\"outcome\":\"adversarial-stalemate\",\"rounds\":6} at event 94, then FIVE more round-end events (rounds 7,8,8,9,10) and a second run-end {\"outcome\":\"converged\",\"rounds\":10} at 175. Four of the corpus's 40 runs show the same shape (retrospective-eval-design 96/169, prompt-content-spec 115/150, pocock-dispositions-delta 33/52). So for a resumed run the rule suppresses BOTH decision lines while the run is live again — for granularity-proposal the CAP line (rounds=10 >= cap=5) never fires, a silent skip of the prescribed decision point, the exact rule-3 class §1.1 says module K exists to close; and the block prints `no prompt (window/fire condition unmet)` although the cap condition IS met. The doc also anticipates the wrong resume shape: its FOURTH INPUT SHAPE is \"a run dir carrying more than one run-start\", which no corpus run exhibits (all 40 have exactly one run-start).",
+     "suggestion": "Key suppression on the LAST event, not presence — mirror status's own precedent `next((e for e in reversed(events) if e.get('type')=='run-end'))` (the mirror status already uses for run-start), or pin an explicit resumed-run clause (a run-end followed by a later round-end is not terminal)."
+    },
+    {
+     "defect_id": "het-coverage-note-anchor-list-incomplete",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§5 Coverage notes (doc line 86) — the \"Live-verified loci\" / out-of-snapshot anchor enumeration",
+     "evidence": "Doc: \"Live-verified loci: SKILL.md:43/:52/:64; csr_progress.py registry + append; converge.py `_resolve_cap` + the notes block; the schema's size_tier block; design-decisions.md ADR #6/#7/#9 — PLUS the out-of-snapshot anchors (both harnesses' intake_derived table entries; disconnect_check's registration description; the README rows; granularity-proposal :110/:114; the sibling proposal's three pinning regions; csr_progress_gates' keys-only sync; install.md's subcommand enumeration)\". Two loci the doc's own load-bearing text depends on appear in NEITHER list: (a) SKILL.md:54 — the snapshot covers SKILL.md:43, :52, :60-66 only, yet §2.2 item 3 quotes and amends the Emit text (\"converge.py derives a legacy tier default and DISCLOSES the derivation in coverage when absent\"); (b) `csr_progress.py`'s render_status — §2.1 pins its dedup and run-start precedents to \"`status` renders every round-end event without dedup\" and \"status's own precedent (`csr_progress.py` reads the FIRST run-start)\", which is behavior of render_status (verified at csr_progress.py:288 and :302), not the \"registry + append\" the note names.",
+     "suggestion": "Add SKILL.md:54 and csr_progress.py's render_status to the out-of-snapshot anchor list so the disclosure matches the anchors the doc actually leans on."
+    },
+    {
+     "defect_id": "het-readme-bullet-note-trigger-still-presence-keyed",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§2.2 amendment item 6 (doc line 47) / converge_fixtures/README.md:72",
+     "evidence": "Doc §1.2 pins the split: \"the carrier's note rendering stays truthy (a falsy intake renders no intake note — the disclosed cosmetic suppression), so the GATE is presence-keyed and strict while the NOTE stays render-keyed, each stated\". But §2.2 item 6 only says \"converge_fixtures/README.md's coverage-notes discipline list (:72 ...): the intake-note bullet simplifies\" — and the bullet it edits (README.md:72) reads \"`intake: <narrow|wide>, span <N> claim domains, cap declared <M>|DERIVED` when run.json carries `intake` (the cap segment is conditional on the guard; a missing `span` omits the span segment)\", whose trigger is presence (\"carries `intake`\"), not the truthy render the doc pins; the edit set drops the `|DERIVED`/conditional clause but leaves the trigger wording, re-creating in the doc-tier the presence-vs-truthy conflation the doc declares it is closing.",
+     "suggestion": "Have item 6 flip the bullet's trigger to \"when `intake` is truthy\" (and drop the now-false \"cap segment is conditional on the guard\"), matching the note's actual render key."
+    },
+    {
+     "defect_id": "het-census-provisionality-unverifiable",
+     "severity": "coverage",
+     "kind": "citation-error",
+     "location": "§1.3 (doc line 22) and §5 bullet 1 (doc line 84)",
+     "evidence": "Doc: \"two same-day re-derivations disagreed by one dir and a short/narrow swap, so per-shape and total counts are provisional to their instant\". My own single re-derivation over the tree's 40 run-starts reproduces 8 shapes exactly as claimed (narrow 13 / short 11 / long 6 / wide 6, plus delta-verification-r1, whole-target-span4-cleancut, whole-target-span5-cleancut, wide-resumed-r11 — all four compound names verbatim), but no artifact in the repo records the two prior re-derivations, so the disagreement claim (and the provisionality premise it licenses) is not verifiable from the tree. Disclosed as my own coverage limit, not a defect claim — the count itself checks out.",
+     "suggestion": "None required if the maintainer accepts the volatile-evidence framing; otherwise record the re-derivation comparison alongside the census."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "k-r10-1",
+     "action": "fixed",
+     "note": "item 6 names converge_fixtures/README.md:72 explicitly (NOT the repo-root README)."
+    },
+    {
+     "defect_id": "k-r10-2",
+     "action": "fixed",
+     "note": "cap=unknown render split by cause (no run-start / run-start lacks cap)."
+    },
+    {
+     "defect_id": "k-r10-3",
+     "action": "fixed",
+     "note": "DoD line added: the three SKILL.md amendment texts grep-asserted (their only assertion — ungated edits)."
+    },
+    {
+     "defect_id": "het-checkpoint-runend-presence-kills-resumed-runs",
+     "action": "fixed",
+     "note": "BLOCKER: run-end suppression keyed to TERMINAL-POSITION (no subsequent round-end; status's last-event precedent) — resumed runs checkpoint normally; all three iff clauses updated. NOT self-inflicted: a real corpus-shape gap (like r7's)."
+    },
+    {
+     "defect_id": "het-coverage-note-anchor-list-incomplete",
+     "action": "fixed",
+     "note": "§5's out-of-snapshot list gains SKILL.md:54 + render_status (:288-308)."
+    },
+    {
+     "defect_id": "het-readme-bullet-note-trigger-still-presence-keyed",
+     "action": "fixed",
+     "note": "item 6: the bullet's trigger flips to 'when intake is truthy' (the §1.2 render-read split); stale conditional-cap phrasing drops."
+    },
+    {
+     "defect_id": "het-census-provisionality-unverifiable",
+     "action": "rejected",
+     "note": "coverage record only; volatile-evidence framing accepted."
+    }
+   ]
+  },
+  {
+   "round": 11,
+   "same_source_findings": 1,
+   "hetero_findings": 4,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "k-r11-1",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§2.1 degenerates vs §4 DoD",
+     "evidence": "§2.1 lists FOUR degenerate members but labels the negative cap 'THIRD'; §4's DoD triple omits the cap-less run-start's pinned render (contemplated in §2.1 and counted among the five input shapes).",
+     "suggestion": "Relabel to FOURTH; add the cap-less case to §4's enumeration."
+    },
+    {
+     "defect_id": "het-k-terminal-position-predicate",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§2.1 `csr_progress.py checkpoint` — the `run-end` TERMINAL-POSITION clause (doc line 28)",
+     "evidence": "Doc: \"`run-end` TERMINAL-POSITION (a run-end suppresses both decision lines iff NO round-end follows it — i.e. it is the run's last recorded state, mirroring status's own last-event read ...)\". The two clauses the sentence equates are not equivalent. Against the source, `csr_progress.py` EVENT_REGISTRY registers appendable events whose payloads carry no `round` at all as *terminal-position-relevant* successors — e.g. `\"reconcile\": { \"required\": {\"round\": \"int\", ...} }` and `\"hetero-leg-end\": { \"required\": {\"round\": \"int\", \"provider\": \"str\", \"outcome\": \"str\"} }` (plus `run-end` itself). A `run-end` followed by a `hetero-leg-end`/`reconcile` satisfies \"NO round-end follows it\" yet is NOT \"the run's last recorded state\", so the suppression predicate is ambiguous at exactly the boundary the doc calls load-bearing (\"presence alone would kill legitimate resumed runs\").",
+     "suggestion": "Keep only the operational predicate (\"no round-end follows it\") and delete the \"i.e. it is the run's last recorded state\" restatement, or define terminal-position as \"the run-end is the last event\" and drop the round-end clause — not both."
+    },
+    {
+     "defect_id": "het-k-terminal-run-untested",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§4 Definition of done — the `csr_progress.py checkpoint` unit-test bullet (doc line 74)",
+     "evidence": "§4 pins tests for: \"the fire window (rounds 4 AND 5), the p̂₀ threshold boundary ..., the cap line, the no-prompt line naming the unmet condition, the FOUR degenerate inputs (rounds=0 ...; no run-start ...; run-start-lacks-cap ...; negative cap ...) plus the multi-run-start stream (asserting FIRST-wins) and the repeated-round-end stream (asserting per-round last-wins), EACH ASSERTING ITS PINNED RENDER, the CO-FIRING case ...\". No enumerated case constructs a TERMINAL-POSITION `run-end`, yet §2.1 makes it a conjunct of BOTH decision lines' iff clauses (\"`4 <= rounds <= 5` AND `p0-hat < 1/3`\" is guarded by \"no TERMINAL-POSITION `run-end`\", and the CAP line \"iff `rounds >= cap` AND no TERMINAL-POSITION `run-end`\") and supplies the rule's only rationale (\"a RESUMED run — round-ends appended after a mid-history run-end ... is NOT terminal and checkpoints normally; presence alone would kill legitimate resumed runs\"). The one behavior that distinguishes the pinned rule from the naive one is the one behavior the DoD never tests.",
+     "suggestion": "Add the terminal pair to the unit-test list: a terminal `run-end` suppresses both decision lines; a `run-end` followed by round-ends (the resumed-restart shape) does not."
+    },
+    {
+     "defect_id": "het-k-parity-gate-input-undefined",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§2.1 PARITY (the \"re-home\" note resolution, doc line 37)",
+     "evidence": "§2.1 asserts \"for every fixture whose record satisfies prong_a (core claims covered), assert `(subcommand streak >= 2) == record.substantive_converged` — the converged and stalemate fixtures PARTITION on prong_b\", and separately that \"the synthesized-event side asserts the input-shape half (one test, fixture-driven)\". The two sides consume different inputs: the fixtures are converge.py run.json records (`converge_fixtures/*.json` carry `rounds`, asserted as `COUNT_INVARIANTS` per-round tuples, e.g. `\"stalemate.json\": [(1, 1, 0, False), (2, 1, 0, False)]`), while the subcommand's streak is defined to read sidecar `round-end` events (\"round-end events carry `round`/`new_blockers`\"). No fixture ships a progress.jsonl, and the doc never pins how a fixture becomes a synthesized `round-end` stream — so the equality is asserted between two inputs whose correspondence (round count, per-round `new_blockers`, dedup shape) is unspecified, and the gate cannot be implemented from the doc alone.",
+     "suggestion": "Pin the mapping in the DoD: round k of a fixture synthesizes one `round-end` carrying that round's `new_blockers`, then name the host that performs it."
+    },
+    {
+     "defect_id": "het-k-skill-amendment-count",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§4 Definition of done — the SKILL.md-amendment bullet (doc line 78) vs §2.2 item 3 and §5",
+     "evidence": "§4 states: \"The THREE SKILL.md text amendments grep-asserted landed: the :52 enforcement-locus line + the checkpoint-call narration; the :43 run-start instruction's enum + note field; the :64 vocabulary row's enum + note\". The body amends a fourth SKILL.md locus: §2.2 item 3 — \"SKILL.md Emit + the schema `size_tier.description`: the conditional-cap sentence simplifies to always-`declared <M>` ... AND the Emit step's landed enforcement clause SPLITS\" — and §5 lists \"SKILL.md:54's Emit sentence\" among the live-verified loci. So four SKILL.md loci are amended (:43/:52/:54/:64) while the DoD's own count says three (the :54 edit's *format* grep is carried by the separate scope-limit bullet, but the amendment count is not reconciled with the body).",
+     "suggestion": "Either raise the count to FOUR and name :54 in that bullet, or re-scope the heading to the three sidecar/subcommand SKILL.md edits and cross-reference the :54 Emit amendment explicitly."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "k-r11-1",
+     "action": "fixed",
+     "note": "negative cap relabeled FOURTH (the four-member list named inline); §4's DoD enumerates FOUR degenerate inputs incl. the cause-named cap-less render + the two stream shapes."
+    },
+    {
+     "defect_id": "het-k-terminal-position-predicate",
+     "action": "fixed",
+     "note": "operational predicate only ('no round-end follows it'); the stronger 'last recorded state' gloss deleted (later non-round-end events do not un-terminal)."
+    },
+    {
+     "defect_id": "het-k-terminal-run-untested",
+     "action": "fixed",
+     "note": "TERMINAL PAIR added to the unit tests (terminal suppresses; run-end+round-end suppresses neither)."
+    },
+    {
+     "defect_id": "het-k-parity-gate-input-undefined",
+     "action": "fixed",
+     "note": "fixture→stream MAPPING pinned (round k → one round-end carrying the record round's blockers; duplicates moot under last-wins)."
+    },
+    {
+     "defect_id": "het-k-skill-amendment-count",
+     "action": "fixed",
+     "note": "FOUR SKILL.md amendments (:52, :43, :64, :54)."
+    }
+   ]
+  },
+  {
+   "round": 12,
+   "same_source_findings": 3,
+   "hetero_findings": 3,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "k-r12-1",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§2.1 CAP-KNOWN bullet",
+     "evidence": "Stale ordinal: 'the third degenerate' sits beside the FOUR-entry list; the 'FOURTH INPUT SHAPE' framing counts a different (never-enumerated) set.",
+     "suggestion": "Drop the ordinal in the CAP-KNOWN parenthetical; name the multi-run-start rule instead of its ordinal."
+    },
+    {
+     "defect_id": "k-r12-2",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§2.1 else line + §4 TERMINAL PAIR",
+     "evidence": "The else's trigger is literally satisfied by a TERMINAL out-of-window block (CAP suppressed counts as 'does not fire') — two conforming implementations render different stdout for the class the TERMINAL PAIR test exercises.",
+     "suggestion": "Pin the else to cap-known AND non-terminal; the TERMINAL PAIR test asserts the else line's exact behavior."
+    },
+    {
+     "defect_id": "k-r12-3",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "review-leg residual",
+     "evidence": "Three partially-checked residuals (ADRs via snapshot; bc artifacts by pattern-counts; no gates executed) — none contradicts; the landing pass re-reads ADR #9 live before its item-5 annotation.",
+     "suggestion": "None."
+    },
+    {
+     "defect_id": "het-k-runend-terminal-divergence",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§2.1 `csr_progress.py checkpoint` — the `run-end` TERMINAL-POSITION predicate",
+     "evidence": "Doc: \"a RESUMED run — round-ends appended after a mid-history run-end, the corpus's resumed-restart shape — is NOT terminal and checkpoints normally; presence alone would kill legitimate resumed runs\". Verified against csr_progress.py: the sidecar's OWN terminal read disagrees. `render_status` does `run_end = next((e for e in reversed(events) if e.get(\"type\") == \"run-end\"), None)` then `lines.append(f\"state: {outcome}\")` — i.e. ANY run-end (the last one), regardless of round-ends appended after it; and `_is_active_run` states \"Active = no run-end event — the only deterministic rule from sidecar data.\" So for exactly the resumed shape the checkpoint means to keep live, `status` renders the run as ENDED (\"state: CONVERGED\") and the all-runs view collapses it as inactive, while the checkpoint treats it as non-terminal and prompts. The doc meticulously discloses the analogous divergence on the round-count render (\"a dir carrying re-appended rounds renders MORE entries than the checkpoint's distinct-round count — the two renders intentionally diverge\") and claims status-precedent identity for the multi-run-start read (\"identical to what `status` renders for the same dir\"), but is silent on this third divergence — a reader cannot tell that the human watching `status` and the checkpoint see different terminal states for the same dir.",
+     "suggestion": "Add the run-end/terminal divergence to the disclosures in §2.1 (as done for the round-count render), stating that `status`'s `state:` line and `_is_active_run` read any-run-end while the checkpoint uses terminal-position — or reuse the sidecar's terminal read."
+    },
+    {
+     "defect_id": "het-k-nofile-case-unhandled",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§2.1 DEGENERATE INPUTS (the four pinned cases) and §4 DoD test list",
+     "evidence": "Doc: \"the block always prints, exit always 0\" and \"DEGENERATE INPUTS, pinned: at `rounds=0` ...; with no `run-start` it prints `cap=unknown (no run-start)`; with a present-but-cap-less run-start ...; A cap that is known but NEGATIVE is the FOURTH degenerate (the list: rounds=0; no run-start; run-start-lacks-cap; negative cap)\"; §4 repeats the same four (\"the FOUR degenerate inputs\"). Verified against the pinned precedent `status` (csr_progress.py `render_status`), which handles the case the checkpoint enumerates nowhere: `if not os.path.exists(path): return f\"csr progress: no file at {path} (no run started here yet)\"`. The checkpoint is a pure-reader invoked as `checkpoint <run-dir>` by scripted callers and narrated calls (\"step 3's narration calls `csr_progress.py checkpoint <run-dir>`\"); a wrong/typo'd path (or a run dir with no progress.jsonl yet) hits no enumerated branch, so the unconditionally-stated \"exit always 0 / the block always prints\" contract has an untested, unspecified input case that the sibling reader it is pinned to already handles.",
+     "suggestion": "Add a fifth pinned input — nonexistent progress file / run dir — with its render (mirroring status's \"no file at <path>\" message) and put it in the §4 test list, or scope the always-print/exit-0 contract to existing files."
+    },
+    {
+     "defect_id": "het-k-cap-line-approximation-claim",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§2.1 the CAP line's parenthetical",
+     "evidence": "Doc: \"The CAP line, iff `rounds >= cap` AND no TERMINAL-POSITION `run-end` (a terminal run — any of converged / adversarial-stalemate / cap-hit / aborted, the registry's TERMINAL_OUTCOMES — needs no checkpoint; the sidecar-suppliable approximation of the engine's `(not substantive_converged) and rounds >= cap`; core-claims coverage stays engine-side, deliberately)\". Verified against converge.py (snapshot, :488-489): `cap = _resolve_cap(run)` / `stalemate = (not substantive_converged) and len(reconciled_rounds) >= cap`. A run that terminated as adversarial-stalemate, cap-hit, or aborted has `substantive_converged == False`, so it SATISFIES the engine expression the doc names — yet the CAP line suppresses on exactly those terminal runs. The claimed approximation therefore fails on the terminal non-converged class, and the two justifications given (\"a terminal run needs no checkpoint\" vs \"approximation of the engine's stalemate expression\") are different conditions, not the same one; the parenthetical as written would mislead an implementer reconciling the checkpoint against the record's stalemate flag (the doc's own RECONCILE procedure).",
+     "suggestion": "Drop the \"approximation of the engine's `(not substantive_converged) and rounds >= cap`\" attribution, or state precisely that the sidecar guards on non-termination because it cannot compute `substantive_converged` (prong_a stays engine-side)."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "k-r12-1",
+     "action": "fixed",
+     "note": "stale ordinal dropped (the negative-cap degenerate, by name); MULTI-RUN-START SHAPE named by rule not ordinal."
+    },
+    {
+     "defect_id": "k-r12-2",
+     "action": "fixed",
+     "note": "else line pinned to cap-known AND non-terminal AND CAP-not-firing; TERMINAL blocks print NO else (full prompt silence); the TERMINAL PAIR test asserts the else's exact absence/presence."
+    },
+    {
+     "defect_id": "k-r12-3",
+     "action": "rejected",
+     "note": "coverage record only; the landing pass re-reads ADR #9 live before the item-5 annotation."
+    },
+    {
+     "defect_id": "het-k-runend-terminal-divergence",
+     "action": "fixed",
+     "note": "RENDER DIVERGENCE disclosed (status's state render vs the checkpoint's no-round-end-follows predicate; the intentional-divergence class)."
+    },
+    {
+     "defect_id": "het-k-nofile-case-unhandled",
+     "action": "fixed",
+     "note": "fifth pinned input: nonexistent file/dir → 'no progress file at <path>' + nothing else (status's no-file render; exit 0)."
+    },
+    {
+     "defect_id": "het-k-cap-line-approximation-claim",
+     "action": "fixed",
+     "note": "'approximation' replaced by the ROUTING-rule statement (the sidecar cannot evaluate substantive_converged; the decision routes to the orchestrator/engine record)."
+    }
+   ]
+  }
+ ],
+ "substantive_converged": true,
+ "coverage": [
+  "core-claims-coverage: 6/6",
+  "cap=12, rounds=12",
+  "evidence gate: downgraded 1 blocker finding(s): round 4:k-r4-1",
+  "intake: narrow, span 5 claim domains, cap declared 12 — written per the new-record convention (OMIT size_tier); caps were LIFTED by operator at r8-open (frame run log): the cap field carries the terminal round count, the Frame's declared cap was 7 (extended to 9 then lifted), and stalemate never fired — the convergence criterion was the formal 2-clean-round streak alone",
+  "Round 12 supplied the covered union (both legs zero-new-blocker; every load-bearing anchor re-verified against the live tree by BOTH legs — the r12 same-family leg alone live-verified the full anchor set incl. the corpus's resumed-run instance). Rounds 1-11 attested no per-claim sets.",
+  "Every round ran BOTH legs — no protocol deviation; deepseek 12/12 clean completions (one r10 leg KILLED by a session teardown at 272s mid-stream — infrastructure, retried fresh, disclosed here; not a provider failure). ID NAMESPACING at assembly: the two legs independently assigned k-r<k>-<n> ids; the hetero side carries a het- prefix in this record (pairing preserved within each leg's files).",
+  "Blocker sequence r1=0 r2=1 r3=0 r4=1 r5=1 r6=0 r7=1 r8=0 r9=1 r10=1 r11=0 r12=0 — the streak landed r11+r12. SIX blockers total: FOUR self-inflicted repair-introduced defects (r2 marker/read conflation; r4 ordinal skip; r5 '<=0' over-narrow pin; r9 co-firing/else interaction) and TWO real input-shape gaps (r7 repeated-round-end dedup; r10 resumed-run terminal semantics) — the repair-introduces-the-next-blocker pattern this run's ledger records plainly.",
+  "The cap-hit decision point at r7 was escalated to the operator (never silent-pick): ruling = extend to a formal streak, then caps lifted outright — both recorded in the frame's run log.",
+  "One coverage-class residual recurs every round: the census's per-shape/total counts are provisional to their re-derivation instant (multiple legs re-derived the shape SET and compound names and matched exactly); ADR #10 records the shape count at ITS instant."
+ ],
+ "stalemate": false,
+ "rightness": "human_confirm_required",
+ "cap": 12,
+ "core_claims": [
+  "C1 — The round-4–5 checkpoint arithmetic is PROSE-ONLY (SKILL.md:52 prescribes p̂₀ < 1/3 → split-or-escalate; grep-zero p̂₀ implementations in infra/scripts); round-end events + run-start cap already carry the inputs; a forgotten computation silently skips a prescribed decision point.",
+  "C2 — The intake era-marker scope-limit: `intake` present + cap-guard-fail ⇒ build-record REJECTS (exit non-zero, message names the fix); `intake` absent ⇒ legacy derive + cap-provenance note UNCHANGED (stalemate.json / cap_boolean.json stay green; legacy replay unbroken); the discriminator is engine-read today (the item-12 producer contract).",
+  "C3 — Under the reject, the intake-note's `DERIVED` cap segment is UNREACHABLE (it fired only in the now-rejected combination) — the format simplifies to the unconditional `declared <M>`; the six-point amendment enumeration (converge.py, intake_derived repurposed to the reject-path assertion, SKILL.md + schema sentences, harness rows, ADR #9 annotation, README bullet) is complete and each point is well-formed.",
+  "C4 — The sidecar tier split: VALUE_ENUMS {short,long,narrow,wide} at append-time + a NEW optional `note: str` on run-start; volatile files grandfathered (no retro-rewrite; status renders old shapes); the four historical compounds are illustrative mappings only.",
+  "C5 — The enum ruling: LEAVE ARCHIVAL — retirement locked out by ADR #3 (landed records carry size_tier; deletion breaks record re-validatability), extension moot under the OMIT convention; lands as ADR text, no code.",
+  "C6 — K MIRRORS the engine's streak semantics over sidecar events (rule 7 — no import) and the mirror is ASSERTED by a fixture-driven parity gate; the subcommand never adjudicates (the cap line ROUTES to the split-or-escalate decision; substantive_converged stays engine-side — the sidecar cannot compute core-claims coverage)."
+ ],
+ "authority_ref": "/Users/solosus/dev/ws-ai/solidforge/workspace/cross-source-review/runs/20261005-module-k/authority/verification-snapshot.md"
+}

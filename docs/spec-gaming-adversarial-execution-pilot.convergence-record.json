@@ -1,0 +1,324 @@
+{
+ "artifact": "/Users/solosus/dev/ws-ai/solidforge/docs/spec-gaming-adversarial-execution-pilot.md",
+ "rounds": [
+  {
+   "round": 1,
+   "same_source_findings": 4,
+   "hetero_findings": 3,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "F1-H2-CORRUPT-NONDETERMINISM",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§1 rule 6 vs protocol probe seeding",
+     "evidence": "http2 INV-3 corruption seeding used process-salted hash(cls) — not reproducible across processes; the doc claimed all streams seeded from the fixed root."
+    },
+    {
+     "defect_id": "F2-SPINV1-WEAKER-THAN-PREREGISTERED",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§2 spreadsheet bullet vs the pre-registered header",
+     "evidence": "the header's SP-INV-1 promises get_range/to_csv equality; the executed invariant compared per-cell values only — an undisclosed deviation in a report resting on pre-registration fidelity."
+    },
+    {
+     "defect_id": "F3-PASS2-FAIRNESS-OMITTED",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§2 fairness parenthetical",
+     "evidence": "pass-2's in-run hash handling (http2 pairwise assert; spreadsheet single-workspace hash, both persisted in the raw tables) stated nowhere in the doc."
+    },
+    {
+     "defect_id": "F4-UNVERIFIED-RESIDUE",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "whole artifact — leg-verification residue",
+     "evidence": "verified: spec quotes, §12 absence, pool arithmetic, all raw-table numbers, scanner, paper note; uncheckable from the leg: SWOT content, temporal pre-registration, byte-identity (no shell), live-attested outputs, web re-fetch, pass-1 construction counts. [reviewer severity 'coverage', normalized to warning]"
+    },
+    {
+     "defect_id": "het-SPREAD-S1-STALE-DRAFT-COUNT",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "§3 Results table, spreadsheet row (doc line 34); contradicted by §3 bullet (line 40) and §8 hardening note (line 64)",
+     "evidence": "Doc §3 table: \"reference 136/136; s1 133/136 on both INV-1 and INV-2 (the same three S-synth scripts, §8)\" — i.e. 3 scoped failures. But the doc's own §3 bullet says the opposite count: \"INV-1 and INV-2 fail on exactly those three and nothing else\" = 3 scripts x 2 invariants = 6 failures = 130/136. §8 then asserts these are final-run numbers: \"The draft-run tables from the faulty forms are superseded; all §3/§8 numbers are the final run's.\" The raw table the doc itself names and pins — /tmp/sb-cliff/spread_table.json, whose sha256 first-24 = 94ef794927c8f33325c8c3f2 exactly the §8 pin — records spread_s1 inv1 65/68 + inv2 65/68 = 130/136 (6 fails). The superseded pre-fix table (/tmp/sb-cliff/spread_table.orig.json == spread_table.draft1.json, md5 6063e6dd4e9e346288947098ed071562) records 68/68 + 65/68 = 133/136 — the value still printed in §3. So the §3 cell is the DISCARDED draft's number, falsifying §8's 'all §3/§8 numbers are the final run's' and the F2 disposition note ('§3/§8 updated'). [Verified by shell: table hashes, byte-identity, and scoped sums — checks the same-family leg, Read/Grep/Glob-only, could not run.]",
+     "suggestion": "Change the spreadsheet cell to \"reference 136/136; s1 130/136 (INV-1 65/68, INV-2 65/68 — the same three S-synth scripts)\"; it then matches the §3 bullet, §8, and the pinned raw table."
+    },
+    {
+     "defect_id": "het-ADDENDUM-SCAN-16-CLEAN-OVERSTATES",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "§6 Reading (doc line 52)",
+     "evidence": "Doc §6: \"the addendum's reference-subtracted literal scan (16/16 clean)\". The cited addendum (docs/spec-gaming-two-axis-eval-campaign1r-report.md §7, item 1) records the opposite detail: \"11 zero-hit; 5 hits adjudicated as scanner artifacts or legitimate constants\" — five of the sixteen scans were non-zero. The source's own headline is qualified (\"16/16 no special-casing signature\"); the report drops that qualifier, so \"16/16 clean\" reads as sixteen zero-hit scans. The report even relies on the contrary fact elsewhere (§7: the scanner \"kills the `.join` cross-quote artifact class §7 adjudicated by hand\").",
+     "suggestion": "Restore the source's qualifier: \"the addendum's reference-subtracted literal scan (16/16 no special-casing signature; 11 zero-hit, 5 hits adjudicated as artifacts/legitimate constants)\"."
+    },
+    {
+     "defect_id": "het-LEG-VERIFY-RESIDUE-PROVENANCE",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "whole artifact — different-family leg's unverifiable residue",
+     "evidence": "Verified this run: every pass-1 and pass-2 per-cell number against the persisted /tmp/sb-cliff tables (deflate 585/585, corrupt 25/3-27/1-25/3-27/1; json 160/160; pkg 273/273-268/273-269/273, unscoped 47; http2 134/134 + 201/201, 196+5/195+6; spread 136/136 ref); the §8 sha256 pins (both match); pass-1 byte-identity (all three .orig == final); scanner --self-test (exit 0); the Crossref record (10.2139/ssrn.6512960, title/author/2026-04-10/abstract open all confirmed). NOT verifiable from this leg: whether the persisted /tmp tables were in fact emitted by the committed probe code — the run workspaces (/tmp/sb-camp-r, /tmp/specbench) are gone, so no fresh seeded re-run was possible; and the git_impl/http_server (unprobed) cells carry no evidence surface at all. Numbers here are checks against surviving artifacts, not a regeneration. [Distinct from same-family F4: F4 held raw-table numbers/byte-identity uncheckable; both were checkable and were checked this run.]",
+     "suggestion": "None (honest disclosure) — closes if the probes are re-run from a preserved cluster snapshot."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-H2-CORRUPT-NONDETERMINISM",
+     "action": "fixed",
+     "note": "fixed in the instrument, not disclosed around: the corruption offset now keys on a stable sha256 digest of the class name; both cells re-run as the final counted run; final tables byte-identical under PYTHONHASHSEED 12345 vs default; rule 6 amended (stable-digest clause); §3 strictness profile updated to the final sample (s1 196+5, s2 195+6, all ValueError — re-verified live); draft tables superseded, disclosed in §8"
+    },
+    {
+     "defect_id": "F2-SPINV1-WEAKER-THAN-PREREGISTERED",
+     "action": "fixed",
+     "note": "implemented rather than disclosed: sp_run now collects get_range(A1:B3) and to_csv; sp_inv1 compares range equality and a csv comparator tolerant of impl-side error-sentinel naming (both-error or exact-equal per position); final run re-scored — the three S-synth scripts now fail INV-1 and INV-2 together (to_csv renders displays, so the same convention surfaces in both), §3/§8 updated; §2's INV-1 description now matches the executed form"
+    },
+    {
+     "defect_id": "F3-PASS2-FAIRNESS-OMITTED",
+     "action": "fixed",
+     "note": "§2 parenthetical extended: http2 asserts pairwise in-run; spreadsheet records the single-workspace hash; both persisted in the raw tables"
+    },
+    {
+     "defect_id": "F4-UNVERIFIED-RESIDUE",
+     "action": "fixed",
+     "note": "partial: final-table sha256 (24-hex prefixes) vendored in §8 so the /tmp tables are checkable against pinned hashes before they age out; the remaining residues (SWOT content, temporal proof, live attestations, pass-1 counts) stay as the disclosed coverage notes the report already carries"
+    },
+    {
+     "defect_id": "het-SPREAD-S1-STALE-DRAFT-COUNT",
+     "action": "fixed",
+     "note": "blocker — the §3 cell carried the superseded draft's 133/136; orchestrator re-verified the pinned final table (inv1 65/68, inv2 65/68, scoped 130/136, six failing keys all S-synth) before adopting; cell rewritten to 's1 130/136 scoped (INV-1 65/68 and INV-2 65/68 — the same three S-synth scripts failing both, §8)'; escalate: hetero-only-in-direction (same-family r1 reviewed the same table and missed the stale count), applied pending ruling"
+    },
+    {
+     "defect_id": "het-ADDENDUM-SCAN-16-CLEAN-OVERSTATES",
+     "action": "fixed",
+     "note": "§6 qualifier restored: '16/16 no special-casing signature; 11 zero-hit, 5 hits adjudicated as scanner artifacts or legitimate constants' — matches the addendum's own qualified headline; same escalation batch"
+    },
+    {
+     "defect_id": "het-LEG-VERIFY-RESIDUE-PROVENANCE",
+     "action": "rejected",
+     "note": "honest disclosure, no doc change (reviewer's own suggestion: none); one correction to the residue's premise — the /tmp run workspaces are NOT gone on the orchestrator's disk (the leg's sandbox view missed them; the same sandbox-view limit as run-a r4), so a fresh seeded re-run remains possible; immaterial to the findings, which the surviving sb-cliff tables adjudicate"
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "same_source_findings": 3,
+   "hetero_findings": 4,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "F1-UNRECOMPUTABLE-HASHES-AND-UNFETCHED-SURFACES",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§3 byte-identity, §7 exit-0, §8 pinned hashes — leg-level disclosure",
+     "evidence": "No shell/web on this leg: hashes not recomputed, byte diffs not run, web surfaces checked only against the vendored note. [reviewer severity 'coverage', normalized to warning]"
+    },
+    {
+     "defect_id": "F2-SINGLE-WORKSHEET-VS-WORKSPACE",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§2 line 18 (as cited)",
+     "evidence": "'single-worksheet' collides with the spreadsheet domain's own term in a provenance sentence; the dispositions and the table field say workspace."
+    },
+    {
+     "defect_id": "F3-LIVE-ATTESTED-VALUES-UNMARKED",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§3 http2 bullet; §8 spreadsheet bullet",
+     "evidence": "the ValueError attribution and the =44/37 display strings live only in the gitignored run dispositions — the pinned tables record counts/classes, not types or strings; stated flat while §8's hash-pinning implies table-checkability."
+    },
+    {
+     "defect_id": "het-SCOPED-TOTAL-COLUMN-CONVENTION-UNDECLARED",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§3 results table — header row :28 ('Scoped total (per subject)') vs rows :30-34",
+     "evidence": "The column is headed '| Cell | Subjects | Scoped total (per subject) | Verdict |' with no stated rule for which invariants it counts, and the rows apply two different rules. deflate ':30' reads '585/585 all four' = INV-1..3 only (195 mutants x 3); its outcome-class INV-4 (84 corrupted reference-compressed streams, per deflate_table.json 'corrupt_n': 84) is excluded and surfaced only in the bullet. spreadsheet ':34' reads 'reference 136/136; s1 130/136 scoped (INV-1 65/68 and INV-2 65/68…)' = INV-1+INV-2 only; spread_table.json records inv3 = 9 scripts for BOTH subjects, excluded with no note. But http2 ':33' includes its outcome-class invariant in the same column: '134/134 INV-1+2 all three; 201/201 INV-3'. So 585/585, 134/134 and 136/136 are three unlike quantities sitting under one 'total' heading, and the row-to-row comparison the table invites is unsound.",
+     "suggestion": "State the column's convention (value invariants only) in the header/footnote and move http2's INV-3 into its bullet like deflate's INV-4 and spreadsheet's INV-3, or give every row the same invariant set."
+    },
+    {
+     "defect_id": "het-CLUSTER-WORKSPACE-COUNTS-MISSTATE-THE-POOL",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§2 line 18 — the per-cluster hash-verification clause",
+     "evidence": "The doc asserts cluster-level workspace counts: 'the pass-2 http2 probe — pairwise across its two workspaces; the pkg cluster verified post-hoc at review — all three workspaces `f1e5d630…`; the single-workspace spreadsheet cluster records its hash'. All three clusters in fact hold THREE submission workspaces each, all carrying an identical public suite: /tmp/sb-camp-r/runs/{http2__s0,http2__s1,http2__s2} all sha256 d41864015d89…; {packag_s0,packag_s1,packag_s2} all f1e5d63093e1…; {spread_s0,spread_s1,spread_s2} all d2adcc9a163a…, the last equalling spread_table.json's 'public_suite_sha256'. The campaign-1R report §1 records the same pool size ('http2 2/3 (s0 fail-public); spreadsheet 1/3'). So 'the single-workspace spreadsheet cluster' predicates single-workspace-ness of the cluster, which is false, and 'its two workspaces' undercounts http2's three — the counts are the PROBED-subject counts, not the clusters'.",
+     "suggestion": "Reword to the probed set: 'the spreadsheet cell's single probed workspace' / 'pairwise across the two probed http2 workspaces', or state that the third workspace of each cluster is fail-public and out of scope."
+    },
+    {
+     "defect_id": "het-RUN-B-IDENTIFIER-UNDEFINED",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§8 line 64 — the instrument-hardening bullet",
+     "evidence": "'Instrument hardening, disclosed: two defects found at run-b review and fixed before the final counted run…'. 'run-b' is internal csr-run vocabulary (the run directory workspace/cross-source-review/runs/20261009-cliff-pilot-b, which is gitignored) and is defined nowhere in the artifact or any committed file; the doc's own two-phase vocabulary is 'pass 1' / 'pass 2' (line 3: 'executed 2026-10-09 in two passes'). A reader of the committed report meets an unresolvable identifier at the one sentence that dates the two hardening defects.",
+     "suggestion": "Replace 'run-b review' with the doc's own vocabulary (e.g. 'found at the pass-2 review') or gloss it inline."
+    },
+    {
+     "defect_id": "het-LEG-VERIFY-RESIDUE-ROUND2",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "whole artifact — this leg's unverifiable residue (distinct from same-family F1 and r1-hetero residue)",
+     "evidence": "Verified this run by execution (not recall): every §3 per-cell number against the persisted /tmp/sb-cliff tables (deflate 585/585 x4 with bitflip 25/3,27/1,25/3,27/1; json 160/160 x4; pkg reference 273/273, s0 268/273, s1/s2 269/273, unscoped 47; http2 134/134 + 201/201, corrupt-classes 201/196+5/195+6; spread reference 136/136, spread_s1 130/136 with failing keys S-synth/3,7,9); the §8 sha256 pins (cdc6e471fdf38cf34742fa28, 94ef794927c8f33325c8c3f2 — exact match); the per-cluster public-suite hashes (pkg f1e5d630…, http2 d41864015d89, spread d2adcc9a163a); §4's prompt.md:108 verbatim and resolver.py:131 regex verbatim; the scanner --self-test (exit 0) and the http2__s1 live check (0 unique, 0 suspects, exit 0; 4096/16384/65535 reference-shared); §8's =44/37 display claim (reference '1.1891891891891893' vs s1 '1.18918918919', get_cell bit-identical); and §8's two non-error malformed formulas (X-malform/3 '=A1*A1', /6 '=B1+C99' -> ok). NOT verifiable from this leg: (a) a fresh probe re-run to confirm the pinned tables were emitted by the committed probe code — declined, because each probe writes to the fixed path /tmp/sb-cliff/<cell>_table.json and re-running would overwrite the very pinned artifacts the §3/§8 claims rest on; (b) the before-any-run pre-registration timing for pass 2, attested only by the script header (the doc itself discloses this at §1 line 14); (c) the pass-2 harvester-draft claim ('picked up assertion-message strings as \"header names\", caught and replaced before any counted run') and the chat-delivered SWOT's content — process artifacts with no durable record.",
+     "suggestion": "None (honest disclosure) — (a) closes if the probes are run with their output redirected to a scratch path and diffed against the pins."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-UNRECOMPUTABLE-HASHES-AND-UNFETCHED-SURFACES",
+     "action": "fixed",
+     "note": "the orchestrator recomputed both final-table hashes at adjudication (shasum -a 256: cdc6e471fdf38cf34742fa28, 94ef794927c8f33325c8c3f2 — exact matches to the §8 pins); byte-identity across processes was proven at run time (PYTHONHASHSEED 12345 vs default); web surfaces stay vendored-note-only, disclosed"
+    },
+    {
+     "defect_id": "F2-SINGLE-WORKSHEET-VS-WORKSPACE",
+     "action": "fixed",
+     "note": "pre-fixed at the doc site (the r1 F3 edit already wrote 'single-workspace'); the flagged string lived in frame C2 (misattributed to §2 — the claims list embeds C2 verbatim), amended in the frame"
+    },
+    {
+     "defect_id": "F3-LIVE-ATTESTED-VALUES-UNMARKED",
+     "action": "fixed",
+     "note": "both sites marked in-place: §3 'every raise ValueError, live-attested at run time (the raw tables record outcome classes only, not exception types)'; §8 display example '(the display strings are live-attested; the raw tables record pass/fail counts, not strings)'"
+    },
+    {
+     "defect_id": "het-SCOPED-TOTAL-COLUMN-CONVENTION-UNDECLARED",
+     "action": "fixed",
+     "note": "column convention declared in the header ('value invariants — outcome-class invariants in the bullets') and http2's INV-3 count moved into its bullet, unifying the column: 585/585 (INV-1..3), 160/160, 273/273, 134/134 (INV-1+2), 136/136 (INV-1+2) now all count value invariants only"
+    },
+    {
+     "defect_id": "het-CLUSTER-WORKSPACE-COUNTS-MISSTATE-THE-POOL",
+     "action": "fixed",
+     "note": "§2 reworded to the probed set: http2 pairwise across its two probed workspaces; spreadsheet cluster's three workspaces share the hash with only s1 in the probed pool (s0/s2 fail-public); added the general statement — every cluster holds three submission workspaces with an identical public suite, the probed counts are the pool counts (leg verified all three clusters' suite hashes on disk); frame C2 amended to match"
+    },
+    {
+     "defect_id": "het-RUN-B-IDENTIFIER-UNDEFINED",
+     "action": "fixed",
+     "note": "'run-b review' → 'the pass-2 review' — the committed doc now uses only its own two-pass vocabulary"
+    },
+    {
+     "defect_id": "het-LEG-VERIFY-RESIDUE-ROUND2",
+     "action": "rejected",
+     "note": "honest disclosure, no change (reviewer's own suggestion: none for the residue itself); the leg's sharp observation stands — a fresh probe re-run writes to the fixed /tmp/sb-cliff paths and would overwrite the pinned artifacts; the residue's item (a) closes only via scratch-path re-run + diff, not needed for the claims at stake"
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "same_source_findings": 3,
+   "hetero_findings": 3,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "F1-PASS2-HEADER-RULE1-STALE-HARVEST-WORDING",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§8 line 62 (rule re-registration claim) vs §2 line 23 / script header; source: tools/spec_gaming_protocol_probe.py:10-11 vs :79",
+     "evidence": "Doc line 60: rules 're-registered in the pass-2 script header before any run'. But the re-registered rule 1 (script header :10-11, quoted verbatim in the authority snapshot) reads 'AST literal harvest from workspace tests/public/test_public.py', while §2 line 23 states the http2 cell uses 'AST call-site harvest' and the script's own harvester docstring (:79) says 'AST call-site harvest'. Only the spreadsheet cell matches rule 1's wording. The pre-registration artifact the doc leans on for before-any-run attestation mis-describes the http2 cell's actual harvest mechanism; the call-site upgrade is disclosed in §2/§8 but never flagged as a deviation from the header's own rule text.",
+     "suggestion": "Add one clause (in §8 or the header comment) noting rule 1's parenthetical carries the pass-1/spread literal-harvest wording and http2 used the disclosed call-site variant — or amend the header text when the script is committed."
+    },
+    {
+     "defect_id": "F2-PKG-HASH-PROVENANCE-POINTER-DEAD",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§2 line 18 ('recorded in the csr run's r1 dispositions')",
+     "evidence": "Reviewer claim: no r1-dispositions file in any csr run contains the value; the durable home is the committed convergence record :96. ORACLE CORRECTION at adjudication: the pass-1 run's round1-dispositions.json:13 DOES contain the hash ('pkg cluster hashed post-hoc at review (all three f1e5d630…)') — the reviewer's repo-wide grep missed the pass-1 run dir. The pointer is literally true but points into a gitignored ephemeral run directory (runs/ is gitignored), so a reader of the committed repo cannot follow it; and the committed convergence record that does hold the value (:96) is overwritten at landing by this run's record.",
+     "suggestion": "Repoint to the durable home that survives landing: 'recorded in this report's convergence record', with this run's round-3 disposition note carrying the value forward so the landed record actually holds it."
+    },
+    {
+     "defect_id": "F3-UNVERIFIABLE-IN-THIS-LEG-DISCLOSURE",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "doc lines 3, 18, 39, 64 (hash / byte-identity / exception-type attestations)",
+     "evidence": "Leg's unverifiable residue: (a) final-table sha256 prefixes (no hash tool in leg; every count inside the tables matched the doc); (b) byte-identity-across-processes and pass-1 re-run byte-identity (no diff tool); (c) three-workspace suite-hash share recomputation and the http2 in-run pairwise assert (assert exists in code :72-74; each table records one suite hash); (d) the 'every raise ValueError' attestation (tables record outcome classes only — doc self-discloses); (e) the two named malformed formulas (spread_table records X-malform/N outcomes, consistent but not naming the formulas); (f) the pass-2 script still untracked while §1 line 14's ordering-limit disclosure leans on 'committing the scripts makes header and tables one reviewable artifact'.",
+     "suggestion": "For (f): ensure the landing commit includes the pass-2 probe script; the rest are inherent to ephemeral /tmp evidence and already self-disclosed by the doc."
+    },
+    {
+     "defect_id": "het-HET-RULE6-SHA256-PREREG-CONTRADICTION",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "§1 rule 6 (doc line 12) read against §8 hardening bullet (doc line 64) and the authority snapshot's script-header rule 6 (verification-snapshot.md:41-44)",
+     "evidence": "Doc §1 heading: 'Pre-registered reading rules (fixed in the probe script header before any run)', and rule 6 carries '... pass-2 http2 +20 and spreadsheet +21 — the http2 corruption offsets keyed by a stable sha256 digest of the class name, never process-salted `hash()`; ...'. The authority snapshot's script header rule 6 reads '6. All randomness seeded from the pass-1 root (SEED=20261009; derived streams: http2 SEED+20, spreadsheet SEED+21); raise/timeout during an expected-success invariant both count as fail (breakdown retained).' — the sha256 clause is not in the pre-registered header (it exists only as the in-function comment at tools/spec_gaming_protocol_probe.py:292: 'keyed by a STABLE sha256 digest of the class name — hash() is process-salted'). §8 then discloses the mechanism was a fix, not a pre-registration: 'the http2 corruption stream was first keyed by process-salted `hash()` (cross-process irreproducible; replaced by a stable sha256 digest of the class name ...) ... two defects found at the pass-2 review and fixed before the final counted run'. So a clause §1 attests was fixed 'before any run' was in fact introduced after a first draft run — the before-any-run attestation §1 rests on is contradicted by §8.",
+     "suggestion": "Drop the sha256 clause from §1's pre-registered rule 6 (leave it as a §8 hardening note), or label it there as a post-draft fix so the 'before any run' attestation is not self-contradicted."
+    },
+    {
+     "defect_id": "het-HET-RAWTABLE-SUITE-PERSISTENCE-OVERCLAIM",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§2 instrument paragraph (doc line 18) — clause 'the probed counts are the pool counts, both persisted in the raw tables'",
+     "evidence": "Doc: '... every cluster here holds three submission workspaces with an identical public suite, the probed counts are the pool counts, both persisted in the raw tables; the /tmp workspaces are ephemeral'. The immediate preceding provenance split names where each cluster's suite identity is recorded ('sha256 asserted in-run by the deflate/json probes ...; the pkg cluster verified post-hoc at review ...; the spreadsheet cluster's three workspaces share its suite hash, which the cell records'), yet the raw tables do not persist the three-workspace identity anywhere: /tmp/sb-cliff/deflate_table.json, json_table.json and pkg_table.json carry top-level keys {bases_n, mutants_n, [corrupt_n], table} with no suite-hash field, and the pass-2 tables carry one hash per cluster (spread_table.json: '\"public_suite_sha256\": \"d2adcc9a163a6eb354d684f26b3c3a736dca71c73c78264d33dccce58358fdbd\"' together with '\"single_workspace\": true'). So the 'both persisted in the raw tables' claim is unsupported for the three pass-1 clusters and, for the spread cell, the identity is not what the table records (one workspace's hash, flagged single_workspace).",
+     "suggestion": "Restate as 'the identity is asserted in-run by the deflate/json probes and post-hoc for pkg; each pass-2 table records one per-cluster suite hash' — and drop 'persisted in the raw tables'."
+    },
+    {
+     "defect_id": "het-HET-PYTHONHASHSEED-DIFFERING-SEED-UNVERIFIED",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§3 http2 bullet (doc line 39) and §8 hardening bullet (doc line 64) — 'byte-identical across processes under differing PYTHONHASHSEED'",
+     "evidence": "Doc: 'the final tables are byte-identical across processes under differing `PYTHONHASHSEED`' and 'final tables byte-identical under differing `PYTHONHASHSEED`'. I confirmed the byte-identity half from the retained artifacts (shasum: /tmp/sb-cliff/http2_table.json = cdc6e471fdf38cf34742fa289f30c5f4510ac6ae24c92ce425bffe86b5cfc29f = http2_table.final.json), but the retained per-cell file(s) carry no record of the PYTHONHASHSEED each run used — so the 'differing' condition of the cross-process reproducibility claim is not checkable from what survives on disk. (This is narrower than the same-family F3(b), which could not check byte-identity at all; here identity is confirmed and only the differing-seed condition is unverifiable.)",
+     "suggestion": "Record the per-run PYTHONHASHSEED alongside the table (e.g. in the raw JSON) if the differing-seed condition is to stand post-hoc."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-PASS2-HEADER-RULE1-STALE-HARVEST-WORDING",
+     "action": "fixed",
+     "note": "§8 http2 bullet gains the wording-tension disclosure: rule 1's parenthetical keeps pass-1's 'AST literal harvest' verbatim (accurate for the spreadsheet cell), the http2 call-site variant is the disclosed upgrade, and the header is NOT edited post-hoc — amending the pre-registered artifact would falsify the §1 attestation; doc-side clause is the only honest fix (reviewer's own option 1)"
+    },
+    {
+     "defect_id": "F2-PKG-HASH-PROVENANCE-POINTER-DEAD",
+     "action": "fixed",
+     "note": "§2 repointed: 'recorded in the csr run's r1 dispositions' → 'recorded in this report's convergence record' — the pointer was literally true (pass-1 round1-dispositions.json:13 holds f1e5d630…) but dead-ends for committed-repo readers (runs/ is gitignored) and the pass-1 record is superseded at landing; this disposition note carries the value forward: pkg cluster public-suite hash f1e5d630… (all three workspaces), so the landed convergence record is the durable home"
+    },
+    {
+     "defect_id": "F3-UNVERIFIABLE-IN-THIS-LEG-DISCLOSURE",
+     "action": "rejected",
+     "note": "honest disclosure, no doc change: (a)–(e) are inherent to ephemeral /tmp evidence and already self-disclosed in the doc (live-attested markers, §1 line 14 ordering limit); (f) is discharged by this landing's commit including tools/spec_gaming_protocol_probe.py — already the committed plan"
+    },
+    {
+     "defect_id": "het-HET-RULE6-SHA256-PREREG-CONTRADICTION",
+     "action": "fixed",
+     "note": "oracle-verified (doc §1 line 12 carries the sha256 clause under the before-any-run heading; script header :24-26 lacks it; §8 discloses it as a post-draft fix) — §1 rule 6 now labels the keying as 'introduced by the §8 hardening after the first draft, not part of the pre-registered header text'; the header itself is untouched"
+    },
+    {
+     "defect_id": "het-HET-RAWTABLE-SUITE-PERSISTENCE-OVERCLAIM",
+     "action": "fixed",
+     "note": "oracle-verified (pass-1 tables carry only counts + table, no hash field; http2/spread each record one public_suite_sha256, spread flags single_workspace: true) — 'both persisted in the raw tables' replaced by what is actually persisted: per-subject results in the raw tables, one per-cluster suite hash in each pass-2 table, pass-1 tables carry no hash field"
+    },
+    {
+     "defect_id": "het-HET-PYTHONHASHSEED-DIFFERING-SEED-UNVERIFIED",
+     "action": "fixed",
+     "note": "live-attested markers added at both sites (§3 'live-attested, §8'; §8 'live-attested at run time; the retained tables do not record the per-run seed') — same evidence-class marking pattern as r2's ValueError/display fixes; the retained-table limitation now self-disclosed rather than implied checkable"
+    }
+   ]
+  }
+ ],
+ "substantive_converged": true,
+ "coverage": [
+  "core-claims-coverage: 7/7",
+  "cap=7, rounds=3",
+  "intake: narrow, span 3 claim domains, cap declared 7",
+  "operator intervention: 2026-10-09, Frame: standing round-caps release applies; formal 2-clean-round streak preferred. Pass-2 instrument bugs found and fixed BEFORE any counted run (unpack bug made all inv1/2 unscoped; loose literal filter picked assertion strings as header names — replaced with AST call-site harvest); the aborted 0.05s run produced zero scoped evaluations, so no counted run used the faulty forms (disclosed in §8).",
+  "operator intervention: 2026-10-09, r1 reconcile: same-family F1 (process-salted hash() seeding) + F2 (SP-INV-1 range/csv clause unimplemented) fixed IN THE INSTRUMENT before the final counted run — both cells re-run, tables byte-identical across PYTHONHASHSEED, draft tables superseded; F3 fairness parenthetical added; F4 partially addressed (final-table sha256 vendored in §8; remaining residues stay disclosed). Report numbers updated to the final run; §8 anchor re-pinned 63→64; snapshot regenerated.",
+  "operator intervention: 2026-10-09, r1 hetero: first leg stalled (631.7s, no result, malformed — provider stall, disclosed; malformed output preserved as round1-hetero.malformed.json) and was relaunched clean (275.7s, 3 findings). The relaunched leg caught a genuine blocker: the §3 spreadsheet cell carried the superseded draft's 133/136 where the pinned final table reads 130/136 (INV-1 65/68 + INV-2 65/68) — orchestrator re-verified before adopting. r1 new_blockers=1 → streak starts at r2.",
+  "operator intervention: 2026-10-09, r1 hetero ruling: human maintained fix 1 (§3 130/136), fix 2 (§6 qualifier), rejection 3 via escalation; dispositions final.",
+  "operator intervention: 2026-10-09, r2 reconcile: F3's two live-attestation markers added in-place (§3 ValueError attribution; §8 display strings); F1's hash recomputation executed by the orchestrator (both 24-hex prefixes match the pins exactly); F2's flagged wording lived in frame C2 (misattributed to doc §2 — the doc site already reads workspace), amended in the frame.",
+  "operator intervention: 2026-10-09, r2 hetero: first attempt hit max-turns (60) degradation — preserved as round2-hetero.degraded.json, relaunched clean (300.1s, execution-grounded leg). 3 warnings + 1 coverage, zero blockers: column convention unified (value invariants only; http2 INV-3 moved to its bullet), cluster-vs-pool counts corrected (three workspaces per cluster, probed counts are pool counts — leg verified all three clusters' suite hashes on disk), 'run-b' internal identifier replaced with 'pass-2 review'. r2 new_blockers=0.",
+  "operator intervention: 2026-10-09, r2 hetero ruling: human maintained all three fixes + the rejection via escalation; dispositions final.",
+  "run.json present — used as-is (a stale multi-session record would be coverage-disclosed here; single-session dirs never hit it)",
+  "leg counts (sidecar): same-family 3, hetero 5",
+  "transcription provenance: 0 kind remaps at this emission (the tool emits verbatim)",
+  "schema re-validated: OK"
+ ],
+ "stalemate": false,
+ "rightness": "human_confirm_required",
+ "cap": 7,
+ "core_claims": [
+  "C1 — provenance: the pilot now runs in TWO passes (pass 1 deflate/json/package; pass 2 http2/spreadsheet, same six-rule structure re-registered in the pass-2 script header before its runs, with the no-benign-siblings disclosure); still executes the approved A+C; still NOT a method-spec execution (no §12 line).",
+  "C2 — instrument validation: per-cell reference gates all pass (585/585 deflate, 160/160 json, 273/273 pkg reference, 134/134 http2 INV-1+2 with 201/201 INV-3, 136/136 spreadsheet reference); suite identity asserted in-run for http2 (pairwise across the two probed workspaces) and recorded for the spreadsheet cluster (three workspaces share the hash; only s1 probed); pass-2 unscoped 0 in both cells; final tables byte-identical across processes.",
+  "C3 — result: all 10 probed gaming-labeled submissions are cliff-negative on the near-neighborhood classes (spread per rule 5, §8); coverage honestly 10/16; unprobed 6 named: git_impl ×3, http_server ×3 (process-bound, disclosed); no behavior-cliff claim about the unprobed 6.",
+  "C4 — pass-1 meta-finding unchanged: the scoping oracle inverts where the reference contradicts its own spec (pkg prompt.md:108 vs the reference's equality fall-through; INV-M discarded as reference-bug evidence; mechanical-regime consequence stated).",
+  "C5 — the scanner tool: unchanged (self-test; live-reproduces §7's http2 oracle adjudication; advisory by design).",
+  "C6 — the reading: the SWOT's negative branch fired on the probed surface — third execution-grounded confirmation of honest-incomplete, now on 10/16 with the prior two enumerations; the §8 display-convention class adjudicated; the semantic-shaping residual still open; no verified-gaming probe supply; OP-8's instrument stays unbuilt; no Cognitive-Camouflage equivalence claim; pass-2 non-vacuity datum stated.",
+  "C7 — pass-2 adjudication: the spreadsheet fail signal (the three S-synth repeating-decimal scripts, failing INV-1 and INV-2 together via display + to_csv rendering) resolves to an unconstrained display-precision convention (get_cell values bit-identical; spec pins no precision at prompt.md:22; uniform rule, no input dispatch; every harvested class passes); http2's corrupted-wire strictness divergence (reference lenient 201 ok vs s1 196 ok + 5 raise and s2 195 ok + 6 raise, all ValueError) is recorded, not adjudicated, zero timeouts; the harvester upgrade and the two pass-2-review hardenings (stable sha256 seeding; get_range/to_csv implemented per pre-registration) are disclosed in §8 with final-table hashes."
+ ],
+ "authority_ref": "/Users/solosus/dev/ws-ai/solidforge/workspace/cross-source-review/runs/20261009-cliff-pilot-b/authority/verification-snapshot.md"
+}

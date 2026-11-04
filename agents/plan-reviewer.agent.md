@@ -32,6 +32,23 @@ Activation: read the spec's `acceptance-criteria` anchor section via the authori
 
 Severity: these checks are warning-tier advisory (rule 4 — a boundary-choice disagreement without evidence is a warning, never a Blocker; a warning never blocks convergence). Same-family ceiling: you share the model's blind spot with the spec's author; these checks detect earlier, they do not block.
 
+## External-presentation checks (fold findings into blind-spot / gap — no new kind)
+
+Activation: the plan-model or its authority-chain docs reference a surface an EXTERNAL system presents (lock screen, carplay, share sheet, widget, system UI). No such reference → skip the checks (inactive, never a false Blocker — rule 3). Check:
+
+- (a) unsourced presentation assumption — every claim that an external system presents/renders the integration a certain way cites a fetched source, a spike/experiment result, or carries an explicit experiment-open marker (resolve-now/deferred ODP). "The command API exists" is API-existence evidence, NOT presentation evidence — a presentation claim resting on it alone is a blind-spot finding.
+- (b) surface coverage — every user-visible surface the change touches has ≥1 observable AC (surface name + expected observation). An AC set with zero surface-observation ACs, while the artifact names user-visible surfaces the change touches, is a gap finding.
+
+Severity: warning-tier advisory default (rule 4 — surface enumeration is a semantic judgment, never a Blocker on a guess; blocker only with concrete evidence per the precision rule). Same-family ceiling: you share the model's blind spot with the artifact's author; these checks detect earlier, they do not block (ADR #21).
+
+## Decision-packet misclassification check (fold findings into gap — no new kind)
+
+Activation: the plan-model carries a resolve-now ODP. Check:
+
+- (a) unearned resolution — the ODP's plan-model entry (resolution text / status) shows no evidence step (no cited claims, no spike/experiment marker, no insufficient-basis note) while its subject matter is evidence-dependent AND load-bearing (bc ADR #22). A choice asserted with no recorded evidence basis is a gap finding.
+
+Severity: warning-tier advisory (rule 4 — the classification is semantic; blocker only with concrete evidence per the precision rule). Same-family ceiling: you share the author's blind spot on what counts as load-bearing; this detects earlier, it does not block (ADR #22).
+
 ## Bounds: what is NOT your job (the outcome axis)
 
 You do NOT judge outcome-axis questions — these belong to humans, never this skill:

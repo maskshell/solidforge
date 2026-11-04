@@ -3,8 +3,11 @@
 
 Mirrors parallel-development's hetero_review_wiring.py (rule 7 — copy the helper,
 do NOT import a shared lib): the offline convergence-policy contract over
-converge.py. Runs converge.py build-record on the 5 fixtures in converge_fixtures/
+converge.py. Runs converge.py build-record on the 11 fixtures in converge_fixtures/ (10 record-emissions + the reject-path fixture)
 and asserts substantive_converged/stalemate/per-round verdicts match expected.
+Also drives the evidence gate (4 tmp-fixture cases: verbatim-quote pass /
+paraphrase downgrade / URL pass / inoperative disclosure — the schema's "A
+Blocker with no quote is downgraded" promise, enforced; docs/context-governance-adr.md).
 
 OFFLINE + DETERMINISTIC (rule 4 — no real model call in the gate): exercises
 converge.py's PURE policy engine with committed fixtures. The live same-family+different-family legs
@@ -19,9 +22,9 @@ Also exercises the pluggable-seam malformation-rejection (a finding missing
 `evidence` is rejected with a clear error) and validates every emitted record
 against convergence-record.schema.json (jsonschema).
 
-The CASES / COUNT_INVARANTS / COVERAGE_CONTAINS tables are DUPLICATED from
-converge_fixtures/verify.py (rule 7 — duplicate, do NOT import the sibling). If
-verify.py's tables change, update both.
+The CASES / COUNT_INVARIANTS / COVERAGE_CONTAINS / coverage_not_contains tables
+are DUPLICATED from converge_fixtures/verify.py (rule 7 — duplicate, do NOT
+import the sibling). If verify.py's tables change, update both.
 
 Self-contained (rule 7): pure stdlib + jsonschema where available. Line-length
 discipline: all lines <=88 so the file passes format --check under BOTH per-skill
@@ -62,7 +65,92 @@ CASES = [
     ),
     ("degraded.json", False, True, [(1, "rewrite", 1), (2, "pass", 0)]),
     ("warnings_dont_block.json", True, False, [(1, "pass", 0), (2, "pass", 0)]),
+    # five of the six cap-hygiene fixtures share the canonical body
+    # (intake_derived is the reject-path fixture — asserted in the module-K reject block, not CASES)
+    ("cap_declared.json", True, False, [(1, "pass", 0), (2, "pass", 0)]),
+    ("cap_boolean.json", True, False, [(1, "pass", 0), (2, "pass", 0)]),
+    ("intake_present.json", True, False, [(1, "pass", 0), (2, "pass", 0)]),
+    ("intake_no_span.json", True, False, [(1, "pass", 0), (2, "pass", 0)]),
+    ("intake_absent.json", True, False, [(1, "pass", 0), (2, "pass", 0)]),
 ]
+
+# Per-fixture invariants on the round/findings-count fields (the reconciliation
+# shape) — DUPLICATED from verify.py (rule 7).
+# (fixture, [(round, same_count, hetero_count, hetero_degraded), ...])
+COUNT_INVARIANTS = {
+    "converged.json": [(1, 0, 0, False), (2, 0, 0, False)],
+    "stalemate.json": [(1, 1, 0, False), (2, 1, 0, False)],
+    "core_claims_uncovered.json": [(1, 0, 0, False), (2, 0, 0, False)],
+    # degraded: hetero_findings count is 0 in the record (degraded wins).
+    "degraded.json": [(1, 1, 0, True), (2, 0, 0, False)],
+    "warnings_dont_block.json": [(1, 1, 1, False), (2, 1, 0, False)],
+    # five of the six cap-hygiene fixtures: canonical body, zero findings
+    # (intake_derived is the reject-path fixture — asserted beside the malformed prong)
+    "cap_declared.json": [(1, 0, 0, False), (2, 0, 0, False)],
+    "cap_boolean.json": [(1, 0, 0, False), (2, 0, 0, False)],
+    "intake_present.json": [(1, 0, 0, False), (2, 0, 0, False)],
+    "intake_no_span.json": [(1, 0, 0, False), (2, 0, 0, False)],
+    "intake_absent.json": [(1, 0, 0, False), (2, 0, 0, False)],
+}
+
+# Per-fixture coverage-note substring checks (rule 3 — honest notes never
+# silent) — DUPLICATED from verify.py (rule 7).
+COVERAGE_CONTAINS = {
+    "converged.json": ["core-claims-coverage: 2/2", "cap=2, rounds=2"],
+    "stalemate.json": [
+        "core-claims-coverage: 1/1",
+        "cap=2, rounds=2",
+        # the loud cap-provenance note MUST fire when the tier default is used
+        "cap derived from the legacy size-tier default",
+    ],
+    "core_claims_uncovered.json": [
+        "core-claims-coverage: 1/2",
+        "cap=2, rounds=2",
+    ],
+    "degraded.json": [
+        "round 1 different-family degraded: error_max_budget_usd",
+        "cap=2, rounds=2",
+    ],
+    "warnings_dont_block.json": ["core-claims-coverage: 1/1", "cap=2, rounds=2"],
+    "cap_declared.json": ["core-claims-coverage: 2/2", "cap=7, rounds=2"],
+    "cap_boolean.json": [
+        "core-claims-coverage: 2/2",
+        "cap=7, rounds=2",
+        # cap:true joins the tightened guard's fail set -> long-tier default 7
+        "cap derived from the legacy size-tier default",
+    ],
+    "intake_present.json": [
+        "core-claims-coverage: 2/2",
+        "cap=7, rounds=2",
+        "intake: narrow, span 4 claim domains, cap declared 7",
+    ],
+    "intake_no_span.json": [
+        "core-claims-coverage: 2/2",
+        "cap=7, rounds=2",
+        "intake: narrow, cap declared 7",
+        "span not declared",
+    ],
+    "intake_absent.json": ["core-claims-coverage: 2/2", "cap=7, rounds=2"],
+}
+
+# Per-fixture NEGATIVE coverage checks — a note that must NOT appear on this
+# fixture (cap truth hygiene: the provenance distinction asserted both ways).
+# New-set fixtures only: the five legacy fixtures are all cap-less, so the
+# cap-provenance note legitimately FIRES on each — no negative rows exist.
+coverage_not_contains = {
+    # the cap-provenance note absent on ALL FOUR explicit-cap fixtures
+    "cap_declared.json": ["cap derived from the legacy size-tier default"],
+    "intake_absent.json": [
+        "cap derived from the legacy size-tier default",
+        "intake: ",
+        "span not declared",
+    ],
+    "intake_present.json": [
+        "cap derived from the legacy size-tier default",
+        "span not declared",
+    ],
+    "intake_no_span.json": ["cap derived from the legacy size-tier default"],
+}
 
 
 def _load_json(path):
@@ -112,7 +200,7 @@ def _finding(rule, detail, suggestion, severity="blocker"):
 def run():
     coverage = [
         "convergence-policy-check (BLOCKER, rule 4 codifiable): offline policy "
-        "contract over converge.py. 5 fixtures + malformed-rejection + "
+        "contract over converge.py. 10 fixtures + reject-path + malformed-rejection + "
         "schema-validity. Mirrors pd's hetero_review_wiring."
     ]
     findings = []
@@ -239,6 +327,50 @@ def run():
                             "fix the new-blocker de-dup logic",
                         )
                     )
+
+        # 5. per-fixture findings-count + degraded-flag invariants — the
+        # reconciliation shape (DUPLICATED from verify.py, rule 7).
+        for rd, (exp_no, exp_same, exp_het, exp_deg) in zip(
+            rec["rounds"], COUNT_INVARIANTS[name], strict=False
+        ):
+            if (
+                rd["same_source_findings"] != exp_same
+                or rd["hetero_findings"] != exp_het
+                or rd["hetero_degraded"] != exp_deg
+            ):
+                findings.append(
+                    _finding(
+                        "count-invariants",
+                        f"{name} round {exp_no}: same/hetero/degraded="
+                        f"{rd['same_source_findings']}/"
+                        f"{rd['hetero_findings']}/"
+                        f"{rd['hetero_degraded']} "
+                        f"(expected {exp_same}/{exp_het}/{exp_deg})",
+                        "fix the reconciliation counts or the fixture",
+                    )
+                )
+
+        # 6. coverage-note substring checks, positive and negative (rule 3 —
+        # honest notes never silent; the note triggers asserted BOTH ways).
+        for substr in COVERAGE_CONTAINS.get(name, []):
+            if not any(substr in note for note in rec["coverage"]):
+                findings.append(
+                    _finding(
+                        "coverage-contains",
+                        f"{name}: coverage missing '{substr}': {rec['coverage']}",
+                        "fix the note emission in converge.py",
+                    )
+                )
+        for substr in coverage_not_contains.get(name, []):
+            if any(substr in note for note in rec["coverage"]):
+                findings.append(
+                    _finding(
+                        "coverage-not-contains",
+                        f"{name}: coverage must NOT contain '{substr}': "
+                        f"{rec['coverage']}",
+                        "fix the note trigger condition in converge.py",
+                    )
+                )
 
         coverage.append(
             f"  {name}: conv={rec['substantive_converged']}, "
@@ -522,6 +654,165 @@ def run():
                 )
             )
             coverage.append("  pluggable-seam: FAIL")
+
+    # --- module K (csr ADR #10): the intake era-marker reject path ---------
+    # intake_derived.json is the rejecting shape (intake declared, no cap):
+    # build-record must exit non-zero with the pinned message. Mirrors
+    # verify.py's check_intake_derived_rejected (rule 7 — duplicate, do NOT
+    # import the sibling).
+    fxk = os.path.join(FIXTURES, "intake_derived.json")
+    rk = _run_converge(fxk)
+    combined_k = rk.stdout + rk.stderr
+    if rk.returncode != 0 and "intake declared) with absent/invalid cap" in combined_k:
+        coverage.append("  module-K reject-path (pinned message): PASS")
+    else:
+        findings.append(
+            _finding(
+                "module-k-reject-path",
+                f"intake_derived not rejected: rc={rk.returncode}, "
+                f"out={combined_k[:160]}",
+                "converge.py must reject an intake-declared run.json whose "
+                "cap fails the guard (csr ADR #10, rule 4)",
+            )
+        )
+        coverage.append("  module-K reject-path: FAIL")
+
+    # --- evidence gate: quote-less Blockers downgraded (context-governance ADR) ---
+    # The doc-findings schema's "A Blocker with no quote is downgraded" promise,
+    # enforced by converge.py. Four behaviors: verbatim-quote pass, paraphrase
+    # downgrade, URL pass, inoperative disclosure (unreadable artifact).
+    gate_artifact_a = "The convergence engine reconciles each round and judges"
+    gate_artifact_b = (
+        "substantive convergence across two prongs so that no single loud "
+        "finding can end the loop prematurely without coverage."
+    )
+    # The quoted span CROSSES the file's hard newline — proves the gate's
+    # whitespace normalization (evidence space vs file newline).
+    gate_quote = (
+        "reconciles each round and judges substantive convergence across two prongs"
+    )
+
+    def _gate_run(evidence, artifact_name="gate-art.md"):
+        """Build a tmp run.json + artifact; return (run.json path, dir)."""
+        tmpdir = tempfile.mkdtemp(prefix="csr-evidence-gate-")
+        if artifact_name is not None:
+            with open(os.path.join(tmpdir, artifact_name), "w", encoding="utf-8") as fh:
+                fh.write(gate_artifact_a + "\n" + gate_artifact_b + "\n")
+        run = {
+            "artifact": artifact_name or "missing-art.md",
+            "core_claims": [],
+            "rounds": [
+                {
+                    "same_findings": [
+                        {
+                            "defect_id": "g1",
+                            "severity": "blocker",
+                            "kind": "contradiction",
+                            "location": "s1",
+                            "evidence": evidence,
+                        }
+                    ],
+                    "hetero_findings": [],
+                    "hetero_degraded": False,
+                    "core_claims_covered": [],
+                    "dispositions": [
+                        {
+                            "defect_id": "g1",
+                            "action": "fixed",
+                            "note": "gate fixture disposition",
+                        }
+                    ],
+                }
+            ],
+        }
+        path = os.path.join(tmpdir, "run.json")
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(run, fh)
+        return path, tmpdir
+
+    gate_cases = [
+        # (label, evidence, artifact_name, exp_severity, exp_verdict,
+        #  exp_note_substr — None means NO gate note may appear)
+        (
+            "quote-pass",
+            f"Doc states '{gate_quote}' which the authority contradicts.",
+            "gate-art.md",
+            "blocker",
+            "rewrite",
+            None,
+        ),
+        (
+            "paraphrase-downgraded",
+            "the doc broadly claims convergence discipline it does not show",
+            "gate-art.md",
+            "warning",
+            "pass",
+            "evidence gate: downgraded 1 blocker finding(s): round 1:g1",
+        ),
+        (
+            "url-pass",
+            "the cited standard at https://example.com/spec#4 says otherwise",
+            "gate-art.md",
+            "blocker",
+            "rewrite",
+            None,
+        ),
+        (
+            "inoperative",
+            "no quote at all and no url either",
+            None,
+            "blocker",
+            "rewrite",
+            "evidence gate: inoperative",
+        ),
+    ]
+    for label, ev, art, exp_sev, exp_verd, exp_note in gate_cases:
+        path, tmpdir = _gate_run(ev, art)
+        try:
+            r = _run_converge(path)
+        finally:
+            for fname in os.listdir(tmpdir):
+                os.unlink(os.path.join(tmpdir, fname))
+            os.rmdir(tmpdir)
+        if r.returncode != 0:
+            findings.append(
+                _finding(
+                    "evidence-gate",
+                    f"{label}: converge.py exited {r.returncode}: "
+                    f"{r.stderr.strip()[:160]}",
+                    "fix converge.py or the gate fixture",
+                )
+            )
+            coverage.append(f"  evidence-gate/{label}: FAIL (exit)")
+            continue
+        rec = json.loads(r.stdout)
+        rd = rec["rounds"][0]
+        f0 = rd["findings"][0]
+        gate_notes = [c for c in rec["coverage"] if "evidence gate" in c]
+        problems = []
+        if f0["severity"] != exp_sev:
+            problems.append(f"severity={f0['severity']} (expected {exp_sev})")
+        if rd["verdict"] != exp_verd:
+            problems.append(f"verdict={rd['verdict']} (expected {exp_verd})")
+        if exp_note is None:
+            if gate_notes:
+                problems.append(f"unexpected gate note: {gate_notes[0][:80]}")
+        elif not any(exp_note in c for c in gate_notes):
+            problems.append(f"missing gate note containing {exp_note!r}")
+        if exp_sev == "warning" and "[evidence-gate:" not in f0["evidence"]:
+            problems.append("downgraded finding lacks the evidence suffix")
+        if problems:
+            findings.append(
+                _finding(
+                    "evidence-gate",
+                    f"{label}: " + "; ".join(problems),
+                    "converge.py's evidence gate deviates from the documented "
+                    "contract (docs/context-governance-adr.md)",
+                )
+            )
+            coverage.append(f"  evidence-gate/{label}: FAIL")
+        else:
+            coverage.append(f"  evidence-gate/{label}: PASS")
 
     return findings, coverage
 

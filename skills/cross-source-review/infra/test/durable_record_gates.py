@@ -1,0 +1,189 @@
+#!/usr/bin/env python3
+"""durable_record_gates.py — module R′'s test matrix (csr ADR #16; 1:1 with
+the proposal §2.1/§4). Self-contained (rule 7): pure stdlib; the own-run
+fixture is read-only (the record lands in a scratch out-dir)."""
+
+import importlib.util
+import json
+import os
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+REPO = os.path.dirname(os.path.dirname(ROOT))
+DR = os.path.join(ROOT, "infra", "scripts", "durable_record.py")
+
+_spec = importlib.util.spec_from_file_location("durable_record", DR)
+DRG = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(DRG)
+
+FAILURES = []
+PASSES = []
+
+
+def check(name, ok, detail=""):
+    if ok:
+        PASSES.append(name)
+    else:
+        FAILURES.append(f"{name}: {detail}")
+    print(f"  {name}: {'PASS' if ok else 'FAIL — ' + detail}")
+
+
+def main():
+    scratch = os.path.join(REPO, "workspace", "scratch")
+    os.makedirs(scratch, exist_ok=True)
+
+    print("Happy path (the own-run fixture, read-only; scratch out-dir):")
+    out = tempfile.mkdtemp(dir=scratch, prefix="mr-gate-")
+    dest, state = DRG.emit(
+        os.path.join(
+            REPO, "workspace", "cross-source-review", "runs", "20261008-module-r"
+        ),
+        out,
+    )
+    rec = json.load(open(dest, encoding="utf-8"))
+    notes = " | ".join(rec["coverage"])
+    check(
+        "own-run-stem-named",
+        os.path.basename(dest) == "module-r-proposal.convergence-record.json",
+    )
+    check(
+        "own-run-notes-present",
+        all(
+            s in notes
+            for s in ("operator intervention:", "leg counts", "0 kind remaps")
+        ),
+    )
+    check(
+        "own-run-schema-or-disclosed",
+        ("schema re-validated" in notes) or ("SKIPPED" in notes),
+    )
+    check("tmp-cleaned", not os.path.exists(dest + ".tmp"))
+
+    print("Refusals:")
+    _, s2 = DRG.emit(
+        os.path.join(
+            REPO, "workspace", "cross-source-review", "runs", "20261008-module-r"
+        ),
+        out,
+    )
+    check("idempotent-noop", s2.startswith("identical"))
+    rec["coverage"].append("MUTATED")
+    with open(dest, "w", encoding="utf-8") as fh:
+        json.dump(rec, fh, indent=1)
+    try:
+        DRG.emit(
+            os.path.join(
+                REPO, "workspace", "cross-source-review", "runs", "20261008-module-r"
+            ),
+            out,
+        )
+        check("overwrite-guard-differing-refuses", False, "no refusal")
+    except DRG.DurableError as e:
+        check("overwrite-guard-differing-refuses", "DIFFERING" in str(e))
+    check("overwrite-refusal-tmp-cleaned", not os.path.exists(dest + ".tmp"))
+
+    td = tempfile.mkdtemp(dir=scratch, prefix="mr-gate-ns-")
+    with open(os.path.join(td, "frame.md"), "w", encoding="utf-8") as fh:
+        fh.write("# t\n\n- Artifact: ``\n")
+    try:
+        DRG.derive_stem(td)
+        check("no-stem-refuses", False, "no refusal")
+    except DRG.DurableError:
+        check("no-stem-refuses", True)
+
+    td2 = tempfile.mkdtemp(dir=scratch, prefix="mr-gate-ws-")
+    with open(os.path.join(td2, "frame.md"), "w", encoding="utf-8") as fh:
+        fh.write("# t\n\n- Artifact: `/no/such/artifact.md`\n")
+    try:
+        DRG.derive_stem(td2)
+        check("wrong-stem-refuses", False, "no refusal")
+    except DRG.DurableError as e:
+        check("wrong-stem-refuses", "resolves to nothing" in str(e))
+
+    td3 = tempfile.mkdtemp(dir=scratch, prefix="mr-gate-fb-")
+    with open(os.path.join(td3, "frame.md"), "w", encoding="utf-8") as fh:
+        fh.write("# t\n\n- Artifact: `/a/b.md`\n")
+    with open(os.path.join(td3, "round1-dispositions.json"), "w") as fh:
+        fh.write("[{}]")
+    try:
+        DRG.ensure_run_json(td3)
+        check("failed-build-refuses", False, "no refusal")
+    except DRG.DurableError as e:
+        check("failed-build-refuses", "refused" in str(e))
+
+    print("The cap discriminator:")
+    td4 = tempfile.mkdtemp(dir=scratch, prefix="mr-gate-cap-")
+    with open(os.path.join(td4, "frame.md"), "w", encoding="utf-8") as fh:
+        fh.write(
+            "# t\n\n- Artifact: `docs/module-r-proposal.md`\n- Cap: 7\n\n"
+            "## Run log — operator interventions\n\n"
+            "- 政策性 cap 不在解除列 (negation, no lift)\n"
+        )
+    check("negation-no-cap-note", DRG.cap_clause(td4, {"cap": 7}) is None)
+    with open(os.path.join(td4, "frame.md"), "a", encoding="utf-8") as fh:
+        fh.write("- operator: lift the cap to 9\n")
+    cc = DRG.cap_clause(td4, {"cap": 9})
+    check("positive-lift-fires", cc is not None and "Run log" in cc)
+    cc2 = DRG.cap_clause(td4, {"cap": 7})
+    check("marker-alone-fires", cc2 is not None and "lift marker" in cc2)
+    td4b = tempfile.mkdtemp(dir=scratch, prefix="mr-gate-cap2-")
+    with open(os.path.join(td4b, "frame.md"), "w", encoding="utf-8") as fh:
+        fh.write(
+            "# t\n\n- Artifact: `docs/module-r-proposal.md`\n- Cap: 5\n\n"
+            "## Run log — operator interventions\n\n- (none)\n"
+        )
+    check(
+        "exceeding-alone-half-aware",
+        "EXCEEDS" in DRG.cap_clause(td4b, {"cap": 12}),
+    )
+
+    print("The grammar:")
+    td5 = tempfile.mkdtemp(dir=scratch, prefix="mr-gate-gr-")
+    with open(os.path.join(td5, "frame.md"), "w", encoding="utf-8") as fh:
+        fh.write(
+            "# t\n\n## Run log — operator interventions\n\n- a: first\n- b: second\n"
+        )
+    check(
+        "suffixed-heading-to-EOF",
+        DRG.run_log_entries(td5) == ["a: first", "b: second"],
+    )
+    with open(os.path.join(td5, "frame.md"), "w", encoding="utf-8") as fh:
+        fh.write(
+            "# t\n\n## Run log — operator interventions\n\n- a: x\n\n"
+            "## Next section\n\n- b: NOT-IN-LOG\n"
+        )
+    check("next-heading-terminates", DRG.run_log_entries(td5) == ["a: x"])
+
+    print("The value-exact leg counts:")
+    td7 = tempfile.mkdtemp(dir=scratch, prefix="mr-gate-lc-")
+    with open(os.path.join(td7, "progress.jsonl"), "w", encoding="utf-8") as fh:
+        fh.write('{"type": "same-family-complete", "round": 1}\n')
+        fh.write('{"type": "hetero-leg-end", "round": 1}\n')
+        fh.write('{"type": "hetero-leg-end", "round": 2}\n')
+    check(
+        "leg-counts-value-exact",
+        DRG.leg_counts_note(td7) == "leg counts (sidecar): same-family 1, hetero 2",
+        DRG.leg_counts_note(td7),
+    )
+
+    print("The absent sidecar:")
+    td6 = tempfile.mkdtemp(dir=scratch, prefix="mr-gate-sc-")
+    with open(os.path.join(td6, "frame.md"), "w", encoding="utf-8") as fh:
+        fh.write("# t\n\n- Artifact: `docs/module-r-proposal.md`\n")
+    check(
+        "absent-sidecar-skip-disclosed",
+        "SKIPPED" in DRG.leg_counts_note(td6),
+    )
+
+    print(f"\n{len(PASSES)} pass, {len(FAILURES)} fail (MR families)")
+    if FAILURES:
+        for f in FAILURES:
+            print(f"  FAIL: {f}")
+        sys.exit(1)
+    sys.exit(0)
+
+
+if __name__ == "__main__":
+    main()

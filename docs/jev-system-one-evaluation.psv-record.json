@@ -1,0 +1,45 @@
+{
+  "artifact": "docs/jev-system-one-evaluation.md",
+  "run_type": "psv FULL-M — the authoritative coverage record (rule 13: the full-M run after csr is the ONLY authoritative oracle_verified_under_known_coverage; the gate record at docs/jev-system-one-evaluation.gate-record.json remains non-authoritative)",
+  "date": "2026-09-18/19",
+  "oracle_verified_under_known_coverage": {
+    "verified": 105,
+    "refuted": 0,
+    "narrowed": 2,
+    "unverifiable": 0,
+    "total_extracted": 107,
+    "sum_check": "105 + 0 + 2 + 0 = 107 = M",
+    "escalation": "none required: K=0 (no unverifiable) and M>0 (admissible surface exists); the 2 narrowed are doc-findings (both FIXED — see docs/jev-system-one-evaluation.psv-doc-findings.json)"
+  },
+  "extraction": {
+    "extractor": "solidforge:claim-extractor, fresh context, on the converged draft-14",
+    "note": "the extractor's prose header said '106 admissible claims' but its own claims array enumerates M1–M107 = 107; the array count governs (verify-value-not-key discipline, reapplied)"
+  },
+  "adjudication": {
+    "pattern": "one claim per fresh-context solidforge:claim-verifier spawn (107 spawns + 2 rate-limit retries), each against the fetched source text",
+    "oracles_external": "live re-fetched 2026-09-18 into /tmp/jev-psv-fullm/ — all NINE vendor sources (8 doc pages + blog.html) byte-identical (md5) to the csr run's gate-time oracle-snapshot; HN thread carried from the persisted fetch (a fresh fetch would yield a different truncation; the persisted one is the scoped oracle)",
+    "oracles_repo_local": "gate-record, csr-record, run-dir findings JSONs + oracle-snapshot, ADRs ## 40/43/47/52 (design-decisions.md), psv SKILL.md, both prior csr-records (caps 17/9), CLAUDE.md rules 4/5/6/13, two memory files, external-reference-candidates.md, docs/*.zh-CN.md + memory dir (M107)"
+  },
+  "narrowed_claims": ["M58 (at-most-one skill pick; fixed)", "M92 (endless-single-response, not tool-loop; fixed)"],
+  "interpretive_out_of_scope": "26 claims (X1–X26: three-tier framing, homology judgments, third-family characterization, GCD framing, design/gating choices, predictions) — human/outcome axis, not oracle-adjudicable; listed in the extractor report persisted in the session tool-results",
+  "coverage_notes": [
+    "verified means the comparison model found no contradiction in the fetched text — it is not a proof none exists (both psv blind spots stand: extraction inherits the extractor's blind spot; comparison is model-judged)",
+    "HN lineage: the thread fetch is truncated mid-thread with usernames stripped — every quoted string verified present; speaker identity remains inference from in-text signals",
+    "vendor-true-value distinction preserved: M-numbers verify WHAT THE VENDOR STATES (pricing, multipliers, cookbook results); whether the numbers are TRUE is not oracle-adjudicated — the doc's own VENDOR tier carries this",
+    "M65's verdict (verified) was delivered by the verifier before a terminal 429; the verdict JSON with fetched quote is in the session record",
+    "M96's scoped negative was swept exhaustively (ADR cluster full-read; ~20 lexical variants repo-wide; memory dir with glob '*.md' after a hidden-dir grep false-zero was caught and corrected — the verifier applied verify-value-not-key on its own tooling)",
+    "no csr re-convergence: both narrowing fixes are wording-level, no restructuring (rule 13's conditional; judgment recorded)"
+  ],
+  "cost_ledger_approx": {
+    "extractor_tokens": 120927,
+    "verifier_tokens_approx": 1750000,
+    "live_refetches": 9,
+    "note": "heavier than the gate (~913k) as expected for M=107 vs M=20; per-claim spawn discipline observed"
+  },
+  "records": {
+    "doc_findings_packet": "docs/jev-system-one-evaluation.psv-doc-findings.json",
+    "volatile_oracles": "/tmp/jev-psv-fullm/ (machine-local; URLs authoritative — same registry as the gate record covers the same sources)",
+    "durable_snapshot": "workspace/cross-source-review/runs/20260918-211038-jev-eval/oracle-snapshot/ (md5-verified against the full-M live re-fetch)"
+  },
+  "never_claimed": "correctness_converged — whether the doc is RIGHT (adopting Jev, the rejected uses, the rankings) stays human/outcome-axis"
+}

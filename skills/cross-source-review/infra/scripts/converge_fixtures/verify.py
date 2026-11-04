@@ -44,6 +44,13 @@ CASES = [
     ),
     ("degraded.json", False, True, [(1, "rewrite", 1), (2, "pass", 0)]),
     ("warnings_dont_block.json", True, False, [(1, "pass", 0), (2, "pass", 0)]),
+    # five of the six cap-hygiene fixtures share the canonical body
+    # (intake_derived is the reject-path fixture — asserted in main, not CASES)
+    ("cap_declared.json", True, False, [(1, "pass", 0), (2, "pass", 0)]),
+    ("cap_boolean.json", True, False, [(1, "pass", 0), (2, "pass", 0)]),
+    ("intake_present.json", True, False, [(1, "pass", 0), (2, "pass", 0)]),
+    ("intake_no_span.json", True, False, [(1, "pass", 0), (2, "pass", 0)]),
+    ("intake_absent.json", True, False, [(1, "pass", 0), (2, "pass", 0)]),
 ]
 
 # Per-fixture invariants on the round/findings-count fields (the reconciliation shape).
@@ -56,12 +63,24 @@ COUNT_INVARIANTS = {
     # (a blocker in the input) must NOT inflate blockers (already asserted via 1 not 2).
     "degraded.json": [(1, 1, 0, True), (2, 0, 0, False)],
     "warnings_dont_block.json": [(1, 1, 1, False), (2, 1, 0, False)],
+    # five of the six cap-hygiene fixtures: canonical body, zero findings
+    # (intake_derived is the reject-path fixture — asserted in main, not CASES)
+    "cap_declared.json": [(1, 0, 0, False), (2, 0, 0, False)],
+    "cap_boolean.json": [(1, 0, 0, False), (2, 0, 0, False)],
+    "intake_present.json": [(1, 0, 0, False), (2, 0, 0, False)],
+    "intake_no_span.json": [(1, 0, 0, False), (2, 0, 0, False)],
+    "intake_absent.json": [(1, 0, 0, False), (2, 0, 0, False)],
 }
 
 # Per-fixture coverage-note substring checks (rule 3 — honest notes never silent).
 COVERAGE_CONTAINS = {
     "converged.json": ["core-claims-coverage: 2/2", "cap=2, rounds=2"],
-    "stalemate.json": ["core-claims-coverage: 1/1", "cap=2, rounds=2"],
+    "stalemate.json": [
+        "core-claims-coverage: 1/1",
+        "cap=2, rounds=2",
+        # the loud cap-provenance note MUST fire when the tier default is used
+        "cap derived from the legacy size-tier default",
+    ],
     "core_claims_uncovered.json": [
         "core-claims-coverage: 1/2",
         "cap=2, rounds=2",
@@ -71,6 +90,44 @@ COVERAGE_CONTAINS = {
         "cap=2, rounds=2",
     ],
     "warnings_dont_block.json": ["core-claims-coverage: 1/1", "cap=2, rounds=2"],
+    "cap_declared.json": ["core-claims-coverage: 2/2", "cap=7, rounds=2"],
+    "cap_boolean.json": [
+        "core-claims-coverage: 2/2",
+        "cap=7, rounds=2",
+        # cap:true joins the tightened guard's fail set -> long-tier default 7
+        "cap derived from the legacy size-tier default",
+    ],
+    "intake_present.json": [
+        "core-claims-coverage: 2/2",
+        "cap=7, rounds=2",
+        "intake: narrow, span 4 claim domains, cap declared 7",
+    ],
+    "intake_no_span.json": [
+        "core-claims-coverage: 2/2",
+        "cap=7, rounds=2",
+        "intake: narrow, cap declared 7",
+        "span not declared",
+    ],
+    "intake_absent.json": ["core-claims-coverage: 2/2", "cap=7, rounds=2"],
+}
+
+# Per-fixture NEGATIVE coverage checks — a note that must NOT appear on this
+# fixture (cap truth hygiene: the provenance distinction asserted both ways).
+# New-set fixtures only: the five legacy fixtures are all cap-less, so the
+# cap-provenance note legitimately FIRES on each — no negative rows exist.
+coverage_not_contains = {
+    # the cap-provenance note absent on ALL FOUR explicit-cap fixtures
+    "cap_declared.json": ["cap derived from the legacy size-tier default"],
+    "intake_absent.json": [
+        "cap derived from the legacy size-tier default",
+        "intake: ",
+        "span not declared",
+    ],
+    "intake_present.json": [
+        "cap derived from the legacy size-tier default",
+        "span not declared",
+    ],
+    "intake_no_span.json": ["cap derived from the legacy size-tier default"],
 }
 
 
@@ -151,6 +208,13 @@ def check_fixture(name, exp_conv, exp_stale, exp_rounds):
             f"{name}: coverage missing '{substr}': {rec['coverage']}"
         )
 
+    # 7. negative coverage checks (cap truth hygiene — the note triggers
+    # asserted BOTH ways: present where pinned, absent where explicit).
+    for substr in coverage_not_contains.get(name, []):
+        assert not any(substr in note for note in rec["coverage"]), (
+            f"{name}: coverage must NOT contain '{substr}': {rec['coverage']}"
+        )
+
     print(
         f"  {name}: substantive_converged={rec['substantive_converged']}, "
         f"stalemate={rec['stalemate']} | record {validity}: PASS"
@@ -201,6 +265,22 @@ def check_malformed_finding_rejected():
     print("  malformed-finding rejected (exit!=0, names evidence): PASS")
 
 
+def check_intake_derived_rejected():
+    """Module K (csr ADR #10): an intake-declared run.json with a failing cap
+    REJECTS (exit non-zero + the pinned message) — the era-marker gate."""
+    fixture = os.path.join(HERE, "intake_derived.json")
+    r = _run_converge(fixture)
+    combined = r.stderr + r.stdout
+    ok = r.returncode != 0 and "intake declared) with absent/invalid cap" in combined
+    if ok:
+        print("  intake_derived reject-path (exit!=0, pinned message): PASS")
+        return
+    snippet = combined.strip()[:120]
+    raise AssertionError(
+        f"intake_derived reject-path: rc={r.returncode}, out={snippet}"
+    )
+
+
 def main():
     print("converge.py offline verification (CSR-I4 DoD):")
     failures = []
@@ -215,9 +295,10 @@ def main():
             print(f"  {name}: ERROR — {e}")
     try:
         check_malformed_finding_rejected()
+        check_intake_derived_rejected()
     except AssertionError as e:
         failures.append(f"malformed: {e}")
-        print(f"  malformed-finding: FAIL — {e}")
+        print(f"  malformed/reject prong: FAIL — {e}")
     except Exception as e:  # noqa: BLE001
         failures.append(f"malformed: error — {e}")
         print(f"  malformed-finding: ERROR — {e}")
@@ -225,7 +306,7 @@ def main():
         print(f"\n{len(failures)} failure(s).")
         sys.exit(1)
     print(
-        "\nconverge.py: 5 fixtures pass + schema-valid + malformed rejected "
+        "\nconverge.py: 10 fixtures pass + 1 reject-path + schema-valid + malformed rejected "
         "(CSR-I4 BOTH prongs + pluggable seam demonstrated)."
     )
     sys.exit(0)

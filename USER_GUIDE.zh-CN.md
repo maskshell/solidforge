@@ -23,7 +23,7 @@
 | 技能 | 职责 | 触发 |
 | --- | --- | --- |
 | **cross-source-review**（csr） | 收敛——驱动同源 + 异源交叉评审，将文档驱动至实质收敛 | "cross-review this requirements doc"、"converge this design doc"、"different-family review this wiki page" |
-| **blueprint-crafting**（bc） | 规格化——收敛的规范、架构设计、迭代计划 | "author a spec for …"、"author an arch-design for …" |
+| **blueprint-crafting**（bc） | 规格化——收敛的规范、架构设计、迭代计划 | "author a spec for …"、"author an arch-design for …"。撰写步承载 clean-cut 纪律（一文一主张域；事实只述一次、余处锚点引用；冻结前跨节失同步自查——bc ADR #20）与外部呈现行为分类规则（API 存在 ≠ 呈现行为；无可抓取文档的呈现主张一律转 spike 或实验开放 ODP，禁写为已满足假设；变更触到的每个用户可见面 ≥1 条观察型 AC——bc ADR #21）。用户裁决时刻以决策包（decision packet）到达——建议先行；承重且依赖证据的决策先跑证据收集再发问；策略类决策用 SWOT 表（bc ADR #22）。 |
 | **parallel-development**（pd） | 实现——代码经双环收敛 | "implement …"、"fix …"、"refactor …" |
 | **primary-source-verification**（psv） | 核验——逐条已引用源核验（可叠加结果轴层，非顺序；门模式：rule-13 条件成立时，承重子集 GO/NO-GO 先于 csr） | "verify this doc's citations against primary sources"、"fact-check this spec's arXiv claims" |
 | **prior-art-search** | 碰撞检测——为文档的新颖性 claim 搜寻未引用先例（可叠加结果轴层） | "does this paper overclaim novelty"、"hunt uncited prior art for these novelty claims"、"is this framing already in the literature" |
@@ -37,7 +37,7 @@ prior-art-search（为每条 NOVELTY claim 搜寻未引用先例）——第二�
 
 psv 与 prior-art-search 是两条结果轴腿——都可叠加，都可在任意文档上运行，在 csr 之后或旁边。psv 另有**门模式**：rule-13 条件成立时（承重引用 + 可 fetch 源），以承重 claim 子集**先于 csr** 运行——门的 GO/NO-GO 是批次信号，**不是**覆盖率记录；权威覆盖率披露只来自 csr 之后的全量 M 运行。psv = 向后-已引用（每个被引源是否真的支持该 claim？）；prior-art-search = 向后-未引用（可找到的先例是否已提出文档未引用的新颖性 claim？）。二者可组合（高风险文档可两者都跑）；永不合并；两者都不输出真值/新颖性布尔（`oracle_verified_under_known_coverage` / `collisions_under_known_coverage`；永不 `correctness_converged` / `novel_confirmed`）。
 
-csr 是 **bc 上游**的收敛层（也可独立复用）：它驱动同源（fresh-context）+ 异源（different-family，跨族，如 DeepSeek）多轮评审，把文档类工件——bc 之前的需求输入、设计文档、wiki 页——驱动至**实质收敛**（核心 claim 覆盖核验 AND 连续 ≥2 轮无新 Blocker；注意：收敛不是「零 finding」）。bc 可对草案调用 csr 做异源一轮。csr 不是代码评审（pd）、规格创作（bc）或研究收集（bc 的 researcher）；它收敛**过程轴**质量（结构良好、内部一致、引用准确），绝不裁决文档是否「正确」（结果轴——人工）。其收敛记录可审计：每轮内嵌经调和的 findings + 逐条处置（发现了什么、做了什么处理）。配置与自定义提供方：[csr install.md](skills/cross-source-review/references/install.md)。
+csr 是 **bc 上游**的收敛层（也可独立复用）：它驱动同源（fresh-context）+ 异源（different-family，跨族，如 DeepSeek）多轮评审，把文档类工件——bc 之前的需求输入、设计文档、wiki 页——驱动至**实质收敛**（核心 claim 覆盖核验 AND 连续 ≥2 轮无新 Blocker；注意：收敛不是「零 finding」）。bc 可对草案调用 csr 做异源一轮。csr 不是代码评审（pd）、规格创作（bc）或研究收集（bc 的 researcher）；它收敛**过程轴**质量（结构良好、内部一致、引用准确），绝不裁决文档是否「正确」（结果轴——人工）。其收敛记录可审计：每轮内嵌经调和的 findings + 逐条处置（发现了什么、做了什么处理）。配置与自定义提供方（自定义提供方是项目根目录的 `.llm-provider.<name>.json` 文件——无需改动插件目录）：[csr install.md](skills/cross-source-review/references/install.md)。
 
 激活按描述进行（模型从你的措辞路由）——通常正确，但可靠性重要时请显式调用：`/cross-source-review`、`/blueprint-crafting`、`/parallel-development`、`/primary-source-verification`、`/prior-art-search`。
 
@@ -86,7 +86,7 @@ pd 读取它，向你展示工作队列（条目、依赖图、DoD 来源）供�
 
 csr 交替同源腿（`solidforge:doc-reviewer`，fresh-context，只读）+ 异源腿（DeepSeek 经 `hetero_doc_review.py`），各喂对方 findings 以追捕缺口（而非重复陈述），直到核心 claim 覆盖核验 AND 连续 ≥2 轮无新 Blocker。触顶 → `adversarial-stalemate`，升级给你（永不静默选边）。你得到收敛文档 + 诚实收敛记录（过程轴裁决；结果保持人工）。
 
-**武装——基于环境变量，无 arm 命令。** csr 的门是自门（它们在 csr 自己的基础设施上跑，不在你的项目上），所以你的项目无需安装任何东西——只需异源腿的提供方 token：`export DEEPSEEK_ANTHROPIC_AUTH_TOKEN=sk-...`（或项目 `.env`）。同源腿无需任何东西。自定义提供方 + token 变量命名规则：[csr install.md](skills/cross-source-review/references/install.md)。
+**武装——基于环境变量，无 arm 命令。** csr 的门是自门（它们在 csr 自己的基础设施上跑，不在你的项目上），所以你的项目无需安装任何东西——只需异源腿的提供方 token：`export DEEPSEEK_ANTHROPIC_AUTH_TOKEN=sk-...`（或项目 `.env`）。同源腿无需任何东西。自定义提供方是项目根目录文件（`.llm-provider.<name>.json`，仅路由——覆盖插件内置模板；pd 也解析同一文件）+ token 变量命名规则：[csr install.md](skills/cross-source-review/references/install.md)。
 
 **带交叉评审的完整管线**：挖需求 → `/cross-source-review converge @reqs.md` → `/blueprint-crafting author a spec …` → `/parallel-development implement …`。csr 可选——bc 形式化你交给它的任何输入，收敛与否；csr 先提升输入质量。
 
@@ -177,7 +177,7 @@ Solid Forge 接入了**部分**异源 oracle（下方可选异源扩展）——
 
 | 调用 | 预置什么 | 默认？ |
 | --- | --- | --- |
-| `/solidforge:arm-tools`（无旗标） | • 各语言架构契约配置——**仅检测到的语言**（`.importlinter.ini` Python · `.dependency-cruiser.cjs` Web/TS · `.swiftlint.yml` Swift · `clippy.toml` Rust · `checkstyle.xml` Java · `.golangci.yml` Go；递归检测——嵌套 `frontend/`/`backend/` 标记计入）<br>• 意图蓝图模板 → `docs/intent-blueprints/_templates/`<br>• L1 宪法追加到 `CLAUDE.md`（若缺失）<br>• `.env.solidforge.example`（异源密钥占位——命名空间隔离，无真实 token）<br>• `.gitignore` 条目（`loop-state.json`、`runs/`、`.env`、`.env.solidforge`）<br>• LSP + 门状态报告（咨询性；不安装语言服务器） | **是——默认武装** |
+| `/solidforge:arm-tools`（无旗标） | • 各语言架构契约配置——**仅检测到的语言**（`.importlinter.ini` Python · `.dependency-cruiser.cjs` Web/TS · `.swiftlint.yml` Swift · `clippy.toml` Rust · `checkstyle.xml` Java · `.golangci.yml` Go；递归检测——嵌套 `frontend/`/`backend/` 标记计入）<br>• 意图蓝图模板 → `docs/intent-blueprints/_templates/`<br>• L1 宪法追加到 `CLAUDE.md`（若缺失）<br>• `.env.solidforge.example`（异源密钥占位——命名空间隔离，无真实 token）<br>• `.gitignore` 条目（`loop-state.json`、`runs/`、`.env`、`.env.solidforge`、`.llm-provider.*.json`）<br>• LSP + 门状态报告（咨询性；不安装语言服务器） | **是——默认武装** |
 | `--with-tools` | 同时把门 dev 依赖加入项目**自己的**包管理器（ruff、import-linter 等——项目本地，无全局安装）+ 门工具链注记加入 `CLAUDE.md` | 可选 |
 | `--with-tools --lang <python\|web\|rust\|swift\|java\|go>` | 把 `--with-tools` 限制到**一个**生态系统（多语言仓库只要一种语言的门工具） | 可选修饰 |
 | `--scaffold-configs [vale,semgrep,spectral]` | 同时复制外部工具配置模板（`.vale.ini` / `.semgrep.yml` / `.spectral.yaml`）；裸旗标 = 三者全要；若 `vale` 已 scaffold 且在 `$PATH` 则运行 `vale sync` | 可选 |
@@ -228,7 +228,7 @@ Solid Forge 接入了**部分**异源 oracle（下方可选异源扩展）——
 *为什么*见上方[正交轴](#正交轴——验证源解耦异源)——跨族第二意见防御同源评审抓不到的规格博弈劣化。*怎么做*：
 
 1. 武装项目：`/solidforge:arm-tools` 复制 `.env.solidforge.example`（命名空间占位——永不与你自己的 `.env.example` 冲突）。
-2. `cp .env.solidforge.example .env.solidforge` + 填你需要的 token，如 `DEEPSEEK_ANTHROPIC_AUTH_TOKEN=sk-...`。变量名是约定：`<大写提供方>_ANTHROPIC_AUTH_TOKEN`（匹配 `profiles/<provider>.json`）。
+2. `cp .env.solidforge.example .env.solidforge` + 填你需要的 token，如 `DEEPSEEK_ANTHROPIC_AUTH_TOKEN=sk-...`。变量名是约定：`<大写提供方>_ANTHROPIC_AUTH_TOKEN`（由提供方 profile 名派生——插件内置 `profiles/<provider>.json`，或你项目根目录的 `.llm-provider.<provider>.json` 覆盖）。
 3. 运行一次性对抗评审，或把计划条目标为 `hetero: on` 让 pd 逐条加入（`<plugin-root>` 是 Solid Forge 插件安装处——经 `/plugin` 或插件配置找到）：
 
 ```bash
@@ -238,9 +238,21 @@ python3 <plugin-root>/skills/parallel-development/infra/scripts/hetero_review.py
 
 省略 `--profile`——wrapper 从 `HETERO_PROFILE`（`<project>/.env.solidforge` / 环境变量，逗号列表 = 双异源，默认 deepseek）解析提供方；硬编码 `--profile` 会静默丢弃所有其他已配置提供方（ADR #48/#5）。
 
-调和：双方都报 → 高置信采纳；仅同源 → 采纳；**仅异源 → 强信号，升级**；都无 → 通过。上面的一次性命令是一趟异源腿；**多轮辩论由编排器驱动**（编排器交替同源 ↔ 异源腿，经 `loop_state` 计轮）。触顶未收敛的辩论由编排器记为 `adversarial-stalemate`（经 `loop_state`）并升级给你——绝不静默选边。**无代码变更添加提供方**：放 `profiles/<name>.json` + 设 `<大写名>_ANTHROPIC_AUTH_TOKEN`。**双异源**：`--profile deepseek,qwen3`。决策锚点：ADR #40；策略：[model-routing.md](skills/parallel-development/references/model-routing.md)。
+调和：双方都报 → 高置信采纳；仅同源 → 采纳；**仅异源 → 强信号，升级**；都无 → 通过。上面的一次性命令是一趟异源腿；**多轮辩论由编排器驱动**（编排器交替同源 ↔ 异源腿，经 `loop_state` 计轮）。触顶未收敛的辩论由编排器记为 `adversarial-stalemate`（经 `loop_state`）并升级给你——绝不静默选边。**无代码变更添加提供方**：把 `.llm-provider.<name>.json` 放在项目根目录 + 设 `<大写名>_ANTHROPIC_AUTH_TOKEN`（arm 会 gitignore 它；该文件覆盖插件内置模板）。**双异源**：`--profile deepseek,qwen-token-plan-cn`。决策锚点：ADR #40；策略：[model-routing.md](skills/parallel-development/references/model-routing.md)。
 
 ## 内部机制（好奇时阅读）
+## 可选：异源 harness 评审席位（跨族对抗审查）
+
+`tools/harness_seat.py` 以**不同 harness**（cursor CLI 或 pi）+ 无 prior 的
+brief 对任意已收敛工件跑对抗审查——实测能抓住同源评审结构性漏掉的类别
+（生命周期过时、前提级引文、记录对账）。用法：
+`python3 tools/harness_seat.py --harness cursor <工件> --model composer-2.5
+--model auto`（重要工件默认双钉；findings 落 `workspace/seat-runs/`，分诊后
+才折叠——绝不自动应用）。凡有确认增量发现的批次，其记录附 miss-root-cause
+条目（哪个更早的席位漏了这个类、为何——四问集见
+`docs/self-interrogation-ledger.md`）；机器类发现（技能缺口而非使用错误）
+可携该节向公开快照的 issue 跟踪器报告——使用类发现留在你的项目里。
+
 
 **收敛环，简述。** 每个条目运行至双环皆净：
 

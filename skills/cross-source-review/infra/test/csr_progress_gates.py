@@ -249,7 +249,7 @@ def _skill_vocabulary(skill_text):
 
 
 def run():
-    """Fourteen checks (incl. the RUNNING render variant). Returns (findings, coverage)."""
+    """Sixteen checks (incl. the RUNNING render variant + the module-K checkpoint contract). Returns (findings, coverage)."""
     coverage = [
         "csr-progress-gates (BLOCKER, rule 4 codifiable): the ADR #61 run-progress "
         "observability contract — registry sync, append shape, status render, "
@@ -449,6 +449,9 @@ def run():
         )
 
         # --- check 5: wrapper --progress-file flag surface ---------------
+        # De-cwd-ing pin (project-root-profile proposal §5.2): CLAUDE_PROJECT_DIR
+        # pinned to the check's scratch root so a developer-env project-layer
+        # .llm-provider.*.json can never flip this wrapper assertion.
         wrap_prog = os.path.join(td, "wrap.jsonl")
         p5 = subprocess.run(
             [
@@ -465,6 +468,7 @@ def run():
             capture_output=True,
             text=True,
             cwd=ROOT,
+            env={**os.environ, "CLAUDE_PROJECT_DIR": td},
         )
         wrap_lines = []
         try:
@@ -1172,6 +1176,282 @@ def run():
             coverage,
             file_="infra/scripts/csr_progress.py",
         )
+
+    # --- check 16: checkpoint contract + parity + tier enum (csr ADR #10) --
+    # Module K: the subcommand's pinned behaviors (one family per pinned
+    # clause), the engine-output-pinned parity gate, and the value-level
+    # registry contract (enum + note + render).
+    ck_errs = []
+
+    def _ck(events):
+        d = tempfile.mkdtemp()
+        pf = os.path.join(d, "progress.jsonl")
+        with open(pf, "w", encoding="utf-8") as fh:
+            for e in events:
+                fh.write(json.dumps(e) + "\n")
+        r = subprocess.run(
+            [sys.executable, CSR_PROGRESS, "checkpoint", d],
+            capture_output=True,
+            text=True,
+        )
+        return r.returncode, r.stdout.strip().splitlines()
+
+    def _rs(cap=7):
+        return {"type": "run-start", "artifact": "a", "tier": "narrow", "cap": cap}
+
+    def _re(k, b):
+        return {"type": "round-end", "round": k, "new_blockers": b}
+
+    def _rn(o):
+        return {"type": "run-end", "outcome": o}
+
+    def _want(name, events, substrings, line_count=None):
+        rc, lines = _ck(events)
+        blob = "\n".join(lines)
+        if rc != 0:
+            ck_errs.append(f"{name}: rc={rc} (want 0)")
+        for s in substrings:
+            if s not in blob:
+                ck_errs.append(f"{name}: missing {s!r} in {blob!r}")
+        if line_count is not None and len(lines) != line_count:
+            ck_errs.append(f"{name}: {len(lines)} lines want {line_count}: {lines}")
+
+    # fire window: rounds 4 AND 5; threshold neighbors pin the strict boundary
+    _want(
+        "fire-r4",
+        [_rs()] + [_re(1, 1), _re(2, 0), _re(3, 1), _re(4, 1)],
+        ["rounds=4", "p0-hat=0.25", "CHECKPOINT FIRED: split or escalate NOW"],
+        line_count=2,
+    )
+    _want(
+        "fire-r5",
+        [_rs()] + [_re(k, 1) for k in (1, 2, 3, 4)] + [_re(5, 0)],
+        ["rounds=5", "p0-hat=0.20", "CHECKPOINT FIRED"],
+        line_count=2,
+    )
+    _want(
+        "thr-nonfire-nearest",
+        [_rs()] + [_re(1, 1), _re(2, 1)] + [_re(k, 0) for k in (3, 4, 5)],
+        ["p0-hat=0.60", "no prompt (window/fire condition unmet) — threshold"],
+    )
+    if "p0 < 1 / 3" not in _read(CSR_PROGRESS):
+        ck_errs.append("comparator: source lost the strict `p0 < 1 / 3` form")
+    # CAP line + co-firing (one prompt, the extended text)
+    _want(
+        "cap-window",
+        [_rs(4)] + [_re(k, 0) for k in range(1, 5)],
+        ["CAP WINDOW: route to the SAME split-or-escalate"],
+        line_count=2,
+    )
+    _want(
+        "cofire",
+        [_rs(4)] + [_re(1, 1), _re(2, 0), _re(3, 1), _re(4, 1)],
+        [
+            "CAP WINDOW (checkpoint conditions also met: p0-hat 0.25 "
+            "< 1/3 at round 4): route to the SAME split-or-escalate"
+        ],
+        line_count=2,
+    )
+    # the else line: pinned literal contiguous, conditions named outside it
+    _want(
+        "else-contiguous",
+        [_rs()] + [_re(1, 1), _re(2, 1), _re(3, 0), _re(4, 0)],
+        ["no prompt (window/fire condition unmet) — threshold"],
+    )
+    # TERMINAL PAIR: terminal = full prompt silence (both lines AND else);
+    # a run-end followed by round-ends suppresses NEITHER (the resumed shape)
+    _want(
+        "terminal-silence",
+        [_rs()] + [_re(k, 1) for k in range(1, 5)] + [_rn("aborted")],
+        ["rounds=4", "streak=0"],
+        line_count=1,
+    )
+    _want(
+        "resumed-checkpoints",
+        [_rs()]
+        + [_re(k, 1) for k in (1, 2, 3)]
+        + [_rn("cap-hit")]
+        + [_re(4, 0), _re(5, 0)],
+        ["rounds=5", "no prompt (window/fire condition unmet) — threshold"],
+    )
+    # the five pinned degenerate renders
+    _want(
+        "deg-rounds0",
+        [_rs()],
+        ["p0-hat=n/a (0 rounds)", "window (rounds=0)"],
+    )
+    _want(
+        "deg-rounds0-cap0-corner",
+        [_rs(0)],
+        ["cap=0", "CAP WINDOW: route to the SAME split-or-escalate"],
+        line_count=2,
+    )
+    _want(
+        "deg-no-run-start",
+        [_re(k, 0) for k in range(1, 5)],
+        ["cap=unknown (no run-start)"],
+        line_count=1,
+    )
+    _want(
+        "deg-lacks-cap",
+        [{"type": "run-start", "artifact": "a", "tier": "narrow"}, _re(1, 0)],
+        ["cap=unknown (run-start lacks cap)"],
+        line_count=1,
+    )
+    _want(
+        "deg-negative-cap",
+        [_rs(-1)] + [_re(k, 0) for k in range(1, 5)],
+        ["cap=-1 (invalid, negative)"],
+        line_count=1,
+    )
+    r_np = subprocess.run(
+        [sys.executable, CSR_PROGRESS, "checkpoint", os.path.join(td, "no-dir")],
+        capture_output=True,
+        text=True,
+    )
+    np_lines = r_np.stdout.strip().splitlines()
+    if (
+        r_np.returncode != 0
+        or "no progress file at" not in r_np.stdout
+        or len(np_lines) != 1
+    ):
+        ck_errs.append(f"deg-no-file: rc={r_np.returncode} lines={np_lines!r}")
+    os.makedirs(os.path.join(td, "has-dir-but-no-file"), exist_ok=True)
+    r_nm2 = subprocess.run(
+        [
+            sys.executable,
+            CSR_PROGRESS,
+            "checkpoint",
+            os.path.join(td, "has-dir-but-no-file"),
+        ],
+        capture_output=True,
+        text=True,
+    )
+    if (
+        r_nm2.returncode != 0
+        or "no progress file at" not in r_nm2.stdout
+        or len(r_nm2.stdout.strip().splitlines()) != 1
+    ):
+        ck_errs.append(
+            f"deg-no-file-in-dir: rc={r_nm2.returncode} out={r_nm2.stdout!r}"
+        )
+    # multi-run-start FIRST-wins; repeated round-end LAST-WINS
+    _want(
+        "first-run-start",
+        [_rs(9), _rs(3)] + [_re(k, 0) for k in range(1, 5)],
+        ["cap=9"],
+    )
+    _want(
+        "last-wins",
+        [_rs()] + [_re(1, 1), _re(2, 1), _re(3, 1), _re(4, 1), _re(2, 0), _re(4, 0)],
+        ["rounds=4", "zero-new-blocker=2", "p0-hat=0.50"],
+    )
+    # PARITY: for every fixture whose record satisfies prong_a (full
+    # core-claims coverage), the subcommand's streak over a synthesized
+    # stream of the record's rounds must agree with the engine's own
+    # substantive_converged — the converged/stalemate fixtures partition on
+    # prong_b, so an engine rule change cannot leave both sides green.
+    # Reject-path fixtures (exit != 0) emit no record and are skipped,
+    # disclosed here.
+    converge = os.path.join(SCRIPTS, "converge.py")
+    fixtures_dir = os.path.join(SCRIPTS, "converge_fixtures")
+    skipped = []
+    covered_names = []
+    for fx in sorted(os.listdir(fixtures_dir)):
+        if not fx.endswith(".json"):
+            continue
+        r = subprocess.run(
+            [
+                sys.executable,
+                converge,
+                "build-record",
+                "--input",
+                os.path.join(fixtures_dir, fx),
+            ],
+            capture_output=True,
+            text=True,
+        )
+        if r.returncode != 0:
+            skipped.append(fx)
+            continue
+        rec = json.loads(r.stdout)
+        covered = any(
+            c.startswith("core-claims-coverage: ")
+            and c.split(": ")[1].split("/")[0] == c.split(": ")[1].split("/")[1]
+            for c in rec["coverage"]
+        )
+        if not covered:
+            continue
+        covered_names.append(fx)
+        events = [_rs(rec.get("cap", 7))] + [
+            _re(rd["round"], rd["blockers"]) for rd in rec["rounds"]
+        ]
+        _rc, lines = _ck(events)
+        m = re.search(r"streak=(\d+)", lines[0])
+        streak = int(m.group(1)) if m else -1
+        if (streak >= 2) != rec["substantive_converged"]:
+            ck_errs.append(
+                f"parity/{fx}: streak={streak} vs "
+                f"substantive_converged={rec['substantive_converged']}"
+            )
+    if skipped != ["intake_derived.json"]:
+        ck_errs.append(f"parity skip set drifted: {skipped}")
+    # anti-silent-green: the covered set is PINNED — a coverage-format drift
+    # that empties the parity loop is loud, never a vacuous pass
+    want_covered = {
+        "cap_boolean.json",
+        "cap_declared.json",
+        "converged.json",
+        "intake_absent.json",
+        "intake_no_span.json",
+        "intake_present.json",
+        "stalemate.json",
+        "warnings_dont_block.json",
+    }
+    if set(covered_names) != want_covered:
+        ck_errs.append(f"parity covered set drifted: {sorted(covered_names)}")
+    # registry: enum rejection + note acceptance + the status note render
+    with tempfile.TemporaryDirectory() as td3:
+        pf3 = os.path.join(td3, "p.jsonl")
+        r_bad = _append(
+            CSR_PROGRESS,
+            pf3,
+            "run-start",
+            {"artifact": "a", "tier": "wide-resumed-r11", "cap": "7"},
+        )
+        bad_txt = r_bad.stderr + r_bad.stdout
+        if r_bad.returncode == 0 or "wants one of" not in bad_txt:
+            ck_errs.append(f"enum-reject: rc={r_bad.returncode} {bad_txt!r}")
+        r_note = _append(
+            CSR_PROGRESS,
+            pf3,
+            "run-start",
+            {
+                "artifact": "a.md",
+                "tier": "narrow",
+                "cap": "7",
+                "note": "delta-verification-r1",
+            },
+        )
+        if r_note.returncode != 0:
+            ck_errs.append(f"note-accept: rc={r_note.returncode}")
+        r_st = subprocess.run(
+            [sys.executable, CSR_PROGRESS, "status", pf3],
+            capture_output=True,
+            text=True,
+        )
+        if "tier narrow (delta-verification-r1)" not in r_st.stdout:
+            ck_errs.append(f"note-render: {r_st.stdout.splitlines()[:1]!r}")
+
+    _check(
+        "checkpoint-contract-parity-enum",
+        not ck_errs,
+        "; ".join(ck_errs[:4]),
+        "fix csr_progress.py / the fixture world per csr ADR #10's pinned "
+        "contract (module K); each family maps 1:1 to a pinned clause",
+        findings,
+        coverage,
+    )
 
     return findings, coverage
 

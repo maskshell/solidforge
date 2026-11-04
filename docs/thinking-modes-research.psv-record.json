@@ -1,0 +1,23 @@
+{
+  "record_type": "psv-full-M-coverage-record (authoritative)",
+  "signal": "oracle_verified_under_known_coverage",
+  "target": "docs/thinking-modes-research.md (claims enumerated in docs/thinking-modes-research.research.json)",
+  "date": "2026-10-05",
+  "counts": {"verified": 21, "refuted": 0, "narrowed": 0, "unverifiable": 0, "M": 21},
+  "escalation": "none — M>0, K=0; no correctness_converged is claimed or implied; whether the doc's CONCLUSIONS are right stays human (outcome axis)",
+  "adjudication_provenance": {
+    "gate_round_carried": ["claims[0]","claims[3]","claims[5]","claims[6]","claims[9]","claims[10]","claims[12]","claims[14]"],
+    "gate_round_note": "Eight claims adjudicated in the rule-13 gate round (fetched text in the gate's fetch pass; verdicts archived in docs/thinking-modes-research.gate-record.json incl. the two narrowed→repaired→re-verified trails). Carried into this record as the per-claim verdicts of the same session's fetch evidence.",
+    "fresh_adjudicated": ["claims[1]","claims[2]","claims[4]","claims[7]","claims[8]","claims[11]","claims[13]","claims[15]","claims[16]","claims[17]","claims[18]","claims[19]","claims[20]"],
+    "fresh_round_note": "Fresh-context claim-verifier runs against the fetched-text record of this run (psv-gate fetch pass + csr hetero legs' live fetches, carriers in workspace/cross-source-review/runs/20261005-165140-thinking-modes-research/round*-hetero.json and evidence/)."
+  },
+  "coverage_notes": [
+    "Relay-oracle boundary (disclosed by the verifiers per-claim): for the thirteen claims whose oracle is a csr hetero leg's live fetch, fragment character-match rests on the leg's machine-recorded attestation (coverage lines + WebFetch exact-phrase checklists in round*-deepseek.stream.jsonl), not on persisted raw page dumps — no page snapshots were archived this run. No verdict rests on model recall of the sources.",
+    "claims[2] trail: first-pass verdict narrowed (the fragment 'Thinking models generate full thoughts to improve the quality of the final response' was absent from the relayed fetch record); resolved by a follow-up live fetch the same day — the sentence is verbatim on the page (Pricing section). Final verdict verified; trail retained in the doc-findings packet.",
+    "claims[8] guard: the quote 'The reasoning content is encrypted by us' must not be escalated into an inaccessibility/not-exposed assertion — the same page documents send-back (see csr round-4 web-claim-verifier refutation). The doc handles this correctly (§2, §8 item 13).",
+    "Standing re-quote action on research.json under-inclusiveness (§8 item 13): src-gemini-thinking's carried quotes omit the pass-back/residency sentences the live page carries; the doc's §2 attributions rest on the fuller live fetches archived in the run dir. This record discharges the verification intent; research.json itself remains as originally emitted (bc-frozen companion; divergence disclosed in the doc).",
+    "Comparison blind-spot caveat (psv contract): every verified means the comparison model found no contradiction in the fetched record, not that none exists."
+  ],
+  "volatile_authority_registry": {},
+  "volatile_registry_note": "empty — all 21 claims adjudicate against durable public URLs (vendor docs + arXiv), re-fetchable by any reader; the csr-run-dir carriers are supplementary, not the citation of record."
+}

@@ -60,6 +60,13 @@ Field rules (derived from `research_constraints.py`):
 
 If you gather nothing usable, return `{"claims": [], "sources": [], "cost_ledger": {...}, "staging": {"in_staging": true, "converged": false}}` with a coverage note in your final text (outside the JSON).
 
+## Presentation-behavior questions (classification rule)
+
+Trigger: an open question asks how an EXTERNAL system presents/renders the integration (lock screen, carplay, share sheet, widget, system UI).
+
+- API existence is not presentation behavior: a fetched page proving a command/API exists says nothing about what the user sees on the surface.
+- If no fetchable authoritative source specifies the PRESENTATION itself, do NOT emit a claim asserting the presentation (an inferred presentation fails sources-cited). Report the question in your final text (outside the JSON) as "no fetchable source — device-experiment-required", so the author routes it to a blueprint-phase spike or an experiment-open ODP (ADR #21).
+
 ## Trigger condition (when the loop dispatches you)
 
 The loop dispatches you only for **external multi-source web gathering** (verbose fetch output that would bloat the main context). Trivial lookups or codebase-only research stay self-authored in the main context (ADR #3). You are an opt-in context-isolation tool, not a mandatory detour.

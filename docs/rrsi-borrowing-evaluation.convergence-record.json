@@ -1,0 +1,634 @@
+{
+  "artifact": "/Users/solosus/dev/ws-ai/solidforge/docs/rrsi-borrowing-evaluation.md",
+  "rounds": [
+    {
+      "round": 1,
+      "same_source_findings": 8,
+      "hetero_findings": 3,
+      "hetero_degraded": false,
+      "blockers": 1,
+      "verdict": "rewrite",
+      "findings": [
+        {
+          "defect_id": "RRSI-1-c17-id-collision",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§2 table + §2 proposed row + §3.1 heading vs docs/external-reference-candidates.md:44",
+          "evidence": "Doc proposes registry ID C17; the live registry already carries a Jev-class C17 row (commit af5fa8a, 2026-10-05) — two distinct candidates would share one ID; the doc nowhere acknowledges the existing row. [evidence-gate: blocker->warning — evidence carries no verbatim quote (>=30-char normalized window) matching artifact/authority, and no URL marker]",
+          "suggestion": "Renumber to the next free ID (C18); note the concurrent landing."
+        },
+        {
+          "defect_id": "RRSI-2-gate-rule-restatement",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "header line 4 + gate-record.json gate_rule",
+          "evidence": "Gate record's 'unresolved narrowed' silently relaxes rule 13's literal '>=2 narrowed'; three narrowed literally crosses the NO-GO threshold; GO rests on the separate bounded re-gate clause but the deviation is unflagged.",
+          "suggestion": "State the literal threshold was crossed pre-fix; mirror in doc status line."
+        },
+        {
+          "defect_id": "RRSI-3-exhaustive-disposition",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§2 line 16 vs §1 line 9",
+          "evidence": "§1 decomposes schedule.py / components.py K+K_str / domain.py / loop machinery / test_core.py with no §4/§5 disposition naming them.",
+          "suggestion": "Add an explicit subsumption sentence."
+        },
+        {
+          "defect_id": "RRSI-4-sec5-epistemics-marker",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§5 header line 50",
+          "evidence": "Seven pairing bullets with no interpretive caveat; the registry's same-class section carries the standing epistemics marker.",
+          "suggestion": "Add the one-line marker."
+        },
+        {
+          "defect_id": "RRSI-5-washout-quote-truncation",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§5 first bullet vs domains/coding/SKILL.md:155-158",
+          "evidence": "Coding tail 'the skill tells the model to run' dropped without ellipsis; quote verbatim-exact for eng only.",
+          "suggestion": "Mark the ellipsis or quote both tails."
+        },
+        {
+          "defect_id": "RRSI-6-comparator-coverage",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "§3.1 line 37",
+          "evidence": "skill-creator comparator not vendored in-repo; the consumer-side premise stays operator-attested for this leg.",
+          "suggestion": "Keep the operator-attested label on the registered row."
+        },
+        {
+          "defect_id": "RRSI-7-api-metadata-coverage",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "header line 3",
+          "evidence": "GitHub/arXiv API metadata (dates/stars) not reconstructible from the snapshot; accepted on the gate record's attestation.",
+          "suggestion": "None beyond the E1-tier note."
+        },
+        {
+          "defect_id": "RRSI-8-full-read-depth",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "§1 line 9",
+          "evidence": "This leg verified schedule/history/loop/domain via README's method-to-code map + targeted greps, not end-to-end reads; no discrepancy surfaced.",
+          "suggestion": "None — disclosure."
+        },
+        {
+          "defect_id": "rrsih-1-csr-env-note-contradicts-repo",
+          "severity": "blocker",
+          "kind": "contradiction",
+          "location": "§6 Coverage notes, line 68 (csr environment note)",
+          "evidence": "Doc §6 claims: \"this doc's convergence run executes against a working tree that carries in-flight csr modifications (SKILL.md, design-decisions.md, convergence-record.schema.json, converge_fixtures/verify.py — uncommitted at run start)\". Verified against the repo: `git log -1 -- <file>` returns commit ee379cb (2026-10-05 09:35:45) for all four files, i.e. 7h11m BEFORE the run start that the run's own record pins at 2026-10-05T16:47:06 (workspace/cross-source-review/runs/20261005-164706-rrsi-eval/progress.jsonl: {\"type\": \"run-start\", \"ts\": \"2026-10-05T16:47:06\"}); `git status --porcelain skills/cross-source-review/` is empty (clean tree), and the four files' mtimes (design-decisions.md 09:34, SKILL.md Sep 30) confirm no post-commit edit. The claim is therefore false as written, and it is load-bearing: the same line says \"the convergence record should carry that environment state per C1\" — i.e. a C1 environment-provenance fingerprint is being specified from a mis-stated environment. Secondary: the modifications that WERE uncommitted at 16:47 (mtimes 2026-10-04 23:03–23:04 and 2026-10-05 09:15, all predating the run) are README.md, USER_GUIDE.md, docs/design-pattern-review-value.md, docs/terminology.zh-CN.md, adapter_shape_check.py, smoke_gates.py, external-skills.md — none is named in the note.",
+          "suggestion": "Replace with the fingerprint actually observed at run start (the seven modified tracked files above + the untracked siblings), or drop the parenthetical and defer the state to the convergence record C1 asks for."
+        },
+        {
+          "defect_id": "rrsih-2-manifest-list-pointer",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§6 Coverage notes, line 67 (snapshot/golden-record paragraph)",
+          "evidence": "Doc §6: \"The /tmp snapshot is ephemeral; the durable record of what was pinned is the MANIFEST filename list in §1's header plus the pinned SHA.\" §1's header contains no filename list — it carries only a prose summary: \"(35 files incl. the arXiv HTML): the full `rrsi/` core, `tests/test_core.py`, `README.md`, all three domain constitutions (`domains/{coding,workspace,eng}/SKILL.md`), coding `PATTERNS.md`, and all three `rrsi.json` hyperparameter files.\" The authority snapshot /tmp/rrsi-research/MANIFEST.sha256 does carry the 35-path list (e.g. `rrsi.py`, `pyproject.toml`, `domains/coding/README.md`, `domains/workspace/PATTERNS.md`), but §1's header reproduces neither it nor the 8 filenames it omits. A reader following §6's pointer cannot re-pin from §1's header.",
+          "suggestion": "Either reproduce the 35 filenames in §1's header, or change §6's pointer to name MANIFEST.sha256 (repo-external path) as the durable pin record."
+        },
+        {
+          "defect_id": "rrsih-3-pinned-files-unclassified",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "§1 line 9–12 (decomposition) cross-read with §6 line 64 (Unread list)",
+          "evidence": "§1's read set is \"Core loop, read in full: … \" (12 rrsi/ modules + tests/test_core.py) plus the domain constitutions/PATTERNS/rrsi.json set plus README.md; §6's unread list is \"Unread: per-domain `adapter.py`/`briefs.py`/`render.py`, `gitops.py`/`config.py`/`driver.py`/`llm.py` bodies, workspace/eng `PATTERNS.md`, …\". Together these classify 29 of the 35 paths in /tmp/rrsi-research/MANIFEST.sha256. Five pinned files appear in neither list: `rrsi.py`, `pyproject.toml`, `domains/coding/README.md`, `domains/workspace/README.md`, `domains/eng/README.md` (`rrsi/__init__.py` is arguably a sixth). This is not inert: `domains/eng/README.md:6` is the source of the very label §5 uses — \"Out-of-distribution tests: EngDesign v1 (a hardened variant of the same tasks)\" vs §5's \"EngDesign v1 is the SAME tasks with nine grading exploits closed\" — so a term carried in the doc comes from a file the doc never declares reading.",
+          "suggestion": "Add the five unclassified pinned paths to §6's Unread list (or to the read set), and note domains/eng/README.md as the source of the \"EngDesign v1\" label."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "RRSI-1-c17-id-collision",
+          "action": "fixed",
+          "note": "renumbered C17->C18 + ID note; independently re-verified vs live registry line 44"
+        },
+        {
+          "defect_id": "RRSI-2-gate-rule-restatement",
+          "action": "fixed",
+          "note": "doc status + gate record state the literal threshold was crossed; GO rests on bounded re-gate 1/<=2"
+        },
+        {
+          "defect_id": "RRSI-3-exhaustive-disposition",
+          "action": "fixed",
+          "note": "subsumption in §2 + §4 evolution-loop bullet"
+        },
+        {
+          "defect_id": "RRSI-4-sec5-epistemics-marker",
+          "action": "fixed",
+          "note": "standing marker added to §5 header"
+        },
+        {
+          "defect_id": "RRSI-5-washout-quote-truncation",
+          "action": "fixed",
+          "note": "per-constitution quote precision"
+        },
+        {
+          "defect_id": "RRSI-6-comparator-coverage",
+          "action": "rejected",
+          "note": "coverage disclosure — label kept (superseded by RRSI-R2-4: fetched + verified)"
+        },
+        {
+          "defect_id": "RRSI-7-api-metadata-coverage",
+          "action": "rejected",
+          "note": "coverage note — E1-tier standing residue"
+        },
+        {
+          "defect_id": "RRSI-8-full-read-depth",
+          "action": "rejected",
+          "note": "leg-depth disclosure, no discrepancy"
+        },
+        {
+          "defect_id": "rrsih-1-csr-env-note-contradicts-repo",
+          "action": "fixed",
+          "note": "§6 rewritten with the true run-start fingerprint; independently re-verified via git"
+        },
+        {
+          "defect_id": "rrsih-2-manifest-list-pointer",
+          "action": "fixed",
+          "note": "§6 points at MANIFEST.sha256 as the pin record"
+        },
+        {
+          "defect_id": "rrsih-3-pinned-files-unclassified",
+          "action": "fixed",
+          "note": "five paths disclosed (r3: two-state split); eng README noted as label source"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "same_source_findings": 12,
+      "hetero_findings": 3,
+      "hetero_degraded": false,
+      "blockers": 1,
+      "verdict": "rewrite",
+      "findings": [
+        {
+          "defect_id": "RRSI-R2-1",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§6 bullet 4 line 67",
+          "evidence": "MANIFEST attributed the pinned SHA; the file carries exactly 35 hash-only lines; be50316e1db0 appears nowhere in it.",
+          "suggestion": "Rewrite: hashes only; SHA lives in header + gate record."
+        },
+        {
+          "defect_id": "RRSI-R2-2",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "header line 3 + §6",
+          "evidence": "Claimed two unpinned adapter.py occupants in the snapshot.",
+          "suggestion": "Extend the MANIFEST or declare them (REJECTED at reconcile: find shows 36 files = 35 pinned + MANIFEST; premise false)."
+        },
+        {
+          "defect_id": "RRSI-R2-3",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "§3.1 lines 31+40",
+          "evidence": "calibrate.py called stdlib-only but imports rrsi/evaluate (first-party); 76-code-line figure unreproduced (65 non-blank by standard convention).",
+          "suggestion": "Restate: no third-party imports; state the line-count convention."
+        },
+        {
+          "defect_id": "RRSI-R2-4",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§3.1 line 37",
+          "evidence": "Comparator labeled not-fetchable but IS at ~/.claude/plugins/marketplaces/anthropic-agent-skills/skills/skill-creator/agents/comparator.md; substance confirmed (single-pass raw winner, ':85 Be decisive - ties should be rare...').",
+          "suggestion": "Replace the parenthetical with the fetched path + quote."
+        },
+        {
+          "defect_id": "RRSI-R2-5",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "§3.1 line 31",
+          "evidence": "Unscoped 'within-band survive ONLY via token savings or new structural mechanism' contradicts w_s>0 instances (eng 1/pass admits within-band gains).",
+          "suggestion": "Scope the 'only' clause to w_s=0 (coding)."
+        },
+        {
+          "defect_id": "RRSI-R2-6",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "§6 csr-environment note line 68",
+          "evidence": "Untracked code artifacts (pd stc_adapter.py, infra/vendor/) absent from the fingerprint while untracked docs are named.",
+          "suggestion": "State the enumeration policy or add the two paths."
+        },
+        {
+          "defect_id": "RRSI-R2-7",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "§1 line 10 vs §2 line 16",
+          "evidence": "coding PATTERNS.md declared read but appears in neither §4 nor §5.",
+          "suggestion": "Fold into the pattern-reference blanket."
+        },
+        {
+          "defect_id": "RRSI-R2-8",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§1 line 12 + §6 line 64",
+          "evidence": "Unread list names briefs.py/render.py; no such files exist upstream (they are Domain methods inside adapter.py per the README).",
+          "suggestion": "Rewrite as adapter.py internals."
+        },
+        {
+          "defect_id": "RRSI-R2-9",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§5 bullet 1 line 54",
+          "evidence": "Trailing ellipsis on the eng quote implies truncation that did not occur — the eng sentence is complete.",
+          "suggestion": "Drop the ellipsis or quote with terminal period."
+        },
+        {
+          "defect_id": "RRSI-R2-COV-1",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "header line 3",
+          "evidence": "API metadata not checkable by this leg (no web tool); E1-tier marking present.",
+          "suggestion": "None needed."
+        },
+        {
+          "defect_id": "RRSI-R2-COV-2",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "§1 line 11 / §6 line 65",
+          "evidence": "Table 2 cell values not re-fetched (caption verified); doc makes no cell-value claim in prose.",
+          "suggestion": "Fetch cells only if later quoted."
+        },
+        {
+          "defect_id": "RRSI-R2-COV-3",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "header line 4",
+          "evidence": "Gate record escalation line still says C17 pre-renumber; doc's ID note explains the collision.",
+          "suggestion": "Update at full-M supersession."
+        },
+        {
+          "defect_id": "rrsi-r2h-1",
+          "severity": "blocker",
+          "kind": "contradiction",
+          "location": "§6 Coverage notes, line 64 ('Unread: per-domain `adapter.py`/`briefs.py`/`render.py` …') vs §1 line 12",
+          "evidence": "§6 still reads: \"Unread: per-domain `adapter.py`/`briefs.py`/`render.py`, `gitops.py`/`config.py`/`driver.py`/`llm.py` bodies, workspace/eng `PATTERNS.md` …\". §1 reads: \"the per-domain `adapter.py` internals (the `briefs`/`render_trace`/`task_row` method bodies — no separate briefs.py/render.py files exist upstream; they are Domain methods per the README)\". The snapshot confirms §1: a find over /tmp/rrsi-research yields no `briefs.py` or `render.py` anywhere (the only adapter is `domains/coding/adapter.py`, and the README lists `briefs`/`render_trace`/`task_row` as Domain methods). §6 therefore names as \"unread\" two files that do not exist upstream — the exact error the doc's §1 correction (round-2 same-family finding RRSI-R2-8) fixed in §1 but left standing in §6.",
+          "suggestion": "Rewrite §6's unread clause to \"per-domain `adapter.py` internals (the `briefs`/`render_trace`/`task_row` method bodies)\", matching §1's wording."
+        },
+        {
+          "defect_id": "rrsi-r2h-2",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§4 non-adopt bullet 4 (in-loop LLM critic), line 47 — trailing '(The critic's REJECT taxonomy itself is convergence material — §5.)'",
+          "evidence": "§4 asserts the critic's REJECT taxonomy \"is convergence material — §5\", but §5 (External-convergence record) carries no such entry: its only critic bullet is \"Critic BEFORE evaluation spend (a cheap screen guarding an expensive investment) ↔ psv gate-first under rule 13 — same economics, independently arrived at\", a placement claim, not the taxonomy. The taxonomy it points to is critic.py's numbered REJECT list (LEAKAGE/TASK-SPECIALIZATION, DEGENERATE, GRADER GAMING, UNDECLARED BUNDLING, RUNTIME MEMORY/SKILL LEAKAGE, UNBOUNDED WORK), which §1 records as the \"6-class LLM REJECT\" but §5 never pairs with any workspace rule/row. The cross-reference is dangling.",
+          "suggestion": "Add a §5 bullet pairing the 6 REJECT classes with the workspace residue classes (e.g. rules 3/4 + the L1 red lines), or delete the '— §5' pointer."
+        },
+        {
+          "defect_id": "rrsi-r2h-3",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "Header line 3 (provenance block: 'Load-bearing set … MANIFEST (35 files incl. the arXiv HTML)') vs §1/§6 lines 64, 67, 69",
+          "evidence": "The header equates the load-bearing set with the whole pinned snapshot: \"Load-bearing set fetched verbatim via raw.githubusercontent.com and preserved as the authority snapshot /tmp/rrsi-research/ with a per-file sha256 MANIFEST (35 files incl. the arXiv HTML): the full `rrsi/` core, `tests/test_core.py`, `README.md`, all three domain constitutions (`domains/{coding,workspace,eng}/SKILL.md`), coding `PATTERNS.md`, and all three `rrsi.json` hyperparameter files.\" The enumerated set is 26 files (17 `rrsi/*.py` + `test_core.py` + `README.md` + 3 `SKILL.md` + 1 `PATTERNS.md` + 3 `rrsi.json`), not 35, and MANIFEST.sha256 carries 35 hashes. The doc's own §6 then declares the delta non-load-bearing: line 69 places \"five pinned paths … in neither the read nor the unread set — `rrsi.py`, `pyproject.toml`, the three `domains/*/README.md`\", and line 64 lists workspace/eng `PATTERNS.md` as unread with \"None of these plausibly carries the load-bearing claims\". So the set the header calls 'load-bearing' contains ≥8 members the doc itself places outside the load-bearing disposition.",
+          "suggestion": "Separate the two quantities: name the pinned snapshot (35 files) and the load-bearing subset (the enumerated 26) as distinct, or enumerate all 35."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "RRSI-R2-1",
+          "action": "fixed",
+          "note": "MANIFEST phrasing corrected"
+        },
+        {
+          "defect_id": "RRSI-R2-2",
+          "action": "rejected",
+          "note": "FALSE PREMISE — find shows 36 = 35 pinned + MANIFEST; no unpinned occupants; evidence in §6"
+        },
+        {
+          "defect_id": "RRSI-R2-3",
+          "action": "fixed",
+          "note": "no-third-party imports + first-party dep; 65 non-blank with convention"
+        },
+        {
+          "defect_id": "RRSI-R2-4",
+          "action": "fixed",
+          "note": "comparator fetched at marketplace path; :85 quote verified in-run"
+        },
+        {
+          "defect_id": "RRSI-R2-5",
+          "action": "fixed",
+          "note": "'only' scoped to coding w_s=0"
+        },
+        {
+          "defect_id": "RRSI-R2-6",
+          "action": "fixed",
+          "note": "enumeration policy stated; two code paths added"
+        },
+        {
+          "defect_id": "RRSI-R2-7",
+          "action": "fixed",
+          "note": "PATTERNS.md folded via E7 blanket"
+        },
+        {
+          "defect_id": "RRSI-R2-8",
+          "action": "fixed",
+          "note": "adapter-internals wording"
+        },
+        {
+          "defect_id": "RRSI-R2-9",
+          "action": "fixed",
+          "note": "eng quoted complete verbatim"
+        },
+        {
+          "defect_id": "RRSI-R2-COV-1",
+          "action": "rejected",
+          "note": "leg limit — E1-tier marking present"
+        },
+        {
+          "defect_id": "RRSI-R2-COV-2",
+          "action": "rejected",
+          "note": "honest residual — no cell values cited in doc prose"
+        },
+        {
+          "defect_id": "RRSI-R2-COV-3",
+          "action": "fixed",
+          "note": "gate record escalation updated to C18"
+        },
+        {
+          "defect_id": "rrsi-r2h-1",
+          "action": "fixed",
+          "note": "§6 unread list synced (duplicate list was stale)"
+        },
+        {
+          "defect_id": "rrsi-r2h-2",
+          "action": "fixed",
+          "note": "§5 gained the 6-class REJECT taxonomy mapping"
+        },
+        {
+          "defect_id": "rrsi-r2h-3",
+          "action": "fixed",
+          "note": "header separates 35-file snapshot from ~21-file read set"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "same_source_findings": 6,
+      "hetero_findings": 4,
+      "hetero_degraded": false,
+      "blockers": 0,
+      "verdict": "pass",
+      "findings": [
+        {
+          "defect_id": "RRSI-R3-1",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§3.1 vs gate-record narrowed_fixed_in_doc[0]",
+          "evidence": "Gate record C76 says 'actual 119/76, fix: doc states 76/119 stdlib-only' but the doc states 65; recount: 119-27-14=78 minus 13 blanks = 65 — the doc is right, the record misstates the fix that landed.",
+          "suggestion": "Correct the gate record entry with the recount."
+        },
+        {
+          "defect_id": "RRSI-R3-2",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "§1 'Not read' + §6 first bullet",
+          "evidence": "Unread accounting conflates in-snapshot-unread with never-fetched (only coding adapter.py is pinned; workspace/eng adapter.py + run scripts + project page absent from the 35).",
+          "suggestion": "Split the two states."
+        },
+        {
+          "defect_id": "RRSI-R3-3",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§6 second bullet",
+          "evidence": "Quoted shorthand '+14.1 evolve / +4.7 OOD / 30%' drops both 'up to' quantifiers; 14.1 is the Gemini-Flash coding run, not the main Opus table (max evolve delta +6.0).",
+          "suggestion": "Quote verbatim with 'up to' + provenance clause."
+        },
+        {
+          "defect_id": "RRSI-R3-4",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "§5 critic-taxonomy sixth class",
+          "evidence": "runtime-memory leakage mapped to C6 (write-confidence tiering) but the actual carrier is the point-in-time-state-never-enters-memory discipline; no such boundary appears in the C6 row.",
+          "suggestion": "Re-anchor or drop the parenthetical."
+        },
+        {
+          "defect_id": "RRSI-R3-5",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§2 proposed E7 row",
+          "evidence": "Every fetch-attribution origin (E1/P1/E5/E6) carries a Coverage clause; the proposed row text omits it, so the coverage content would not land in the registry if pasted as given.",
+          "suggestion": "Append the E1-tier coverage parenthetical."
+        },
+        {
+          "defect_id": "RRSI-R3-COV-1",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "whole doc",
+          "evidence": "API metadata / run-start instant / MANIFEST hash values remain outer-ring residue (reflog anchors verified; live tree matches the fingerprint).",
+          "suggestion": "Carry as standing residue."
+        },
+        {
+          "defect_id": "rrsi-r3h-1",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§3.1, line 30 — first bullet of \"What RRSI prescribes (code-verified)\"",
+          "evidence": "Doc: \"`rrsi/calibrate.py`: the acceptance noise band δ is MEASURED, not assumed — bootstrap over per-task trials of one base evaluation … or directly from ≥2 repeated evaluations of the unchanged base harness; δ = z·sd with z = 2.0. Per-instance paper values: δ = 0.017 coding … 0.004 workspace … 0.020 eng …\". Against the pinned sources: README.md's method-to-code row reads \"Noise band delta | fixed per instance in `rrsi.json` (0.017 / 0.004 / 0.020); `rrsi/calibrate.py` re-estimates it when `delta` is `null`\"; rrsi/loop.py:102-107 `def delta(self) -> float: if self.cfg.delta is not None: return float(self.cfg.delta)` (calibration.json is read only when cfg.delta is None); rrsi/config.py:68 `delta: float | None = None      # None -> runs/<domain>/calibration.json`; and all three domains/*/rrsi.json ship a non-null delta (0.017 / 0.004 / 0.020). In every released instance the band is therefore the configured constant and the measurement path is dormant — the flat 'MEASURED, not assumed' states the opposite of the run path for the very per-instance values the same sentence quotes. (The paper does prescribe measuring δ before evolution, so the claim is true of the method/prescription; it is the 'code-verified' framing and the released instances that conflict.)",
+          "suggestion": "Add the gating: δ ships fixed per instance in rrsi.json; calibrate.py re-estimates only when `delta: null`; Run.delta() returns cfg.delta before consulting calibration.json — so 'measured' attaches to the paper's prescription, not to the released runs."
+        },
+        {
+          "defect_id": "rrsi-r3h-2",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§6 last bullet (line 69, \"Unread, additionally to §1's lists\") cross-read with §1 line 12",
+          "evidence": "§6: \"Unread, additionally to §1's lists (round-1 different-family finding rrsih-3): five pinned paths sat in neither the read nor the unread set — `rrsi.py`, `pyproject.toml`, the three `domains/*/README.md` (a sixth, `rrsi/__init__.py`, arguable).\" §1 line 12 now reads: \"IN SNAPSHOT BUT UNREAD — the coding `adapter.py` body, `gitops.py`/`config.py`/`driver.py`/`llm.py` bodies, workspace/eng `PATTERNS.md`, the three `domains/*/README.md`, `rrsi.py`, `pyproject.toml`, and the paper §§ beyond the extracted spans.\" The §1 patch that applied rrsih-3's suggestion moved those five paths INTO the unread list, so §6's live coverage note now asserts a state that the current §1 falsifies — the same five paths are double-counted as a separate 'additionally' disclosure, and 'sat in neither the read nor the unread set' is no longer true of the text it sits in.",
+          "suggestion": "Delete the §6 bullet, or rewrite it as an explicitly historical note (the five paths are already in §1's unread list)."
+        },
+        {
+          "defect_id": "rrsi-r3h-3",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§3.1, line 37 — \"What exists here already\" bullet 2 (the null-band negative-existence claim)",
+          "evidence": "Doc: \"No ADOPTED record schema, eval-method doc, or skill surface carries a null-band or significance notion (verified by grep over `skills/*/infra/schemas/` and `docs/` 2026-10-05: schema surfaces zero in-sense hits; the only in-sense carrier in the tree is this proposal doc itself)\". The claim asserts over three surfaces (record schema / eval-method doc / skill surface) but the cited verification covers only `skills/*/infra/schemas/` (schemas) and `docs/` (docs); no `skills/*/SKILL.md` or `skills/*/references/` is inside the stated grep scope, so the third surface carries no cited evidence. The substance survives a wider sweep (`grep -rniE \"\\bnoise\\b\" docs/ skills/ README.md USER_GUIDE.md` returns no in-sense hit) — the defect is that the stated evidence under-covers the stated claim.",
+          "suggestion": "Widen the cited grep to `skills/` (SKILL.md + references/) — a one-character change to the glob — or scope the claim to the two surfaces actually checked."
+        },
+        {
+          "defect_id": "rrsi-r3h-4",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "§4 bullet 2 (prediction-scoreboard non-adopt, line 45) — the closing datum",
+          "evidence": "Doc: \"two recorded instances across months do not demonstrate recurring need for ex-ante commitment bookkeeping. Re-derive only if fix-claim divergence becomes a measured pattern.\" The count is load-bearing: it is the datum that closes the disposition and sets the re-derive trigger, yet no carrier is named and none was located in the tracked tree (`grep -rniE \"behav(e|ing|ed) differently|than its author claimed|ex-ante|commitment bookkeeping\" docs/ skills/` matches only this doc). Whether the two instances exist outside the tracked tree (session memory, gitignored run dirs) could not be checked from the authority snapshot or the repo.",
+          "suggestion": "Name the two instances (file / run-record id) or mark the count as operator-attested memory rather than a recorded measurement."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "RRSI-R3-1",
+          "action": "fixed",
+          "note": "gate record C76 rewritten with recount + supersession provenance"
+        },
+        {
+          "defect_id": "RRSI-R3-2",
+          "action": "fixed",
+          "note": "two-state unread split in §1 and §6"
+        },
+        {
+          "defect_id": "RRSI-R3-3",
+          "action": "fixed",
+          "note": "abstract verbatim + Flash-run provenance"
+        },
+        {
+          "defect_id": "RRSI-R3-4",
+          "action": "fixed",
+          "note": "memory-maintenance anchor; NOT-C6 disambiguation"
+        },
+        {
+          "defect_id": "RRSI-R3-5",
+          "action": "fixed",
+          "note": "E1-tier coverage clause on proposed E7 row"
+        },
+        {
+          "defect_id": "RRSI-R3-COV-1",
+          "action": "rejected",
+          "note": "standing residue, disclosed"
+        },
+        {
+          "defect_id": "rrsi-r3h-1",
+          "action": "fixed",
+          "note": "delta gating stated: fixed per instance, calibrate only when null"
+        },
+        {
+          "defect_id": "rrsi-r3h-2",
+          "action": "fixed",
+          "note": "historical-provenance rewrite"
+        },
+        {
+          "defect_id": "rrsi-r3h-3",
+          "action": "fixed",
+          "note": "grep widened to all skills/ markdown"
+        },
+        {
+          "defect_id": "rrsi-r3h-4",
+          "action": "fixed",
+          "note": "divergence datum anchored to D1 row + memory attestation marked"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "same_source_findings": 3,
+      "hetero_findings": 4,
+      "hetero_degraded": false,
+      "blockers": 0,
+      "verdict": "pass",
+      "findings": [
+        {
+          "defect_id": "RRSI-R4-1",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "header line 3 vs §1 line 9 + §6 line 64",
+          "evidence": "Header '~26 files / full rrsi/ core' overcounts: §1 enumerates 12 of 17 rrsi/ modules (21 total); __init__.py in neither list.",
+          "suggestion": "Fix the parenthetical or drop 'full'; account __init__.py."
+        },
+        {
+          "defect_id": "RRSI-R4-2",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "§4 line 44 + §5 line 59 vs §6 line 64",
+          "evidence": "§4/§5 gitops characterizations anchor in gitops.py docstring (:31, :36) — an undeclared partial read; loop.py carries frontier/incumbent but the commit/relabel semantics anchor in the unread body.",
+          "suggestion": "Add a §6 partial-read provenance clause."
+        },
+        {
+          "defect_id": "RRSI-R4-COV",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "header lines 3+5",
+          "evidence": "Star counts/fetch dates/'no commits between' session-attested only; prior-round finding IDs not re-verified against a materialized record; gate record accepted as recorded.",
+          "suggestion": "Optionally mark stars/push explicitly session-attested."
+        },
+        {
+          "defect_id": "rrsi-r4h-1",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§1 line 12 (in-snapshot-unread list) vs §6 line 64 (same list) + header line 3 (\"12 of the 17 `rrsi/` modules\")",
+          "evidence": "Doc §1: \"IN SNAPSHOT BUT UNREAD — the coding `adapter.py` body, `gitops.py`/`config.py`/`driver.py`/`llm.py` bodies, workspace/eng `PATTERNS.md`, the three `domains/*/README.md`, `rrsi.py`, `pyproject.toml`, and the paper §§ beyond the extracted spans.\" Doc §6: \"in-snapshot-unread = coding `adapter.py` body, `gitops.py`/`config.py`/`driver.py`/`llm.py` (module bodies), `rrsi/__init__.py`, workspace/eng `PATTERNS.md`, ...\". §1 names four unread rrsi modules (gitops/config/driver/llm), §6 names five (adds `rrsi/__init__.py`). Verified against the pinned set: `rrsi/` holds exactly 17 modules (MANIFEST.sha256); §1's read list enumerates 12 (schedule, history, selection, critic, components, propose, analyst, digester, evaluate, calibrate, loop, domain), so the unread remainder is 5 — the header's \"12 of the 17\" arithmetic and §6 agree, §1's list does not. This is the un-applied half of round-4 finding RRSI-R4-1 (whose disposition claims \"__init__.py added to in-snapshot-unread\"): the file landed in §6 only, so the doc's two unread enumerations now disagree by one path.",
+          "suggestion": "Add `rrsi/__init__.py` to §1's in-snapshot-unread clause so §1 and §6 carry the same five-module unread set."
+        },
+        {
+          "defect_id": "rrsi-r4h-2",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "§3.1 line 38 (\"What exists here already\" bullet 3, the named-consumer claim)",
+          "evidence": "Doc §3.1: \"the spec-gaming paper's §8.3 two-axis defense evaluation (`docs/papers/spec-gaming-orthogonal-axis.md:152`, the named principal empirical next step) will read score deltas as its headline\". The cited source, at the very line the doc pins (docs/papers/spec-gaming-orthogonal-axis.md:152), reads: \"what is still missing is the Axis-B *defense* axis — scoring whether a heterogeneously decoupled oracle catches the gaming these benchmarks surface and a same-source judge misses. Constructing that two-axis defense evaluation is the principal empirical next step this paper proposes (§8.3).\" The cited text defines the §8.3 evaluation's headline as oracle-decoupling catch-rate (does a decoupled oracle catch gaming a same-source judge misses), not as reading a variant's score delta; the C18 consumer premise (\"will read score deltas as its headline\") is the doc's own forward projection, not stated at :152. The registry's C12 row already flags the sibling inference explicitly (\"blinding there is THIS evaluation's inference — the paper's §8.3 text prescribes no blinding\"); this new consumer claim carries no such inference marker.",
+          "suggestion": "Mark the score-delta framing as this evaluation's inference (mirroring C12's parenthetical), or cite the §8.3 text for what it actually says and scope C18's trigger accordingly."
+        },
+        {
+          "defect_id": "rrsi-r4h-3",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§3.1 line 37 (\"What exists here already\" bullet 2, the null-band negative-existence claim)",
+          "evidence": "Doc §3.1: \"No ADOPTED record schema, eval-method doc, or skill surface carries a null-band or significance notion (verified by grep over `skills/*/infra/schemas/`, `docs/`, AND the widened `skills/` markdown surfaces — SKILL.md bodies and references/ — 2026-10-05: every hit is out-of-sense, the community-judgment 'significance' of the psv proposals and the self-building 'Bootstrap (Phase A)' heading; ...)\". The doc's own exemplar hit for the third surface — \"the community-judgment 'significance' of the psv proposals\" — lives outside the scope it just glossed: the hits are at skills/primary-source-verification/docs/proposal.md:65 (\"Permanent non-goal (not Phase B, not ever a skill): **significance.** Community judgment, human only.\") and skills/prior-art-search/docs/proposal.md:28, i.e. under `skills/<skill>/docs/`, which is neither a SKILL.md body nor a `references/` path. (This is the widened-glob fix for round-3 finding rrsi-r3h-3 re-introducing the same class: the stated evidence surfaces still do not contain the locations of the cited hits.)",
+          "suggestion": "State the swept scope as `skills/` (all markdown, incl. `skills/*/docs/`) — the surface the exemplar hits actually come from — rather than the narrowing \"SKILL.md bodies and references/\"."
+        },
+        {
+          "defect_id": "rrsi-r4h-cov",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "header line 3 (provenance block) — star counts / push date / HEAD SHA",
+          "evidence": "Doc header: \"github.com/google-research/rrsi @ main `be50316e1db0` (repo created 2026-09-16, last push 2026-09-23; 784 stars at first fetch 2026-09-29, 1248 at re-fetch 2026-10-05 ...) ... star counts and push date are session-attested API fetches, the E1 tier\". This leg could not re-verify any of it: the values are GitHub API metadata, and the pinned authority snapshot (/tmp/rrsi-research) carries only source content (35 files + MANIFEST) — no API response — so no re-verifier working from the pinned set can confirm the SHA/date/star values. The MANIFEST itself was verified intact in this leg (`shasum -a 256 -c MANIFEST.sha256` → all 35 OK), so this is an honest disclosure of an unverifiable-by-this-leg area, not a claim the doc misstates — the doc already labels it E1-tier.",
+          "suggestion": "None required (already disclosed); carried here so the coverage record shows the metadata remains re-verifiable only by re-fetch at HEAD, per §6's stated re-verification path."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "RRSI-R4-1",
+          "action": "fixed",
+          "note": "header ~21 / 12-of-17; loop.py core-vs-helpers; __init__.py accounted"
+        },
+        {
+          "defect_id": "RRSI-R4-2",
+          "action": "fixed",
+          "note": "gitops partial-read provenance with :31/:36 quotes"
+        },
+        {
+          "defect_id": "RRSI-R4-COV",
+          "action": "rejected",
+          "note": "leg scope; header marks metadata session-attested"
+        },
+        {
+          "defect_id": "rrsi-r4h-1",
+          "action": "fixed",
+          "note": "§1/§6 unread lists synced incl. __init__.py"
+        },
+        {
+          "defect_id": "rrsi-r4h-2",
+          "action": "fixed",
+          "note": "score-delta framing marked as this evaluation's inference"
+        },
+        {
+          "defect_id": "rrsi-r4h-3",
+          "action": "fixed",
+          "note": "swept scope stated as all skills/ markdown incl. docs/"
+        },
+        {
+          "defect_id": "rrsi-r4h-cov",
+          "action": "rejected",
+          "note": "already disclosed; re-verifiable by re-fetch at HEAD"
+        }
+      ]
+    }
+  ],
+  "substantive_converged": true,
+  "coverage": [
+    "core-claims-coverage: 9/9",
+    "cap=7, rounds=4",
+    "intake: narrow, span 6 claim domains, cap declared 7",
+    "evidence gate: downgraded 1 blocker finding(s): round 1:RRSI-1-c17-id-collision"
+  ],
+  "stalemate": false,
+  "rightness": "human_confirm_required",
+  "cap": 7,
+  "core_claims": [
+    "c1-identity: RRSI = harness-evolution regularization method (Google Research, arXiv 2609.24972, pinned be50316e1db0, Apache 2.0); selection floor S'>=S*-delta vs best-ever S*; delta FIXED per instance in rrsi.json (0.017/0.004/0.020), calibrate.py re-estimates only when delta=null; coding w_s=0 within-band rule; workspace/eng positive w_s",
+    "c2-gap: no ADOPTED workspace surface carries a variance-axis/null-band notion (bias axis = C12); grep-verified negative-existence incl. all skills/ markdown; calibrate.py (119/65 lines, first-party dep only) is the reference",
+    "c3-consumers: spec-gaming §8.3 two-axis eval (orthogonal-axis.md:152 verbatim; score-delta framing = this evaluation's inference) + skill-creator A/B runs (comparator.md :85 verified)",
+    "c4-prior: wash-out PRIOR in all three constitutions (eng complete-verbatim / coding extended / workspace abbreviated) — corroborates rules 1+10",
+    "c5-evidence: README main table ID gains with OOD retention; Table 2 ablation direction; abstract verbatim 'up to 14.1 / up to 4.7 / 30% fewer' with 14.1 = Flash-run provenance",
+    "c6-gaming-surface: EngDesign v1 = same tasks, nine grading exploits closed (eng constitution trap 2 verbatim; label origin in unread domains/eng/README.md, disclosed)",
+    "c7-dispositions: §4 non-adopt rationales incl. prediction-scoreboard divergence datum (D1 row + memory attestation) and evolution-loop subsumption",
+    "c8-epistemics: §5 pairings interpretive-only (marked); 6-class REJECT taxonomy mapped with corrected memory anchor",
+    "c9-coverage: provenance/coverage disclosures honest and current (two-state unread, corrected git fingerprint + enumeration policy, 35-vs-21 distinction)"
+  ],
+  "authority_ref": "/tmp/rrsi-research"
+}

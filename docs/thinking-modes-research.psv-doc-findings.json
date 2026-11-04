@@ -1,0 +1,22 @@
+{
+  "record_type": "psv-full-M doc-findings packet (persisted beside the coverage record)",
+  "target": "docs/thinking-modes-research.md",
+  "date": "2026-10-05",
+  "final_counts": {"verified": 21, "refuted": 0, "narrowed": 0, "unverifiable": 0, "M": 21},
+  "findings": [
+    {
+      "claim_ref": "claims[2]",
+      "entry_type": "resolved-trail (final verdict: verified)",
+      "source_ref": "https://ai.google.dev/gemini-api/docs/thinking",
+      "trail": "First-pass verdict narrowed — the fragment 'Thinking models generate full thoughts to improve the quality of the final response' was absent from the relayed fetch record. Follow-up live fetch (2026-10-05, Pricing section) confirms the sentence verbatim on the page: 'Thinking models generate full thoughts to improve the quality of the final response' (first portion of the sentence, exact). Final verdict: verified.",
+      "quote": "Thinking models generate full thoughts to improve the quality of the final response"
+    }
+  ],
+  "verified_claims_counted_not_listed": [
+    "claims[0]","claims[1]","claims[3]","claims[4]","claims[5]","claims[6]","claims[7]","claims[8]","claims[9]","claims[10]","claims[11]","claims[12]","claims[13]","claims[14]","claims[15]","claims[16]","claims[17]","claims[18]","claims[19]","claims[20]"
+  ],
+  "guards": [
+    "claims[8]: the 'encrypted by us' quote must not be escalated into an inaccessibility assertion (page documents send-back).",
+    "No correctness_converged signal — outcome axis stays human."
+  ]
+}

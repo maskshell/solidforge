@@ -1,0 +1,417 @@
+{
+  "artifact": "/Users/solosus/dev/ws-ai/solidforge/docs/pocock-leading-word-dispositions.md",
+  "rounds": [
+    {
+      "round": 1,
+      "same_source_findings": 2,
+      "hetero_findings": 3,
+      "hetero_degraded": false,
+      "blockers": 1,
+      "verdict": "rewrite",
+      "findings": [
+        {
+          "defect_id": "COV-1-no-text-diff",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "DC5 whole-artifact spot-check",
+          "evidence": "Untracked file + no text snapshot in the run dir → no byte-level diff; cross-consistency check passed on every available axis (delta-marker grep confined to :52/:53/:65+§7; §6 matches the prior record exactly; census A identical).",
+          "suggestion": "Produce the diff mechanically before commit (git add -N + git diff) or accept cross-consistency as the documented posture."
+        },
+        {
+          "defect_id": "COV-2-git-plumbing-premises",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "§7 premise row 1 + §5 git-history proofs",
+          "evidence": "No shell in this leg; verified by weaker means all consistent (census identity, reflog subjects, current-state absence/homes). Full-history never-at-root and precedent file-set tests rest on the orchestrator's executed verification in the prior run's record.",
+          "suggestion": "None required for the delta."
+        },
+        {
+          "defect_id": "census-c-filter-vacuous",
+          "severity": "blocker",
+          "kind": "citation-error",
+          "location": "§5 re-derivation command block, census C (line 109); corroborated by the run record's r3 disposition `census-c-inoperative` (action \"fixed\") and §6 line 139",
+          "evidence": "Artifact line 109: `grep -oE 'docs/[A-Za-z0-9._/-]+' <seam record> <corpus authority> 2>/dev/null | grep -v pocock-leading-word-dispositions | sort -u | while read -r p; do [ -e \"${p%%:*}\" ] || echo \"UNRESOLVED: $p\"; done`. With a multi-file grep, p is `filename:match`, so `${p%%:*}` expands to the SOURCE FILENAME — grep's own prefix, which exists by construction; the existence test can never be false and the command can never print `UNRESOLVED`. Verified mechanically: p=\"skills/blueprint-crafting/docs/seam-upstream-anchor.convergence-record.json:docs/arch-design.md\" → `${p%%:*}` = \"skills/blueprint-crafting/docs/seam-upstream-anchor.convergence-record.json\" → `[ -e ]` true. The artifact's command run verbatim emits nothing; the same grep with the corrected strip (`${p#*:}`, or `grep -h`) emits 6 unresolved paths from that record, and an anchored scan isolates 2 genuinely bare ones. This is the rule-3 shape the artifact itself names in the very same comment: `csr r3 het-1: an inoperative re-derivation is the guaranteed-green shape`, while §6 line 139 claims `r2 het-3 and r3 het-1 (two guaranteed-green verification forms found and replaced — the workspace's rule-3 failure mode, caught once in this run's own snapshot)`. The run record marks it resolved — `{\"defect_id\": \"census-c-inoperative\", \"action\": \"fixed\", \"note\": \"census C widened to the unbackticked idiom; :259 added to the needs-a-read note\"}` — but the widening introduced a vacuous filter, so that \"fixed\" is false. Consequence: §5's promise `re-derivation commands INLINE below` (which the record's authority_ref designates as the `re-derivation carrier`, in place of the gitignored snapshot) does not hold for the record side, and §5 CC2's `frozen 2 strings/3 lines` half cannot be re-derived by its stated Check.",
+          "suggestion": "Strip grep's filename prefix with `${p#*:}` (or add `grep -h`) so the existence test binds the matched path, then re-run and reconcile the record-side counts in §2 and CC2."
+        },
+        {
+          "defect_id": "frozen-membership-rule-undefined",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§2 'FROZEN, NOT EDITED' bullet (line 27 header; lines 28–30 members) and its rationale at line 30",
+          "evidence": "The class is stated as `FROZEN, NOT EDITED — **2 strings on 3 lines**` and admits exactly two members: the seam record's queue path and the pocock record's `:309`/`:378`. The membership rule that produces that count is never stated, and it is applied inconsistently. The doc includes a pure QUOTATION: the pocock record's string is admitted because it is `quoted by finding text WHILE reporting it`. But an anchored scan of the seam record for bare `docs/…` occurrences (not suffixes of a longer path) returns TWO unresolved strings: the queue path, and `docs/arch-design.md` at line 591 — `\"evidence\": \"bc SKILL.md: 'docs/arch-design.md = authoritative spec' and step 1 defers to it: 'arch-design §3 lists the per-type anchors'.` That occurrence is likewise a quotation (verified: `skills/blueprint-crafting/SKILL.md:95` reads ``- `docs/arch-design.md` = authoritative spec.``), so by the pocock rule it is a member — making the record side at least 3 strings on 4 lines — yet it is not listed. A reader cannot tell whether the exclusion is deliberate (it quotes a correct skill-relative path) or an omission. §2 line 30 also gives only the non-editing rationale (`records are never rewritten`), not a membership rule.",
+          "suggestion": "State the membership rule once (assertion vs quotation; resolved-in-its-own-context vs unresolved-from-root) and re-derive the record-side set with a working command, adding the occurrence or recording why it is excluded."
+        },
+        {
+          "defect_id": "backticked-zero-hits-overgeneral",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§5 census C comment (line 108)",
+          "evidence": "The comment reads `# census C — records side, UNBACKTICKED idiom (the backticked regex returns ZERO hits on the records — :259's queue path is not backticked; csr r3 het-1: an inoperative re-derivation is the guaranteed-green shape)`. `the records` is unqualified, and the claim holds only for the seam record: running the backticked regex `'`docs/[A-Za-z0-9._/-]+`'` on the seam record returns 0 hits, but on the other record this doc's own census B reads — `docs/pocock-leading-word-evaluation.convergence-record.json` (enumerated in census B's output at `:309` and `:378`) — it returns 4 hits (`docs/opencode-review-integration-evaluation.md`, `docs/prompt-content-spec.md`, `docs/tdd-seam-tracer-bullet.convergence-record.json` ×2). A narrow reading (census C's own file set = the seam record + the corpus authority files) makes the sentence true, so this is scoped ambiguity rather than a hard error — but the sentence is the stated justification for the unbackticked idiom and reads as a general property of records, which will mislead a re-checker who applies it to the pocock record.",
+          "suggestion": "Scope the sentence to `on the seam record`, and note that the pocock record's backticked citations are covered by census B's convergence-record pattern."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "COV-1-no-text-diff",
+          "action": "rejected",
+          "note": "coverage — no byte-diff possible on untracked file; cross-consistency passed every axis"
+        },
+        {
+          "defect_id": "COV-2-git-plumbing-premises",
+          "action": "rejected",
+          "note": "coverage — shell-less leg; orchestrator had executed the commands in prior runs"
+        },
+        {
+          "defect_id": "census-c-filter-vacuous",
+          "action": "fixed",
+          "note": "THIRD guaranteed-green — multi-file grep + ${p%%:*} tested the source filename; fixed to grep -h; prior record's census-c 'fixed' disposition was incomplete (prior record stays frozen; correction lives in the doc §5/§6 and here)"
+        },
+        {
+          "defect_id": "frozen-membership-rule-undefined",
+          "action": "fixed",
+          "note": "membership rule stated (own-voice + unresolved-from-declared-base; quotation classes distinguished)"
+        },
+        {
+          "defect_id": "backticked-zero-hits-overgeneral",
+          "action": "fixed",
+          "note": "scoped to the seam record; re-attributed coverage to census C (further precisioned in r2)"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "same_source_findings": 8,
+      "hetero_findings": 5,
+      "hetero_degraded": false,
+      "blockers": 0,
+      "verdict": "pass",
+      "findings": [
+        {
+          "defect_id": "RC1-sound",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "RC1/RC3 verification record",
+          "evidence": "Census C -h form logically correct and enumeration COMPLETE (every candidate accounted); §6 delta sentence fully corroborated (prior record frozen at :396-399, correction in doc + delta findings; run id matches); 2-strings/3-lines arithmetic holds.",
+          "suggestion": "No action — positive record."
+        },
+        {
+          "defect_id": "scope-note-census-b-overclaim",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§5 scope note line 110",
+          "evidence": "Census B's pattern matches only convergence-record strings; the pocock record's 9 backticked hits include prompt-content-spec/opencode/evidence-corpus/bare-docs strings outside it. Actual coverage = census C's unbackticked regex; conclusion unaffected (all resolve).",
+          "suggestion": "Re-attribute to census C."
+        },
+        {
+          "defect_id": "seam-blanket-misclass",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§2 line 27 closing parenthetical",
+          "evidence": "False for 5 occurrences: :2/:955/:1317 suffixes of resolved paths; :211 own-voice root-resolved (odp1 exists); :1049 quotation of pd intent-blueprint.md. Count unaffected (none own-voice-and-unresolved).",
+          "suggestion": "Widen blanket to the true classes."
+        },
+        {
+          "defect_id": "pocock-194-unclassified",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§2 vs pocock :194",
+          "evidence": "docs/skills/agents/commands — own-voice, enumerated as candidate, no recorded classification (reads as a slash-compressed corpus-dir enumeration, not a path).",
+          "suggestion": "One clause beside :591."
+        },
+        {
+          "defect_id": "declared-base-unstated-ownvoice",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§2 membership rule — :259 boundary",
+          "evidence": "Declared-base explained only for quotations; :259 is skill-root-resolvable under the charitable reading, so the outcome rides an unstated premise (own-voice bare docs/ = repo-root).",
+          "suggestion": "State the convention in one clause."
+        },
+        {
+          "defect_id": "quoted-exclusion-vs-309",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§2 rule vs member gloss :29",
+          "evidence": "Categorical 'quoted excluded' contradicts the pocock member's quoted-while-reporting admission; coheres only under the biconditional parse.",
+          "suggestion": "Qualify: pure quotations excluded; quotation inside own-voice finding passes prong 1."
+        },
+        {
+          "defect_id": "cc2-check-undercovers-frozen",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§5 CC2 Check",
+          "evidence": "Check routes only to census A; frozen halves + :1562 re-derive via census C + read note. Counts verified correct; only the route is missing.",
+          "suggestion": "CC2 Check += record-side route."
+        },
+        {
+          "defect_id": "coverage-shell-history-unaudited",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "reviewer disclosure",
+          "evidence": "Full-history git proofs and birth/precedent commits not executable without shell; current-tree level verified.",
+          "suggestion": "Orchestrator ran them (prior runs); noted."
+        },
+        {
+          "defect_id": "census-a-linklabel-miss",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "§2 line 17 (\"ALL `docs/…`-rooted citations in the two ADR logs existence-checked\") + §5 line 111 (grep-invisible read note), vs `skills/parallel-development/references/design-decisions.md:280/:287/:301`",
+          "evidence": "The doc asserts completeness for the ADR-log census (line 17: \"ALL `docs/…`-rooted citations in the two ADR logs existence-checked\") and its read note (line 111) names exactly one grep-invisible occurrence: \"the bc :136 quoted occurrence, the seam record :259 member, and the record-side candidates above (all need a read, not a regex)\". Three pd ADR-log lines carry a bare `docs/…` markdown-link LABEL that does not resolve at repo root under the doc's own base convention (\"an own-voice bare `docs/…` citation declares REPO ROOT\"): line 280 `[docs/plan-driven-loop-state-wiring-design.md](../docs/plan-driven-loop-state-wiring-design.md)`, line 287 `[docs/l4-definition-sources.md](../docs/l4-definition-sources.md)`, line 301 `[docs/hetero-orchestration-proposal.md](../docs/hetero-orchestration-proposal.md)` — the actual files live at `skills/parallel-development/docs/` (verified: `ls` fails at repo root, `find` locates all three under `skills/parallel-development/docs/`). Census A's regex `` `docs/[A-Za-z0-9._/-]+` `` requires a closing backtick, so it cannot match a `[...]` label; no command or named-exclusion entry in §2/§5 enumerates them (`grep -n \"plan-driven-loop-state-wiring|link label|Cross-ref\" docs/pocock-leading-word-dispositions.md` → no hits). The doc's declared set is 8 ADR-log strings; the ADR-log `docs/`-rooted occurrences are at least 11.",
+          "suggestion": "Extend census A with a `\\[docs/…\\]\\(…\\)` label leg (or add link labels as a named fourth excluded class beside the `:136` quoted occurrence)."
+        },
+        {
+          "defect_id": "sec7-house-glossary-misquote",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§7 item 1 (line 154) vs §3 C10 row (line 52)",
+          "evidence": "§7 says: `**\"House glossary\" gained a referent** — … C10's \"house glossary\" phrase now names it`. C10's actual wording at line 52 is `prefer a canonical term (classic-SE literature or the house terminology table \\`docs/terminology.zh-CN.md\\` — a LANDED decision …)`. `grep -rn \"house glossary\" docs/ skills/` returns exactly one hit — §7's own line 154 — so the phrase §7 attributes to C10 appears nowhere in C10 (nor anywhere else in the repo), and the two sections name the same referent with two different terms (`house terminology table` vs `house glossary`), against workspace rule 10's one-term-per-concept rule.",
+          "suggestion": "Quote C10's actual phrase (\"house terminology table\") in §7, or add the §7 wording into C10 so the two sections agree."
+        },
+        {
+          "defect_id": "c10-division-of-labor-vs-table",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "§3 C10 row (line 52) and §7 item 1 (line 154), vs `docs/terminology.zh-CN.md:13`",
+          "evidence": "C10 states the division of labour: `division of labor: C10 governs English term CHOICE, the table governs Chinese RENDERING` (repeated in §7: `C10 governs English term CHOICE; the table governs Chinese RENDERING of chosen terms`). The cited table governs English term CHOICE as well: `docs/terminology.zh-CN.md:13` reads `| same-family / different-family | 同源 / 异源 | English 正文与 trigger 描述用英文原词（bilingual on trigger descriptions，commit 5db8968…）；\\`.zh-CN.md\\` 正文用中文对…——按文档类型划界，不按时间 |` — i.e. it mandates which term forms appear in ENGLISH prose and on trigger surfaces. The same column prescribes English retention in further rows: `:17` \"表格与判据表述保留英文\", `:26` \"名词场合直接用英文\", `:32` \"record 字段、命令与 ID 保留 run\". So the cited source does not support a rendering-only scope for the table.",
+          "suggestion": "Restate the split as rendering + an English-retention set (or state the overlap), rather than \"the table governs Chinese RENDERING\" exclusively."
+        },
+        {
+          "defect_id": "sec3-edit-ordinals-missing",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§3 action-B block (lines 42 and 55: \"THIRD edit\" / \"FOURTH edit\"; unlabelled appends at lines 44 and 48)",
+          "evidence": "§3 labels only two of its four edits: line 42 `THIRD edit (csr r1 het-b1): …`, line 55 `FOURTH edit (csr r3 het-2): appending P1 falsifies FOUR count enumerations…`. The two edits they are ordinal to carry no label — the Origin-entry append (line 44: `Origin entry (append to Origins):`) and the candidate-row append (line 48: `Candidate rows (append after C9):`) — so an executor must infer the FIRST/SECOND mapping across three unnumbered blocks, and the \"THIRD edit\" paragraph is positioned after the candidate table it does not refer to. Every other enumeration in this doc is explicit (rule 10, agent-oriented writing).",
+          "suggestion": "Label the Origin append as the FIRST edit and the candidate-row append as the SECOND, so the four ordinals are contiguous."
+        },
+        {
+          "defect_id": "delta-layer-no-vendored-authority",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "§7 delta layer (2026-09-22) / run dir `workspace/cross-source-review/runs/20260922-001845-pocock-dispositions-delta/authority/`",
+          "evidence": "The doc's header (line 5) states its load-bearing facts \"are vendored at the run's `authority/verification-snapshot.md`\", and the 2026-09-20 run dir does carry `authority/verification-snapshot.md` (4737 bytes). The delta run this review belongs to vendors nothing: `ls -la …/20260922-001845-…/authority/` returns an empty directory (0 files), and `progress.jsonl` run-start records `{'type': 'run-start', 'tier': 'delta-verification-r1', 'cap': '2', 'authority': 'repo-local-plus-git'}` — so §7's 2026-09-22 delta verifications have no vendored evidence artifact and I could not verify them against an authority snapshot; I re-derived them against the repo instead. All four reproduce: census A returns the identical 8 strings; the four named commits (`d296fe7`, `cc1385c`, `6a1cf7b`, `8b447e6`) touched neither ADR log nor `docs/external-reference-candidates.md`; C9 is still the last candidate ID; `docs/self-evolution-rule-system-assessment.md` rec #1 is the three-part constitution guardian and rec #3 the demote-not-append growth policy; `d296fe7` adds 4 lines to CLAUDE.md. This is a disclosure, not a refutation.",
+          "suggestion": "Either extend the vendoring convention to delta rounds, or state in §7 that delta rounds are repo-carried only (as the run-start `authority: repo-local-plus-git` field already implies)."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "RC1-sound",
+          "action": "rejected",
+          "note": "positive verification record, not a defect"
+        },
+        {
+          "defect_id": "scope-note-census-b-overclaim",
+          "action": "fixed",
+          "note": "re-attributed to census C"
+        },
+        {
+          "defect_id": "seam-blanket-misclass",
+          "action": "fixed",
+          "note": "blanket widened to the true classes (quotations / resolved suffixes / root-resolved own-voice)"
+        },
+        {
+          "defect_id": "pocock-194-unclassified",
+          "action": "fixed",
+          "note": "classified as corpus-dir enumeration, not a path"
+        },
+        {
+          "defect_id": "declared-base-unstated-ownvoice",
+          "action": "fixed",
+          "note": "base convention stated: own-voice bare docs/ declares repo-root; quotations inherit the quoted source's base"
+        },
+        {
+          "defect_id": "quoted-exclusion-vs-309",
+          "action": "fixed",
+          "note": "pure quotations vs quoted-while-reporting distinguished"
+        },
+        {
+          "defect_id": "cc2-check-undercovers-frozen",
+          "action": "fixed",
+          "note": "CC2 Check gained the record-side route (census C + read note)"
+        },
+        {
+          "defect_id": "coverage-shell-history-unaudited",
+          "action": "rejected",
+          "note": "coverage — orchestrator had executed the git proofs in prior runs"
+        },
+        {
+          "defect_id": "census-a-linklabel-miss",
+          "action": "fixed",
+          "note": "link-label class named as grep-invisible fourth class (cosmetic: targets resolve)"
+        },
+        {
+          "defect_id": "sec7-house-glossary-misquote",
+          "action": "fixed",
+          "note": "one-term drift fixed — 'house terminology table' everywhere"
+        },
+        {
+          "defect_id": "c10-division-of-labor-vs-table",
+          "action": "fixed",
+          "note": "retention overlap stated precisely"
+        },
+        {
+          "defect_id": "sec3-edit-ordinals-missing",
+          "action": "fixed",
+          "note": "FIRST/SECOND labels added"
+        },
+        {
+          "defect_id": "delta-layer-no-vendored-authority",
+          "action": "fixed",
+          "note": "delta-round evidence posture stated in §7 (repo-carried only, per run-start)"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "same_source_findings": 3,
+      "hetero_findings": 6,
+      "hetero_degraded": false,
+      "blockers": 0,
+      "verdict": "pass",
+      "findings": [
+        {
+          "defect_id": "F1-adrlog-unbackticked-plain-unnamed",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "§2 :17/:25, §5 :111",
+          "evidence": "THIRD grep-invisible idiom: pd :464 (two unbackticked plain citations, one line) + :489 — node-bin/web-claim-verifier docs; all resolve at root (glob-verified), zero count impact, but no instrument covers them under the ALL-existence-checked claim.",
+          "suggestion": "Name the class or extend census A."
+        },
+        {
+          "defect_id": "F2-four-classes-vs-fourth-class",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§2 :17 vs :25",
+          "evidence": "'Four classes' enumeration vs the judgment bullet's 'NAMED fourth class' — incompatible referents; executor must guess the taxonomy.",
+          "suggestion": "Renumber explicitly."
+        },
+        {
+          "defect_id": "F3-coverage-run-dir-and-git-proofs",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "reviewer disclosure",
+          "evidence": "Run dir gitignored (verified via the durable record instead — consistent); git proofs not executable shell-less (already disclosed as COV-2).",
+          "suggestion": "None — disclosed."
+        },
+        {
+          "defect_id": "volatile-census-instrument-blind",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "§2 'Out of scope, named — the volatile-citation class' bullet (doc line 33)",
+          "evidence": "Doc: \"the volatile-citation class has exactly TWO members in the two ADR logs (enumerated, csr r2 het-2)\". The enumeration instrument is the backticked form: `grep -oE '`workspace/[A-Za-z0-9._/-]+`'` over both ADR logs returns exactly 3 hits (pd :330 ×2, :415 ×1) — matching the two named members — but the pd ADR log carries a FOURTH `workspace/`-rooted occurrence at skills/parallel-development/references/design-decisions.md:448 (ADR #61): \"an append-only per-run progress sidecar at `workspace/cross-source-review/runs/<stamp>-<slug>/progress.jsonl` (gitignored, rule 11)\". Its `<stamp>-<slug>` placeholder (`<`, `>`, `-`) defeats that character class, so the enumeration that yields 'exactly TWO' is blind to it — the same failure shape the doc catalogues as 'grep-invisible forms' for the `docs/` census (§2 line 25 names three) but never sweeps for the volatile census. :448 is neither counted as a member nor named as an exclusion. It is gitignored and machine-local like the two members (`.gitignore:7` = `workspace/`), so on the doc's own class definition ('files exist machine-local, gitignored, absent on fresh checkouts') the 'exactly TWO ... (enumerated)' completeness claim does not hold.",
+          "suggestion": "Re-run the volatile census with a placeholder-tolerant pattern (or no backticks/anchors) and either classify :448 explicitly (it SPECIFIES the ADR #61 sidecar path rather than citing an authority — a 'not a citation' exclusion beside pocock :194's) or record a coverage note that the class is 2-members-under-a-backticked-regex only."
+        },
+        {
+          "defect_id": "zero-miss-incidents-residual",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§4 Deferral ground (doc line 61) vs §1 errata row M2 (doc line 12)",
+          "evidence": "§4: \"Deferral ground: M2 (the Frame rule + zero miss incidents).\" §1 M2: \"the term-provenance gap is STRUCTURAL ... and no incident census exists either way (csr r1, F3: the verifiable claim is the census's absence, not an observed zero)\". The two claims conflict inside one artifact: §4 grounds the deferral on an observed zero of miss incidents, while §1 states that no such observation exists. This is the exact claim the 2026-09-20 run's r1 same-family leg flagged (F3, kind authority-chain-break: \"The zero-incidents empirical claim therefore has no in-repo carrier\"); the fix landed in M2's wording only, and a repo-wide grep of the artifact shows the phrase surviving solely at line 61 ('zero miss incidents' occurs nowhere else).",
+          "suggestion": "Reword §4's ground to the verified form, e.g. 'the Frame rule + no incident census either way (M2)'."
+        },
+        {
+          "defect_id": "none-counted-parenthetical-self-contradicted",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§2 census header + EDITABLE-judgment bullet (doc line 25)",
+          "evidence": "Doc: \"THREE COUNTED CLASSES + one excluded false positive + three named grep-invisible forms (none counted — all resolve in their own context)\" and, in the same bullet, the third named form is \"and the bc `:136` double-quoted occurrence (the judgment-class member above)\". Those conflict: the third form IS counted — the bullet's own count line reads \"EDITABLE, judgment needed first — **1 string on 2 lines**\", of which `:133` (backticked) and `:136` (double-quoted) are the two lines — and it does NOT resolve in its own context: bc design-decisions.md:136 is `(b) disambiguate as \"docs/arch-design.md §5\" — resolvable only inside the solidforge repo`, a bare repo-root-relative string absent at root (`ls docs/arch-design.md` → missing), which is why that occurrence is a §2 EDITABLE fix target and not a cosmetic one. The parenthetical is thus false on both halves for the form it introduces.",
+          "suggestion": "Delete \"(none counted — all resolve in their own context)\" or scope it to the two genuinely uncounted forms (link-labels, unbackticked-plain), stating that the third is the counted judgment-class member."
+        },
+        {
+          "defect_id": "pocock-suffix-exclusions-unnamed",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "§2 'Non-member exclusions, named and read-classified' clause (doc line 27)",
+          "evidence": "Doc: \"Non-member exclusions, named and read-classified (r2-same): seam `:591`/`:787` (...), seam `:1049` (...), seam `:2`/`:955`/`:1317`/`:1562` (suffixes of resolved full paths — the :1562 one is the sweep-regex false positive already named), seam `:211` (...), pocock `:194` (...), and both records' remaining candidates that resolve at root (enumerated by census C, classified by read).\" The suffix class is attributed only to the seam record, yet the P OCOCK record has two occurrences of the identical shape. `grep -n` over docs/pocock-leading-word-evaluation.convergence-record.json returns `49:docs/design-decisions.md` and `73:docs/design-decisions.md`; read in full, both are suffixes of a resolved full path — :49 \"...the layer that governs description wording... (skills/blueprint-crafting/docs/design-decisions.md:112 — ...\" and :73 \"...the bc ADR #8 seam (skills/blueprint-crafting/docs/design-decisions.md — ADR numbers are per-skill...\" — and the enclosing path exists while the bare string does not (`ls docs/design-decisions.md` → No such file). Neither is a frozen member (both resolve in context) nor a named exclusion, so the list is not the complete 'named and read-classified' set it claims, and census C's output (9 UNRESOLVED-CANDIDATE strings) cannot be reconciled against §2 without re-reading the record.",
+          "suggestion": "Add the pocock-record member to the suffix clause: \"pocock `:49`/`:73` — suffixes of resolved skills/blueprint-crafting/docs/design-decisions.md\"."
+        },
+        {
+          "defect_id": "unbackticked-plain-461-missed",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "§2 'UNBACKTICKED-PLAIN citations' clause (doc line 25)",
+          "evidence": "Doc: \"UNBACKTICKED-PLAIN citations — pd `:464` (two strings, one line: `docs/sf-project-node-bin-adoption.md` + `docs/sf-project-node-bin-adoption.csr-record.json`) and `:489` (`docs/web-claim-verifier-proposal.csr-record.json`), all three EXIST at repo root (cosmetic; delta-r3 F1)\". The same ADR log carries a fourth instance of the same form at pd line 461: \"csr review of the adoption plan (docs/sf-project-node-bin-adoption.md, 7 rounds) found the direct-resolution surface...\" — unbackticked, absent from census A's backticked regex (the reason the class was added at all), and equally root-resolving (`docs/sf-project-node-bin-adoption.md` exists). It is not counted and not named, so the class's stated instance list under-enumerates the file it was introduced to cover.",
+          "suggestion": "Extend the instance list to \"pd `:461` (docs/sf-project-node-bin-adoption.md) + `:464` ... + `:489` ...\" so the class enumeration matches the ADR log."
+        },
+        {
+          "defect_id": "delta-verbatim-holds-untestable",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "§7 premise-audit table rows 1–2 (doc lines 146–149)",
+          "evidence": "Doc: \"| A′ census (8 unresolved strings, homes, frozen set) | HOLDS verbatim | census A re-run returns the identical set; no intervening commit touched the two ADR logs' citations |\" and \"| B targets (C9 last, E1 uniqueness `:6`, four count enumerations en `:3`/`:14` zh `:5`/`:16`) | HOLDS verbatim | backlog untouched by the four commits |\". I could re-derive the descriptive halves against the live tree (census A = 8, backlog loci verbatim, the four post-convergence commits = d296fe7/cc1385c/8b447e6/6a1cf7b), but the 'verbatim' half is not testable by a third party: this run declares \"delta rounds are repo-carried only, no vendored snapshot (delta-r2 het-5)\" and the run's authority/ directory is empty, so no 2026-09-20 baseline text exists to diff against. 'HOLDS verbatim' can only be read as 'HOLDS as of today'. Disclosed, not silenced.",
+          "suggestion": "Either state the posture in the row ('no baseline snapshot — checked against the current tree') or emit a one-line coverage note in §7."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "F1-adrlog-unbackticked-plain-unnamed",
+          "action": "fixed",
+          "note": "unbackticked-plain class named (pd :464 x2/:489); het-5 later added the missed :461 instance"
+        },
+        {
+          "defect_id": "F2-four-classes-vs-fourth-class",
+          "action": "fixed",
+          "note": "taxonomy renumbered: three counted classes + exclusion + named grep-invisible forms"
+        },
+        {
+          "defect_id": "F3-coverage-run-dir-and-git-proofs",
+          "action": "rejected",
+          "note": "coverage — disclosed"
+        },
+        {
+          "defect_id": "volatile-census-instrument-blind",
+          "action": "fixed",
+          "note": "pd :448 classified as not-a-citation (path spec with placeholder); instrument-blindness recorded"
+        },
+        {
+          "defect_id": "zero-miss-incidents-residual",
+          "action": "fixed",
+          "note": "§4 ground reworded to the verified form (no incident census either way)"
+        },
+        {
+          "defect_id": "none-counted-parenthetical-self-contradicted",
+          "action": "fixed",
+          "note": "parenthetical scoped: two cosmetic forms uncounted; the third IS the counted judgment member"
+        },
+        {
+          "defect_id": "pocock-suffix-exclusions-unnamed",
+          "action": "fixed",
+          "note": "pocock :49/:73 suffix exclusions named"
+        },
+        {
+          "defect_id": "unbackticked-plain-461-missed",
+          "action": "fixed",
+          "note": "pd :461 added to the class list"
+        },
+        {
+          "defect_id": "delta-verbatim-holds-untestable",
+          "action": "fixed",
+          "note": "'HOLDS verbatim' rows gained the no-baseline posture note"
+        }
+      ]
+    }
+  ],
+  "substantive_converged": true,
+  "coverage": [
+    "core-claims-coverage: 13/13",
+    "cap=3, rounds=3"
+  ],
+  "stalemate": false,
+  "rightness": "human_confirm_required",
+  "cap": 3,
+  "core_claims": [
+    "DC1 the §7 premise table's facts (four commits, census identity, backlog state)",
+    "DC2 the adoption-status classification (terminology LANDED; assessment recommendations + dispatcher proposal PENDING, no ADR)",
+    "DC3 the three amended texts consistent with their cited loci",
+    "DC4 no pending item treated as committed",
+    "DC5 the delta touched nothing undeclared",
+    "RC1 census C corrected form logically sound and enumeration complete",
+    "RC2 the frozen-membership rule stated consistently, admitting its count",
+    "RC3 the §6 third-guaranteed-green sentence accurate",
+    "RC4 no new guaranteed-green introduced by the round's own edits",
+    "TC1 link-label characterization exact + the grep-invisible inventory complete (third idiom named r3)",
+    "TC2 the one-term fix complete",
+    "TC3 the C10/table division accurate against the four retention rows",
+    "TC4 no new guaranteed-green; §6/§7 internally consistent"
+  ],
+  "authority_ref": "repo-local + git (run-start authority: repo-local-plus-git; delta rounds vendor no snapshot — declared, delta-r2 het-5)",
+  "size_tier": "short"
+}

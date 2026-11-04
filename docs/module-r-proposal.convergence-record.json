@@ -1,0 +1,368 @@
+{
+  "artifact": "/Users/solosus/dev/ws-ai/solidforge/docs/module-r-proposal.md",
+  "rounds": [
+    {
+      "round": 1,
+      "same_source_findings": 2,
+      "hetero_findings": 7,
+      "hetero_degraded": false,
+      "blockers": 0,
+      "verdict": "pass",
+      "findings": [
+        {
+          "defect_id": "r-r1-1",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§5",
+          "evidence": "'csr-programmability-evaluation.md:67-69' vs the vendored marker :70-72 (the snapshot's own human header carries the stale range).",
+          "suggestion": "cite :70-72."
+        },
+        {
+          "defect_id": "r-r1-2",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§5",
+          "evidence": "'authority_snapshot.py:47-80' vs the vendored :47-60 (the citation claims 20 unvendored lines).",
+          "suggestion": "cite :47-60."
+        },
+        {
+          "defect_id": "het-r-r1-het-1",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§2.1 (the PROVENANCE NOTES source list); §1.3; §4 DoD",
+          "evidence": "The doc names THREE hand-appended note classes as the problem: §1.3 \"The operator-intervention/cap-lift/transcription notes this session appended are free-form strings; a future run omitting them silently loses the run's provenance trail\". The design enumerates the notes the tool will shape as \"the operator-intervention entries (frame.md's Run log section, parsed), the cap-lift clause (the frame's cap line when it carries the lift note or the run's terminal cap ≠ declared), the sidecar's leg counts\" — the transcription note class is absent, and §4 DoD repeats the omission (\"the operator log + the cap clause + the leg counts\"). The class is real and hand-carried in the corpus: docs/module-dp-proposal.convergence-record.json coverage note \"transcription provenance: 8 same-family finding kinds were remapped to the schema enum at emit ... the raw agent kind values are preserved in the sidecar transcript files, not in run.json\" — its source (kind remaps at emit) is neither the frame's Run log nor the cap line nor the sidecar, so no enumerated source can produce it. One of the three Problem-1.3 classes is unaddressed by the Design; converge.py's _build_coverage_notes emits only degraded/core-claims-coverage/cap+rounds/intake/evidence-gate lines, so it is not engine-owned either.",
+          "suggestion": "Add the transcription-provenance note (derived from the emit's kind remaps) to the §2.1 source list and the §4 DoD witness set, or state explicitly that it is out of scope and why."
+        },
+        {
+          "defect_id": "het-r-r1-het-2",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§5 Coverage notes (second bullet)",
+          "evidence": "Doc: \"this session's four hand-emitted records (the D′/J/W′ runs' provenance notes — the live corpus of what the notes carry)\". But the W′ record carries no provenance note at all — docs/module-w-proposal.convergence-record.json's coverage array is exactly [\"core-claims-coverage: 3/3\", \"cap=7, rounds=2\", \"intake: narrow, span 2 claim domains, cap declared 7\"], three engine-emitted lines (converge.py _build_coverage_notes) and zero hand-appended notes; the W′ frame's cap line is the unlifted \"- Cap: 7\" (workspace/cross-source-review/runs/20261008-module-w/frame.md:19), so no lift clause either. Citing the W′ run as part of \"the live corpus of what the notes carry\" asserts a note the record does not hold.",
+          "suggestion": "Cite D′ (and J) as the provenance-note corpus, or state that W′ contributed no note — itself evidence for §1.3's silent-loss concern."
+        },
+        {
+          "defect_id": "het-r-r1-het-3",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§2.1 \"the sidecar's leg counts\"",
+          "evidence": "Doc §2.1: \"the sidecar's leg counts\" — 'sidecar' is never defined in the doc, and csr uses it for two different artifacts: (a) SKILL.md:58 \"### Run-progress sidecar (ADR #61) — external live observability\" (the run dir's progress.jsonl; this run's holds hetero-leg-start/hetero-heartbeat/hetero-leg-end events, so leg counts are derivable there), and (b) assemble_run.py's classification sidecar — assemble_run.py:374 \"# --- sidecar (the one designed input) ---\" and read_sidecar_class() (\"The Classification reconciliation: frame.md AUTHORITATIVE; a disagreeing CANONICAL sidecar tier refuses\"), which carries a Classification tier, not leg counts. A reader implementing §2.1 cannot tell which artifact supplies \"leg counts\".",
+          "suggestion": "Name the artifact explicitly (the run-progress sidecar, <run-dir>/progress.jsonl) instead of the bare 'the sidecar'."
+        },
+        {
+          "defect_id": "het-r-r1-het-4",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "§2.1 (\"re-validates against the convergence-record schema\"); §4 DoD (\"schema-valid\")",
+          "evidence": "The design and DoD rest on an in-tool \"re-validat[ion] against the convergence-record schema\" / \"schema-valid\" with no caveat, while the module's own origin doc records the opposite hazard: docs/csr-programmability-evaluation.md §5 \"jsonschema caveat (memory-corroborated, converge.py:96-107 verified): bare-python environments graceful-skip schema validation — a scripted composition layer inherits that dependency honestly (never read a skip as a pass).\" The engine behaves this way today: converge.py:418-420 \"Graceful-skip when jsonschema absent (validator_cls is None): the coverage note is appended once below\". On a bare-python host R′'s in-tool re-validation is a documented no-op and the §4 DoD's \"schema-valid\" witness can be vacuously green with nothing emitted.",
+          "suggestion": "Carry the eval's own disclosure into §2.1/§4: the re-validation degrades to a coverage note (never a pass) when jsonschema is absent, per workspace rule 3."
+        },
+        {
+          "defect_id": "het-r-r1-het-5",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§5 Coverage notes (first bullet): \"SKILL.md's Emit step (:54, the build-record pointer)\"",
+          "evidence": "The doc characterizes the cited line as the build-record pointer; the vendored line it cites says otherwise — verification-snapshot.md's vendored SKILL.md:54 reads \"build via assemble_run.py (the Emit-step pointer; the terminal build writes the record's run.json input; ...)\", i.e. :54 designates assemble_run.py as the Emit-step pointer, with build-record appearing there only as the rejection site (\"REJECTED at build-record (the era-marker gate ...)\"). The gloss matters because §2.1 routes the tool through build-record (\"converge.py's build-record as a library call\"). Honest caveat: anchors.json's own label says \"the build-record pointer the tool wraps\", so the doc reproduces the registry's label — the drift is anchor-side and propagated.",
+          "suggestion": "Realign the §5 gloss to the vendored text (assemble_run.py is the :54 pointer), or fix the anchors.json label and regenerate the snapshot."
+        },
+        {
+          "defect_id": "het-r-r1-het-6",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§1.1 (\"the cap-lift note, the transcription-remap note — this session's D′ and J runs both appended them by hand\")",
+          "evidence": "The sentence asserts both runs appended both note classes. D′ did: docs/module-dp-proposal.convergence-record.json coverage carries \"operator cap lift: the Frame declared cap 7; lifted mid-r7 by operator ruling (see frame.md run log); the terminal build ran with --cap 18 carrying the lift\" AND a \"transcription provenance\" note. J did not: docs/module-j-proposal.convergence-record.json coverage carries \"transcription provenance: no kind remaps needed this run ...\" but no operator-cap-lift note, and its frame (workspace/cross-source-review/runs/20261008-module-j/frame.md:19) is the unlifted \"- Cap: 7\". So \"both appended them\" overstates J's provenance material.",
+          "suggestion": "Attribute the cap-lift note to the D′ run alone (J appended only a transcription note)."
+        },
+        {
+          "defect_id": "het-r-r1-het-7",
+          "severity": "coverage",
+          "kind": "citation-error",
+          "location": "§5 (\"this session's four hand-emitted records (the D′/J/W′ runs' ...)\")",
+          "evidence": "COULD NOT VERIFY — the record count of 4 cannot be adjudicated from the repo. The sentence names three runs (D′/J/W′) but claims four records; the session boundary is recorded nowhere in-repo, and the candidate census is 5 records in the window (docs/module-c-… Oct 7 10:08, docs/module-b-… Oct 7 15:31, docs/module-dp-… Oct 8 02:15, docs/module-j-… Oct 8 04:04, docs/module-w-… Oct 8 05:10), so the true 'this session' count could be 3, 4, or 5. Stated loudly rather than guessed (workspace rule 3); it does NOT upgrade to a blocker (rule 4).",
+          "suggestion": "State the record set explicitly by name, or define the session boundary the count is measured over."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "r-r1-1",
+          "action": "fixed",
+          "note": "the §3.7 citation -> :70-72"
+        },
+        {
+          "defect_id": "r-r1-2",
+          "action": "fixed",
+          "note": "the stem-derivation citation -> :47-60 (the vendored window)"
+        },
+        {
+          "defect_id": "het-r-r1-het-1",
+          "action": "fixed",
+          "note": "the transcription-provenance note added to the source list + the DoD witness set"
+        },
+        {
+          "defect_id": "het-r-r1-het-2",
+          "action": "fixed",
+          "note": "the corpus named: D' + J carried notes; W' carried none (itself §1.3's concern made real)"
+        },
+        {
+          "defect_id": "het-r-r1-het-3",
+          "action": "fixed",
+          "note": "'the sidecar' -> the run-progress sidecar (<run-dir>/progress.jsonl), named"
+        },
+        {
+          "defect_id": "het-r-r1-het-4",
+          "action": "fixed",
+          "note": "the re-validation's jsonschema-absent degrade disclosed (a coverage note, never a silent pass)"
+        },
+        {
+          "defect_id": "het-r-r1-het-5",
+          "action": "fixed",
+          "note": "the :54 gloss realigned to the vendored text (assemble_run is the pointer; build-record rides the step)"
+        },
+        {
+          "defect_id": "het-r-r1-het-6",
+          "action": "fixed",
+          "note": "the cap-lift note attributed to D' alone (the only lifted run)"
+        },
+        {
+          "defect_id": "het-r-r1-het-7",
+          "action": "fixed",
+          "note": "the record set named explicitly (no unanchored count)"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "same_source_findings": 2,
+      "hetero_findings": 4,
+      "hetero_degraded": false,
+      "blockers": 0,
+      "verdict": "pass",
+      "findings": [
+        {
+          "defect_id": "r-r2-1",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§2.1",
+          "evidence": "'the eval's own recorded hazard' — the vendored §3.7 carries no jsonschema mention.",
+          "suggestion": "attribute to workspace rule 3 + this session's observation."
+        },
+        {
+          "defect_id": "r-r2-2",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "§2.2",
+          "evidence": "the #1->#15 basis unverified from the snapshot (the reviewer's #69 concern).",
+          "suggestion": "state the heading-scan verification basis (the J-run-established resolution: #69 is pd's space)."
+        },
+        {
+          "defect_id": "het-het-r2-1",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§1.1 (line 12)",
+          "evidence": "Doc: \"the cap-lift note — D′ alone, the only lifted run\". The committed records contradict the unqualified claim. docs/module-k-proposal.convergence-record.json coverage: \"caps were LIFTED by operator at r8-open (frame run log): the cap field carries the terminal round count, the Frame's declared cap was 7 (extended to 9 then lifted)\". docs/module-c-proposal.convergence-record.json coverage: \"caps LIFTED by operator at r5: the cap field carries the terminal round count, the Frame declared 7\". Both are in-corpus runs (§3 names K and C among the landed modules), so at least two runs besides D′ were operator-lifted; D′ is only the run carrying a standalone \"operator cap lift:\" note. The doc's own §2.1 designs a general cap-lift clause, which corroborates that lifts are not unique to D′. [evidence-gate: blocker->warning — evidence carries no verbatim quote (>=30-char normalized window) matching artifact/authority, and no URL marker]",
+          "suggestion": "Scope the claim explicitly (\"the only standalone cap-lift note this session\") or drop \"the only lifted run\" — C and K are lifted runs."
+        },
+        {
+          "defect_id": "het-het-r2-2",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§2.1 (line 26)",
+          "evidence": "Doc's cap-lift discriminator: \"the cap-lift clause (the frame's cap line when it carries the lift note or the run's terminal cap ≠ declared)\". The second disjunct mis-fires on a non-lifted run: docs/module-b-proposal.convergence-record.json carries \"cap=4, rounds=4\" with the note \"the Frame declared cap 7; the run converged at 4 rounds, well under\" and \"no operator interventions mid-run\" — terminal cap (4) ≠ declared (7), yet B was never lifted. The rule conflates \"converged under the cap\" with \"the cap was lifted\" (module-k/c show a genuine lift also leaves cap ≠ declared, so the two cases are not separable by this test).",
+          "suggestion": "Discriminate on the frame Run-log lift marker alone (e.g. run.json cap > frame-declared cap), not on cap ≠ declared."
+        },
+        {
+          "defect_id": "het-het-r2-3",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§2.1 (line 26) and §4 DoD (line 41)",
+          "evidence": "Doc §2.1: \"the transcription-provenance note (derived from the emit's kind remaps when any occurred)\"; doc §4: \"the transcription note when remaps occurred\" — both condition the note on remaps. But §5 cites the note's own exemplar, and that exemplar has zero remaps: docs/module-j-proposal.convergence-record.json coverage: \"transcription provenance: no kind remaps needed this run (all finding kinds enum-clean at transcription); one disposition action corrected at emit\". The stated condition would suppress exactly the record §5 holds up as the model.",
+          "suggestion": "Make the note unconditional (\"emitted every run; states remap count, including zero\"), matching J's record."
+        },
+        {
+          "defect_id": "het-het-r2-4",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§2.1 (line 26)",
+          "evidence": "Doc: \"the operator-intervention entries (frame.md's Run log section, parsed)\" — the tool is specified to PARSE the frame's Run log, but no grammar for it exists anywhere in the chain. assemble_run.py's own frame-grammar inventory is \"frame.md  — PATH/CAP/SPAN/CLAIMS grammars + Classification\", and a grep of infra/scripts/ + SKILL.md for \"Run log\"/\"run log\"/\"operator interventions\" returns nothing. The frame's actual section is a free-form list (\"## Run log — operator interventions\" → \"- 2026-10-08, proposal authoring: operator ruling — BUILD\") with no owner, delimiter, or parse rule named.",
+          "suggestion": "Name the Run-log grammar and its owner (extend assemble_run.py's frame grammar, or cite the existing parse) — or state that the entries are regex-extracted free text."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "r-r2-1",
+          "action": "fixed",
+          "note": "hazard attribution -> workspace rule 3 + this session's observation"
+        },
+        {
+          "defect_id": "r-r2-2",
+          "action": "fixed",
+          "note": "the number basis carries the heading-scan verification (re-run after W's landing; no #69 in THIS log)"
+        },
+        {
+          "defect_id": "het-het-r2-1",
+          "action": "fixed",
+          "note": "'the only lifted run' withdrawn — scoped to this session's runs; K's and C's same-class notes acknowledged"
+        },
+        {
+          "defect_id": "het-het-r2-2",
+          "action": "fixed",
+          "note": "the lift discriminator: the Run-log marker or record-cap EXCEEDING declared — never != alone"
+        },
+        {
+          "defect_id": "het-het-r2-3",
+          "action": "fixed",
+          "note": "the transcription note UNCONDITIONAL (count including zero, J's record's form)"
+        },
+        {
+          "defect_id": "het-het-r2-4",
+          "action": "fixed",
+          "note": "the Run-log extraction's bullet grammar owned by THIS tool (never presented as an existing frame grammar)"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "same_source_findings": 1,
+      "hetero_findings": 3,
+      "hetero_degraded": false,
+      "blockers": 0,
+      "verdict": "pass",
+      "findings": [
+        {
+          "defect_id": "r-r3-1",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§2.1's bullet grammar",
+          "evidence": "'between the `## Run log` heading' — all 14 attested frames carry '## Run log — operator interventions'; exact-match extracts nothing, the silent-loss class itself.",
+          "suggestion": "pin the PREFIX match semantics (or quote the attested full form)."
+        },
+        {
+          "defect_id": "het-r-df-r3-1",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§1.3 (The provenance notes have no committed shape)",
+          "evidence": "Doc §1.3: 'The operator-intervention/cap-lift/transcription notes this session appended are free-form strings'. No record from this session carries an operator-intervention entry. Verified coverage arrays: module-dp -> ['operator cap lift: the Frame declared cap 7; lifted mid-r7 by operator ruling...'] (the cap-lift class only); module-j -> ['core-claims-coverage: 3/3', 'cap=7, rounds=5', 'intake: ...', 'evidence gate: ...', 'transcription provenance: no kind remaps needed this run...'] (no operator entry); module-w -> ['core-claims-coverage: 3/3', 'cap=7, rounds=2', 'intake: ...'] (no operator entry). Yet both frames DO carry the entry — module-j/frame.md '## Run log — operator interventions' -> '- 2026-10-08, proposal authoring: operator ruling — BUILD (outcome axis). Source: the standing instruction ...'; module-w/frame.md likewise. The doc's own §5 enumerates the session's notes as \"D′'s (the cap-lift note + the transcription note) and J's (the transcription note alone) — W′'s carried NO provenance note\", omitting the operator-intervention class entirely. So §1.3 asserts a hand-appended note class that §5 and the committed records do not attest (grep -l 'intervention' hits module-{b,dp,j} only, and in j it is a §5-path disposition, not a coverage entry).",
+          "suggestion": "Drop 'operator-intervention' from §1.3's list, or state the truth plainly: the frame Run-log entries exist but were never carried into any record — a real silent loss (the BUILD authorization itself), stronger than the W′ transcription-note omission §5 cites."
+        },
+        {
+          "defect_id": "het-r-df-r3-2",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§5 (coverage notes — 'SKILL.md's Emit step (:54 — ...)')",
+          "evidence": "Doc §5 quotes SKILL.md:54 as: 'build via assemble_run.py (the Emit-step pointer; the terminal build writes the record's run.json input)'. The source line reads: 'build via assemble_run.py (the Emit-step pointer; the terminal build writes the record's run.json input; the covered.json WRITER rides here — written at EVERY terminal build, its trigger the same terminal-position run-end predicate the builder's refusal discriminates by ...)'. The doc's closing ')' is an insertion — the source keeps the parenthetical open, so the quoted span is not verbatim (presented under 'Anchors read this session'). Secondarily, the doc's gloss 'the build-record invocation riding the same step' is unsupported by :54, which names build-record only as the era-marker REJECT locus ('REJECTED at build-record (the era-marker gate, csr ADR #10)'), not the invocation.",
+          "suggestion": "Mark the elision inside the parenthetical (or drop the quotation), and re-word the gloss to 'build-record is named at :54 as the era-marker reject locus'."
+        },
+        {
+          "defect_id": "het-r-df-r3-3",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§2.1 (the operator-intervention bullet grammar)",
+          "evidence": "Doc §2.1 fixes the extraction boundary as 'the `- ` literal-prefix lines between the `## Run log` heading and the next heading'. In every attested frame the Run log is the TERMINAL '## ' section, so no 'next heading' exists and the stop condition is undefined: module-r/frame.md:21 '## Non-goals' then :25 '## Run log — operator interventions' with nothing after it; the same last-two-headings pattern holds for 20261008-module-{j,w}, 20261007-module-{b,dp}, 20261006-module-c, 20261005-module-k, and 20260922-152004-project-root-profile. Additionally the 20260922 frame's heading carries a trailing qualifier — '## Run log — operator interventions (carry into the convergence-record's coverage notes)' — so even the 'attested full form' the same-family leg suggests pinning would not match it.",
+          "suggestion": "Define the boundary as 'to the next heading or EOF', and specify the heading match as a prefix."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "r-r3-1",
+          "action": "fixed",
+          "note": "prefix-match semantics pinned (the attested suffixed heading; never exact)"
+        },
+        {
+          "defect_id": "het-r-df-r3-1",
+          "action": "fixed",
+          "note": "§1.3's truth stated plainly: the operator-intervention entries were never carried into ANY record — a silent loss already incurred"
+        },
+        {
+          "defect_id": "het-r-df-r3-2",
+          "action": "fixed",
+          "note": "the :54 quote's elision marked; the gloss names build-record as the era-marker reject locus"
+        },
+        {
+          "defect_id": "het-r-df-r3-3",
+          "action": "fixed",
+          "note": "the boundary: to the next heading OR EOF (the Run log is terminal in every attested frame)"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "same_source_findings": 0,
+      "hetero_findings": 4,
+      "hetero_degraded": false,
+      "blockers": 0,
+      "verdict": "pass",
+      "findings": [
+        {
+          "defect_id": "het-r-r4-het-1",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "§2.1 — the provenance-notes clause, \"the run-progress sidecar's leg counts\"",
+          "evidence": "The doc reads the sidecar unconditionally: \"the run-progress sidecar's leg counts (the artifact named: `<run-dir>/progress.jsonl`)\"; and it DID state an absent-dependency degrade for the other external input — \"degrading to a COVERAGE NOTE, never a silent pass, when jsonschema is absent\". But the sidecar is contractually best-effort, so its absence is an expected state, not an error: pd design-decisions.md ADR #61 — \"csr gains a run-progress SIDECAR ... best-effort by contract\". The design states no behaviour for an absent `progress.jsonl`, so the leg-counts note has no defined output when the sidecar never got written (the exact class the doc handled for jsonschema).",
+          "suggestion": "State the absent-sidecar path explicitly (skip the leg-counts note + emit a coverage line), mirroring the jsonschema-degrade clause."
+        },
+        {
+          "defect_id": "het-r-r4-het-2",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§2.1 (the record-build call) + §4 DoD bullet 1",
+          "evidence": "§2.1 says the tool \"runs the record build (converge.py's build-record as a library call, the same engine)\", and §4 requires \"A real run dir (this session's own) emits its record via the tool\". But build-record's input is run.json and it is REQUIRED — converge.py:698 `br.add_argument(\"--input\", required=True, help=\"Path to run.json.\")` — and run.json is an OUTPUT of the emit build, per the doc's own quoted authority SKILL.md:54 \"build via assemble_run.py (the Emit-step pointer; the terminal build writes the record's run.json input...)\". This session's own run dir (workspace/cross-source-review/runs/20261008-module-r/) carries no run.json. The design never states that durable_record invokes assemble_run or requires run.json to pre-exist, so the named engine call has no defined input for the DoD's own test case.",
+          "suggestion": "State the run.json provenance/precondition: durable_record invokes assemble_run (module C) first, or refuses loudly when run.json is absent."
+        },
+        {
+          "defect_id": "het-r-r4-het-3",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§4 DoD bullet 2 (\"A mistyped-stem refusal\") vs its body and §1.2",
+          "evidence": "§4: \"A mistyped-stem refusal: a frame whose Artifact line carries no stem refuses loudly (never an orphan file).\" The label names a MISTYPED stem; the body specifies a NO-STEM frame — a different failure. §1.2's named risk is \"a mistyped stem writes an orphan file nothing reconciles\". A mistyped-but-well-formed Artifact line yields a valid non-empty stem — authority_snapshot.py:71 `stem = os.path.splitext(base)[0]`, which raises only when `not stem` (:72-75) — so a wrong path still writes an unreconciled `docs/<wrong-stem>.convergence-record.json`. The DoD item does not test the case its label names, so §1.2's orphan class is not covered by any DoD item.",
+          "suggestion": "Rename the item to a no-stem refusal, or add a test for a well-formed-but-wrong Artifact stem (reconcile against the artifact's existence)."
+        },
+        {
+          "defect_id": "het-r-r4-het-4",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§1.3 (\"were never carried into ANY record at all\")",
+          "evidence": "§1.3: \"the OPERATOR-INTERVENTION entries (the frame Run-log lines) were never carried into ANY record at all, a real silent loss already incurred\". A committed record contradicts the absolute: docs/module-k-proposal.convergence-record.json coverage — \"The cap-hit decision point at r7 was escalated to the operator (never silent-pick): ruling = extend to a formal streak, then caps lifted outright — both recorded in the frame's run log.\" §5's corpus named only this session's D′/J/W′, so the unqualified \"ANY record at all\" is not supported by the corpus the doc examined (module-k/-c carry the intervention class too).",
+          "suggestion": "Scope the claim to the examined corpus, or to the raw frame Run-log lines specifically (K's note paraphrases)."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "het-r-r4-het-1",
+          "action": "fixed",
+          "note": "the absent-sidecar degrade stated (skip + coverage line, the jsonschema clause's shape)"
+        },
+        {
+          "defect_id": "het-r-r4-het-2",
+          "action": "fixed",
+          "note": "run.json's provenance: assemble_run invoked first when absent; a failed build refuses loudly"
+        },
+        {
+          "defect_id": "het-r-r4-het-3",
+          "action": "fixed",
+          "note": "renamed the no-stem refusal + added the wrong-stem-existence reconciliation"
+        },
+        {
+          "defect_id": "het-r-r4-het-4",
+          "action": "fixed",
+          "note": "'ANY record' scoped: the raw Run-log lines verbatim, K's paraphrase acknowledged"
+        }
+      ]
+    }
+  ],
+  "substantive_converged": true,
+  "coverage": [
+    "core-claims-coverage: 3/3",
+    "cap=7, rounds=4",
+    "intake: narrow, span 1 claim domains, cap declared 7",
+    "evidence gate: downgraded 1 blocker finding(s): round 2:het-het-r2-1"
+  ],
+  "stalemate": false,
+  "rightness": "human_confirm_required",
+  "cap": 7,
+  "core_claims": [
+    "CR1 — the durable copy is hand-performed at every run-end (the build-record call, the naming, the provenance notes, the re-validation — all prose discipline).",
+    "CR2 — the naming is convention-only (a mistyped stem writes an orphan file nothing reconciles); the provenance notes have no committed shape.",
+    "CR3 — the design: a committed run-end tool (the stem derived per B's own convention; build-record called as the engine; the notes shaped from the run's own material; in-tool schema re-validation)."
+  ],
+  "authority_ref": "/Users/solosus/dev/ws-ai/solidforge/workspace/cross-source-review/runs/20261008-module-r/authority/verification-snapshot.md"
+}

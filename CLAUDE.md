@@ -64,7 +64,11 @@ Treat a doc-audit pass as a required step, not an afterthought.
 
 ## 6. Record an ADR for non-obvious decisions (Context / Decision / Why / Rejected)
 
-Log contentious or non-obvious choices in `skills/parallel-development/references/design-decisions.md` with the rejected alternatives. Examples worth an ADR: advisory-vs-Blocker severity, detection-vs-registry-split, recursive-vs-shared-lib, flag-vs-block semantics. This prevents a future maintainer (or yourself) reverting a choice without re-deriving its rationale.
+Log contentious or non-obvious choices in the owning skill's design-decisions.md, with the rejected alternatives. TWO logs (maintainer ruling 2026-09-23, superseding ADR #61(e)'s single-log premise):
+- `skills/parallel-development/references/design-decisions.md` — pd-originated and shared-substrate decisions
+- `skills/cross-source-review/docs/design-decisions.md` — csr-originated decisions (the log predates the ruling)
+
+A decision spanning both skills lands once, in the originator's log, cross-referenced from the sibling. Examples worth an ADR: advisory-vs-Blocker severity, detection-vs-registry-split, recursive-vs-shared-lib, flag-vs-block semantics. This prevents a future maintainer (or yourself) reverting a choice without re-deriving its rationale.
 
 ## 7. Mirror the closest exemplar; match the surrounding idiom
 
@@ -169,3 +173,7 @@ The convergence-loop gates degrade gracefully and never report a silent green wh
 
 - Python: `uv sync` — ruff / import-linter / pylint are in dev deps (uv.lock)
 - Project-local installs (node_modules/.bin, the local venv bins) count as present only under their opt-ins — SF_PROJECT_NODE_BIN=1 / SF_PROJECT_VENV_TOOLS=1 (PATH always wins; the arm report and gate coverage notes state what the gates can actually execute).
+
+## Terminology (Chinese output)
+
+Before rendering workspace terms into Chinese — chat narration OR `.zh-CN.md` docs — read `docs/terminology.zh-CN.md` and follow it. It is the single source for English↔中文 renderings; the maintainer's corrections update rows instantly. Calqued compounds are forbidden (e.g. battery ≠ 电池 = 整套自检；see the table's ban column).

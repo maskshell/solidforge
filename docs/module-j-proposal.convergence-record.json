@@ -1,0 +1,497 @@
+{
+ "artifact": "/Users/solosus/dev/ws-ai/solidforge/docs/module-j-proposal.md",
+ "rounds": [
+  {
+   "round": 1,
+   "same_source_findings": 5,
+   "hetero_findings": 5,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "j-r1-1",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "\u00a71.2/\u00a72.1/\u00a72.2/\u00a74 + frame CJ1",
+     "evidence": "'five elements' vs the vendored :47's three mandatory + one optional = FOUR; the artifact's own enumerations list four. [evidence-gate: blocker->warning \u2014 evidence carries no verbatim quote (>=30-char normalized window) matching artifact/authority, and no URL marker]",
+     "suggestion": "four everywhere (claim text, defect_id, URL/named source, optional context); the frame CJ1 + the registry label carry the same wrong count."
+    },
+    {
+     "defect_id": "j-r1-2",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "\u00a71.3",
+     "evidence": "'two recorded open items' vs the vendored row's THREE (the third = the calibration fact-block, the disposition-feed class the eval \u00a74 separately rejects).",
+     "suggestion": "'two of the three recorded items' + the third's disposition named."
+    },
+    {
+     "defect_id": "j-r1-3",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "\u00a71.1",
+     "evidence": "'arm-(a) duty' vs AC-7's arm-agnostic 'assert-or-coverage-note duty'.",
+     "suggestion": "'the assert-or-coverage-note duty, discharged here via arm (a)'."
+    },
+    {
+     "defect_id": "j-r1-4",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "\u00a75 / scope guard / \u00a73",
+     "evidence": "the governance :14 anchor + the \u00a74-deferred claims fall outside every vendored range.",
+     "suggestion": "extend the registry (governance :14 + the eval \u00a74 deferral passage) and regenerate."
+    },
+    {
+     "defect_id": "j-r1-5",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "\u00a72.5",
+     "evidence": "'ADR #14' unverified from the snapshot (SKILL.md's #69 citations suggest a busy number space).",
+     "suggestion": "state the basis: csr's log carries exactly 13 headings #6-#13; #14 is the next free number; the #69 citations are pd's number space."
+    },
+    {
+     "defect_id": "het-j-r2-1",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "\u00a72.1 (recurring at \u00a72.5 'Rejected', \u00a73, \u00a75)",
+     "evidence": "Doc \u00a72.1: \"but frame.md is referenced nowhere in the SKILL (skill-scoped grep-zero) and is run-convention, not skill-contract\". The skill it cites says the exact opposite \u2014 skills/cross-source-review/SKILL.md:43: \"frame.md is the BUILDER's input contract (csr ADR #11): the `- Artifact:`/`- Authority:` paths, the `Classification:` line, the `- Cap: <int>` line, the `across <N> domains` span integer, and the `- C` claims bullets between the `## Core claims` and `## Intake diagnosis` headings \u2014 every grammared input assemble_run.py reads; write them in the pinned shapes\", and SKILL.md:41: \"frame.md's four grammars + the round files produce it\". A skill-scoped grep for frame.md returns SKILL.md:41 and :43 (plus infra/test/assemble_run_gates.py) \u2014 not zero. The doc's \u00a75 compounds this: \"Every anchor is a local file:line read this session (SKILL.md:46/:47; \u2026)\" claims the SKILL was read, yet the two lines that decide the question are absent from both the anchor list and the reasoning. \u00a73 repeats the falsified premise (\"frame.md's status (it stays run-convention)\").",
+     "suggestion": "The premise is stale (ADR #11/module C landed SKILL.md:43 after the eval \u00a73.4 census). Restate: frame.md IS the assemble_run.py builder's input contract; the spawn-prompt builder is a different builder, so choosing record-shaped `core_claims` over frame.md needs a rationale that does not rest on the false grep-zero claim \u2014 then add SKILL.md:41/:43 to the anchor list and regenerate."
+    },
+    {
+     "defect_id": "het-j-r2-2",
+     "severity": "warning",
+     "kind": "scope-creep",
+     "location": "\u00a72.3 vs the Scope guard (line 6) and \u00a73",
+     "evidence": "Scope guard (line 6): \"the TWO spawn prompts' deterministic BUILDING + the assert obligation ONLY. NOT here: \u2026 the pd/pas siblings' own prompt builders.\" \u00a72.3 then lands the different-family wrapper's change: \"`adversarial_prompt()`: the bare \"rule 3/4\" citation inlined \u2026 the ambient channel DECLARED \u2026 an assert on the assembled prompt text\". The doc's own \u00a71.3 separates that surface from the two spawn prompts: \"The different-family wrapper's own debt rides the same landing\". So the wrapper (`adversarial_prompt()`) is a third prompt surface, neither one of \"the TWO spawn prompts\" nor merely \"the assert obligation\" (it also inlines rules and declares a channel), and it is not named in the guard's NOT-list \u2014 the \"ONLY\" clause does not cover \u00a72.3.",
+     "suggestion": "Name the csr different-family wrapper explicitly in the Scope guard as an in-scope rider (the eval \u00a73.4 registers it as riding the landing), so the guard's \"ONLY\" clause and \u00a72.3 agree."
+    },
+    {
+     "defect_id": "het-j-r2-3",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "\u00a72.1 signature vs \u00a72.2 assert",
+     "evidence": "\u00a72.1 declares the builder as \"`same_family_prompt(core_claims, artifact_path, authority_ref_or_clause)` \u2014 the four items in the pinned order\" (three parameters, no corpus). \u00a72.2 then requires an input that signature cannot receive: \"the three absences asserted (no prior-findings text \u2014 checked against the caller-supplied exclusion corpus when one is passed; no dispositions text; no reconcile-rationale markers)\", and \u00a74 DoD tests it: \"a poisoned input (a prior finding's text in the exclusion corpus) refuses loudly\". The declared builder has no parameter for the exclusion corpus the absence-assert is specified to check against, so the \u00a72.2 contract is not constructible from the \u00a72.1 API.",
+     "suggestion": "Add the exclusion-corpus parameter to the `same_family_prompt` signature (or state where it is held) so the \u00a72.2/\u00a74 assert is satisfiable as written."
+    },
+    {
+     "defect_id": "het-j-r2-4",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "\u00a71.2 / \u00a72.1 (the web-verifier element set)",
+     "evidence": "\u00a72.1: \"`web_verifier_prompt(finding)` \u2014 the five elements from the finding dict (claim text, defect_id, the URL/named source, the optional context slot)\" \u2014 the `claim`-mode element is absent. But the sources the doc cites carry it: SKILL.md:47 \"its defect_id (passed as the verifier's caller-supplied claim_id; state `claim` mode explicitly)\", and the governance exemplar the doc names \u2014 docs/context-governance-adr.md:65 \"PINNED \u2014 SKILL.md step 2 enumerates: claim text + defect_id + source + mode\" \u2014 records the fourth slot as `mode`, not \"optional version/scope context\". A builder built to the doc's element set would not emit a contract element the cited exemplar records; note also that fixing the \u00a71.2/\u00a72.1 count to \"four\" per j-r1-1's direction (claim text / defect_id / URL-source / optional-context) would still omit `mode`.",
+     "suggestion": "Include the `claim`-mode element in the builder and the \u00a72.2 assert (or declare it deliberately out of the emitted prompt) \u2014 the count fix alone does not close this."
+    },
+    {
+     "defect_id": "het-j-r2-5",
+     "severity": "coverage",
+     "kind": "citation-error",
+     "location": "Status line (line 3) / \u00a75",
+     "evidence": "The doc's Status line rests on an out-of-snapshot artifact: \"the standing \"\u6309\u6b64\u6d41\u7a0b\u63a8\u8fdb\u76f4\u81f3\u5168\u90e8\u5b8c\u6210\" instruction covers the remaining eval modules (the D\u2032 precedent: recorded in the run's operator-intervention log at Frame time)\". The operator-intervention log and the \"D\u2032 precedent\" entry are run-dir artifacts \u2014 absent from the vendored verification-snapshot.md and not present under docs/ \u2014 so I could not verify that the cited precedent/instruction exists as stated. Disclosed, not silenced (workspace rule 3).",
+     "suggestion": "Cite the log's run-dir path in \u00a75 (or restate the Status basis as a coverage note) so the load-bearing outcome-axis premise is locatable."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "j-r1-1",
+     "action": "fixed",
+     "note": "five -> four data elements everywhere + the claim-mode statement as a carried instruction (the r1-hetero refinement); frame CJ1 + registry label synced"
+    },
+    {
+     "defect_id": "j-r1-2",
+     "action": "fixed",
+     "note": "'two OF THE THREE recorded items' + the third's disposition named (the disposition-feed class, eval \u00a74 rejected)"
+    },
+    {
+     "defect_id": "j-r1-3",
+     "action": "fixed",
+     "note": "the assert-or-coverage-note duty, discharged via arm (a)"
+    },
+    {
+     "defect_id": "j-r1-4",
+     "action": "fixed",
+     "note": "registry extended to six regions (governance :14, eval :77) and regenerated"
+    },
+    {
+     "defect_id": "j-r1-5",
+     "action": "fixed",
+     "note": "ADR #14 basis stated: csr's log runs #6-#13 (13 headings); the #69 citations are pd's number space"
+    },
+    {
+     "defect_id": "het-j-r2-1",
+     "action": "fixed",
+     "note": "stale grep-zero premise withdrawn; post-#11 restatement (frame.md IS the assemble_run builder's input contract, SKILL.md:43); the decision re-based on one-claims-parser + the record as the single persisted shape"
+    },
+    {
+     "defect_id": "het-j-r2-2",
+     "action": "fixed",
+     "note": "scope guard names the csr wrapper rider explicitly"
+    },
+    {
+     "defect_id": "het-j-r2-3",
+     "action": "fixed",
+     "note": "exclusion_corpus param added to the signature"
+    },
+    {
+     "defect_id": "het-j-r2-4",
+     "action": "fixed",
+     "note": "the claim-mode element included as a carried instruction in the builder + the assert (beyond the count fix)"
+    },
+    {
+     "defect_id": "het-j-r2-5",
+     "action": "fixed",
+     "note": "\u00a75 cites the run-dir operator-intervention log path"
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "same_source_findings": 3,
+   "hetero_findings": 3,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "j-r2-1",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "\u00a72.5",
+     "evidence": "'exactly thirteen ADR headings running #6\u2192#13' \u2014 the range is eight headings; the count 13 implies the log runs #1\u2192#13 (verified: 13 headings, no gaps).",
+     "suggestion": "'exactly thirteen ADR headings running #1\u2192#13; the highest is #13'."
+    },
+    {
+     "defect_id": "j-r2-2",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "\u00a73 vs \u00a72.1",
+     "evidence": "\u00a73's 'it stays run-convention' vs \u00a72.1's post-#11 restatement (frame.md IS C's builder input contract) \u2014 a residue of the withdrawn grep-zero premise. [evidence-gate: blocker->warning \u2014 evidence carries no verbatim quote (>=30-char normalized window) matching artifact/authority, and no URL marker]",
+     "suggestion": "\u00a73 gloss rewritten to the post-#11 status."
+    },
+    {
+     "defect_id": "j-r2-3",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "\u00a72.1's SKILL.md:43 + ADR #11 citations",
+     "evidence": "No vendored range contains :43 or the ADR #11 heading \u2014 the restatement is not oracle-checkable.",
+     "suggestion": "Vendor SKILL.md:43 + the ADR #11 heading region."
+    },
+    {
+     "defect_id": "het-j-df-1",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "\u00a72.1 \u2014 the same_family_prompt paragraph ('STATED DECISION' clause)",
+     "evidence": "Doc: 'the spawn-prompt builder consumes the BUILT record's `core_claims` rather than re-parsing frame.md, keeping ONE claims parser (C's CLAIMS grammar) and the record as the single persisted claims shape at spawn time'. The committed builder that produces that record cannot run at spawn time: `infra/scripts/assemble_run.py:497-500` refuses \u2014 'no round files match the accepted spellings in {run_dir} \u2014 never an empty-rounds build (names the dir)', and the record's `core_claims` key exists only as the output of that same build (`assemble_run.py:554`: `run_obj[\"core_claims\"] = fr[\"core_claims\"]`). The same-family spawn is the round's FIRST act (SKILL.md step 2, bullet 1), and round files are the OUTPUT of that round's legs \u2014 so at round 1's spawn no run.json exists and none can be built; the doc states no pre-spawn build step. The stated decision is unrealizable for the first round as written (a step is missing). [evidence-gate: blocker->warning \u2014 evidence carries no verbatim quote (>=30-char normalized window) matching artifact/authority, and no URL marker]",
+     "suggestion": "State the prerequisite explicitly \u2014 either a frame-time build path (which assemble_run currently refuses: 'never an empty-rounds build') or have the spawn builder fall back to C's parse_frame over frame.md when no record exists yet."
+    },
+    {
+     "defect_id": "het-j-df-2",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "\u00a71.3 \u2014 the third-recording-item sentence",
+     "evidence": "Doc: 'The third recorded item \u2014 the calibration fact-block \u2014 is the disposition-feed class the eval \u00a74 separately REJECTS and stays out.' The cited source says the opposite: `docs/csr-programmability-evaluation.md:83` \u2014 'Feeding dispositions to legs for \"calibration\": the dispositions-never-fed design is bias protection ...; the recorded fix direction is calibration fact-blocks at the producing site \u2014 never a disposition feed.' \u00a74 rejects the disposition FEED and SANCTIONS the calibration fact-block (as the fix direction), so the doc's attribution of 'REJECTS' to the calibration fact-block inverts what \u00a74 says. (The claim is inherited from \u00a73.4, but the doc names \u00a74 as the rejecting authority, and \u00a74 does not say this.)",
+     "suggestion": "Reword: the calibration fact-block is \u00a74:83's sanctioned fix direction; what \u00a74 rejects is feeding dispositions to legs \u2014 and re-check whether the fact-block should therefore also ride the wrapper landing rather than 'stays out'."
+    },
+    {
+     "defect_id": "het-j-df-3",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "\u00a72.2 (three-absences clause) + \u00a72.1's `exclusion_corpus=None`",
+     "evidence": "Doc \u00a72.2: 'the three absences asserted (no prior-findings text \u2014 checked against the caller-supplied exclusion corpus when one is passed; no dispositions text; no reconcile-rationale markers)', against \u00a72.1's signature `same_family_prompt(..., exclusion_corpus=None)`. The override-channel's load-bearing guard \u2014 SKILL.md:46's 'NEVER prior findings' \u2014 is therefore a no-op in the default call path, and the doc mandates no caller to pass the corpus (the DoD \u00a74 asserts only 'with a poisoning corpus', i.e. the test, not production). The guard the module exists to make mechanical can silently not run.",
+     "suggestion": "Make the exclusion corpus a required argument on the same-family build path (or state the caller obligation in the \u00a72.4 SKILL.md pointer text) so the absence assert cannot degrade silently."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "j-r2-1",
+     "action": "fixed",
+     "note": "count sentence corrected: thirteen headings running #1\u2192#13, no gaps (verified); the highest is #13"
+    },
+    {
+     "defect_id": "j-r2-2",
+     "action": "fixed",
+     "note": "\u00a73's run-convention residue rewritten to the post-#11 status (J changes no status; the entry-point choice stated in \u00a72.1)"
+    },
+    {
+     "defect_id": "j-r2-3",
+     "action": "fixed",
+     "note": "registry extended to EIGHT regions (SKILL.md:43 + design-decisions.md:81's ADR #11 heading); snapshot regenerated"
+    },
+    {
+     "defect_id": "het-j-df-1",
+     "action": "fixed",
+     "note": "round-1 prerequisite stated: core_claims is an ARGUMENT \u2014 the built record when one exists, else C's OWN parse_frame (:117, the one parser, two entry points; the empty-rounds refusal :499-500 named)"
+    },
+    {
+     "defect_id": "het-j-df-2",
+     "action": "fixed",
+     "note": "third-item characterization corrected (the fact-block is \u00a74 :83's SANCTIONED direction; the feed is the rejected one); made a stated \u00a73 exclusion with its basis"
+    },
+    {
+     "defect_id": "het-j-df-3",
+     "action": "fixed",
+     "note": "exclusion_corpus made REQUIRED (no silent degrade); \u00a72.2's absence clause synced"
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "same_source_findings": 1,
+   "hetero_findings": 5,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "j-r3-1",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "\u00a75 lines 63-64",
+     "evidence": "\u00a75 declares SIX vendored regions; the snapshot carries EIGHT (SKILL.md:43 + design-decisions.md:81 omitted from the declaration while load-bearing for \u00a72.1/\u00a73's own citations); line 64 duplicates line 63's tail (the half-applied r2 edit's residue). [evidence-gate: blocker->warning \u2014 evidence carries no verbatim quote (>=30-char normalized window) matching artifact/authority, and no URL marker]",
+     "suggestion": "SIX -> eight + extend the parenthetical; delete the duplicate."
+    },
+    {
+     "defect_id": "het-j-r3-1",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "\u00a72.1 \u2014 the `same_family_prompt` signature (doc line 28) vs \u00a72.2 \u2014 the four presences (doc line 33)",
+     "evidence": "\u00a72.1 writes `same_family_prompt(core_claims, artifact_path, authority_ref_or_clause, exclusion_corpus)` and labels it \"the four items in the pinned order\"; but the four pinned items (SKILL.md:46, restated in \u00a71.1 (a)-(d) and asserted in \u00a72.2: \"the artifact-path string; the authority ref or the self-contained clause; EVERY core claim, verbatim; the six-kind enum, verbatim\") are {artifact path, authority ref, core claims, kind enum}. The signature's fourth parameter (`exclusion_corpus`) is not one of those four (it is the poisoning corpus, which \u00a72.1 itself says is not emitted but \"feeds the absence asserts\"), the kind enum (a pinned item) is not a parameter at all, and the parameter order (claims, path, authority) is not the pinned order (path, authority, claims, enum). The phrase \"the four items\" therefore denotes two different sets within one document.",
+     "suggestion": "Restate the signature as the non-emitted inputs and name the kind enum as a module constant; drop \"the four items in the pinned order\" from the signature line or move it onto the emitted-output description."
+    },
+    {
+     "defect_id": "het-j-r3-2",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "\u00a72.1 (doc line 28) + \u00a72.2 (doc line 33) \u2014 the REQUIRED exclusion corpus",
+     "evidence": "\u00a72.1: \"the REQUIRED exclusion corpus (the run's accumulated findings/dispositions text \u2014 required so \u00a72.2's absence asserts cannot silently degrade when a caller omits it)\"; \u00a72.2: \"the three absences asserted (no prior-findings text \u2014 checked against the REQUIRED exclusion corpus; ...)\". Requiring the parameter guards only argument omission (a missing argument raises loudly). An empty corpus \u2014 the legitimate round-1 state, since the corpus is \"the run's accumulated findings/dispositions text\" and \u00a72.1 itself states \"a built run.json does not exist before round 1\" \u2014 satisfies the signature and makes all three absence asserts vacuously true; a caller passing \"\" is indistinguishable from that normal round-1 build. The vacuity is nowhere disclosed (rule 3, never-silently-green), and \u00a72.1's own prerequisite makes the empty-corpus case the norm, not an edge.",
+     "suggestion": "Assert corpus non-emptiness whenever prior-round artifacts exist in the run dir, and disclose in \u00a75 that round 1's absence asserts are vacuously true by construction."
+    },
+    {
+     "defect_id": "het-j-r3-3",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "\u00a74 Definition of done (doc line 57) vs \u00a72.2 (doc line 33)",
+     "evidence": "\u00a74: \"a poisoned input (a prior finding's text in the exclusion corpus) refuses loudly\"; \u00a72.2: \"no prior-findings text \u2014 checked against the REQUIRED exclusion corpus\". Under \u00a72.2 the corpus supplies the needle strings and the built PROMPT is the scanned text, so placing a finding's text INTO the corpus only adds a forbidden substring \u2014 it fires nothing unless the prompt also contains it, and a correctly built prompt does not. The DoD acceptance test as written therefore stays green and does not test the refusal it claims to test.",
+     "suggestion": "Pin the comparison direction (corpus = needles, prompt = haystack) and make the poison a prompt-side leak; or state that the assert fires on any corpus string occurring in the prompt and supply the matching leaked prompt in the test."
+    },
+    {
+     "defect_id": "het-j-r3-4",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "\u00a72.3 (doc line 37) \u2014 the wrapper's arm-(a) assert scope",
+     "evidence": "\u00a72.3 discharges the wrapper's arm (a) with \"an assert on the assembled prompt text (the inlined rules present, the declaration line present)\"; but the wrapper's assembled prompt carries other pinned blocks \u2014 the authority's own row records them: context-governance-adr.md:63 lists the wrapper's injected blocks as \"role framing + kinds enum + severity discipline (calibration), artifact/authority refs (evidence loci), prior peer findings (composite \u2014 evidence verbatim, labels as hunt-targets), schema echo (calibration), per-round round token\", none of which the new assert covers. The omission is load-bearing for the peer-findings block specifically: context-governance-adr.md:26 states \"the hunt-target binding is enforced solely by the hardcoded framing sentence in `adversarial_prompt()`\" (\"Your job is NOT to confirm these\"), and \u00a72.3 asserts neither that sentence nor its block \u2014 asymmetric with \u00a72.2, which asserts all four pinned presences of the same-family prompt.",
+     "suggestion": "Extend the wrapper's assert to the framing sentence that binds prior findings as hunt-targets (minimally also the kinds enum and round token), or state in \u00a72.3 that arm (a) is discharged only partially and record the residual coverage."
+    },
+    {
+     "defect_id": "het-j-r3-5",
+     "severity": "coverage",
+     "kind": "citation-error",
+     "location": "\u00a72.1 (doc line 28) \u2014 the in-census premise; \u00a75 (doc line 63) \u2014 the anchor claim",
+     "evidence": "\u00a72.1 rests its \"STATED DECISION, against the in-census practice\" on \"four of the five eval runs' own assemble_run.py read frame.md directly\", and \u00a75 vouches that \"Every anchor is a local file:line read this session\". That premise is not a file:line anchor, and the authority's own \u00a74 classifies exactly this evidence as volatile: \"The run-dir corpus evidence (run.json presence/absence; the gen_snapshot.py, assemble_run.py, and persist_* recurrence censuses; the write-time sequencing claims) is volatile-class \u2014 machine-local, gitignored; verified only as of this machine's instant, not re-fetchable by a repo reader.\" I could not verify the 4-of-5 figure from the repo (no in-repo census artifact survives), and \u00a75's \"local file:line\" claim does not cover it.",
+     "suggestion": "Carry the volatile-class disclosure alongside the census premise in \u00a72.1, or restate \u00a75's anchor claim to exempt volatile census figures."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "j-r3-1",
+     "action": "fixed",
+     "note": "\u00a75 registry SIX -> EIGHT with the two omitted regions named; the duplicated line deleted"
+    },
+    {
+     "defect_id": "het-j-r3-1",
+     "action": "fixed",
+     "note": "signature restated: variable inputs only; the kind vocabulary is a module CONSTANT emitted verbatim"
+    },
+    {
+     "defect_id": "het-j-r3-2",
+     "action": "fixed",
+     "note": "round-1 vacuous truth disclosed; the non-emptiness demand binds from round 2 (asserted whenever prior artifacts exist)"
+    },
+    {
+     "defect_id": "het-j-r3-3",
+     "action": "fixed",
+     "note": "comparison direction pinned: corpus = needles, prompt = haystack; the DoD poison is a prompt-side leak"
+    },
+    {
+     "defect_id": "het-j-r3-4",
+     "action": "fixed",
+     "note": "the wrapper assert extended to the whole assembled surface (the hunt-targets framing, the kinds enum, the round token \u2014 presence asserted)"
+    },
+    {
+     "defect_id": "het-j-r3-5",
+     "action": "fixed",
+     "note": "the census figure disclosed volatile-class (not a file:line anchor)"
+    }
+   ]
+  },
+  {
+   "round": 4,
+   "same_source_findings": 0,
+   "hetero_findings": 6,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "het-j-r4-1",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "module-j-proposal.md \u00a72.3 (line 37) \u2014 the wrapper assert over \"the prior-findings-as-hunt-targets framing sentence\"",
+     "evidence": "Doc: the assert covers \"the other pinned blocks the authority's own row records (minimally: the prior-findings-as-hunt-targets framing sentence, the kinds enum, the per-round round token \u2014 presence asserted; arm (a) discharged over the wrapper's whole assembled surface, not just the debt items)\". Source (skills/cross-source-review/infra/scripts/hetero_doc_review.py:576-584, the wrapper the assert targets): `prior_block = \"\"` / `if prior_findings:` / `prior_block = (\"\\n\\nThe same-family primary reviewer already found:\\n\" ... \"a defect kind or doc location they did not cover. Restating the same defect on the same location is NOT a new finding.\")`. The framing sentence is emitted ONLY when prior_findings is truthy, so at round 1 (no prior findings) it is absent from the assembled prompt. A 'presence assert' over \"the wrapper's whole assembled surface\" as written cannot hold for the round-1 build \u2014 the doc states the assert without the guard condition the source imposes.",
+     "suggestion": "State the condition: assert the hunt-targets framing sentence present iff prior_findings is non-empty (or assert it only in the prior-present branch)."
+    },
+    {
+     "defect_id": "het-j-r4-2",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "module-j-proposal.md \u00a74 (line 57) vs \u00a72.1 signature (line 28)",
+     "evidence": "\u00a74 DoD: \"the corpus-emptiness discipline asserted (a non-empty corpus demanded whenever prior-round artifacts exist in the run dir)\". \u00a72.1 builder signature: `same_family_prompt(core_claims, artifact_path, authority_ref_or_clause, exclusion_corpus)` with \"the corpus ... feeds the absence asserts\" and \"the builder takes `core_claims` as an ARGUMENT whose value comes from the run.json record WHEN ONE EXISTS\". The signature carries no run-dir parameter and \u00a72.1 makes core_claims/corpus caller-supplied, so no designed component can evaluate \"prior-round artifacts exist in the run dir\" \u2014 the check named in the DoD has no input and no stated locus (builder vs gate vs caller).",
+     "suggestion": "Name the locus and its input (e.g. pass run_dir, or assign the discipline to the gate with the run dir as a fixture)."
+    },
+    {
+     "defect_id": "het-j-r4-3",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "module-j-proposal.md \u00a72.2 (line 33) vs \u00a72.1 (line 28)",
+     "evidence": "\u00a72.2: \"the three absences asserted (no prior-findings text \u2014 checked against the REQUIRED exclusion corpus; no dispositions text; no reconcile-rationale markers)\". Only the first absence is bound to a detection basis; the dispositions-text and reconcile-rationale-marker absences name no mechanism. \u00a72.1 defines the corpus as \"the run's accumulated findings/dispositions text\" \u2014 i.e. it already contains the dispositions text \u2014 yet \u00a72.2 attaches the corpus to the prior-findings absence alone, and \u00a74 poisons only \"a prior finding's text ... the corpus as needles, the prompt as haystack\". Two of the three asserted absences are therefore untested and their detectors undefined.",
+     "suggestion": "State the detector for each absence (which needles/ marker set), and add a DoD poisoning case per absence."
+    },
+    {
+     "defect_id": "het-j-r4-4",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "module-j-proposal.md \u00a71.1 (line 12) and \u00a72.2 (line 33) \u2014 \"lands ODP-2's named future gate\"",
+     "evidence": "Doc: \"This is spec L6's assert-or-coverage-note duty (discharged here via arm (a)) and ODP-2's named future gate (\\\"a future gate could grep for it\\\", docs/prompt-content-spec.md:212)\"; \u00a72.2: \"landing ODP-2's named future gate as grep-able, deterministic\". Source (docs/prompt-content-spec.md:212, vendored): \"Enforcement: advisory today (the coverage note itself is the honest artifact; a future gate could grep for it \u2014 recorded as ODP-2).\" The quoted clause's referent is the AC-7 coverage note (arm (b)'s artifact); J builds a prompt-text assert (arm (a)) and \u00a72.5's Rejected list explicitly declines \"arm (b) coverage notes where arm (a) asserts are codable\". The quote is verbatim, but it is cited as authority for a differently-scoped ODP (grep-the-coverage-note, not assert-the-prompt), so the citation does not say what the doc says it does.",
+     "suggestion": "Either cite the eval's \u00a73.4 reframing as the basis (not :212), or restate the claim as \"a gate of the ODP-2 class\" rather than the named gate."
+    },
+    {
+     "defect_id": "het-j-r4-5",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "module-j-proposal.md \u00a74 Definition of done (lines 57-59) vs \u00a72.5 (line 45)",
+     "evidence": "\u00a72.5 commits a deliverable: \"csr ADR #14 (module J) \u2014 the number basis stated ... / Context ... / Decision ... / Why ... / Rejected ...\". \u00a74's DoD enumerates \"The builders\", \"The wrapper\", \"SKILL.md's two pointers ... the gates file registered ... the battery green; ruff\" but names no ADR. The eval the doc cites makes the ADR a required output (docs/csr-programmability-evaluation.md:89, vendored: \"J earns an ADR (it lands ODP-2 and expires arm-(c) grandfathering \u2014 the assert must land in the same change)\"). A design section commits to an artifact the DoD never checks off.",
+     "suggestion": "Add the ADR #14 line to \u00a74."
+    },
+    {
+     "defect_id": "het-j-r4-6",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "module-j-proposal.md \u00a72.1 (line 28) and \u00a75 (line 63) \u2014 the \"four of the five\" census figure",
+     "evidence": "Doc \u00a72.1: \"four of the five eval runs' own assemble_run.py read `frame.md` directly\"; \u00a75: \"The in-census frame.md practice (four-of-five builders read it) is the eval's own census reading \u2014 a VOLATILE-CLASS figure (machine-local gitignored run dirs, re-derivable on this machine at an instant), not a file:line anchor\". I could not verify this figure: the run dirs are gitignored/machine-local and the run's declared authority (authority/anchors.json \u2014 8 anchors) vendors no such region. The doc discloses the volatile-class status, so this is a disclosure of MY unverified area, not a claim of an artifact defect."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "het-j-r4-1",
+     "action": "fixed",
+     "note": "the framing assert conditioned: present iff prior-findings non-empty"
+    },
+    {
+     "defect_id": "het-j-r4-2",
+     "action": "fixed",
+     "note": "the emptiness discipline's locus named: AT THE GATE, the run-dir shape the gate's fixture input (the builder takes only the corpus)"
+    },
+    {
+     "defect_id": "het-j-r4-3",
+     "action": "fixed",
+     "note": "detectors named per absence (corpus needles / dispositions-strings needles / a pinned marker vocabulary) + a poisoning case per absence in the DoD"
+    },
+    {
+     "defect_id": "het-j-r4-4",
+     "action": "fixed",
+     "note": "'ODP-2's named future gate' -> a gate of the ODP-2 CLASS, with the eval \u00a73.4 reframing as the basis"
+    },
+    {
+     "defect_id": "het-j-r4-5",
+     "action": "fixed",
+     "note": "\u00a74 DoD += the ADR #14 line"
+    },
+    {
+     "defect_id": "het-j-r4-6",
+     "action": "rejected",
+     "note": "coverage disclosure of the leg's verification boundary \u2014 no artifact change warranted (\u00a75's volatile-class disclosure already carries it); rejected as not-adopted, the corpus convention for no-change"
+    }
+   ]
+  },
+  {
+   "round": 5,
+   "same_source_findings": 0,
+   "hetero_findings": 4,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "het-j-x1",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "\u00a72.2 (docs/module-j-proposal.md:33)",
+     "evidence": "The doc's second absence-assert reads: \"no dispositions text \u2014 the run's dispositions entries' note/evidence strings as needles, same direction\". The cited object has no `evidence` field: `infra/schemas/convergence-record.schema.json` `$defs/disposition` declares `\"required\": [\"defect_id\", \"action\", \"note\"]` with `\"additionalProperties\": false` \u2014 so `evidence` is not merely absent, it is forbidden on a disposition entry (evidence lives on the FINDING, `$defs/finding.required` = defect_id/severity/kind/location/evidence). A builder implementing \u00a72.2 literally reads a field the schema rejects. Compounding it, this is self-inflicted: the doc's own \u00a72.1 already covers finding-evidence needles via the exclusion corpus, so the `/evidence` half of 'note/evidence' is both wrong and redundant.",
+     "suggestion": "Drop `/evidence`; scope the second absence-assert's needles to the dispositions entries' `note` strings (the rationale), and if finding-evidence needles are wanted, say so as the corpus half it already is."
+    },
+    {
+     "defect_id": "het-j-x2",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "\u00a72.3 / \u00a73 / \u00a74 (docs/module-j-proposal.md:20, 37, 47-53, 57-60)",
+     "evidence": "\u00a72.3 lands a change to the csr wrapper's prompt assembly (`adversarial_prompt()`), and \u00a71.3 even acknowledges the wrapper-change consequence class \u2014 \"Any wrapper change EXPIRES its AC-7 arm-(c) grandfathering\" \u2014 but the doc names only that ONE consequence. \u00a74's Definition of Done covers only \"SKILL.md's two pointers grep-verified; the gates file registered (disconnect_check + the battery list); the battery green; ruff under the governing config...\", and neither \u00a72.3, \u00a73's out-of-scope list, nor \u00a74 mentions `hetero_doc_review.divergence.md`. The authority set requires it: `docs/csr-programmability-evaluation.md:89` (the eval's \u00a75 landing constraints) \u2014 \"plus `hetero_doc_review.divergence.md`'s preserved-signature rows when a wrapper/template change lands (the context-governance ADR's mandatory divergence-log locus)\" \u2014 and `docs/context-governance-adr.md:67` \u2014 \"any csr-side template change logs divergence per ... `hetero_doc_review.divergence.md` (preserved-signature + logged-divergence)\". That log's own stated purpose is to \"list EVERY intentional divergence from `parallel-development`'s `hetero_review.py`\", and its Change 2 entry already logs a prior `adversarial_prompt` divergence \u2014 so a second, unlogged prompt-assembly divergence from pd's copy is exactly the drift the file exists to prevent. (Note: the evidence locus is the eval :89 / ADR :67, which the run's snapshot does not vendor.)",
+     "suggestion": "Add the divergence-log step to \u00a72.3 and \u00a74: log the inlined-rules + declaration-line divergence from pd's `hetero_review.py` in `hetero_doc_review.divergence.md` (a new logged-divergence entry; the preserved-signature table is untouched since `adversarial_prompt` is not in the contract list)."
+    },
+    {
+     "defect_id": "het-j-x3",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "\u00a72.2 (docs/module-j-proposal.md:33)",
+     "evidence": "The same bullet pins two requirements that cannot both hold: (i) the marker-needle set \u2014 \"a PINNED MARKER VOCABULARY as needles: the fixed strings `reconcile`, `dispositioned`, `new_blockers`, `blocker-sequence`, none of which belongs in a spawn prompt\" \u2014 and (ii) the presence assert two clauses earlier \u2014 \"EVERY core claim, verbatim\". But `reconcile` and `new_blockers` are csr's OWN vocabulary, not reconcile-rationale artefacts: `skills/cross-source-review/infra/scripts/csr_progress.py:103` registers the event type `\"reconcile\": {`, `csr_progress.py:113` declares `\"required\": {\"round\": \"int\", \"new_blockers\": \"int\"}`, and `converge.py:41` defines \"new_blockers = blockers whose defect_id did NOT appear in any PRIOR round's blocker\". Core claims are the artifact's load-bearing assertions quoted verbatim; for any csr-domain artifact (this proposal, the csr eval docs, the SKILL docs) a legitimate core claim saying the loop reconciles each round / tracks new blockers contains those strings. Because the corpus needles and the marker needles test the SAME haystack (the built prompt, \u00a72.1: \"the corpus supplies the NEEDLES, the built prompt is the HAYSTACK\"), the marker assert can fire on a leak-free prompt and refuse it \u2014 the exact opposite of the override-channel independence it is meant to protect.",
+     "suggestion": "Replace the bare-word markers with unambiguous leak markers (e.g. `reconcile rationale`, `dispositioned:`/action-value shapes, the dispositions-array JSON key), or scope the marker scan to prompt regions the core claims do not occupy, and state the false-positive class honestly (rule 3) rather than asserting \"none of which belongs in a spawn prompt\"."
+    },
+    {
+     "defect_id": "het-j-x4",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "\u00a72.1 / \u00a72.2 (docs/module-j-proposal.md:29, 33)",
+     "evidence": "\u00a72.1 defines the second builder as \"`web_verifier_prompt(finding)` \u2014 the four data elements from the finding dict (claim text, defect_id, the URL/named source, the optional context slot) plus the `claim`-mode statement\", and \u00a72.2 asserts that \"the four data elements [are] asserted present\". But `infra/schemas/doc-findings.schema.json` `$defs/finding` has `required: [defect_id, severity, kind, location, evidence]` and properties `[defect_id, severity, kind, location, evidence, suggestion]` \u2014 there is no `claim` field and no URL/source field. Only `defect_id` maps 1:1; the other three \"data elements\" have no defined source in the finding dict, and the doc never says how they are derived (the adjacent SKILL.md:47 spawn condition implies the URL is carried in the finding's `evidence`, but that derivation is nowhere stated). For a module whose whole premise is that the prompt is \"a deterministic function of persisted state\" (eval \u00a73.4 / frame CJ2), an undefined element\u2192field mapping leaves the builder \u2014 and the presence assert that checks its output \u2014 without a referent.",
+     "suggestion": "Pin the mapping explicitly: name which finding fields (e.g. `evidence` for the claim text and for the embedded URL) supply each of the three non-`defect_id` elements, and say what the \"optional context slot\" defaults to when absent."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "het-j-x1",
+     "action": "fixed",
+     "note": "needles scoped to the note strings (the disposition entry carries defect_id/action/note \u2014 no evidence field; schema-verified)"
+    },
+    {
+     "defect_id": "het-j-x2",
+     "action": "fixed",
+     "note": "the divergence-log step added to \u00a72.3 + \u00a74 (hetero_doc_review.divergence.md, the wrapper pair's standing contract)"
+    },
+    {
+     "defect_id": "het-j-x3",
+     "action": "fixed",
+     "note": "the marker vocabulary replaced with unambiguous shapes (JSON shapes + phrases; no bare words)"
+    },
+    {
+     "defect_id": "het-j-x4",
+     "action": "fixed",
+     "note": "the field mapping pinned (six finding fields, no claim field; claim text <- evidence; URL extracted or caller-supplied)"
+    }
+   ]
+  }
+ ],
+ "substantive_converged": true,
+ "coverage": [
+  "core-claims-coverage: 3/3",
+  "cap=7, rounds=5",
+  "intake: narrow, span 2 claim domains, cap declared 7",
+  "evidence gate: downgraded 4 blocker finding(s): round 1:j-r1-1, round 2:j-r2-2, round 2:het-j-df-1, round 3:j-r3-1",
+  "transcription provenance: no kind remaps needed this run (all finding kinds enum-clean at transcription); one disposition action corrected at emit ('noted' -> 'rejected', the no-change convention \u2014 the D\u2032-armed builder's entry check refused it live, the module's own thesis firing on its successor run)"
+ ],
+ "stalemate": false,
+ "rightness": "human_confirm_required",
+ "cap": 7,
+ "core_claims": [
+  "CJ1 \u2014 the same-family spawn prompt is hand-assembled per round against SKILL.md:46's PINNED four-item ONLY-clause (three exclusions); nothing checks presences or absences; the web-claim-verifier spawn (:47, four data elements + the claim-mode statement) is the same class.",
+  "CJ2 \u2014 both prompts are deterministic functions of persisted state (the record's core_claims; the finding dict) \u2014 codable builders + assert-on-prompt-text move them from prose discipline to gate-enforceable construction (L6 arm (a); ODP-2's named gate).",
+  "CJ3 \u2014 the design: two committed builders (core_claims over frame.md, stated against the in-census practice) + self-asserts + the wrapper's two debt items landing arm (a) on the same change + the two SKILL.md pointers; the pinned contracts stay verbatim."
+ ],
+ "authority_ref": "/Users/solosus/dev/ws-ai/solidforge/workspace/cross-source-review/runs/20261008-module-j/authority/verification-snapshot.md"
+}

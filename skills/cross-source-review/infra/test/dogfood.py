@@ -32,6 +32,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 
 GATE = "dogfood"
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -77,10 +78,21 @@ def _run_live(findings, coverage):
         "--profile",
         "deepseek",
     ]
+    # De-cwd-ing pin (project-root-profile proposal §5.2): CLAUDE_PROJECT_DIR
+    # pinned to an EMPTY scratch root, so a developer-env project-layer
+    # .llm-provider.deepseek.json can never redirect the live leg's endpoint.
+    # Side effect, stated honestly: the wrapper's _load_dotenv() then reads the
+    # scratch root, NOT the repo root — but this gate only reaches the live leg
+    # when TOKEN_VAR is already in the SHELL env (the skip path above), so the
+    # .env.solidforge load was redundant on the live path anyway.
+    # mkdtemp (not a with-block) keeps the try/except below at its original
+    # nesting; the throwaway empty dir is the same idiom pd's wiring tests use.
+    scratch = tempfile.mkdtemp()
     try:
         proc = subprocess.run(
             argv,
             cwd=ROOT,
+            env={**os.environ, "CLAUDE_PROJECT_DIR": scratch},
             capture_output=True,
             text=True,
             timeout=900,

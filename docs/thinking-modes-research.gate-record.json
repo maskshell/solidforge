@@ -1,0 +1,38 @@
+{
+  "record_type": "psv-gate-record (rule-13 gate mode; NOT a coverage record)",
+  "non_authoritative": true,
+  "note": "This is the GO/NO-GO batch signal on the load-bearing subset, run BEFORE csr. The ONLY authoritative oracle_verified_under_known_coverage record is the full-M psv run AFTER csr.",
+  "target": "docs/thinking-modes-research.md (plan-model docs/thinking-modes-research.model.json; research object docs/thinking-modes-research.research.json; 21 claims / 19 sources)",
+  "date": "2026-10-05",
+  "subset_selection": "8 load-bearing claims, incl. the three items prioritized by the bc outer-ring review (novel-7): claims[0], claims[6], and the §7.3-motivating source claims[12]/claims[14].",
+  "verdicts_round1": {
+    "claims[0]": "narrowed — 'on 4.5+ models' overbroad; fetched text draws a family-specific boundary (Sonnet 4.5 strips)",
+    "claims[3]": "verified — incl. v1/v2 abstract difference resolved via dual-source citation",
+    "claims[5]": "verified — with model-scoped effort + deprecation caveats noted as scoping, not narrowing",
+    "claims[6]": "verified — incl. page-level-observation marking for the style/strategy absence",
+    "claims[9]": "verified (fetch-grounded half) — negative result holds over the four fetched vendor doc sets; search-corroboration half is process provenance, not adjudicated",
+    "claims[10]": "verified",
+    "claims[12]": "verified",
+    "claims[14]": "narrowed — 'collapse concentrates under cognitive/math load' absent as a fetched sentence; only weaker fragment-level support"
+  },
+  "round1_tally": "6 verified / 2 narrowed / 0 refuted / 0 unverifiable of 8",
+  "round1_decision": "NO-GO (declared criterion: any refuted/unverifiable OR >=2 narrowed)",
+  "repair": {
+    "claims[0]": "final clause replaced with the verbatim vendor sentence (Opus 4.5+ / 4.6+ keep and bill as input; Sonnet 4.5, Haiku 4.5, earlier strip); garbled-transcription flag dropped (purpose served)",
+    "claims[14]": "clause replaced with the fetched-grounded weaker form ('role separation was near zero on math items (vs near zero separation for math) while ...')",
+    "files_touched": ["docs/thinking-modes-research.md", "docs/thinking-modes-research.model.json", "docs/thinking-modes-research.research.json (regenerated)", "docs/thinking-modes-research.queue.md (regenerated)", "docs/thinking-modes-research.run-record.json (regenerated)"]
+  },
+  "re_gate": {
+    "count_used": 1,
+    "bound": 2,
+    "verdicts": { "claims[0]": "verified (repaired clause is now an exact character match to the fetched vendor sentence)", "claims[14]": "verified (clause asserts only fragment-quoted content; role-separation reading is a bounded interpretive step anchored in-passage)" }
+  },
+  "final_tally": "8 verified / 0 narrowed / 0 refuted / 0 unverifiable of 8 subset claims",
+  "gate_decision": "GO — proceed to csr",
+  "process_notes": [
+    "Frozen bc artifacts were regenerated after the gate repairs WITHOUT a fresh outer-ring round: the two repaired clauses were adjudicated by the psv oracle (fetched text), which is stronger evidence than the outer ring's internal-consistency check; the r2 outer verdicts on all other regions are untouched by these two-clause edits. Disclosed here rather than silently absorbed.",
+    "Fetch chain: orchestrator-fetched page text (quote-extraction fetches, 2026-10-05) adjudicated by fresh-context claim-verifier agents against that text. Raw page snapshots were not archived; quotes are as extracted at fetch time.",
+    "Comparison blind-spot caveat (inherited from psv contract): verified means no contradiction found in the fetched text by the comparison model, not proof that none exists.",
+    "The claim-text byte-identity between model.json research.claims and the regenerated research.json claims holds post-repair."
+  ]
+}

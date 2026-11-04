@@ -1,0 +1,198 @@
+{
+ "plan_model_version": "v1",
+ "artifact_type": "iteration-plan",
+ "authority_chain": [
+  "docs/module-c-proposal.md"
+ ],
+ "conflict_rule": "on conflict, authority_chain[0] (the proposal) wins; its 26-round record and the operator's BUILD ruling are CLOSED — no downstream stage may reopen them",
+ "items": [
+  {
+   "item_id": "MC1",
+   "seq": 1,
+   "depends_on": [],
+   "dod_ref": "docs/module-c-proposal.md#§2.1",
+   "title": "assemble_run.py — the builder core",
+   "scope": "four grammars (fixpoint tolerance; absent-Authority empty-string); the 4-route scan predicate; the dispositions state machine (merge/lift/seven refuse forms/resolve-then-dedupe/union conflict/merger contract); era validation (the full matrix incl. two skips); the explicit engine keyset; the id namespace; --out/--cap",
+   "source_location": "proposal §2.1",
+   "complexity": "L",
+   "risk": "transcription drift over ~15 pinned rule families (the csr run's dominant class)",
+   "odp_status": [],
+   "constraints_profile": "iteration-plan",
+   "parallel_group": "wave-1",
+   "blueprint_subset": []
+  },
+  {
+   "item_id": "MC2",
+   "seq": 2,
+   "depends_on": [
+    "MC1"
+   ],
+   "dod_ref": "docs/module-c-proposal.md#§2.2 + §4",
+   "title": "assemble_run.py — the --validate-only packet mode",
+   "scope": "per-round packet check pointing at _validate_findings (or rule-7 duplicate, one locus); the kind-enum half duplicate-pinned stdlib-armed; bad packets fail the round loudly; the module-K NEGATIVE fixture (validate-only over the staged copy runs red naming the six out-of-enum kinds)",
+   "source_location": "proposal §2.2",
+   "complexity": "M",
+   "risk": "a second validation locus sneaking in",
+   "odp_status": [],
+   "constraints_profile": "iteration-plan",
+   "parallel_group": "wave-2",
+   "blueprint_subset": []
+  },
+  {
+   "item_id": "MC3",
+   "seq": 3,
+   "depends_on": [
+    "MC1",
+    "MC2"
+   ],
+   "dod_ref": "docs/module-c-proposal.md#§2.1 + §4",
+   "title": "assemble_run_gates.py — the frame/classifier/envelope test file",
+   "scope": "~15 enumerated families: the four grammars (incl. fixpoint + the 8/9-prefix heading split + the four refusing layouts); the scan predicate's 4 routes + loud-unknown classes; the merger contract; the envelope extraction; the hetero_degraded/_subtype mapping family; absolute-path enforcement (empty-string for absent Authority); unparseable refuse",
+   "source_location": "proposal §2.1, §4",
+   "complexity": "L",
+   "risk": "a family skipped = a pinned clause unasserted (1:1 mapping is the item's own discipline)",
+   "odp_status": [],
+   "constraints_profile": "iteration-plan",
+   "parallel_group": "wave-3",
+   "blueprint_subset": []
+  },
+  {
+   "item_id": "MC4",
+   "seq": 4,
+   "depends_on": [
+    "MC1",
+    "MC2"
+   ],
+   "dod_ref": "docs/module-c-proposal.md#§2.1 + §4",
+   "title": "assemble_run_dispositions_gates.py — the dispositions/era/attestation/fixture test file",
+   "scope": "~15 enumerated families: merge/lift + the seven refuse forms; conflict + precedence; the era matrix incl. both skips; covered.json (identity/terminal/mid-round/trigger); the namespace (same-family verbatim + het- prefixing + both cross-round collisions — all four sub-cases); round-gap; --out byte-identical; the module-K staged-copy fixture + the psv witness",
+   "source_location": "proposal §2.1, §4",
+   "complexity": "L",
+   "risk": "the state-machine corners implemented in the wrong order — each corner has its own family",
+   "odp_status": [],
+   "constraints_profile": "iteration-plan",
+   "parallel_group": "wave-3",
+   "blueprint_subset": []
+  },
+  {
+   "item_id": "MC5",
+   "seq": 5,
+   "depends_on": [
+    "MC1"
+   ],
+   "dod_ref": "docs/module-c-proposal.md#§2.3 + §2.4",
+   "title": "SKILL.md — six edits across four locations",
+   "scope": ":46 the ONLY-clause fourth item; :41 the post-edit assembly sentence; :43 the step-1 input-contract line; :54 the Emit pointer + covered.json writer + OMIT-size_tier scoping",
+   "source_location": "proposal §2.3, §2.4",
+   "complexity": "S",
+   "risk": "an edit landing beside instead of replacing",
+   "odp_status": [],
+   "constraints_profile": "iteration-plan",
+   "parallel_group": "wave-2",
+   "blueprint_subset": []
+  },
+  {
+   "item_id": "MC6",
+   "seq": 6,
+   "depends_on": [
+    "MC3",
+    "MC4"
+   ],
+   "dod_ref": "module-K precedent + rule 5",
+   "title": "disconnect_check.py + the SKILL.md battery list — the registrations",
+   "scope": "REQUIRED_FILES rows for assemble_run.py + both test files; the SKILL.md Self-Checks battery list re-enumerated 8->10 (the enumeration-sync ripple; not one of the six MC5 edits)",
+   "source_location": "rule 5",
+   "complexity": "S",
+   "risk": "none material",
+   "odp_status": [],
+   "constraints_profile": "iteration-plan",
+   "parallel_group": "wave-4",
+   "blueprint_subset": []
+  },
+  {
+   "item_id": "MC7",
+   "seq": 7,
+   "depends_on": [
+    "MC1",
+    "MC2",
+    "MC3",
+    "MC4",
+    "MC5"
+   ],
+   "dod_ref": "docs/module-c-proposal.md#§2.5",
+   "title": "csr ADR #11 — the landing record",
+   "scope": "Context/Decision/Why/Rejected per the §2.5 payload incl. the withdrawn-rulings ledger",
+   "source_location": "proposal §2.5",
+   "complexity": "S",
+   "risk": "re-deriving rather than recording",
+   "odp_status": [],
+   "constraints_profile": "iteration-plan",
+   "parallel_group": "wave-4",
+   "blueprint_subset": []
+  },
+  {
+   "item_id": "MC8",
+   "seq": 8,
+   "depends_on": [
+    "MC1",
+    "MC2",
+    "MC3",
+    "MC4",
+    "MC5",
+    "MC6",
+    "MC7"
+   ],
+   "dod_ref": "docs/module-c-proposal.md#§4",
+   "title": "End-to-end verification",
+   "scope": "battery green incl. the new files (re-enumerated); the six greps; the facade disposition stated; records byte-unchanged; delta ruff-clean under both configs",
+   "source_location": "proposal §4",
+   "complexity": "M",
+   "risk": "facade disposition is semantic — stated, never silent",
+   "odp_status": [],
+   "constraints_profile": "iteration-plan",
+   "parallel_group": "wave-5",
+   "blueprint_subset": []
+  }
+ ],
+ "anchors": {
+  "complexity-tiers": {
+   "present": true,
+   "ref": "docs/module-c-iteration-plan.md §2"
+  },
+  "dependency-edges": {
+   "present": true,
+   "ref": "docs/module-c-iteration-plan.md §3"
+  },
+  "per-iteration-dod": {
+   "present": true,
+   "ref": "docs/module-c-iteration-plan.md §4"
+  },
+  "dag": {
+   "present": true,
+   "ref": "docs/module-c-iteration-plan.md §3 DAG + fan-out"
+  },
+  "phase-acceptance-gates": {
+   "present": true,
+   "ref": "docs/module-c-iteration-plan.md §5"
+  },
+  "risks-mitigations": {
+   "present": true,
+   "ref": "docs/module-c-iteration-plan.md §6"
+  },
+  "out-of-scope": {
+   "present": true,
+   "ref": "docs/module-c-iteration-plan.md §7"
+  },
+  "cross-cutting-tasks": {
+   "present": true,
+   "ref": "docs/module-c-iteration-plan.md §8"
+  },
+  "facade-impact-assessment": {
+   "present": true,
+   "ref": "docs/module-c-iteration-plan.md §9"
+  }
+ },
+ "anchors_meta": {
+  "source": "author-supplied"
+ }
+}

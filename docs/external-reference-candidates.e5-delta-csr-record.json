@@ -1,0 +1,84 @@
+{
+  "artifact": "/Users/solosus/dev/ws-ai/solidforge/docs/external-reference-candidates.md",
+  "scope": "E5-delta review (origin E5 line, rows C12-C15, seven E5 non-adopt entries) + interaction with pre-existing content; NOT a re-review of the converged 2026-09-14 batch (its own record: docs/external-reference-candidates.csr-record.json)",
+  "authority_ref": "/Users/solosus/dev/ws-ai/solidforge/docs/pstack-borrowing-evaluation.md (csr-converged parent) + /tmp/pstack-pin + repo files cited by rows",
+  "substantive_converged": true,
+  "stalemate": false,
+  "rightness": "human_confirm_required",
+  "cap": 7,
+  "size_tier": "short",
+  "psv": "SKIPPED per rule 13 / ODP-5 — the delta's load-bearing citations are predominantly local (parent doc, repo files); the external load-bearing claims (pstack, comparator/grader) were verified by the parent's psv gate (53 claims) + four csr rounds. Disclosed at run start.",
+  "core_claims": [
+    "E5 origin row accurately summarizes the parent evaluation (candidates, non-adopt set, coverage tier incl. upstream-unread + effectiveness-untested, converged status)",
+    "C12-C15 value forms match the Frame taxonomy AND the parent verdict table",
+    "No duplication/contradiction with C1-C11; C9 frame gloss matches loop mechanics; C10 carrier resolvable; E4 origin enumerates all routed rows; C6 carries tier marker",
+    "Seven E5 non-adopt entries mirror parent §4 (audit-half clause; skimmed/pattern/full reading precision)",
+    "Header consistency (ADR policy; E5 in enumeration; three web-unverified origins)",
+    "Row-internal consistency with the parent's converged state"
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "same_family_findings": [
+        {"id": "E5-parent-status-self-contradiction", "sev": "blocker", "disposition": "fixed", "what": "parent §5 retained stale NOT-csr-passed bullet after the Status header was updated; bullet rewritten (fix locus = parent doc)"},
+        {"id": "E5-header-enumeration-stale", "sev": "warning", "disposition": "fixed", "what": "header enumeration/date pre-E5, en+zh"},
+        {"id": "E1-coverage-count-two-origins", "sev": "warning", "disposition": "fixed", "what": "two→three web-unverified origins, en+zh"},
+        {"id": "C13-run-skill-asserted", "sev": "warning", "disposition": "fixed", "what": "run-skill hedged per parent"},
+        {"id": "C12-increment-formula-diverges", "sev": "warning", "disposition": "fixed", "what": "increment aligned to three components incl. grader"},
+        {"id": "C15-immediacy-and-caveat-drops", "sev": "warning", "disposition": "fixed", "what": "'or immediately' dropped; operator-shell/ruff conditions carried"},
+        {"id": "csr-progress-line-anchors-drifted", "sev": "warning", "disposition": "fixed", "what": "provider anchors re-anchored 68/76/87, model 263-264 (orchestrator grep-verified) — PRE-EXISTING staleness"},
+        {"id": "coverage-x2", "sev": "coverage", "disposition": "rejected", "what": "env-positive half + pin/checkout bounds; record-scoped"}
+      ],
+      "different_family_findings": [
+        {"id": "smw-audit-half-dropped", "sev": "warning", "disposition": "fixed", "what": "audit-half rejection clause restored to the non-adopt entry"},
+        {"id": "c9-frame-every-leg", "sev": "warning", "disposition": "fixed", "what": "C9 'every fresh leg receives the frame' contradicted loop mechanics (same-family gets core-claims, hetero gets prior-findings); gloss scoped — PRE-EXISTING row, interaction-surfaced"},
+        {"id": "e5-coverage-note-narrow", "sev": "warning", "disposition": "fixed", "what": "upstream-unread + effectiveness-untested disclosures added to E5 line"},
+        {"id": "c14-pickup-clause-dropped", "sev": "warning", "disposition": "fixed", "what": "never-re-runs-completed-repros appended"},
+        {"id": "reviewed-no-residual-read-in-full", "sev": "warning", "disposition": "fixed", "what": "skimmed/pattern/full reading precision restored"},
+        {"id": "coverage-external-unfetched", "sev": "coverage", "disposition": "rejected", "what": "E1-E4 external carriers; record-disclosed"}
+      ],
+      "new_blockers": 1
+    },
+    {
+      "round": 2,
+      "same_family_findings": [
+        {"id": "erc-c12-quote-drift", "sev": "warning", "disposition": "fixed", "what": "'never self-report' → source's 'not self-report'"},
+        {"id": "erc-c13-truncated-quote", "sev": "warning", "disposition": "fixed", "what": "full draft-not-a-deliverable sentence quoted"},
+        {"id": "erc-c12-mutable-cite", "sev": "warning", "disposition": "fixed", "what": "marketplace-checkout mutability qualifier on SKILL.md:180 cite"}
+      ],
+      "different_family_findings": [
+        {"id": "c6-hermes-unvendored-quote", "sev": "warning", "disposition": "fixed", "what": "not-re-verified tier marker added — PRE-EXISTING row"},
+        {"id": "origins-e4-map-incomplete", "sev": "warning", "disposition": "fixed", "what": "E4 bullet enumerates workflow-from-chats (C6) + deslop (C2) — PRE-EXISTING"},
+        {"id": "c10-constitution-guardian-unresolvable", "sev": "warning", "disposition": "fixed", "what": "carrier named inline — PRE-EXISTING rule-10 gap"},
+        {"id": "c9-frame-method-checklist-unsourced", "sev": "warning", "disposition": "fixed", "what": "'method checklist' scoped to ride-inside-core-claims-text per SKILL.md:46"},
+        {"id": "c12-s83-blinding-attribution", "sev": "warning", "disposition": "fixed", "what": "§8.3 inference caveat carried into the row"},
+        {"id": "coverage-e2-metrics", "sev": "coverage", "disposition": "rejected", "what": "E2 internals + session timings; record-scoped"}
+      ],
+      "new_blockers": 0
+    },
+    {
+      "round": 3,
+      "same_family_findings": [
+        {"id": "c10-rec3-misattribution", "sev": "warning", "disposition": "fixed", "what": "guardian = rec #1 alone (rec #3 is the growth policy)"},
+        {"id": "no-residual-mirror-fidelity", "sev": "warning", "disposition": "fixed", "what": "parent §4 trailing qualifier scoped (skimmed/pattern/full disambiguated)"}
+      ],
+      "different_family_findings": [
+        {"id": "erc-sidecar-exclusivity", "sev": "warning", "disposition": "fixed", "what": "C1 exclusivity scoped to record schemas; wrapper provider_runs[] named as the second in-run carrier — PRE-EXISTING row imprecision"},
+        {"id": "erc-extconv-caveat-dropped", "sev": "warning", "disposition": "fixed", "what": "interpretive-pairing epistemics carried into the External-convergence section — PRE-EXISTING"},
+        {"id": "erc-c14-hedges-dropped", "sev": "warning", "disposition": "fixed", "what": "three further pause hedges pointer added to C14"},
+        {"id": "erc-external-attrib-unverified", "sev": "coverage", "disposition": "rejected", "what": "E2 re-fetched and confirmed exactly; E1/E3/E4 rest on the disclosed E1-tier + prior record — one web fetch recommended before any row adoption"}
+      ],
+      "new_blockers": 0
+    }
+  ],
+  "coverage": [
+    "convergence: clean rounds 2+3 (streak 2) after round-1's same-family blocker (the parent §5 status contradiction)",
+    "pre-existing rows improved under the interaction mandate (each finding provenance-marked PRE-EXISTING above): C1 carrier scoping, C6 tier marker, C9 frame mechanics, C10 carrier + rec precision, E4 enumeration, External-convergence epistemics, csr_progress anchors — the delta's conventions surfaced gaps the 2026-09-14 run could not see",
+    "psv skip rationale recorded (local-citation dominance; external claims covered by parent's gate + rounds)",
+    "zh-CN mirror: every fix applied en+zh in-lockstep; the zh doc's own review (fidelity + terminology frame) follows as its own run",
+    "E1/E3/E4 external attributions: E2 re-fetched this run and confirmed verbatim (incl. the Goodhart caveat's actual phrasing — the bare name is this doc's shorthand); E1/E3/E4 rest on the prior record's round-3 web-seat pass — spend one web fetch on a row's origin before adopting that row"
+  ],
+  "run_dir": "workspace/cross-source-review/runs/20260923-backlog-e5-delta/",
+  "providers": ["deepseek (deepseek-flash, 3 legs ok, 0 degraded)"],
+  "date": "2026-09-23"
+}

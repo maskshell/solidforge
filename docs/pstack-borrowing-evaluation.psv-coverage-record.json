@@ -1,0 +1,41 @@
+{
+  "mode": "psv-full-M",
+  "record_class": "authoritative coverage record (rule 13: the full-M run after csr is the ONLY authoritative oracle_verified_under_known_coverage record; the earlier gate record is non-authoritative)",
+  "artifact": "/Users/solosus/dev/ws-ai/solidforge/docs/pstack-borrowing-evaluation.md (post-csr-converged state, before this run's narrowed-claim rework; the rework is recorded below)",
+  "date": "2026-09-23",
+  "pipeline_position": "gate (2026-09-22, GO) -> csr (4 rounds, converged) -> THIS full-M record",
+  "extraction": {
+    "M": 134,
+    "extractor": "fresh-context claim-extractor; two-part emission (M1-M84 + M85-M134)",
+    "excluded_as_inadmissible": "value forms, cost estimates, load-bearing characterizations, comparative judgments, predictive hazard claims, unfalsifiable negatives (effectiveness-untested), methodological disclaimers, the csr 13-17-round class range"
+  },
+  "counts": {
+    "N_verified": 126,
+    "R_refuted": 0,
+    "W_narrowed": 8,
+    "K_unverifiable": 0,
+    "M": 134
+  },
+  "top_line_signal": "oracle_verified_under_known_coverage",
+  "never_emits": "correctness_converged (psv never judges the doc RIGHT — outcome axis stays human)",
+  "escalation": {
+    "human_review_recommended": false,
+    "reason": "K=0 after the 2026-09-23 M8 follow-up (human-requested collaborators/contributors query, appended to REPO-META.txt): M8 moves unverifiable -> narrowed — contributors shows exactly one account with all commits; the push-access collaborators sense is 403-unobservable to outside queries and stays disclosed in the artifact rather than escalated. All 8 narrowed claims reworked in-artifact."
+  },
+  "verification_mode_disclosure": "NOT strict one-spawn-per-claim: waves 1-2 were per-claim/paired; waves 3-8 batched claims per ORACLE FILE (each claim still an independent verdict object with its own quote). Deviation from the skill's full-M per-claim-fresh-context default, taken for spawn-budget reasons; the correlation risk (same verifier reading two adjacent claims from one file) is bounded by the mechanical character of these claims. Disclosed here rather than silently applied.",
+  "oracle_corrections": [
+    "M30: verifier (pin-only oracle) returned narrowed (only 'sync' action literal in sync-upstream.sh); re-adjudicated by the orchestrator against the proper oracle /tmp/pstack/UPSTREAM_SYNC.md:9-11 which documents the sync/adapt/skip three-value domain verbatim -> VERIFIED. The narrowing was a verifier-oracle mismatch, not a doc defect.",
+    "M35: verifier returned narrowed against the wave-prompt's paraphrase ('its phases: fan out, cross-judge, pick, graft' — arena defines six phases incl. Frame and Verify); the DOC's actual text is the compressed summary 'arena (N-way generate -> cross-judge -> pick -> graft)' with no exhaustive-phases claim -> VERIFIED with note. No doc change."
+  ],
+  "findings_packet": "docs/pstack-borrowing-evaluation.psv-findings.json (per-finding verdicts with fetched quotes; verified claims are counted, not listed)",
+  "rework_applied": "all 8 narrowed claims reworked in the artifact (M2 fetch-date split; M3 REPO-META.txt inventoried; M11 star-count as-of qualifiers; M32 make-check skip opt-out; M55 eval_metadata.json per-eval-dir placement; M69 source-wave conditional; M79 repo composition; M8 single-author form + 403-unobservable disclosure after the human-requested 2026-09-23 follow-up)",
+  "coverage_notes": [
+    "extractor blind spot: claims neither author nor extractor can see are absent from M",
+    "comparison blind spot: verified = no contradiction found in fetched text, not proof of none",
+    "volatile oracle classes: /tmp/pstack-pin mirror (re-fetchable per MANIFEST), EXPERIMENT-RERUN.txt (deterministic re-executable), REPO-META.txt (time-sensitive snapshot; star count already moved 1->2), memory file, gitignored publish script, untracked .env.solidforge (variable NAMES only were read; no token values)",
+    "skill-creator anchors verified against the anthropic-agent-skills checkout only (unpinned, mutable on plugin update)",
+    "time-sensitive claims narrowed rather than refuted where the oracle is a LATER snapshot than the claim's writing (M11); the time-scoped readings are not contradicted",
+    "this record supersedes the convergence record's full-M-skip disclosure — the human requested and received this run"
+  ],
+  "m8_followup_2026_09_23": "Collaborators endpoint 403 (push-access-only visibility); contributors endpoint returns exactly one account (painhardcore, 1 commit = 100%). Verdict re-adjudicated K->W; counts updated N=126/R=0/W=8/K=0."
+}

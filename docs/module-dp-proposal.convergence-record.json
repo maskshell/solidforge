@@ -1,0 +1,1227 @@
+{
+ "artifact": "/Users/solosus/dev/ws-ai/solidforge/docs/module-dp-proposal.md",
+ "rounds": [
+  {
+   "round": 1,
+   "same_source_findings": 5,
+   "hetero_findings": 6,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "dp-r1-1",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "\u00a71.2",
+     "evidence": "'Not checked at any point' false \u2014 the engine refuses at emission (converge.py:339); the builder's orphan branch covers only side-empty.",
+     "suggestion": "Scoped: not at build (side-empty only) and not mid-run; the engine at emission."
+    },
+    {
+     "defect_id": "dp-r1-2",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "\u00a71.1",
+     "evidence": "'Only when the terminal build runs' contradicts the prescribed per-round builds (SKILL.md:41/:54); the real gap: --validate-only skips dispositions entirely. [evidence-gate: blocker->warning \u2014 evidence carries no verbatim quote (>=30-char normalized window) matching artifact/authority, and no URL marker]",
+     "suggestion": "Reframed: the CHEAP gate is the open gap; the builder is the build-time authority."
+    },
+    {
+     "defect_id": "dp-r1-3",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "\u00a72.2",
+     "evidence": "The mid-run superset vs the engine's same-round 1:1 never reconciled \u2014 a cross-round-resolving mid-run pass still dies at emission.",
+     "suggestion": "TWO BOUNDARIES paragraph."
+    },
+    {
+     "defect_id": "dp-r1-4",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "\u00a72.1",
+     "evidence": "Same-module function calls are not a rule-7 case; the genuine duplicate is the kind-enum half.",
+     "suggestion": "Corrected."
+    },
+    {
+     "defect_id": "dp-r1-5",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "\u00a71.1",
+     "evidence": "Historical per-round-build practice unaudited (contract verified, behavior not).",
+     "suggestion": "Recorded; an empirical anchor may ride the ADR."
+    },
+    {
+     "defect_id": "het-dp-h1",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "\u00a72.1 (line 22) and \u00a71.2 (line 16)",
+     "evidence": "The doc defines the mid-run dispositions half as covering only pair-named files: \"every dispositions-pair file in the run dir passes through C's OWN `load_dispositions_file` + `_valid_entries`\". But the build path it claims to mirror accepts a SECOND dispositions source \u2014 a `dispositions` key embedded in a round's findings wrapper: assemble_run.py:605-616 `embedded_same = wrapper.get(\"dispositions\") ... embedded_same = _valid_entries(embedded_same, f\"round {k} same (embedded)\")` (and :645-652 for the hetero side), consumed by `resolve_dispositions(k, \"same\", file_same, embedded_same)` at :691. The doc itself names that input at \u00a71.2: \"C's builder checks within-round duplicates and the file-vs-embedded union at BUILD time\" \u2014 then silently drops the embedded half from the mid-run gate. So the extended `--validate-only` is not the mirror of the build-time check the doc presents, and the residue is undisclosed (workspace rule 3: a gate must not read green while a class is unchecked).",
+     "suggestion": "State that the mid-run half covers the file source only, name the embedded source as build-time-residual (or include the embedded branch in the extended check), and disclose the boundary in \u00a75."
+    },
+    {
+     "defect_id": "het-dp-h2",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "\u00a72.1 (line 22)",
+     "evidence": "The doc claims the reused function reports three things per bad entry: \"A bad entry fails the round loudly, naming the file, the offending id, and the violated invariant (action-enum / non-empty note / defect_id / object)\". The cited `_valid_entries` (assemble_run.py:286-310) cannot name an id for two of the four enumerated branches \u2014 `raise AssembleError(f\"{name}: a disposition entry is not an object\")` and `raise AssembleError(f\"{name}: a disposition entry lacks defect_id\")` carry only the filename. The id is named only for the action-enum and empty-note branches. The doc's enumeration is copied from the docstring's invariant list and then given a reporting guarantee the code does not provide.",
+     "suggestion": "Say \"naming the file and, where an id is recoverable, the offending id\" \u2014 or drop the object/defect_id items from the reporting claim."
+    },
+    {
+     "defect_id": "het-dp-h3",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "\u00a70 Scope guard (line 6) and \u00a73 (line 38) vs \u00a72.1 (line 22)",
+     "evidence": "The scope guard declares entry-shape validation outside the change: \"NOT here: entry-shape validation (C's merger owns it \u2014 landed `bcc6252`)\", repeated in \u00a73 as \"- Entry-shape validation (C's landed merger owns it).\" \u00a72.1 then makes the extended `--validate-only` perform exactly that on a new locus: \"every dispositions-pair file in the run dir passes through C's OWN `load_dispositions_file` + `_valid_entries`\". Read plainly, \u00a70/\u00a73 exclude what \u00a72.1 builds; the parenthetical only explains why the RULES are not re-derived, not why the CHECK is in scope. A reader scanning the scope guard for what this module does will get the wrong answer.",
+     "suggestion": "Reword the guard to the rule-ownership sense \u2014 e.g. \"no new entry-shape RULES (C owns the shapes); the mid-run CALL that invokes them IS in scope\"."
+    },
+    {
+     "defect_id": "het-dp-h4",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "\u00a75 Coverage notes (line 51)",
+     "evidence": "The note asserts precision the artifact never exhibits: \"No external citations; every anchor is a local file:line read this session (assemble_run.py's landed functions; the eval's \u00a73.6; ADR #11's split clause)\". The doc contains zero file:line citations \u2014 a grep of `\\.(py|md|json):[0-9]` over docs/module-dp-proposal.md returns no hits \u2014 and the note's own enumeration lists a bare filename, a section number, and an ADR clause, none with a line. The sibling exemplar does cite line-anchored: module-c-proposal.md carries `SKILL.md:41` / `:54`, and the authority snapshot resolves these anchors to docs/csr-programmability-evaluation.md:66-69 and skills/cross-source-review/docs/design-decisions.md:81-87.",
+     "suggestion": "Either add the file:line anchors (the snapshot supplies them) or drop the \"file:line\" claim from the coverage note."
+    },
+    {
+     "defect_id": "het-dp-h5",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "\u00a74 Definition of done (line 47)",
+     "evidence": "The DoD's third item requires \"the battery + the new gate families green\", but no gate family, test module, or fixture set is named anywhere in the doc (grep for a module name returns only this line). \"The battery\" is an established csr artifact; \"the new gate families\" is not \u2014 a verifier cannot tell what must be green. The register it borrows from is the ADR Self-gates bullet, which is where the families are actually counted (design-decisions.md ADR #11: \"MC3 (47 families) + MC4 (36 families) green\"), and that bullet's section is absent from the \u00a72.4 ADR enumeration.",
+     "suggestion": "Name the new fixture families/test module the DoD expects (mirroring MC3/MC4), or state which harness carries them."
+    },
+    {
+     "defect_id": "het-dp-h6",
+     "severity": "coverage",
+     "kind": "citation-error",
+     "location": "\u00a72.3 (line 30)",
+     "evidence": "\"SKILL.md's reconcile step gains one line ... (the same invocation MC2's findings half already prescribes \u2014 the line now covers both packets).\" I could not verify the reconcile step is the locus: the only `--validate-only` prescription in SKILL.md is inside the Quick Start assembly sentence at :41 (\"`--validate-only` is the per-round packet check \u2014 a bad findings file fails its round, not the emit\"); the reconcile steps (:48, :50) carry no such invocation today. The doc names no line number and does not note that this creates a second locus whose content must stay in sync with :41 (workspace rule 8, progressive disclosure; rule 14, no drifted duplication). Not verified \u2192 disclosed, not asserted.",
+     "suggestion": "Pin the target line (:48 or :50) and state how the new line relates to the :41 prescription (amend :41 vs. add a second locus)."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "dp-r1-1",
+     "action": "fixed",
+     "note": "scoped: not-at-build (side-empty only) + not-mid-run + engine-at-emission (converge.py:339)."
+    },
+    {
+     "defect_id": "dp-r1-2",
+     "action": "fixed",
+     "note": "the cheap gate is the open gap; per-round builds do run the merger; the emit-time label dropped."
+    },
+    {
+     "defect_id": "dp-r1-3",
+     "action": "fixed",
+     "note": "TWO BOUNDARIES: mid-run superset + stricter engine terminal authority."
+    },
+    {
+     "defect_id": "dp-r1-4",
+     "action": "fixed",
+     "note": "same-module reuse; the kind-enum named as the genuine rule-7 case."
+    },
+    {
+     "defect_id": "dp-r1-5",
+     "action": "rejected",
+     "note": "coverage record."
+    },
+    {
+     "defect_id": "het-dp-h1",
+     "action": "fixed",
+     "note": "the file source named; the embedded source stated as the build-time residual."
+    },
+    {
+     "defect_id": "het-dp-h2",
+     "action": "fixed",
+     "note": "'Where an id is recoverable' \u2014 the object/id-less forms name the invariant alone."
+    },
+    {
+     "defect_id": "het-dp-h3",
+     "action": "fixed",
+     "note": "the guard reworded to rule-ownership (no NEW shapes; the CALL is the change)."
+    },
+    {
+     "defect_id": "het-dp-h4",
+     "action": "fixed",
+     "note": "the anchors cited file:line, vendored in the snapshot."
+    },
+    {
+     "defect_id": "het-dp-h5",
+     "action": "fixed",
+     "note": "the gate families' home named (a block in assemble_run_gates.py, the MC3 file) incl. the two-boundary PASS case."
+    },
+    {
+     "defect_id": "het-dp-h6",
+     "action": "fixed",
+     "note": "the :41 line amended in place (both packets), no second prescription."
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "same_source_findings": 4,
+   "hetero_findings": 3,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "dp-r2-1",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "\u00a71.2",
+     "evidence": "'Not checked at any point' \u2014 the engine checks it at emission (:336-341); the snapshot's own :339 anchor pointed at that refusal.",
+     "suggestion": "Build/mid-run scoping + the emission cite."
+    },
+    {
+     "defect_id": "dp-r2-2",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "\u00a72.2/\u00a74",
+     "evidence": "The second boundary (the engine's same-round 1:1, stricter) never stated \u2014 the two-boundary assertion underivable.",
+     "suggestion": "TWO BOUNDARIES: superset + stricter terminal authority."
+    },
+    {
+     "defect_id": "dp-r2-3",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "\u00a74",
+     "evidence": "The gates home named the MC3 file; the families are dispositions families \u2014 the MC4 file is the established home.",
+     "suggestion": "Retarget."
+    },
+    {
+     "defect_id": "dp-r2-4",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "the run's snapshot",
+     "evidence": "The vendored assemble_run.py ranges drifted 18 lines (the tree changed after vendoring) \u2014 the committed tool regenerated it.",
+     "suggestion": "Regenerated."
+    },
+    {
+     "defect_id": "het-dp-1",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "\u00a71.1 (lines 10-12), \"The packet check validates findings only \u2014 dispositions drift is still emit-bound\"",
+     "evidence": "Doc \u00a71.1 claims the drift is still end-bound: \"the dispositions files pass through UNVALIDATED until a full build runs ... A `round<k>-dispositions.json` with an action-enum violation written at round k surfaces only when the terminal build runs \u2014 exactly the eval's \u00a73.6 complaint, still true for the orchestrator's mid-run invocations.\" But the authority this proposal cites for that same builder says the builder is a per-round invocation: snapshot (ADR #11 decision (a), the doc's own \u00a75 anchor) \u2014 \"(a) `assemble_run.py` \u2014 a committed builder invoked per round: frame.md parsed by FOUR grammars\"; and the consumer doc the proposal amends, SKILL.md:41, prescribes \"run `python3 infra/scripts/assemble_run.py <run-dir>` per round\". The build path runs the merger entry checks (build -> resolve_dispositions -> `_valid_entries`, the very function the doc cites at \u00a72.1), so an action-enum violation lands as a loud refusal at that round's build, not \"only when the terminal build runs\". The doc's premise therefore conflicts with the cited authority for the dispositions-entry half; only the \u00a71.2 per-id orphan half (never checked by any builder path \u2014 the orphan branch covers the side-EMPTY case only, assemble_run.py:666-679) actually survives to emit.",
+     "suggestion": "Restate \u00a71.1 against the actual cadence: the entry-shape half is already caught by any per-round full build, so D\u2032's mid-run entry-shape value is confined to runs whose documented mid-run call is `--validate-only` alone; rewrite the problem statement (or name the mid-run invocation explicitly and reconcile it with ADR #11's \"invoked per round\")."
+    },
+    {
+     "defect_id": "het-dp-2",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "\u00a75 Coverage notes (line 51), the \"vendored in this run's snapshot\" claim",
+     "evidence": "Doc \u00a75: \"No external citations; every anchor is a local file:line (assemble_run.py:288/:314/:666-679/:735-745; converge.py:339; the eval \u00a73.6 at csr-programmability-evaluation.md:66-69; ADR #11's split at design-decisions.md:84) \u2014 vendored in this run's snapshot.\" The run's snapshot/anchors.json vendors only four ranges: docs/csr-programmability-evaluation.md:66-69, assemble_run.py:306-345, assemble_run.py:735-745, design-decisions.md:81-87. So `assemble_run.py:288` (the `_valid_entries` head, cut off by the 306 start), `assemble_run.py:666-679` (the orphan branch \u2014 the load-bearing negative claim of \u00a71.2), and `converge.py:339` have NO vendored text at all. The enumeration is also incomplete: SKILL.md:41, cited in \u00a72.3, is an anchor omitted from the list.",
+     "suggestion": "Either extend anchors.json to cover :288, :666-679 and converge.py:336-341 (and SKILL.md:41) and regenerate the snapshot, or narrow the \u00a75 claim to the anchors actually vendored and mark the rest as working-tree-only."
+    },
+    {
+     "defect_id": "het-dp-3",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "\u00a72.1 (line 22), the function-to-line pairing",
+     "evidence": "Doc \u00a72.1: \"every dispositions-pair FILE in the run dir passes through C's OWN `load_dispositions_file` + `_valid_entries` (the landed merger functions at :288/:314 \u2014 plain same-module reuse).\" The juxtaposed order inverts the actual locations: `_valid_entries` is defined at assemble_run.py:288 and `load_dispositions_file` at assemble_run.py:314. Read in the order written, the citation points `load_dispositions_file` at :288 and `_valid_entries` at :314 \u2014 the reverse of the file.",
+     "suggestion": "Swap to \":314/:288\" or list them name-to-line as `_valid_entries` (:288) + `load_dispositions_file` (:314)."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "dp-r2-1",
+     "action": "fixed",
+     "note": "the build/mid-run scoping + converge.py:336-341."
+    },
+    {
+     "defect_id": "dp-r2-2",
+     "action": "fixed",
+     "note": "TWO BOUNDARIES stated; LEGAL scoped to the mid-run check."
+    },
+    {
+     "defect_id": "dp-r2-3",
+     "action": "fixed",
+     "note": "retargeted to the MC4 file."
+    },
+    {
+     "defect_id": "dp-r2-4",
+     "action": "fixed",
+     "note": "the snapshot regenerated via the committed tool (B's drift-witness behavior firing on its own run \u2014 the tool's own design proven again)."
+    },
+    {
+     "defect_id": "het-dp-1",
+     "action": "fixed",
+     "note": "BLOCKER: the cadence restated \u2014 per-round builds already check; D\u2032's value is the CHEAP-CALL increment (cheap-first, the full build the authority)."
+    },
+    {
+     "defect_id": "het-dp-2",
+     "action": "fixed",
+     "note": "the vendored subset named; the direct-read anchors distinguished."
+    },
+    {
+     "defect_id": "het-dp-3",
+     "action": "fixed",
+     "note": "the name-to-line pairing corrected (_valid_entries :288, load_dispositions_file :314)."
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "same_source_findings": 2,
+   "hetero_findings": 4,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "dp-r3-1",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "\u00a71.1",
+     "evidence": "'surfaces only when the terminal build runs' \u2014 under the vendored ADR's 'a committed builder invoked per round' cadence a round-k violation surfaces at the first post-k build, not only the terminal one; the vendored eval locates the complaint at record emission. The illustrative sentence outruns both the authority and the artifact's own cheap-latency parenthetical (which r2 fixed).",
+     "suggestion": "'only when a full build runs' (true under both cadence readings); qualify the heading's 'still emit-bound' to 'still unchecked by the cheap call'."
+    },
+    {
+     "defect_id": "dp-r3-2",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "\u00a75 vs \u00a71.1/\u00a74",
+     "evidence": "\u00a75 presents a complete two-list provenance inventory, but the MC4 docstring claim (\u00a74 'the natural home per its own docstring') and the MC2 label (\u00a71.1) are file-content claims in neither list.",
+     "suggestion": "Add MC4's docstring and MC2's label source to \u00a75's direct-read enumeration (or drop the unvendored identifiers)."
+    },
+    {
+     "defect_id": "het-dp-h3-1",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "\u00a72.2 \u2014 the cross-round orphan check's id-resolution clause",
+     "evidence": "Doc: \"every disposition id across ALL rounds' files must resolve to SOME round's findings id (same-family or het- prefixed, per the side)\". The `het-` prefix is a RECORD-side transform, not a file-domain one: assemble_run.py:637 `f[\"defect_id\"] = f\"het-{did}\"` (and :694 for dispositions), and the vendored ADR #11 clauses it as \"the id namespace (same-family verbatim; het- prefixed paired with dispositions)\" \u2014 i.e. the built run.json, not the files. The artifacts on disk carry RAW per-side ids: round1-hetero.json findings are `dp-h1`..`dp-h6` and round1-dispositions-hetero.json entries are `dp-h1`..`dp-h6`. A check that resolves the doc's \"het- prefixed\" form against file content \u2014 which never contains a `het-` id \u2014 refuses every legal hetero disposition, and the parenthetical silently imports the record domain into the file domain \u00a72.2 explicitly scopes (\"across ALL rounds' files\").",
+     "suggestion": "Drop the `het-` clause from the file-domain check: resolve raw-to-raw within each side (the builder applies the prefix at :637/:694 when building run.json)."
+    },
+    {
+     "defect_id": "het-dp-h3-2",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "\u00a72.1/\u00a74 \u2014 the change set omits the flag's own in-code descriptions",
+     "evidence": "Doc \u00a72.1: \"`--validate-only` gains the dispositions half\"; \u00a74 DoD enumerates only \"SKILL.md's one line grep-verified\" plus the MC4 gate block. But the flag's own descriptions assert findings-only scope and are in no landing list: assemble_run.py:825-827 `help=\"the packet check: validate every findings file against doc-findings' $defs/finding (MC2)\"`; :736-738 `\"Validate every findings file against doc-findings' $defs/finding.\"`; :717 `# --- MC2: the packet check (--validate-only)`; :30-31 the module Usage block. Post-landing each is a stale second truth source describing the flag's scope (workspace rule 5 update-every-enumeration; rule 14 drift), which is exactly the class this doc's own \u00a71.1 complains about for the dispositions half.",
+     "suggestion": "Add the argparse help + validate_packet_dir docstring to \u00a74's landing sites, or state explicitly that they stay findings-only by design."
+    },
+    {
+     "defect_id": "het-dp-h3-3",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "\u00a74 \u2014 DoD bullet 3, the gate-family home",
+     "evidence": "Doc: \"the new gate families land as a block in `assemble_run_dispositions_gates.py` (the MC4 dispositions file \u2014 the natural home per its own docstring: ...)\". The cited authority does not say that: the file's docstring reads \"MC4: dispositions/era/attestation/fixture.\" and \"The SECOND half of module C's test matrix (csr ADR #11; the frozen plan's MC4 row; 1:1 with the proposal \u00a72.1/\u00a74 clauses).\" It pins the file to module C's proposal 1:1 \u2014 the `dispositions` head-noun is a topic label, not an ownership warrant for D\u2032 families. Appending D\u2032 families falsifies the file's self-description unless the docstring is amended, and the DoD names no such amendment.",
+     "suggestion": "Cite the file as the dispositions-family home on its own merits (or name the docstring amendment in \u00a74); do not rest the choice on 'per its own docstring'."
+    },
+    {
+     "defect_id": "het-dp-h3-4",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "\u00a72.2 \u2014 TWO BOUNDARIES",
+     "evidence": "Doc \u00a72.2: \"TWO BOUNDARIES: the mid-run check is the SUPERSET \u2014 any-round resolution passes \u2014 while the engine's same-round 1:1 (converge.py:336-341) remains the STRICTER terminal authority ... The mid-run check catches the never-existed class EARLY; it does not green-light what the engine refuses.\" A third, stricter authority sits BETWEEN them: the round's own BUILD. assemble_run.py:670-679 refuses a dispositions file whose own side has no findings in that round \u2014 \"same-side dispositions entries with no same-side findings (the orphan branch)\" \u2014 the very branch \u00a71.2 cites as the builder's only orphan coverage. A disposition whose id resolves to ANOTHER round's findings passes the any-round mid-run check and is then refused at that round's build, so the boundary model as stated (superset vs engine) leaves this middle refusal unstated and the superset claim under-scoped.",
+     "suggestion": "State the build-time orphan refusal as the middle boundary: mid-run superset \u2283 build orphan branch \u2283 engine same-round 1:1."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "dp-r3-1",
+     "action": "fixed",
+     "note": "heading -> 'still unchecked by the cheap call'; body 'terminal build' -> 'a full build' (true under both cadence readings)"
+    },
+    {
+     "defect_id": "dp-r3-2",
+     "action": "fixed",
+     "note": "\u00a75 direct-read list extended: MC4 docstring + MC2 label source (docs/module-c-proposal.md)"
+    },
+    {
+     "defect_id": "het-dp-h3-1",
+     "action": "fixed",
+     "note": "\u00a72.2 het- clause dropped: raw-to-raw same-side resolution; prefix named as build-time record-side transform (:637/:694) with the false-positive consequence stated"
+    },
+    {
+     "defect_id": "het-dp-h3-2",
+     "action": "fixed",
+     "note": "\u00a74 landing sites += argparse help (:825-827) + validate_packet_dir docstring update"
+    },
+    {
+     "defect_id": "het-dp-h3-3",
+     "action": "fixed",
+     "note": "'natural home per its own docstring' -> 'dispositions-family home on its own merits' (docstring claim dropped, not amended)"
+    },
+    {
+     "defect_id": "het-dp-h3-4",
+     "action": "fixed",
+     "note": "TWO BOUNDARIES -> THREE CHECKPOINTS strictness-ascending (mid-run loosest / build orphan branch / engine 1:1 strictest); \u00a72.4 'emit-bound' residue also fixed"
+    }
+   ]
+  },
+  {
+   "round": 4,
+   "same_source_findings": 0,
+   "hetero_findings": 4,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "het-dp-cite-module-c-proposal",
+     "severity": "blocker",
+     "kind": "citation-error",
+     "location": "\u00a75 Coverage notes (line 51), final bullet: the '(docs/module-c-proposal.md \u2014 cited by \u00a74/\u00a71.1)' anchor",
+     "evidence": "The doc asserts: \"MC4's docstring and the MC2 label (docs/module-c-proposal.md \u2014 cited by \u00a74/\u00a71.1)\". The cited file does not contain either label. `grep -n \"MC2\\|MC4\" docs/module-c-proposal.md` returns zero matches; the file's own roster (docs/module-c-proposal.md:71) reads \"The eval's other modules: B (snapshot harvest \u2014 the 5/5 signal; ...), D\u2032 (dispositions mid-run validation \u2014 composes ON C's packet check), J (spawn-prompt builders), W\u2032 (wrapper ingest), R\u2032 (durable record copy).\" \u2014 it names sibling modules by LETTER, never by MC-item id. The MC2/MC4 ids live in docs/module-c-iteration-plan.md (`\"item_id\": \"MC2\"` / `\"item_id\": \"MC4\"` in module-c-iteration-plan.queue.md:36/:67, and the MC2/MC4 rows of module-c-iteration-plan.md:14/:16), and MC4's docstring is the literal docstring at skills/cross-source-review/infra/test/assemble_run_dispositions_gates.py:2 (`\"\"\"assemble_run_dispositions_gates.py \u2014 MC4: dispositions/era/attestation/fixture.`). \u00a75's own preamble claims \"every anchor is a local file:line\", so a mis-named anchor defeats the coverage note it sits in.",
+     "suggestion": "Point 'MC4's docstring' at assemble_run_dispositions_gates.py:1-7 and 'the MC2 label' at docs/module-c-iteration-plan.md (the MC-item table), or drop the parenthetical."
+    },
+    {
+     "defect_id": "het-dp-side-recovery-gap",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "\u00a72.2 (line 26), the sentence 'every disposition id across ALL rounds' files must resolve to SOME round's findings id ON THE SAME SIDE, RAW-to-RAW'",
+     "evidence": "The doc requires per-SIDE resolution (and motivates it: a bare id must match its own leg's findings, else a same-family and a hetero id that share a raw id would cross-match \u2014 the very collision the build-time het- prefix exists to prevent), yet it states the dispositions half is 'plain same-module reuse' of C's machinery. C's classifier is side-BLIND for dispositions: classify_file (assemble_run.py:239-261) returns `(\"dispositions\", int(m.group(1)))` for BOTH `^round(\\d+)-dispositions\\.json$` and `^round(\\d+)-dispositions-hetero\\.json$` (DISPOSITION_NAMES, :57-62 \u2014 the two patterns collapse to one route carrying the round, never the side). No C function named by the doc returns a dispositions file's side, and \u00a72.1's loop template (`if route not in (\"same\", \"hetero\"): continue`) cannot yield it either. The per-side cross-round check therefore needs a side-recovery predicate the doc never names.",
+     "suggestion": "State the side-recovery step (e.g. the `-hetero` filename token) as part of the new check, since C's classify_file route does not carry it."
+    },
+    {
+     "defect_id": "het-dp-strictness-chain",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "\u00a72.2 (line 26), the sentence 'THREE CHECKPOINTS, STRICTNESS ASCENDING: the mid-run check is the LOOSEST ... the build-time orphan branch (assemble_run.py:666-679) is stricter'",
+     "evidence": "The doc declares a single ascending-strictness chain (mid-run loosest < build-time orphan branch < engine). But the cited build-time branch performs no per-id test: its whole body is `if file_same and not (sfs and sfs[0] and rec[\"same_findings\"]):` (assemble_run.py:670) \u2014 it refuses only on side-emptiness. So for the never-existed class \u2014 the class \u00a72.2 says the mid-run check 'exists to catch' \u2014 an id X in a round whose side carries OTHER findings passes the build-time orphan branch (side non-empty) while the new mid-run check refuses it (X resolves to no round's findings). The mid-run check is thus STRICTER than the build on the very class it targets, inverting the declared ascending order; the three checks refuse largely disjoint classes, not a chain.",
+     "suggestion": "Replace the single 'STRICTNESS ASCENDING' chain with a per-class statement (side-emptiness: build > mid-run; never-existed per-id: mid-run > build; same-round 1:1: engine strictest)."
+    },
+    {
+     "defect_id": "het-dp-authority-coverage",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "\u00a75 Coverage notes (line 51) and \u00a71.1 (line 12)",
+     "evidence": "The run's authority snapshot vendors only four regions (eval \u00a73.6, assemble_run.py:288-345, assemble_run.py:735-745, design-decisions.md:81-87). It does NOT contain docs/module-c-proposal.md, docs/module-c-iteration-plan.md, or any git-state evidence, so \u00a75's '(docs/module-c-proposal.md \u2014 cited by \u00a74/\u00a71.1)' attribution and \u00a71.1's '(MC2, landed)' provenance cannot be adjudicated from the authority; I adjudicated both by direct file read and repo-wide grep, not from the snapshot. Likewise my build-accepts/engine-refuses comparisons above are source reads of assemble_run.py/converge.py, not executed runs of the builder or engine.",
+     "suggestion": "Either vendor module-c-proposal.md/module-c-iteration-plan.md in the snapshot, or drop their attribution from \u00a75 and cite the snapshot-resident anchors only."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "het-dp-cite-module-c-proposal",
+     "action": "fixed",
+     "note": "pointer corrected: MC4 docstring -> assemble_run_dispositions_gates.py:1-7; MC labels -> module-c-iteration-plan.md:14/:16; the module-c-proposal.md mis-pointer withdrawn in place"
+    },
+    {
+     "defect_id": "het-dp-side-recovery-gap",
+     "action": "fixed",
+     "note": "side-recovery step stated: filename -hetero token via classify_file (assemble_run.py:239, DISPOSITION_NAMES :57)"
+    },
+    {
+     "defect_id": "het-dp-strictness-chain",
+     "action": "fixed",
+     "note": "single STRICTNESS ASCENDING chain replaced with per-class ownership (never-existed: mid-run alone; side-emptiness: build branch + mid-run superset; same-round 1:1: engine alone); \u00a74 mirror updated"
+    },
+    {
+     "defect_id": "het-dp-authority-coverage",
+     "action": "fixed",
+     "note": "resolved by the corrected pointers staying in the direct-read list (the two-list form is the run's ratified disclosure mechanism; the false attribution was the defect, not the list)"
+    }
+   ]
+  },
+  {
+   "round": 5,
+   "same_source_findings": 2,
+   "hetero_findings": 3,
+   "hetero_degraded": false,
+   "blockers": 2,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "dp-r5-1",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "\u00a75 vs \u00a72.2",
+     "evidence": "\u00a72.2 asserts file content at classify_file (assemble_run.py:239) and DISPOSITION_NAMES (:57); neither appears in \u00a75's vendored or direct-read lists; the snapshot's four regions cover neither. [evidence-gate: blocker->warning \u2014 evidence carries no verbatim quote (>=30-char normalized window) matching artifact/authority, and no URL marker]",
+     "suggestion": "Add the side-recovery step to \u00a75's direct-read list."
+    },
+    {
+     "defect_id": "dp-r5-2",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "\u00a71.1 vs \u00a72.2",
+     "evidence": "'the terminal authority' names the full build in \u00a71.1 and the engine in \u00a72.2.",
+     "suggestion": "\u00a71.1 -> 'the build-time backstop'; 'terminal authority' names only the engine."
+    },
+    {
+     "defect_id": "het-dp-het-r5-1",
+     "severity": "blocker",
+     "kind": "authority-chain-break",
+     "location": "\u00a72.2 (Id continuity: the cross-round orphan check), sentence 'the side is recovered ... via C's own classify_file (assemble_run.py:239 ...)'",
+     "evidence": "Doc: \"the side is recovered from the filename's `-hetero` token via C's own `classify_file` (assemble_run.py:239; DISPOSITION_NAMES at :57 carries both spellings)\". Source at the cited locus, assemble_run.py:239-249: `def classify_file(name): ... for rx in DISPOSITION_NAMES: m = rx.match(name); if m: return (\"dispositions\", int(m.group(1)))` \u2014 a TWO-tuple carrying no side, and the loop matches BOTH `round(\\d+)-dispositions.json` and `round(\\d+)-dispositions-hetero.json` to the identical route tuple, so classify_file cannot distinguish sides at all. The side recovery the doc describes actually lives at assemble_run.py:476 `slot = \"hetero\" if \"hetero\" in name else \"same\"` \u2014 a raw substring test OUTSIDE classify_file, a locus \u00a75's direct-read list never names. \u00a72.2's mechanism claim (and \u00a75's 'every anchor is a local file:line' assurance) therefore rests on a function that does not do what is claimed; an implementer reusing classify_file for the side would get no side.",
+     "suggestion": "Cite assemble_run.py:476 for the dispositions-file side recovery (keep :57 only for the spelling vocabulary), or state that the mid-run check re-derives the side from the `-hetero` token rather than via classify_file."
+    },
+    {
+     "defect_id": "het-dp-het-r5-2",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "\u00a72.2 (OWNERSHIP BY CLASS) vs \u00a71.2 \u2014 the never-existed per-id orphan",
+     "evidence": "\u00a72.2: \"the never-existed per-id orphan \u2014 the mid-run check alone (the build's orphan branch tests side-EMPTINESS, not ids; the engine tests only the disposition's own round)\". \u00a71.2: \"it surfaces only at the ENGINE's emission-time per-round 1:1 (converge.py:336-341), the end-bound timing D\u2032 exists to move earlier.\" Two claims about the same class conflict: \u00a71.2 says the engine already catches it; \u00a72.2 says the mid-run check is its sole owner. The source settles it against \u00a72.2 \u2014 converge.py:336-341 is `stray = [did for did in by_id if did not in set(finding_ids)] ... raise ConvergeError(f\"round {round_no}: dispositions without a matching finding: ...\")`, which fires on exactly the doc's own definition of the class (\u00a72.2: \"An id matching NO finding anywhere\"). \u00a72.2's stated reason ('the engine tests only the disposition's own round') is the very own-round test that catches a never-existed id; and \u00a72.2 assigns that same code path to a different class ('the same-round per-id 1:1 (a re-disposition whose id is not re-reported in its own round) \u2014 the engine at emission alone'), which \u00a71.2 calls 'a legitimate reconcile outcome (a fix reverted), NOT a violation' \u2014 so the class table both contradicts \u00a71.2's motivation and partitions one engine check into two classes with different owners.",
+     "suggestion": "Restate \u00a72.2's ownership row: the never-existed orphan is caught TODAY by the engine's stray check (converge.py:336-341); the mid-run check's value is moving it earlier, not sole ownership."
+    },
+    {
+     "defect_id": "het-dp-het-r5-3",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "\u00a72.1 ('plain same-module reuse')",
+     "evidence": "Doc \u00a72.1: \"every dispositions-pair FILE in the run dir passes through C's OWN landed merger functions \u2014 `_valid_entries` (assemble_run.py:288) + `load_dispositions_file` (assemble_run.py:314) \u2014 plain same-module reuse\". The host it must plug into returns strings, not exceptions \u2014 validate_packet_dir's docstring (assemble_run.py:736-738, vendored in this run's snapshot): \"Returns a list of error strings (empty = green). A bad packet fails the ROUND loudly\"; whereas `_valid_entries` RAISES on the first bad entry (`raise AssembleError(f\"{name}: disposition {did!r} action {d.get('action')!r} ...\")`) and `load_dispositions_file` raises likewise. The reuse is therefore not 'plain' \u2014 the extension needs an unstated per-file/per-entry try/except converting AssembleError to an error string, and _valid_entries aborts at the first offense, so \u00a72.1's 'naming the file and, where the entry carries a recoverable id, the offending id' is first-failure-only, not exhaustive.",
+     "suggestion": "Name the adapt step in \u00a72.1 (catch AssembleError per file and append to the errors list) and state that only the first offending entry per file is reported."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "dp-r5-1",
+     "action": "fixed",
+     "note": "\u00a75 partition rule added (every citation outside the four vendored regions is a direct-read) + the enumeration extended with the side-recovery route (:239/:57/:476)"
+    },
+    {
+     "defect_id": "dp-r5-2",
+     "action": "fixed",
+     "note": "\u00a71.1 'terminal authority' -> 'build-time backstop'; 'the terminal authority' now names only the engine (\u00a72.2, unique)"
+    },
+    {
+     "defect_id": "het-dp-het-r5-1",
+     "action": "fixed",
+     "note": "side-recovery citation corrected: classify_file :239 routes (no side); the side-slot is recovered at :476 ('hetero' in name); both now cited, :57 kept as spelling vocabulary"
+    },
+    {
+     "defect_id": "het-dp-het-r5-2",
+     "action": "fixed",
+     "note": "never-existed row restated: TODAY caught only at the engine's stray check (aligns with \u00a71.2); mid-run value = earliness, not sole ownership"
+    },
+    {
+     "defect_id": "het-dp-het-r5-3",
+     "action": "fixed",
+     "note": "the adapt step named in \u00a72.1: catch AssembleError per file, append to the host's error-strings list, one error per file (functions raise on first offending entry)"
+    }
+   ]
+  },
+  {
+   "round": 6,
+   "same_source_findings": 0,
+   "hetero_findings": 3,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "het-dp-x1-adr11-quote-elision",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "\u00a7Origin (line 5) \u2014 the parenthetical attributed to ADR #11's C/D\u2032 split",
+     "evidence": "Doc: \"Origin: csr-eval \u00a73.6 ... + ADR #11's C/D\u2032 split (\\\"C owns dispositions ENTRY shapes; D\u2032 owns the mid-run CALL semantics\\\")\". The vendored authority it points at, design-decisions.md:81-87 (ADR #11, clause (d)), reads verbatim: \"(d) The C/D\u2032 split: C owns dispositions ENTRY shapes; D\u2032 (out of scope) owns the mid-run CALL semantics.\" The doc's quotation marks present a string the cited clause does not contain: the qualifier \"(out of scope)\" is silently excised \u2014 and that qualifier is precisely the fact this proposal overturns (D\u2032 was C's deferred residue). A reader verifying the cited clause finds a different string; the two quotable fragments (\"C owns dispositions ENTRY shapes\" and \"owns the mid-run CALL semantics\") are contiguous in the source only because the divergence sits between them, which is why a pattern-match against either half will not surface it.",
+     "suggestion": "Quote clause (d) verbatim (keeping \"(out of scope)\"), or drop the quotation marks and paraphrase: \"ADR #11 deferred D\u2032 (out of scope of C) with the mid-run CALL semantics\"."
+    },
+    {
+     "defect_id": "het-dp-x2-no-source-class-unowned",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "\u00a72.2 (OWNERSHIP BY CLASS) and \u00a72.1's per-FILE scope; \u00a75 Coverage notes",
+     "evidence": "Doc \u00a72.1: \"every dispositions-pair FILE in the run dir passes through C's OWN landed merger functions\". Doc \u00a72.2's class map enumerates exactly three classes: \"the never-existed per-id orphan ...; side-emptiness (a dispositions file whose side has no findings file) \u2014 the build's orphan branch (assemble_run.py:666-679) ...; the same-round per-id 1:1 ... \u2014 the engine at emission (converge.py:336-341), the terminal authority.\" All three run in the dispositions\u2192findings direction. The build also owns the MIRROR direction, findings\u2192dispositions, at assemble_run.py:681-686 (never cited anywhere in the doc): `if sfs and file_same is None and embedded_same is None:` / `raise AssembleError(f\"round {k} same: findings present with no dispositions source at all (the engine's 1:1 invariant, moved earlier; granularity r4 is the corpus witness class)\")` (hetero twin at :687-690). A round whose findings file exists but whose dispositions file is absent yields no file for the mid-run half to iterate \u2014 the check cannot catch it \u2014 so this class stays build-latency, and \u00a75's \"Coverage notes\" (two bullets: the partition rule; the re-disposition legality ruling) disclose nothing about it. \u00a72.4's ADR Why compounds the silence: \"the dispositions packet's cheap-call-unchecked drift closed\" is untrue for this class.",
+     "suggestion": "Add the findings-present/dispositions-absent class to \u00a72.2's ownership map as build-owned (assemble_run.py:681-690, mirror of the orphan branch), and disclose the residual build-latency classes in \u00a75."
+    },
+    {
+     "defect_id": "het-dp-x3-findings-id-route-unnamed",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "\u00a72.2 \u2014 the clause \"every disposition id across ALL rounds' files must resolve to SOME round's findings id ON THE SAME SIDE, RAW-to-RAW\"",
+     "evidence": "The design names every other step's route and locus \u2014 routing (`classify_file`, assemble_run.py:239), the spelling vocabulary (DISPOSITION_NAMES :57), the side recovery (:476), the record-side het- transform (:637/:694) \u2014 but names no route for the step the whole check rests on: obtaining the findings side's IDS. That step is non-trivial here: findings arrive in several envelopes (bare array; a dict carrying a `findings` key; the hetero wrapper), as this run's own files show \u2014 round5-hetero.json is a dict with keys [verdict, degraded, degraded_providers, findings_count, findings, coverage]. The route already exists inside the very function being extended \u2014 assemble_run.py:776 `findings, _w = extract_findings(path, name)`, validate_packet_dir's own findings-half loop \u2014 yet the doc neither names it nor says the resolution reuses it, as a regex-plus-json-read implementation would miss the wrapper shapes and silently resolve zero ids on the hetero side.",
+     "suggestion": "Name the findings-id extraction route explicitly (reuse `extract_findings` per findings file, side taken from classify_file's route tuple) as \u00a72.2 does for its other steps."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "het-dp-x1-adr11-quote-elision",
+     "action": "fixed",
+     "note": "ADR #11 quote made verbatim incl. '(out of scope)', marked 'clause (d), verbatim'"
+    },
+    {
+     "defect_id": "het-dp-x2-no-source-class-unowned",
+     "action": "fixed",
+     "note": "no-source class added to the ownership map as build-owned (assemble_run.py:681-690, the orphan branch's mirror); \u00a75 enumeration extended"
+    },
+    {
+     "defect_id": "het-dp-x3-findings-id-route-unnamed",
+     "action": "fixed",
+     "note": "findings-id extraction route named: extract_findings (assemble_run.py:267, the route the findings half already uses at :776); \u00a75 enumeration extended"
+    }
+   ]
+  },
+  {
+   "round": 7,
+   "same_source_findings": 0,
+   "hetero_findings": 3,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "het-dp-orphan-superset-claim-false",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "docs/module-dp-proposal.md:26 (\u00a72.2, the OWNERSHIP BY CLASS paragraph) vs the same paragraph's opening rule and assemble_run.py:666-679",
+     "evidence": "\u00a72.2 defines the new check as cross-round only: \u00abevery disposition id across ALL rounds' files must resolve to SOME round's findings id ON THE SAME SIDE\u00bb and \u00abRe-disposition under a prior id is LEGAL FOR THIS MID-RUN CHECK (a reconcile outcome)\u00bb. It then claims, of the build's side-emptiness orphan branch: \u00abwith the mid-run check catching the same event per-id as its superset\u00bb and \u00abThe mid-run check catches the never-existed class EARLY; it does not green-light what the build or the engine refuses.\u00bb The build branch it claims to supersede is via assemble_run.py:670 `if file_same and not (sfs and sfs[0] and rec[\"same_findings\"]):` \u2192 `raise AssembleError(f\"round {k}: same-side dispositions entries with no same-side findings (the orphan branch)\")` \u2014 a per-ROUND, not per-id, test. Because \u00a72.2's rule never requires the id to resolve in its OWN round, a round whose side has a non-empty dispositions file and no same-side findings file, carrying ids that resolve to an EARLIER round's findings, PASSES the mid-run check and is REFUSED by the build \u2014 so the check is a strict subset of that branch, not a superset, and it does green-light exactly what the build refuses. The same divergence holds against the engine's cited terminal authority (converge.py:336-341 `stray = [did for did in by_id if did not in set(finding_ids)]`), which the doc itself assigns the class \u00aba re-disposition whose id is not re-reported in its own round\u00bb.",
+     "suggestion": "Either (a) require the id to resolve within the current round's same-side findings (making the check a genuine superset of the build's branch), or (b) drop the superset/no-green-light claim and state plainly that the cross-round check is deliberately weaker than the build/engine on the same-round 1:1 class."
+    },
+    {
+     "defect_id": "het-dp-entryshape-scope-self-contradiction",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "docs/module-dp-proposal.md:38 (\u00a73 out-of-scope, bullet 1) vs :22 (\u00a72.1) and :6 (Scope guard)",
+     "evidence": "\u00a73 declares out of scope: \u00abEntry-shape validation (C's landed merger owns it).\u00bb but \u00a72.1 makes exactly that its deliverable: \u00abevery dispositions-pair FILE in the run dir passes through C's OWN landed merger functions \u2014 `_valid_entries` (assemble_run.py:288) + `load_dispositions_file` (assemble_run.py:314)\u00bb. The vendored authority confirms those two functions ARE the entry-shape validation \u2014 `_valid_entries`'s docstring reads \u00abThe merger's same-round shape rules (the engine's :301-329 family, moved earlier): object / defect_id / action-enum / non-empty note.\u00bb The doc's own scope guard at :6 is precise (\u00abNOT here: NEW entry-shape rules \u2014 C owns the shapes \u2026 D\u2032 reuses them, inventing none\u00bb), but \u00a73's bullet drops both qualifiers, so \u00a73 reads as excluding the very thing \u00a72.1 lands.",
+     "suggestion": "Restate \u00a73's first bullet as \u00abNEW entry-shape RULES (C's landed merger owns the shapes; D\u2032 only re-invokes its functions)\u00bb to match :6 and \u00a72.1."
+    },
+    {
+     "defect_id": "het-dp-shrunk-not-closed-class-unglossed",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "docs/module-dp-proposal.md:30 (\u00a72.3, the no-trigger justification) and :51 (\u00a75 coverage note)",
+     "evidence": "\u00a72.3 justifies the absent deterministic trigger as \u00abNo deterministic trigger (the invocation is narration-prescribed, the shrunk-not-closed class; disclosed)\u00bb \u2014 but \u00abthe shrunk-not-closed class\u00bb is never defined in the doc and carries no anchor: it is a reference to csr ADR #10's ruling at skills/cross-source-review/docs/design-decisions.md:76 (\u00abthe silent-skip class is shrunk to one prescribed call, NOT closed\u00bb), which is outside the four regions the run vendored (anchors.json lists only csr-eval \u00a73.6, assemble_run.py:288-345, assemble_run.py:735-745, design-decisions.md:81-87) and is absent from \u00a75's otherwise-complete direct-read enumeration. \u00a75 asserts \u00abevery anchor is a local file:line\u00bb, yet this load-bearing term has no file:line, so a reader holding only the doc + snapshot cannot resolve the class it invokes.",
+     "suggestion": "Gloss the class inline at first use (e.g. \u00abthe shrunk-not-closed class, csr ADR #10: one prescribed call, no gate\u00bb) and add it to the \u00a75 direct-read enumeration."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "het-dp-orphan-superset-claim-false",
+     "action": "fixed",
+     "note": "superset claim dropped: side-emptiness row restated as two grains, no superset relation (per-round build branch vs cross-round per-id mid-run; the resolvable-earlier-round counterexample now stated)"
+    },
+    {
+     "defect_id": "het-dp-entryshape-scope-self-contradiction",
+     "action": "fixed",
+     "note": "\u00a73 bullet 1 -> 'NEW entry-shape rules' matching the scope guard and \u00a72.1"
+    },
+    {
+     "defect_id": "het-dp-shrunk-not-closed-class-unglossed",
+     "action": "fixed",
+     "note": "class glossed inline (csr ADR #10: shrunk to one prescribed call, not closed by a gate); \u00a75 enumeration += design-decisions.md:76"
+    }
+   ]
+  },
+  {
+   "round": 8,
+   "same_source_findings": 0,
+   "hetero_findings": 4,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "het-dp-side-recovery-not-a-reusable-route",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "docs/module-dp-proposal.md:26 (\u00a72.2, the side-recovery clause) vs assemble_run.py:476 and :735; \u00a72.1 (:22)",
+     "evidence": "\u00a72.2 asserts the extension reaches the side 'per C's own route': \"the side is recovered per C's own route \u2014 `classify_file` routes the dispositions pair (assemble_run.py:239; DISPOSITION_NAMES at :57 carries both spellings) and the scan recovers the side from the `-hetero` token at :476 (`slot = \\\"hetero\\\" if \\\"hetero\\\" in name else \\\"same\\\"`)\". But :476 is an INLINE expression inside build()'s scan loop, not a route the packet host can invoke: assemble_run.py's function inventory contains no side-derivation helper (parse_frame / classify_file / extract_findings / _valid_entries / load_dispositions_file / _entry_map / resolve_dispositions / read_sidecar_class / is_terminal / build / validate_packet_dir / main), and resolve_dispositions takes `side` as a PARAMETER (`def resolve_dispositions(round_no, side, file_entries, embedded_entries):`). validate_packet_dir (assemble_run.py:735) therefore must DUPLICATE the 'hetero' in name expression, yet \u00a72.1 accounts for exactly \"ONE named adapt step: the functions RAISE AssembleError while the packet host collects error STRINGS\" \u2014 the side-recovery duplication is unaccounted, and the \"plain same-module reuse\" framing does not hold for the step \u00a72.2's whole check rests on. This gap was introduced by the round-5 fix (dp-het-r5-1 moved the citation from classify_file to :476, a non-exported locus).",
+     "suggestion": "Name the side-recovery as a second adapt step (a rule-7 mirror of :476, as the MC3/MC4 test pair already mirrors helpers), or factor a `side_of(name)` helper both build() and validate_packet_dir call."
+    },
+    {
+     "defect_id": "het-dp-side-emptiness-gloss-narrower",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "docs/module-dp-proposal.md:26 (\u00a72.2, OWNERSHIP BY CLASS parenthetical) vs :16 (\u00a71.2) and assemble_run.py:666-679",
+     "evidence": "\u00a72.2 glosses the build class as \"side-emptiness (a dispositions file whose side has no findings file IN ITS OWN ROUND) \u2014 the build's orphan branch (assemble_run.py:666-679) owns it PER-ROUND\", while \u00a71.2 glosses the same branch as \"the builder's orphan branch covers only the side-EMPTY case, assemble_run.py:666-679, never per-id\". The cited source fires on findings ABSENCE, not on a missing file: assemble_run.py:666-669 reads \"# ORPHAN: dispositions ENTRIES whose leg's findings are absent / # refuse (never a merge into an empty side; an empty findings file / # counts as absent \u2014 a disposition with no finding to match is the / # engine's 1:1 violation, moved earlier).\" and :670 tests `if file_same and not (sfs and sfs[0] and rec[\"same_findings\"]):` \u2014 an EMPTY findings file triggers it too. So \u00a72.2's \"no findings file\" under-describes the branch that its own \u00a71.2 (\"side-EMPTY\") describes correctly; an implementer reading only \u00a72.2 would build a file-presence test and miss the empty-file sub-case.",
+     "suggestion": "Gloss \u00a72.2 as \"the side's findings are absent or empty\" to match assemble_run.py:666-669 and \u00a71.2's \"side-EMPTY\"."
+    },
+    {
+     "defect_id": "het-dp-rule5-enumeration-ripple-missing",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "docs/module-dp-proposal.md:47 (\u00a74, DoD bullet 3) vs SKILL.md:105 and assemble_run_dispositions_gates.py:2",
+     "evidence": "\u00a74 fixates the change set: \"SKILL.md's one line grep-verified; the flag's own in-code descriptions updated with the change (the argparse help at assemble_run.py:825-827 and validate_packet_dir's docstring \u2014 both currently assert findings-only scope); the new gate families land as a block in `assemble_run_dispositions_gates.py`\". Two enumerations that describe that very file's family membership are absent from the DoD: the file's own module docstring reads \"assemble_run_dispositions_gates.py \u2014 MC4: dispositions/era/attestation/fixture.\" (assemble_run_dispositions_gates.py:2 \u2014 \u00a75 cites this docstring but assigns it no update), and the skill's self-check battery row reads \"python3 skills/cross-source-review/infra/test/assemble_run_dispositions_gates.py  # MC4: dispositions state machine + era + attestation + fixtures\" (SKILL.md:105). Workspace rule 5 makes the post-change doc-audit a required step (\"Adding a capability \u2192 update EVERY enumeration, then doc-audit\"); \u00a74 audits assemble_run.py's in-code descriptions but stops there.",
+     "suggestion": "Add the MC4 docstring and SKILL.md:105 battery-row description to the \u00a74 change set, or record an explicit no-change ruling for them."
+    },
+    {
+     "defect_id": "het-dp-het-prefix-invariant-unverified-beyond-corpus",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "docs/module-dp-proposal.md:26 (\u00a72.2, the het- transform clause)",
+     "evidence": "\u00a72.2 asserts a corpus-wide invariant on which its whole raw-id comparison rests: \"the `het-` prefix is a record-side transform applied at build time (assemble_run.py:637 findings / :694 dispositions) \u2014 the files never carry it, and a file-domain check looking for prefixed ids would false-positive every hetero dispositions file.\" The build-side half is confirmed (assemble_run.py:637 `f[\"defect_id\"] = f\"het-{did}\"`, :694 `d[\"defect_id\"] = f\"het-{d['defect_id']}\"`), but I could verify \"the files never carry it\" only against this run's own dir: in 20261007-module-dp rounds 1\u20137 no defect_id in any round<k>-findings.json, round<k>-hetero.json, round<k>-dispositions.json or round<k>-dispositions-hetero.json carries the 'het-' prefix. Other runs' hand-maintained dispositions files are not in this run's snapshot and were not checked, so the clause remains an unverified generalization.",
+     "suggestion": "Scope the claim to the checked run dirs, or cite the census anchoring \"the files never carry it\"."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "het-dp-side-recovery-not-a-reusable-route",
+     "action": "fixed",
+     "note": "side-recovery named as adapt step 2 (rule-7 mirror of the :476 slot test \u2014 it lives inside build()'s scan loop, not a callable); \u00a72.1 ONE->TWO adapt steps; \u00a72.2 'per C's own route' -> 'by MIRRORING C's own route'"
+    },
+    {
+     "defect_id": "het-dp-side-emptiness-gloss-narrower",
+     "action": "fixed",
+     "note": "gloss widened to 'absent or empty' (an empty findings file counts as absent \u2014 the branch's own comment), matching :666-669 and \u00a71.2's side-EMPTY"
+    },
+    {
+     "defect_id": "het-dp-rule5-enumeration-ripple-missing",
+     "action": "fixed",
+     "note": "\u00a74 change set += MC4 docstring scope line + SKILL.md battery row description growing with the continuity families (rule-5 ripple explicit)"
+    },
+    {
+     "defect_id": "het-dp-het-prefix-invariant-unverified-beyond-corpus",
+     "action": "fixed",
+     "note": "corpus-wide claim scoped: verified over this session's run dirs; the builder at :637/:694 named as the transform's sole producer"
+    }
+   ]
+  },
+  {
+   "round": 9,
+   "same_source_findings": 0,
+   "hetero_findings": 2,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "het-dp-het-prefix-premise-false",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "\u00a72.2 \"Id continuity: the cross-round orphan check\" \u2014 the `het-` transform sentence",
+     "evidence": "Doc claims: \"the `het-` prefix is a record-side transform applied at build time (assemble_run.py:637 findings / :694 dispositions) \u2014 the files never carry it (verified over this session's run dirs; the builder at :637/:694 is the transform's sole producer)\". The corpus refutes both halves. A FILE already carrying the prefix: workspace/cross-source-review/runs/20261007-module-b/round2-hetero.json \u2014 \"defect_id\": \"het-r2-1\". The builder's OWN output for that same run, workspace/cross-source-review/runs/20261007-module-b/run.json, carries \"het-het-r2-1\" \u2014 i.e. :637 re-prefixed an id that already carried it, so the transform is not idempotent and :637/:694 is plainly not the prefix's sole producer. Seven dispositions files carry leg-emitted leading-`het-` ids the same way: 20260924-cap-hygiene/round11-dispositions-hetero.json (\"het-r11-1\"), 20261006-module-c/round3-dispositions-hetero.json (\"het-r-hetero-spelling-omitted\"), 20260924-bc-programmability/round4-dispositions-hetero.json (\"het-1\"), plus bc r3/r7 and module-c r23 and module-b r2. This premise is the stated justification for the RAW-to-RAW matching rule and for the following clause \"a file-domain check looking for prefixed ids would false-positive every hetero dispositions file\" \u2014 with the premise false, that clause is also wrong (a prefix-aware check would be correct on those files, not false-positive).",
+     "suggestion": "Restate the rule from the corpus instead of the (false) sole-producer premise: state that round files MAY carry a leg-emitted `het-` prefix, that the check matches RAW-to-RAW within a round and never normalizes/strips, and drop the \"files never carry it\"/\"sole producer\" claims (assert idempotence-or-consistency against the corpus, e.g. module-b r2, rather than against an assumption)."
+    },
+    {
+     "defect_id": "het-dp-cross-round-half-on-rejected-file",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "\u00a72.2 (the cross-round half's interaction with \u00a72.1's per-file half)",
+     "evidence": "Doc \u00a72.2: \"A per-run-dir check (part of `--validate-only`, running after the per-file checks): every disposition id across ALL rounds' files must resolve to SOME round's findings id ON THE SAME SIDE, RAW-to-RAW\"; doc \u00a72.1: \"the dispositions half catches per file and appends to the errors list\". No step states what the cross-round half does with a dispositions file the per-file half already rejected. It cannot simply read it: the reused function raises rather than returning, e.g. assemble_run.py:52-53 \"raise AssembleError(f\\\"{name}: unparseable dispositions file ({e})\\\") from e\" and :24 \"raise AssembleError(f\\\"{name}: a disposition entry is not an object\\\")\". A file failing per-file validation therefore contributes no id set, and the doc never says whether the cross-round half skips such files, aborts, or re-reports them (double-reporting risk).",
+     "suggestion": "Add one sentence to \u00a72.2: per-file-invalid dispositions files contribute no ids to the cross-round set (skipped, since the per-file error already names them); the cross-round half runs only over the files the per-file half accepted."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "het-dp-het-prefix-premise-false",
+     "action": "fixed",
+     "note": "sole-producer premise withdrawn (corpus refutes: bc-programmability r3/r4/r7 + cap-hygiene r11 carry leg-emitted het- ids in files); rule restated as as-written matching, never normalizing/stripping; the double-prefix build-side residual disclosed as out-of-scope with the witness set"
+    },
+    {
+     "defect_id": "het-dp-cross-round-half-on-rejected-file",
+     "action": "fixed",
+     "note": "interaction stated: per-file-invalid files contribute no ids to the cross-round set; the cross-round half runs only over per-file-accepted files"
+    }
+   ]
+  },
+  {
+   "round": 10,
+   "same_source_findings": 1,
+   "hetero_findings": 3,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "dp-r10-1",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "\u00a72.2 opening definition",
+     "evidence": "'ON THE SAME SIDE, RAW-to-RAW' (opening) vs 'matches ids AS-WRITTEN ... prefixed-to-prefixed ... raw match raw-to-raw' (same paragraph) \u2014 the opening is a surviving restatement of the r9-withdrawn prefix-free premise; the corpus witnesses are unsatisfiable under it without the stripping the doc forbids. [evidence-gate: blocker->warning \u2014 evidence carries no verbatim quote (>=30-char normalized window) matching artifact/authority, and no URL marker]",
+     "suggestion": "'ON THE SAME SIDE, AS-WRITTEN on both sides' in the opening; 'raw' remains only in the id-form gloss."
+    },
+    {
+     "defect_id": "het-dp-r10-x1",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "\u00a72.2 \"OWNERSHIP BY CLASS\" paragraph \u2014 its last two clauses conflict with the sentence three clauses earlier",
+     "evidence": "Doc, same paragraph, two adjacent claims: (a) \"an id resolvable in an EARLIER round passes the cross-round check while the build still refuses the round's empty side \u2014 different grains, no superset relation\"; (b) \"The mid-run check catches the never-existed class EARLY; it does not green-light what the build or the engine refuses.\" (a) documents a case where the mid-run check PASSES an artifact the build REFUSES; (b) asserts the mid-run check does not pass what the build refuses. The paragraph's own \"Re-disposition under a prior id is LEGAL FOR THIS MID-RUN CHECK\" makes the conflict concrete against the cited engine: converge.py:336-341 refuses exactly that state \u2014 \"stray = [did for did in by_id if did not in set(finding_ids)] ... raise ConvergeError(\"round {round_no}: dispositions without a matching finding\") \u2014 where finding_ids is the ROUND's set (converge.py:443 \"record_findings = _dedup_findings(combined)\"; converge.py:263-271 _combined_findings is per-round, not cumulative). A prior-round-only id is therefore engine-refused while the new mid-run check passes it, so (b) cannot hold together with (a).",
+     "suggestion": "Narrow (b) to its intended scope \u2014 e.g. \"the mid-run check does not SUBSTITUTE for the build's or the engine's refusals\" \u2014 and state explicitly that a prior-round-only re-disposition PASSES mid-run but is refused by the engine's per-round stray check."
+    },
+    {
+     "defect_id": "het-dp-r10-x2",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "\u00a72.2 (the AS-WRITTEN justification) + \u00a75 (the corpus-witness enumeration)",
+     "evidence": "\u00a72.2 justifies the as-written rule by corpus era-variance: \"the FILES are not guaranteed prefix-free: the corpus carries leg-EMITTED `het-` ids in the files themselves ... The check therefore matches ids AS-WRITTEN ... a check that ASSUMED one form would false-positive the other era's files.\" \u00a75 enumerates the witnesses as \"20260924-bc-programmability round3/4/7-hetero.json + their dispositions files; 20260924-cap-hygiene round11-hetero.json\". Both cover only the PREFIX axis. The corpus contains a second, unaddressed axis: in `workspace/cross-source-review/runs/20260922-152004-project-root-profile`, `round1-hetero.json` findings are `['csr-i3-count-seven-not-eight', 'minimax-cn-mdrouting-vs-installmd-residual', 'divergence-161-csr-i3-citation-vs-strip', 'scope-not-audited-csr-pdr-clipped']` while `round1-dispositions-hetero.json` dispositions are `['hetero-1-trailer-count', 'hetero-2-residual-divergence', 'hetero-3-divergence-161-entanglement', 'hetero-4-pointer-validity', 'hetero-5-method-untested']` \u2014 a RENAMED id scheme, not a prefix transform, in a dir that DID build (run.json present). Under \u00a72.2's rule those five ids \"matching NO finding anywhere\" are cross-round orphans, so the new check would refuse this built run \u2014 the same false-positive class \u00a72.2 claims the as-written rule avoids. The doc neither names this class nor discloses the exclusion.",
+     "suggestion": "Either extend the match rule to a renamed-id class, or add a coverage note naming the renamed-dispositions-id corpus instance and stating that such dirs are outside the check's operating surface."
+    },
+    {
+     "defect_id": "het-dp-r10-x3",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "\u00a71.1 (the problem statement's latency premise) vs SKILL.md:41",
+     "evidence": "\u00a71.1: \"the cheap per-round call and the full build are two different latencies by design \u2014 cheap-first catches drift, the full build stays the build-time backstop \u2014 and the dispositions half has NO cheap-latency check today while the findings half does. A `round<k>-dispositions.json` with an action-enum violation written at round k surfaces only when a full build runs.\" The doc's own \u00a72.3 anchor, SKILL.md:41, prescribes the FULL build per round: \"When you assemble the run.json, run `python3 infra/scripts/assemble_run.py <run-dir>` per round\". And build() validates dispositions at build via load_dispositions_file (assemble_run.py:657-664) \u2192 _valid_entries (assemble_run.py:288, action-enum at :298). So the full build is not a delayed \"backstop\"; it is the same per-round cadence as the cheap call, and an action-enum violation surfaces at that round's build \u2014 not at an end-bound latency. As written, \u00a71.1's \"NO cheap-latency check today\" premise rests on a cadence the doc's own cited SKILL.md line contradicts (what actually differs is only which half `--validate-only` covers).",
+     "suggestion": "Restate \u00a71.1's premise as \"the cheap call covers findings only, while the full build \u2014 also prescribed per round \u2014 covers both\", and drop the two-different-latencies framing (or cite the cadence change it depends on)."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "dp-r10-1",
+     "action": "fixed",
+     "note": "opening definition 'RAW-to-RAW' -> 'AS-WRITTEN on both sides' (the withdrawn premise's last survivor; 'raw' remains only in the id-form gloss)"
+    },
+    {
+     "defect_id": "het-dp-r10-x1",
+     "action": "fixed",
+     "note": "closing clause 'does not green-light' -> 'does not SUBSTITUTE for' with the prior-round-only re-disposition instance stated (passes mid-run, dies at the build's per-round branch)"
+    },
+    {
+     "defect_id": "het-dp-r10-x2",
+     "action": "fixed",
+     "note": "renamed-id class scoped out with a coverage note (module-K r2 hand-namespaced per ADR #11 Context; fails as orphan = known false-positive; resolution stays the orchestrator's)"
+    },
+    {
+     "defect_id": "het-dp-r10-x3",
+     "action": "fixed",
+     "note": "two-latencies framing dropped: SKILL.md:41 prescribes the full build per round too; restated as coverage/cost (heavy path emits run.json; cheap path findings-only); \u00a75 citing note updated"
+    }
+   ]
+  },
+  {
+   "round": 11,
+   "same_source_findings": 2,
+   "hetero_findings": 3,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "dp-r11-1",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "\u00a75 double-prefix disclosure",
+     "evidence": "'\u00a73's converge.py/assemble_run carve-out' \u2014 \u00a73 carries no assemble_run carve-out (only 'Any converge.py change'); the doc modifies assemble_run.py at \u00a72.1/\u00a74. [evidence-gate: blocker->warning \u2014 evidence carries no verbatim quote (>=30-char normalized window) matching artifact/authority, and no URL marker]",
+     "suggestion": "Re-ground: the residual is pre-existing builder behavior at :637/:694 that D\u2032 does not touch."
+    },
+    {
+     "defect_id": "dp-r11-2",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "\u00a72.2 closing substitute clause",
+     "evidence": "'still dies at the build's per-round branch' stated unconditionally; the map scopes build-branch death to the empty-side subcase (non-empty side dies at the engine's 1:1).",
+     "suggestion": "Qualify: build's branch when the round's side is empty/absent, else the engine's emission 1:1."
+    },
+    {
+     "defect_id": "het-dp-diff-1",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "\u00a71.1 \u2014 the 'covers both packets' clause (docs/module-dp-proposal.md:12)",
+     "evidence": "Doc: 'the full build is ALSO prescribed per round (SKILL.md:41) and covers both packets, but it is the heavy path \u2014 it emits run.json \u2014 while the cheap packet check covers findings only'. The cited source says the opposite about the findings side: SKILL.md:41 \u2014 '`--validate-only` is the per-round packet check \u2014 a bad findings file fails its round, not the emit'. The code agrees: assemble_run.py main() (:830-838) dispatches build() ONLY when --validate-only is absent, and the findings kind-enum check (DOC_FINDINGS_KINDS, defined :725) is referenced at exactly one site \u2014 :783, inside validate_packet_dir; build() spans :443-734 and contains no kind/schema validation of findings. So the full build validates the DISPOSITIONS entry shapes (via load_dispositions_file/_valid_entries) but not the findings packet's content; 'covers both packets' mis-describes the status quo the \u00a71 problem statement rests on, and the contrast drawn ('both' vs 'findings only') is inverted for the findings half.",
+     "suggestion": "Reword to: the build is the only path validating the dispositions packet, while findings CONTENT (kind enum + schema) is validated only by --validate-only \u2014 neither path covers both."
+    },
+    {
+     "defect_id": "het-dp-diff-2",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "\u00a72.2 \u2014 the 'OWNERSHIP BY CLASS' enumeration (docs/module-dp-proposal.md:26)",
+     "evidence": "Doc: 'OWNERSHIP BY CLASS, not one strictness chain: ... the same-round per-id 1:1 (a re-disposition whose id is not re-reported in its own round) \u2014 the engine at emission (converge.py:336-341), the terminal authority'. converge.py's per-round 1:1 is bidirectional: `missing = [did for did in finding_ids if did not in by_id]` / 'findings without disposition' (:331-335) AND `stray = ...` / 'dispositions without a matching finding' (:336-341). The doc cites only the stray half (:336-341) and names it 'the same-round per-id 1:1', so the map reads as complete while the findings\u2192disposition direction \u2014 a finding present with no disposition, the mirror of the doc's own 'no-source' class \u2014 appears in no class of the map, and the doc nowhere states that the new mid-run check runs in one direction only (its stated rule is 'every disposition id ... must resolve to SOME round's findings id').",
+     "suggestion": "Add the missing class to the map: 'a finding with no disposition \u2014 the engine's :331-335 half, unchanged and NOT covered mid-run (D\u2032's check is dispositions\u2192findings only).'"
+    },
+    {
+     "defect_id": "het-dp-diff-3",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "\u00a72.2 \u2014 the per-file/cross-round interaction sentence (docs/module-dp-proposal.md:26)",
+     "evidence": "Doc: 'A dispositions file that FAILS the per-file half contributes no ids to the cross-round set (the per-file error already names it); the cross-round half runs only over files the per-file half accepted.' This specifies only the dispositions-side failure path. The findings side is unaddressed: validate_packet_dir's findings half does `findings, _w = extract_findings(path, name)` inside a try that `continue`s on AssembleError (assemble_run.py:774-778), so a round whose findings file is unparseable contributes no findings ids at all \u2014 yet that round's otherwise-valid dispositions file still contributes ids, every one of which then resolves to no finding and is refused as a 'disposition for a finding that never existed'. The doc's DoD fixtures (a synthesized orphan; a re-disposition PASS) do not cover this, and the refusal message would misname the cause.",
+     "suggestion": "State the findings-side interaction explicitly (e.g. a round whose findings file was rejected is excluded from the cross-round set, or the orphan error is suppressed for that round)."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "dp-r11-1",
+     "action": "fixed",
+     "note": "residual re-grounded: build-path :637/:694 is pre-existing behavior D\u2032 does not touch (changes confined to validate_packet_dir's dispositions half + flag descriptions); the nonexistent \u00a73 carve-out citation dropped"
+    },
+    {
+     "defect_id": "dp-r11-2",
+     "action": "fixed",
+     "note": "closing instance qualified: build's per-round branch when the round's side is empty/absent, else the engine's emission 1:1"
+    },
+    {
+     "defect_id": "het-dp-diff-1",
+     "action": "fixed",
+     "note": "'covers both packets' corrected per SKILL.md:41: build = the only dispositions-packet validator; findings CONTENT (kind enum + schema) = only the cheap check; NEITHER path covers both"
+    },
+    {
+     "defect_id": "het-dp-diff-2",
+     "action": "fixed",
+     "note": "the findings-without-disposition class added to the map (engine's :331-335 half, not covered mid-run; D\u2032 is dispositions-to-findings only); \u00a75 citation widened to :331-341 both halves"
+    },
+    {
+     "defect_id": "het-dp-diff-3",
+     "action": "fixed",
+     "note": "findings-side interaction stated symmetrically: a round whose findings file failed the findings half contributes no findings ids to the resolution set"
+    }
+   ]
+  },
+  {
+   "round": 12,
+   "same_source_findings": 0,
+   "hetero_findings": 4,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "het-dp12-1-still-true-attribution",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "\u00a71.1 (doc line 12) \u2014 the dispositions-coverage sentence: 'the full build is ALSO prescribed per round (SKILL.md:41) and is the ONLY path validating the dispositions packet' \u2026 'surfaces only when a full build runs \u2014 exactly the eval's \u00a73.6 complaint, still true for the orchestrator's mid-run invocations.'",
+     "evidence": "The doc asserts the dispositions-drift complaint is 'exactly the eval's \u00a73.6 complaint, still true'. The vendored authority says \u00a73.6's complaint is END-bound: 'mid-run drift in the hand-maintained `round<k>-dispositions*.json` files surfaces only at the end.' (snapshot region 1, docs/csr-programmability-evaluation.md:66-69). But the same doc sentence states the full build 'is ALSO prescribed per round (SKILL.md:41)', and SKILL.md:41 verifiably reads 'run `python3 infra/scripts/assemble_run.py <run-dir>` per round' \u2014 so entry-shape drift surfaces at the per-round build, i.e. mid-run, not 'only at the end'; the attribution is therefore not 'still true'. Two further quotes cut against the same clause: the doc's own reused function docstring (vendored region 2) reads 'The merger's same-round shape rules (the engine's :301-329 family, moved earlier): object / defect_id / action-enum / non-empty note' (verified live: converge.py:301 `_validate_dispositions`, invoked at converge.py:445), and the doc's own \u00a71.2 concedes 'it surfaces only at the ENGINE's emission-time per-round 1:1 (converge.py:336-341)'. So the build is not the dispositions content's 'ONLY' validator either. Net defect: the doc equates its own mid-run mechanism with the eval's end-bound complaint, and the surviving clause is contradicted by the doc's own text and by its cited sources.",
+     "suggestion": "Scope the clause to the cheap path (e.g. 'the dispositions packet is validated only by the full build or by the engine at emission; the cheap packet check has no dispositions half') and drop the 'exactly the eval's \u00a73.6 complaint, still true' attribution, keeping \u00a71.2's narrower orphan-class claim (which IS the still-true half of \u00a73.6). Note: the same clause is the run's core claim CD1's second half (frame.md), so the frame text needs the same correction to avoid drift."
+    },
+    {
+     "defect_id": "het-dp12-2-findings-half-cascade",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "\u00a72.2 (doc line 26) \u2014 'Symmetrically, a round whose FINDINGS file failed the findings half contributes no findings ids to the resolution set (the findings-half error already names that file).'",
+     "evidence": "The doc states the exclusion but only the rationale 'the findings-half error already names that file'; it does not address the consequence for OTHER files. The findings half rejects a whole findings file on a single bad entry \u2014 assemble_run.py:783 'if f.get(\"kind\") not in DOC_FINDINGS_KINDS:' \u2014 and MC2's designed negative fixture is exactly this case (plan \u00b7 MC2 row: 'the real dir untouched ... runs RED naming the six out-of-enum kinds'). With that file's ids removed from the resolution set, every VALID dispositions file in that round \u2014 and any later round re-dispositioning those ids (which \u00a72.2 declares LEGAL) \u2014 can no longer resolve, so the cross-round half emits 'An id matching NO finding anywhere is the cross-round orphan \u2014 the \"disposition for a finding that never existed\" class'. One root cause (an out-of-enum kind) therefore yields a spurious second refusal, mislabelled as an orphan, on a file that passed its own half. \u00a74's DoD asserts only 'a re-disposition under a prior id PASSES', so this interaction is untested.",
+     "suggestion": "State the consequence and pick a rule: either suppress cross-round orphan errors for ids whose findings file was rejected, or scope the resolution set to rounds whose findings half passed AND report the suppression (rule 3 disclosure); add the case to the MC4 continuity families."
+    },
+    {
+     "defect_id": "het-dp12-3-findings-side-recovery-unnamed",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "\u00a72.2 (doc line 26) \u2014 the side-recovery clause: 'the side is recovered by MIRRORING C's own route \u2014 `classify_file` routes the dispositions pair (assemble_run.py:239; DISPOSITION_NAMES at :57 carries both spellings) and the scan recovers the side from the `-hetero` token at :476'.",
+     "evidence": "The check's predicate is 'every disposition id \u2026 must resolve to SOME round's findings id ON THE SAME SIDE', so it needs the side of each FINDINGS id. The doc specifies side-recovery only for dispositions files (classify_file as the dispositions router + the `-hetero` token at :476, which is inside `if route == \"dispositions\":`). Reading the cited function, assemble_run.py:239-261, classify_file returns ('same', round) and ('hetero', round) as well \u2014 the route the packet check's findings half reads at assemble_run.py:771 (`route, _ = classify_file(name)`) \u2014 none of which the doc names as the findings-side source. The doc does name the findings-ID route (extract_findings :267/:776); the side is a distinct, load-bearing input left unstated, so an implementer must supply it ad hoc.",
+     "suggestion": "One clause: 'the findings side is classify_file's route for that file (:239 \u2014 'same'/'hetero'), the same route the packet check reads at :771', so the mirror is unambiguous."
+    },
+    {
+     "defect_id": "het-dp12-4-build-ruling-unrecorded",
+     "severity": "coverage",
+     "kind": "authority-chain-break",
+     "location": "\u00a7Status (doc line 3) \u2014 'Outcome-axis ruling: operator 2026-10-07 \u2014 BUILD (the standing \"\u6309\u6b64\u6d41\u7a0b\u63a8\u8fdb\u76f4\u81f3\u5168\u90e8\u5b8c\u6210\" instruction covers the remaining eval modules).'",
+     "evidence": "I could not verify the claimed outcome-axis BUILD ruling from the artifact or the vendored snapshot (no region carries it). The run's own designated operator-intervention log records a DIFFERENT single intervention and does not carry a BUILD ruling: frame.md '## Run log \u2014 operator interventions' \u2192 '2026-10-07, mid-r7: operator ruling \u2014 \u89e3\u9664\u8f6e\u6b21\u9650\u5236 (lift the round cap). Rounds continue past 7 until the formal 2-clean-round streak'. The standing-instruction half IS corroborated (frame.md Origin: 'the standing \"\u6309\u6b64\u6d41\u7a0b\u63a8\u8fdb\u76f4\u81f3\u5168\u90e8\u5b8c\u6210\" ruling covers the module'), and the sibling ADR #11 records an explicit BUILD ruling of its own, so the idiom for recording one exists. Disclosed as coverage, NOT a judgment on whether BUILD is the right ruling (outcome axis \u2014 human only).",
+     "suggestion": "If the BUILD ruling came via chat, record it in the run's operator-intervention log (as the cap lift is) so the doc's authorization stays re-derivable; otherwise qualify the status line to cite only the standing instruction."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "het-dp12-1-still-true-attribution",
+     "action": "fixed",
+     "note": "'exactly the eval's \u00a73.6 complaint' scoped: the complaint was END-bound and predates the per-round build cadence; the cheap-path gap named as its surviving core"
+    },
+    {
+     "defect_id": "het-dp12-2-findings-half-cascade",
+     "action": "fixed",
+     "note": "cascade rule stated: wholesale-rejected findings files (extraction failure :778-780) make dependent ids a CASCADE \u2014 orphan suppressed and the suppression reported; per-kind violations name their finding without excluding the file"
+    },
+    {
+     "defect_id": "het-dp12-3-findings-side-recovery-unnamed",
+     "action": "fixed",
+     "note": "findings side named: classify_file's own route (:239; the packet check reads it at :771)"
+    },
+    {
+     "defect_id": "het-dp12-4-build-ruling-unrecorded",
+     "action": "fixed",
+     "note": "BUILD ruling recorded in the run's operator-intervention log (source: the standing instruction, 2026-10-07) \u2014 the Status line's authorization now re-derivable"
+    }
+   ]
+  },
+  {
+   "round": 13,
+   "same_source_findings": 0,
+   "hetero_findings": 4,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "het-dp13-1-renamed-witness-wrong",
+     "severity": "blocker",
+     "kind": "authority-chain-break",
+     "location": "\u00a75 Coverage notes, last bullet (doc line 54) \u2014 the RENAMED-id class",
+     "evidence": "Doc: \"as-written matching does not resolve a hand-renamed disposition id (module-K's r2 collision, hand-namespaced \u2014 ADR #11's Context names it); such a dir fails the cross-round check as an orphan, a known false-positive instance the disposition then documents\". The named witness does not exhibit the class. Read of workspace/cross-source-review/runs/20261005-module-k: round2-dispositions-hetero.json ids ['k-r2-1'\u2026'k-r2-7'] are IDENTICAL to round2-hetero.json; round2-dispositions.json ['k-r2-1'\u2026'k-r2-4'] identical to round2-findings.json \u2014 the dispositions resolve per-side. Replaying \u00a72.2's per-side resolution over the whole dir (101 dispositions, 101 findings ids) yields 0 orphans. The reason is decisive for the doc's own premise: module-K's hand-namespacing lives in the RECORD \u2014 run.json hetero_findings ['het-k-r2-1'\u2026'het-k-r2-7'] \u2014 and \u00a72.2's check reads the FILES only (\"the findings ids are extracted by C's own extract_findings (assemble_run.py:267)\"), so the transform is invisible to it. Meanwhile the instance the r10 finding this bullet answers actually named \u2014 workspace/cross-source-review/runs/20260922-152004-project-root-profile (a dir that DID build; run.json present) \u2014 genuinely orphans: round1-hetero.json findings ['csr-i3-count-seven-not-eight','minimax-cn-mdrouting-vs-installmd-residual',\u2026] vs round1-dispositions-hetero.json ['hetero-1-trailer-count','hetero-2-residual-divergence',\u2026], and the same replay yields 21 orphans. So \u00a75's disclosure asserts a known false-positive with the wrong witness, and suppresses the one dir that demonstrates it.",
+     "suggestion": "Swap the witness to 20260922-152004-project-root-profile (the dir that actually orphans) and drop, or explicitly qualify, the module-K parenthetical (its hand-namespacing is record-side and does not reach this file-side check)."
+    },
+    {
+     "defect_id": "het-dp13-2-dod-enumeration-gap",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "\u00a74 Definition of done (doc line 47), the gate-families clause",
+     "evidence": "\u00a74 enumerates the new gate coverage as exactly two families: \"the new continuity families join them: the cross-round orphan + the re-disposition PASS case \u2014 the class-ownership distinction asserted\". But \u00a72.1 introduces a further NEW mid-run behavior with no assertion: \"the :476 slot test lives inside build()'s scan loop, not a callable, so the dispositions half duplicates it as a rule-7 mirror\" \u2014 a duplicated code path whose correctness only this workspace's rule 1 (self-gates are the definition of done) would catch, and \u00a74 names no family for it. \u00a72.2 likewise introduces a third branch \u2014 \"the orphan error is suppressed and the suppression REPORTED, the findings-half failure being primary\" \u2014 that the two named families do not cover, even though the r12 disposition for dp12-2 records the suppression rule as a deliberate addition ('cascade rule stated \u2014 orphan suppressed and the suppression reported'). Neither new behavior carries a \u00a74 DoD line or a named gate family in assemble_run_dispositions_gates.py.",
+     "suggestion": "Add \u00a74 DoD lines / gate-family names for the :476 slot-test mirror and for the cascade-suppression-and-report branch."
+    },
+    {
+     "defect_id": "het-dp13-3-findings-content-overclaim",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "\u00a71.1 (doc line 12) \u2014 the coverage-map clause",
+     "evidence": "Doc: \"while findings CONTENT \u2014 the kind enum + schema \u2014 is validated only by the cheap packet check: NEITHER path covers both\". The schema half is also validated by the engine, not only by the cheap check: converge.py:422-423, inside `_reconcile_run`'s per-round loop (line 410), runs \"errors = _validate_findings(all_input, finding_schema, validator_cls)\" \u2014 and this is the default path whenever jsonschema is present (converge.py:625 `if HAVE_JSONSCHEMA`), the same function the packet check points at by name (assemble_run.py:792-793). The doc's own paragraph counts the engine as a validator on the dispositions side (\"the dispositions packet is validated only by the full build or the engine at emission\"), so applying the document's own standard to the findings side makes the \"only\" false there; only the KIND-ENUM half is genuinely cheap-path-exclusive (DOC_FINDINGS_KINDS lives solely in assemble_run.py).",
+     "suggestion": "Scope the claim to the kind-enum half and note the schema half is also engine-validated at emission (or restate the pair as the two ASSEMBLY paths, engine excluded by definition)."
+    },
+    {
+     "defect_id": "het-dp13-4-witness-coverage-boundary",
+     "severity": "coverage",
+     "kind": "citation-error",
+     "location": "\u00a72.2 / \u00a75 \u2014 the corpus-witness citations (20260924-bc-programmability round3/4/7, 20260924-cap-hygiene round11; 'those legacy dirs were never built by the committed builder')",
+     "evidence": "Honest coverage disclosure of this leg's inspection boundary, not a claimed defect. I verified: bc-programmability round3/4/7-hetero.json and cap-hygiene round11-hetero.json do carry leg-emitted `het-` ids (round3 ['het-r3-1'\u2026'het-r3-5'], round4 ['het-1'\u2026'het-5'], round7 ['het-r7-1'\u2026'het-r7-c1'], cap-hygiene r11 ['het-r11-1','het-r11-2']), and their run.json files carry single-prefixed het- ids with no 'het-het-' occurrence anywhere in either dir, which is consistent with the claim that the committed builder (:637/:694) did not produce them. I did NOT execute the committed builder against those dirs to prove non-production, and I did not audit every corpus run dir for both id-form axes \u2014 the project-root-profile and module-b dirs were reached only because a prior finding pointed at them. So the id-form census behind the 'as-written' premise is verified only over the dirs named above.",
+     "suggestion": "If the premise must be airtight, add the executed-builder check (or a stated sweep) to the witness enumeration; otherwise no change needed beyond knowing the disclosure's scope."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "het-dp13-1-renamed-witness-wrong",
+     "action": "fixed",
+     "note": "witness swapped to the file-domain instance (20260922-152004-project-root-profile round1, dispositions-hetero ids match no findings id \u2014 verified); module-K parenthetical qualified as record-side, kept as mis-witnessing head-off"
+    },
+    {
+     "defect_id": "het-dp13-2-dod-enumeration-gap",
+     "action": "fixed",
+     "note": "\u00a74 gate families += the side-recovery mirror family + the cascade family (suppressed-and-reported orphan visible in output)"
+    },
+    {
+     "defect_id": "het-dp13-3-findings-content-overclaim",
+     "action": "fixed",
+     "note": "claim scoped: kind-enum half = cheap-check-only; schema half additionally engine-validated at emission (:422-423, verified); 'neither covers both' restated over the two assembly paths"
+    },
+    {
+     "defect_id": "het-dp13-4-witness-coverage-boundary",
+     "action": "fixed",
+     "note": "the never-built basis stated: both runs predate the builder's landing (2026-09-24 vs bcc6252 2026-10-07) and carry no covered.json (verified absent)"
+    }
+   ]
+  },
+  {
+   "round": 14,
+   "same_source_findings": 1,
+   "hetero_findings": 3,
+   "hetero_degraded": false,
+   "blockers": 2,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "dp-r14-1",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "\u00a72.2 resolution-set construction",
+     "evidence": "The flat suppression clause ('a round whose FINDINGS file failed the findings half contributes no findings ids') vs the cascade parenthetical ('a per-kind violation names its finding without excluding the file') \u2014 opposite answers for the same input; \u00a74's cascade family compounds it (wholesale-only tested, per-kind-caused exclusion unowned).",
+     "suggestion": "Scope the flat clause to the wholesale case, merging with the cascade rule into one coherent statement."
+    },
+    {
+     "defect_id": "het-dp-r14-het-1",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "\u00a71.2 (Id continuity across rounds' disposition calls) vs \u00a72.2 (OWNERSHIP BY CLASS \u2014 the engine clause)",
+     "evidence": "\u00a71.2 states flatly: \"a disposition dispositioned `fixed` at round k and re-dispositioned `rejected` at round k+1 under the same id \u2014 is a legitimate reconcile outcome (a fix reverted), NOT a violation\". \u00a72.2 gives the opposite answer for the prior-round-only shape: \"a prior-round-only re-disposition passes mid-run and still dies at the build's per-round branch when the round's side is empty/absent, else at the engine's emission 1:1\". The engine confirms \u00a72.2 and refutes \u00a71.2's absolute: converge.py:336-341 `stray = [did for did in by_id if did not in set(finding_ids)]` \u2192 `raise ConvergeError(f\"round {round_no}: dispositions without a matching finding: {sorted(stray)}\")` \u2014 a disposition whose id is not in ITS OWN round's findings is refused, so a re-disposition that is not re-reported in round k+1's findings IS a violation, not 'NOT a violation'. \u00a71.2 defines the violation class as 'appears in NO prior round's findings NOR the current round's findings', which by implication exempts prior-round-only ids that the engine in fact rejects. (Distinct from the same-family \u00a72.2 suppression-vs-cascade finding: different claim \u2014 re-disposition legality vs file-failure suppression \u2014 and a different section pair.)",
+     "suggestion": "Qualify \u00a71.2 to the cross-round class only ('not a violation OF THE CROSS-ROUND ORPHAN CLASS; the engine's same-round 1:1 still refuses an id not re-reported in its own round's findings'), and add the same qualifier to \u00a74's DoD line 'a re-disposition under a prior id PASSES'."
+    },
+    {
+     "defect_id": "het-dp-r14-het-2",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "\u00a71.1 (The packet check validates findings only \u2026) \u2014 the kind-enum-half clause",
+     "evidence": "The doc claims: \"the kind-enum half of findings content is validated only by the cheap packet check (the schema half is additionally engine-validated at emission, converge.py:422-423)\". But the two 'halves' are not disjoint on kind: infra/schemas/doc-findings.schema.json:69-71 defines the finding's kind as `\"enum\": [\"contradiction\", \"authority-chain-break\", \"scope-creep\", \"structural-gap\", \"citation-error\", \"coverage-gap\"]`, and converge.py:423 runs `errors = _validate_findings(all_input, finding_schema, validator_cls)` over `finding_schema = json.load(...)[\"$defs\"][\"finding\"]` (converge.py:616 with DEFAULT_FINDINGS_SCHEMA at :86) \u2014 i.e. the schema half IS the kind enum's carrier. So at emission the kind enum is validated too, and the doc's own adjacent clause ('the schema half is additionally engine-validated at emission') contradicts the 'only by the cheap packet check' claim in the same sentence.",
+     "suggestion": "Scope the clause to the assembly paths ('of the two ASSEMBLY paths, the kind enum is checked only by the cheap call; the engine's schema half re-checks it at emission') or drop 'only'."
+    },
+    {
+     "defect_id": "het-dp-r14-het-3",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "\u00a72.2 (the as-written id-matching rationale) / \u00a75 third coverage bullet (the het-in-files corpus witnesses)",
+     "evidence": "Could not verify the provenance half of the supporting claim. \u00a72.2 reads \"the corpus carries leg-EMITTED `het-` ids in the files themselves (20260924-bc-programmability round3/4/7, 20260924-cap-hygiene round11 \u2014 the reviewer legs named their ids so)\". Verified: the ids exist as stated (round3-hetero.json \u2192 `het-r3-1`, round4 \u2192 `het-1`, round7 \u2192 `het-r7-*`, cap-hygiene round11-hetero.json \u2192 `het-r11-1/2`; their dispositions-hetero files carry the same ids), and the committed wrapper does not rename ids (hetero_doc_review.py:610 asks the leg for `{\"defect_id\": \"<short id>\"}` with no prefix instruction). NOT verified: that the prefix was the leg's own choice in that era \u2014 the only persist helper present in the witness dir, persist_r1h.py:9-45, writes round1-dispositions-hetero.json with RAW ids (`novel-1-M-failure-semantics-undefined`), the opposite form, and the r3-era wrapper/prompt is not in the tree. If the r3/r4/r7 `het-` prefix came from that era's tooling/prompt rather than the leg model, \u00a72.2's inferential step ('legs that emit prefixed ids match prefixed-to-prefixed, legs that emit raw match raw-to-raw' as a property of the LEG) is not established over the corpus.",
+     "suggestion": "Disclose the witness's provenance limit in \u00a75, or re-anchor the rationale on the file-domain observation alone ('both the findings and dispositions files of that era carry the same prefixed form') without attributing the choice to the leg."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "dp-r14-1",
+     "action": "fixed",
+     "note": "resolution-set rule unified: ONLY wholesale rejection excludes a findings file's ids; per-kind violations name their finding and leave remaining ids resolvable (the two clauses merged into one coherent statement)"
+    },
+    {
+     "defect_id": "het-dp-r14-het-1",
+     "action": "fixed",
+     "note": "\u00a71.2 'NOT a violation' qualified as check-relative (of the cross-round orphan class); the engine's same-round 1:1 refusal cross-referenced"
+    },
+    {
+     "defect_id": "het-dp-r14-het-2",
+     "action": "fixed",
+     "note": "kind-enum 'only' scoped to the assembly paths; the engine's schema pass re-checks kind at emission (schema's own enum :69-71, verified); \u00a75 enumeration extended"
+    },
+    {
+     "defect_id": "het-dp-r14-het-3",
+     "action": "fixed",
+     "note": "provenance claim re-anchored on the file-domain observation (both findings and dispositions files of that era carry the prefixed form); the emitter's identity marked not load-bearing"
+    }
+   ]
+  },
+  {
+   "round": 15,
+   "same_source_findings": 1,
+   "hetero_findings": 3,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "dp-r15-1",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "\u00a71.1 the ONLY-path clause",
+     "evidence": "'is the ONLY path validating the dispositions packet' unscoped \u2014 the engine validates dispositions at emission (the doc's own continuation, \u00a72.2's taxonomy, the vendored eval \u00a73.6).",
+     "suggestion": "'the only ASSEMBLY path validating the dispositions packet' \u2014 the same scope r14 added to the sibling clause."
+    },
+    {
+     "defect_id": "het-df-r15-1",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "\u00a72.2 'OWNERSHIP BY CLASS' side-emptiness clause; and \u00a75 final coverage bullet (the FILE-DOMAIN witness)",
+     "evidence": "Doc \u00a72.2: \"and the mid-run check does NOT subsume it: an id resolvable in an EARLIER round passes the cross-round check while the build still refuses the round's empty side \u2014 different grains, no superset relation\". The non-subsumption argument is given only for the resolvable-earlier half. The corpus's own instance of the other half is unaddressed: in `20260922-152004-project-root-profile/`, `round2-dispositions.json` carries 16 same-side ids (`\"defect_id\": \"env-solidforge-value-not-as-cited\"`, `\"csr-qwen-bailian-residual-dangling-pointer\"`, \u2026), while `round2-findings.json` does not exist and no findings file anywhere in the run carries those ids (verified: the ids occur only in `round2-dispositions.json` and the run.json record). Under \u00a72.2's own rule (\"every disposition id across ALL rounds' files must resolve to SOME round's findings id ON THE SAME SIDE\") all 16 fire as orphans \u2014 i.e. the mid-run check DOES report on the build-owned side-emptiness class, contradicting \u00a72.2's 'ownership by class' framing. \u00a75 names only that run's round1 (dispositions-hetero) instance as the FILE-DOMAIN witness, so the 16-id same-side instance is nowhere disclosed.",
+     "suggestion": "State which error is primary when a dispositions file's side has no findings file at all (the side-empty class that the build owns), or scope the mid-run orphan clause to the per-side case with a present findings file."
+    },
+    {
+     "defect_id": "het-df-r15-2",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "\u00a72.2 the CASCADE clause (the resolution-set rule)",
+     "evidence": "Doc \u00a72.2: \"and ids whose only resolvable findings sat in a wholesale-rejected file are a CASCADE, not an independent orphan: the orphan error is suppressed and the suppression REPORTED, the findings-half failure being primary.\" The same paragraph defines the rejected file's property as \"ONLY a wholesale-rejected findings file (an extraction failure, assemble_run.py:778-780) contributes no findings ids to the resolution set\" \u2014 i.e. the file's id set is by construction unavailable (extract_findings raised at assemble_run.py:777, the branch appends the error and `continue`s). The per-id predicate 'whose only resolvable findings sat in a wholesale-rejected file' therefore cannot be evaluated: the check cannot know which ids the rejected file contained. \u00a74 then demands an implementable family for it \u2014 \"the cascade family (a wholesale-rejected findings file \u21d2 suppressed-and-REPORTED orphan, the suppression visible in the output)\" \u2014 which is satisfiable only by the coarser rule the text never states.",
+     "suggestion": "State the computable rule (e.g. 'any wholesale-rejected findings file on a side suppresses and reports every orphan error on that side') rather than the per-id predicate."
+    },
+    {
+     "defect_id": "het-df-r15-3",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "\u00a75 coverage-notes enumeration \u2014 'the wholesale-rejection point :778-780' (cited by \u00a72.2)",
+     "evidence": "Doc \u00a75: \"the wholesale-rejection point :778-780, the no-source branch :681-690, cited by \u00a72.2\". The source shows the described construct is the branch body, not :780: 777 `        except AssembleError as e:`, 778 `            errors.append(str(e))`, 779 `            continue`, 780 `        for f in findings:`. Line 780 is the next statement of the loop body (the per-finding kind check), not part of the extraction-failure branch, so the three-line window names one line that belongs to a different construct \u2014 in a \u00a75 enumeration whose stated contract is that every citation outside the four vendored regions is a verified direct-read.",
+     "suggestion": "Change to :777-779 (and, on the same rule, the \u00a74 argparse-help citation :825-827 \u2192 :825-826; :827 is the closing `            )`)."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "dp-r15-1",
+     "action": "fixed",
+     "note": "'the ONLY path' -> 'the only ASSEMBLY path' (the engine's emission validation acknowledged, matching CD1 and the r14 sibling-clause scope)"
+    },
+    {
+     "defect_id": "het-df-r15-1",
+     "action": "fixed",
+     "note": "side-empty precedence stated: no findings file anywhere -> every id fails resolution, orphan errors stand, the build's branch fires next build (mid-run primary)"
+    },
+    {
+     "defect_id": "het-df-r15-2",
+     "action": "fixed",
+     "note": "cascade rule made computable: a wholesale-rejected findings file on a side suppresses-and-reports every orphan error on that side (rejected ids unknowable; per-id attribution impossible)"
+    },
+    {
+     "defect_id": "het-df-r15-3",
+     "action": "fixed",
+     "note": "line spans corrected: :778-780 -> :775-779 (the try/except/continue construct), argparse help :825-827 -> :825-826 (both loci + \u00a75 enumeration)"
+    }
+   ]
+  },
+  {
+   "round": 16,
+   "same_source_findings": 0,
+   "hetero_findings": 3,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "het-dpv-dup-class-missed",
+     "severity": "blocker",
+     "kind": "coverage-gap",
+     "location": "docs/module-dp-proposal.md \u00a72.1 (and \u00a72.2's OWNERSHIP BY CLASS map, \u00a72.4 Why)",
+     "evidence": "The doc's mid-run dispositions half reuses exactly two functions and claims shape completeness: \"every dispositions-pair FILE in the run dir passes through C's OWN landed merger functions \u2014 `_valid_entries` (assemble_run.py:288) + `load_dispositions_file` (assemble_run.py:314)\" ... \"the entry-shape checks are NOT re-derived, no NEW shapes invented\", and it enumerates the scope as \"the four invariants: object / defect_id / action-enum / non-empty note\". But C's OWN entry-shape family has FIVE members, and the fifth lives in a function D' does not reuse. The vendored authority (in-snapshot, assemble_run.py:288-345) states resolve_dispositions's job as \"THEN the id-duplicate check on the RESOLVED list\", whose body raises \"duplicate disposition for {d['defect_id']!r} (within-round duplicate \u2014 the engine's id-keyed check, mirrored)\"; module-c-proposal.md:45 names the family explicitly: \"C's merger carries the dispositions-entry SHAPE checks (object/defect_id/action-enum/note/duplicate \u2014 ...)\". Because neither `_valid_entries` (verified: it checks only object / defect_id / action-enum / note) nor `load_dispositions_file` (which delegates to it) tests id duplication, a `round<k>-dispositions.json` carrying two entries for the same defect_id passes the extended --validate-only and still surfaces only at build/emission \u2014 the exact class \u00a71.1's premise and \u00a72.4's \"the dispositions packet's cheap-call-unchecked drift closed\" claim say is now closed. \u00a72.2's OWNERSHIP BY CLASS map (never-existed / side-emptiness / same-round 1:1 / findings-without-disposition / no-source) does not name this class either, so a reader gets an ownership map that presents itself as complete while silently leaving a C-owned, file-source shape check build-only. The doc DOES disclose the neighbouring residual (\"the EMBEDDED source is a build-time residual \u2014 the mid-run half covers the file source only\"), which makes the omission of the FILE-source duplicate check a genuine asymmetry rather than a declared scope. No prior round raised it (no run-disposition in 20261007-module-dp mentions \"duplicate\" or \"resolve_dispositions\").",
+     "suggestion": "Either extend the mid-run half to reuse resolve_dispositions's id-duplicate check (or mirror it per rule 7), or add a line to \u00a72.1/\u00a72.2 disclosing that the within-round-duplicate class stays build/engine-only and soften \u00a72.4's \"drift closed\" to the four entry-shape invariants + the orphan class."
+    },
+    {
+     "defect_id": "het-dpv-falsepos-witness-incomplete",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "docs/module-dp-proposal.md \u00a75 (coverage notes, bullet 3) vs \u00a72.2 (side-emptiness clause)",
+     "evidence": "\u00a75 asserts a single known file-domain false-positive: \"The FILE-DOMAIN witness is 20260922-152004-project-root-profile round1 \u2014 its dispositions-hetero ids (`hetero-1-trailer-count`\u2026) match NO findings-file id; a cross-round check refuses them as orphans, a known false-positive instance\". Replaying \u00a72.2's own rule (\"every disposition id across ALL rounds' files must resolve to SOME round's findings id ON THE SAME SIDE\") over that same run dir yields a SECOND, undisclosed instance: `round2-dispositions.json` holds 16 ids (\"env-solidforge-value-not-as-cited\", \"csr-qwen-bailian-residual-dangling-pointer\", \"parity-field-set-omits-token-env\", \u2026, \"coverage-ledger-verified-claims\") none of which appears in the dir's 47-id same-side findings pool (rounds 1/3/4/5-findings.json) \u2014 the round has no findings file at all (`ls round2*` \u2192 only round2-dispositions.json + round2-same-family.stream.jsonl). \u00a72.2's carve-out for this situation only covers the disjoint sub-case: \"and when a side has NO findings file anywhere, every id in that side's dispositions file fails resolution\" \u2014 but round2's side HAS findings files, just not in round2, so under the rule as written the check emits 16 never-existed-orphan errors against a round whose real class is side-emptiness (which \u00a72.2 assigns to the build's per-round branch, with \"no superset relation\"). The doc's single-instance disclosure therefore understates the class, and the side-emptiness clause does not cover the intersection it claims to describe.",
+     "suggestion": "Extend \u00a75's witness to both instances (round1 hetero + round2 same-side) and add the per-round-absent/elsewhere-resolvable sub-case to \u00a72.2's side-emptiness clause, or state the rule so the two checks agree on which class owns that round."
+    },
+    {
+     "defect_id": "het-dpv-corpus-sweep-scope",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "docs/module-dp-proposal.md \u00a75 (coverage notes, bullets 3-4)",
+     "evidence": "Honest disclosure of my own verification boundary, not a defect claim: the doc scopes its corpus evidence to named witnesses (\"20260924-bc-programmability round3/4/7-hetero.json + their dispositions files; 20260924-cap-hygiene round11-hetero.json\"; \"20260922-152004-project-root-profile round1\"), and I verified those verbatim (bc round3/4/7 and cap-hygiene round11 carry `het-`-prefixed ids in BOTH findings and dispositions files; this run's files carry raw ids; project-root-profile round1 dispositions-hetero ids match no findings id). I could NOT exhaustively verify the corpus-wide invariant the design rests on \u2014 that no run dir anywhere carries findings/dispositions pairs with MISMATCHED prefix forms (which the doc's \"both ... carry the same prefixed form\" does not cover) \u2014 because my sweep covered `workspace/cross-source-review/runs/` with the accepted filename spellings only, not every workspace root or seam/spelling outside those. I also could not verify \u00a72.2's counterfactual (\"a check that ASSUMED one form would false-positive the other era's files\"), since it depends on the exact form of a hypothetical alternative check not present in the artifact.",
+     "suggestion": "If the as-written invariant is load-bearing for the design, state its verification scope explicitly in \u00a75 (dirs swept + spellings covered) rather than resting on the named witnesses alone."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "het-dpv-dup-class-missed",
+     "action": "fixed",
+     "note": "within-round duplicate class disclosed build-owned (\u00a72.1's adapt-step tail + the ownership map's sixth class; resolve-then-dedupe at :340-345 vendored docstring); the accepted latency stated"
+    },
+    {
+     "defect_id": "het-dpv-falsepos-witness-incomplete",
+     "action": "fixed",
+     "note": "witness extended to both instances (round1 hetero renamed + round2 same-side record-embedded \u2014 verified: the id appears only in the dispositions file and the record); the resolution oracle named file-domain-only"
+    },
+    {
+     "defect_id": "het-dpv-corpus-sweep-scope",
+     "action": "fixed",
+     "note": "sweep scope stated in \u00a75: every run dir under workspace/cross-source-review/runs/ read directly this session; no claim beyond this machine"
+    }
+   ]
+  },
+  {
+   "round": 17,
+   "same_source_findings": 0,
+   "hetero_findings": 1,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "het-dpv-two-era-shapes-inaccurate",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "\u00a75 Coverage notes, third bullet (\"The as-written invariant's verification scope\"), reading with \u00a72.2's \"an era's files that carry prefixed ids match prefixed-to-prefixed\"; witness dir 20260924-bc-programmability",
+     "evidence": "Doc claims a two-era taxonomy: \u00a75 \u2014 \"this session's sweep read the file id forms of every run dir under workspace/cross-source-review/runs/ directly; the two witnesses name the era-shapes found (prefixed-era files; raw-era files)\", and \u00a72.2 \u2014 \"the corpus carries `het-`-prefixed ids IN THE FILES THEMSELVES (20260924-bc-programmability round3/4/7, 20260924-cap-hygiene round11 ...)\" with \"a check that ASSUMED one form would false-positive the other era's files\". Direct read of the doc's OWN named witness dir contradicts the binary framing: 20260924-bc-programmability/round5-hetero.json carries \"defect_id\": \"hetero-1\" and round6-hetero.json carries \"defect_id\": \"het6-1\" \u2014 neither is the `het-` prefix nor raw \u2014 while round1 carries a raw id and round2 a bare-uppercase id (BC-D2-01), so forms vary round-by-round WITHIN one dir, not era-by-era. At least four distinct forms (het-, hetero-, het6-, raw) coexist in the single cited witness.",
+     "suggestion": "Restate the corpus finding as \"forms vary per round; as-written equality is the only assumption that survives\", and widen the witness list to round5/round6 of the named dir rather than asserting two era-shapes."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "het-dpv-two-era-shapes-inaccurate",
+     "action": "fixed",
+     "note": "two-era taxonomy withdrawn (verified: the witness dir alone carries four prefixed spellings across rounds 3-7 \u2014 het-r3-*/het-*/hetero-*/het6-*); restated as per-round variance, as-written equality the only surviving assumption; \u00a75 sweep bullet widened accordingly"
+    }
+   ]
+  },
+  {
+   "round": 18,
+   "same_source_findings": 0,
+   "hetero_findings": 2,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "het-dp18-findings-side-recovery-mechanism-conflict",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "\u00a74 Definition of done, DoD bullet 1 (gate-family block) vs \u00a72.2 sentence 'every disposition id ... ON THE SAME SIDE'",
+     "evidence": "\u00a74 says the new gate families include 'the side-recovery mirror family (the :476 slot test over both the dispositions and the findings sides)'. \u00a72.2 says the opposite for the findings side: 'the findings ids are extracted by C's own `extract_findings` (assemble_run.py:267 ...), the FINDINGS side being classify_file's own route for that file (:239 \u2014 same/hetero; the packet check reads the same route at :771)'. The verified source agrees with \u00a72.2, not \u00a74: the :476 slot test sits INSIDE the dispositions branch only \u2014 assemble_run.py:475-476 reads 'if route == \"dispositions\": slot = \"hetero\" if \"hetero\" in name else \"same\"' \u2014 so ':476 slot test over ... the findings sides' names a mechanism that cannot exist for findings; the findings side comes from classify_file's SAME_FAMILY_NAMES / HETERO_NAMES match (assemble_run.py:239, :253-260). Two doc locations therefore prescribe two different mechanisms for the same recovery, and the DoD asks for a test family exercising the wrong one.",
+     "suggestion": "Reword \u00a74's family to 'the side-recovery mirror family (classify_file's route for the findings side; the :476 slot test mirrored for the dispositions side)' so it matches \u00a72.2."
+    },
+    {
+     "defect_id": "het-dp18-cascade-premise-refuted-uncited-instance",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "\u00a75 Coverage notes, false-positive disclosure bullet ('Two file-domain false-positive classes ...') and \u00a72.2's cascade clause ('the rejected file's ids are unknowable')",
+     "evidence": "\u00a75 states 'Two file-domain false-positive classes are outside the check's operating surface, disclosed' and names exactly two corpus instances, both in 20260922-152004-project-root-profile. A third corpus instance exists and is uncited: in 20261005-165140-thinking-modes-research, every hetero findings file is wholesale-rejected by the doc's own route (json.load raises 'Extra data: line 76 column 1' on round1-hetero.json \u2014 the file is a valid JSON envelope followed by the shell artifact line '[exited with code 0]'), so under \u00a72.2 the whole hetero side suppresses-and-reports (34 disposition ids across rounds 1-7). \u00a72.2's stated basis for that suppression is refuted by this instance: 'the rejected file's ids are unknowable, so per-id attribution is impossible' \u2014 but the ids ARE in the file and resolve as-written (round1-dispositions-hetero.json's ids 'knob-taxonomy-level-drift', 'xai-effort-value-scope-dropped', 'csr-loop-ring-conflation', ... are all present in round1-hetero.json's findings array; all 6 resolve). The sweep claim ('this session's sweep read the file id forms of every run dir') therefore does not surface the check's full corpus firing surface.",
+     "suggestion": "Add the file-hygiene instance (trailing shell-artifact lines -> extraction failure, side-wide suppression) to \u00a75's empirical disclosure, and sharpen 'unknowable' to 'not extractable by extract_findings' json.load route' so the suppression's basis matches the corpus."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "het-dp18-findings-side-recovery-mechanism-conflict",
+     "action": "fixed",
+     "note": "\u00a74 family reworded: :476 slot test mirrored for the dispositions side; classify_file's route for the findings side (\u00a72.2's split)"
+    },
+    {
+     "defect_id": "het-dp18-cascade-premise-refuted-uncited-instance",
+     "action": "fixed",
+     "note": "third corpus instance added and verified empirically (thinking-modes-research: all seven hetero findings files fail extraction on trailing shell-artifact lines \u2014 the committed extractor run over the dir); 'unknowable' sharpened to 'not extractable by extract_findings'"
+    }
+   ]
+  }
+ ],
+ "substantive_converged": true,
+ "coverage": [
+  "core-claims-coverage: 3/3",
+  "cap=18, rounds=18",
+  "intake: narrow, span 2 claim domains, cap declared 18",
+  "evidence gate: downgraded 4 blocker finding(s): round 1:dp-r1-2, round 5:dp-r5-1, round 10:dp-r10-1, round 11:dp-r11-1",
+  "operator cap lift: the Frame declared cap 7; lifted mid-r7 by operator ruling (see frame.md run log); the terminal build ran with --cap 18 carrying the lift (the ADR #11 cap-source rule)",
+  "transcription provenance: 8 same-family finding kinds were remapped to the schema enum at emit (overclaim/internal-contradiction -> contradiction; coverage -> coverage-gap; ambiguity -> structural-gap); the raw agent kind values are preserved in the sidecar transcript files, not in run.json; 4 quote-less blocker evidences (r1:dp-r1-2, r5:dp-r5-1, r10:dp-r10-1, r14:dp-r14-1) were downgraded by the evidence gate \u2014 the orchestrator's transcription compression, not the reviewers' reports"
+ ],
+ "stalemate": false,
+ "rightness": "human_confirm_required",
+ "cap": 18,
+ "core_claims": [
+  "CD1 \u2014 the packet check validates findings only; dispositions drift stays emit-bound (the merger's entry checks fire at build time \u2014 the eval \u00a73.6 complaint still true for mid-run invocations).",
+  "CD2 \u2014 id continuity across rounds' disposition calls is checked nowhere mid-run; the cross-round orphan (an id matching NO finding anywhere) is the violation class; re-disposition under a prior id is LEGAL (a reconcile outcome).",
+  "CD3 \u2014 the design: --validate-only gains the dispositions half REUSING C's landed functions (rule-7 duplicate within the same script; no shape re-derivation); the cross-round orphan check with the legality distinction; the one-line CALL in SKILL.md's reconcile step (narration-prescribed, disclosed)."
+ ],
+ "authority_ref": "/Users/solosus/dev/ws-ai/solidforge/workspace/cross-source-review/runs/20261007-module-dp/authority/verification-snapshot.md"
+}

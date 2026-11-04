@@ -30,7 +30,7 @@ codifies that doc-specific layer; it does not re-derive what pd already has.
 
 `blueprint-crafting` (bc) and `parallel-development` (pd) do NOT fill this:
 
-- bc converges an artifact on its PROCESS-AXIS (well-formed: anchors / authority-chain / open-decision-points) using a same-family (same-family, fresh-context) `plan-reviewer` plus a deterministic inner ring. bc is COMPLETE on its own terms. It does not own content truth — OUTCOME-AXIS is human-only (bc §2; bc arch-design §1). bc has NO different-family leg and does not need one to converge.
+- bc converges an artifact on its PROCESS-AXIS (well-formed: anchors / authority-chain / open-decision-points) using a same-family (fresh-context) `plan-reviewer` plus a deterministic inner ring. bc is COMPLETE on its own terms. It does not own content truth — OUTCOME-AXIS is human-only (bc §2; bc arch-design §1). bc has NO different-family leg and does not need one to converge.
 - pd owns the different-family substrate, but it is code-review-shaped and drives its convergence-loop state machine (`loop_state`). pd is the proven PATTERN source, not a doc-review engine.
 
 ## 2. Non-goals (honesty bounds)

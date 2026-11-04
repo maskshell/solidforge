@@ -1,0 +1,1185 @@
+{
+ "artifact": "/Users/solosus/dev/ws-ai/solidforge/docs/project-root-profile-proposal.md",
+ "rounds": [
+  {
+   "round": 1,
+   "same_source_findings": 23,
+   "hetero_findings": 5,
+   "hetero_degraded": false,
+   "blockers": 2,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "drift-diagnosis-false",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "§3.8 (\"The working tree matches neither\")",
+     "evidence": "Doc: \"The working tree matches neither: `minimax-cn.json` carries a csr provenance trailer while `deepseek.json` does not. So under the divergence-log reading the drift is deepseek.json (it LOST its trailer)\" and, later, \"The decay is measured, not hypothetical — deepseek.json's trailer is already gone.\" Tree: `skills/parallel-development/infra/scripts/profiles/deepseek.json:2` AND `skills/cross-source-review/infra/scripts/profiles/deepseek.json:2` both read \"...Sanitized copy of parallel-development's profiles/deepseek.json (CSR-I3 substrate — rule 7 copy-pattern). ADR #53 annotation...\" — the trailer IS present, in both copies, byte-identical. The same trailer also sits in BOTH copies of `bigmodel.json` and `qwen-token-plan-cn.json`; the only divergent pair is minimax-cn (pd: \"...See model-routing.md. ADR #40.\" | csr: \"...See install.md. ADR #40. Sanitized copy of parallel-development's profiles/minimax-cn.json (CSR-I3 substrate — rule 7 copy-pattern).\").",
+     "suggestion": "State the measured drift as it is: exactly one divergent pair (minimax-cn), and the CSR-I3 trailer is present in BOTH copies of 3 of the 5 pairs (so it is not a csr-only provenance marker); re-derive §3.8's 'decay is measured' and §5.3's remediation list from that."
+    },
+    {
+     "defect_id": "divergence-161-fix-mistargeted",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "§3.8 table row 3 + §5.4 (divergence.md item)",
+     "evidence": "Doc: \"fix `:161` (it asserts csr's `deepseek.json` `_comment` cites CSR-I3, which that file's content contradicts)\". Source: divergence.md:161 says \"The `_comment` cites CSR-I3 / rule 7 (copy-pattern) and notes DeepSeek's auto-cache rate (cold-start transient; ADR #43).\" The file DOES corroborate the CSR-I3 half — `deepseek.json`'s `_comment` contains \"CSR-I3 substrate — rule 7 copy-pattern\" — so that is not the contradicted clause. The actually-stale half is the second one: no copy of `deepseek.json` mentions an auto-cache rate or ADR #43 (the ~99% auto-cache fact lives in `.env.solidforge.example:22` / model-routing.md / ADR #43, not in the profile `_comment`).",
+     "suggestion": "Re-target the fix: delete/narrow the \"notes DeepSeek's auto-cache rate (cold-start transient; ADR #43)\" clause; leave the CSR-I3 citation as accurate."
+    },
+    {
+     "defect_id": "byte-identity-remediation-incomplete",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§3.8 resolution + §5.3 data list",
+     "evidence": "Doc's stated principle (rejecting the sanctioned-divergence reading): \"A provenance trailer is a second, decaying copy of a fact `divergence.md` already records in its dedicated home (rule 14's spirit: two truth sources drift).\" But §5.3's only data remediation is \"`.../profiles/minimax-cn.json` — drop the provenance trailer, byte-matching pd\". Under the byte-identical decision the trailer survives in 6 files, including pd's OWN copies, which then assert a false provenance about themselves: `parallel-development/.../profiles/deepseek.json:2` (and bigmodel.json:2, qwen-token-plan-cn.json:2) read \"Sanitized copy of parallel-development's profiles/deepseek.json (CSR-I3 substrate — rule 7 copy-pattern)\" — i.e. a file claiming to be a sanitized copy of itself.",
+     "suggestion": "Either state that the principle is scoped to cross-skill divergence only (so the self-referential trailer is explicitly kept), or extend §5.3 to strip the CSR-I3 clause from the pd-side copies too and keep provenance solely in divergence.md."
+    },
+    {
+     "defect_id": "comment-clause-count",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§5.4 (\"The 10 profile `_comment` fields\")",
+     "evidence": "Doc: \"The 10 profile `_comment` fields (5 pd + 5 csr): the shared clause `copy this file to profiles/<name>.json` becomes the project-root path.\" The clause is present in 8 of the 10 tracked files, not 10: `minimax-cn.json` in both dirs has no such clause (its `_comment` ends \"... See model-routing.md. ADR #40.\" / \"... See install.md. ADR #40. Sanitized copy of ...\"). Separately, the pair this change is dogfooded on (`qwen-incoai-splash.json`, both copies) has no `_comment` field at all.",
+     "suggestion": "Say \"the 8 files carrying the copy-this-file clause\" and name what (if anything) minimax-cn's `_comment` gains."
+    },
+    {
+     "defect_id": "provider-runs-persistence",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§3.6 (provider_runs paragraph)",
+     "evidence": "Doc: \"`provider_runs` reaches stdout only, never the run record — so NO schema is touched\". The stdout IS persisted into the run directory: `workspace/cross-source-review/runs/20260921-181409-rule-system-assessment/round9-hetero.json:51-52` contains `\"provider_runs\": [ {\"name\": \"deepseek\", \"model\": \"deepseek-flash\", \"assistant_events\": 113, \"stream_bytes\": 28785873, \"elapsed_s\": 305.8} ]`, and `docs/retrospective-eval-design.md:34` (cited by this doc in §3.8) calls exactly those files the telemetry carrier — \"the hetero-leg files' own `providers`/`provider_runs` fields (5 of 9 run units have no sidecar — the leg files are the surviving carrier; provenance label `leg-file`)\" — consumed by `docs/papers/evidence-corpus/analysis/metrics.py:371-372`. Verified the narrow reading only for `run.json`: no `run.json` under `workspace/` contains `provider_runs`. So the claim holds for run.json and fails for the persisted leg files, and `profile_path` (an absolute filesystem path) will land there.",
+     "suggestion": "Restate: \"not in run.json — the schema is untouched; note the fields DO persist in the run dir's `round<k>-hetero.json` leg files, which the evidence pipeline consumes.\""
+    },
+    {
+     "defect_id": "provider-runs-assert-anchor",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§3.6 (same paragraph)",
+     "evidence": "Doc: \"csr `hetero_doc_guards.py:270` asserts a SUBSET (`{name, model, assistant_events, stream_bytes, elapsed_s} <= set(runs[0])`)\". Line 270 is the block comment `# --- check 6: provider_runs telemetry --------------------------------`; the subset assertion is at `hetero_doc_guards.py:295-296` (`and {\"name\", \"model\", \"assistant_events\", \"stream_bytes\", \"elapsed_s\"} <= set(runs[0])`). The substance (a subset check, key-additive-safe) is correct; only the anchor and the word \"sole\" are loose — `metrics.py:371-372` also reads the field.",
+     "suggestion": "Cite `:290-297` (or `:295`) for the assertion."
+    },
+    {
+     "defect_id": "observability-ripple-missing",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§5.4 csr install.md range (:39-49, :109-163) and model-routing.md range (:68-93)",
+     "evidence": "The change adds two keys to `provider_runs[]`, but the enumeration of those keys outside the listed ranges is not scheduled for edit: `skills/cross-source-review/references/install.md:82-84` (outside both listed ranges) reads \"The result also carries a `provider_runs[]` array (resolved model / assistant events / bytes / elapsed per provider), so a post-hoc reader answers \\\"which model actually ran, and was the stream alive?\\\" from the record alone.\" — the profile question (\"which profile ran\") is exactly what the new fields answer. Sibling: `model-routing.md:63` (outside :68-93) \"the result carries `provider_runs[]` telemetry\". csr's own enumeration-sync gate precedent (csr_progress_gates.py:599-601) lists \"install.md observability mention\" as one of the enumerations a capability must reach (rule 5).",
+     "suggestion": "Extend §5.4 to the observability sentences (csr install.md:79-86, model-routing.md:61-64) listing `profile_source`/`profile_path`."
+    },
+    {
+     "defect_id": "convergent-loop-example-missing",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§5.4 pd references list",
+     "evidence": "The inventory schedules the same shorthand it omits elsewhere: it lists \"`skills/parallel-development/references/install.md` — `:47`, `:111`\" (line 111 = \"DeepSeek via `profiles/<backend>.json`\") and model-routing.md's `--settings profiles/...` examples, but not `skills/parallel-development/references/convergent-loop.md:80`, which carries the identical shorthand for the same wrapper: \"spawn `infra/scripts/hetero_review.py`, which runs a non-interactive Claude Code subprocess (`claude -p --settings profiles/<backend>.json ...`)\".",
+     "suggestion": "Add convergent-loop.md:80 to the list (or state why the shorthand is untouched there while the identical string at install.md:111 is edited)."
+    },
+    {
+     "defect_id": "env-root-cwd-claims-stale",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§3.1 (root identity) vs §5.1/§5.4 text-surface lists",
+     "evidence": "The change hangs profile resolution on `_project_root_for_env()` (\"the SAME function that roots `.env.solidforge`\"), but two in-surface texts assert the env load is CWD-based and are not on any update list: `hetero_doc_review.py:331-332` docstring \"Portable — CWD-based, so csr reads the env of wherever it is invoked.\" and `hetero_doc_review.divergence.md:99` \"The BODY is unchanged (still reads `<cwd>/.env.solidforge` then `<cwd>/.env`, CWD-based — portable...)\". The code is `hetero_doc_review.py:307-308`: `return os.environ.get(\"CLAUDE_PROJECT_DIR\") or os.getcwd()` — so the CWD claim is already false today and becomes load-bearing for profile resolution. (§5.4 does list csr SKILL.md:41, which carries the same `<cwd>` wording.)",
+     "suggestion": "Add the `_load_dotenv` docstring and divergence.md:99 to the text-surface list, correcting \"CWD-based\" to \"CLAUDE_PROJECT_DIR or cwd\"."
+    },
+    {
+     "defect_id": "four-steps-arithmetic",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§2 lead sentence vs §2 table",
+     "evidence": "Doc: \"The resolution chain is four steps... Three of the four are ALREADY project-root-shaped; only path resolution is plugin-anchored.\" The table's row 1 is \"Profile directory | `hetero_review.py:183` / `hetero_doc_review.py:188` | `PROFILES_DIR` = script-relative → plugin-only lookup\" and row 2 is \"Name → path | `hetero_review.py:363-370` / csr `:361-368` | `os.path.join(PROFILES_DIR, f\"{name}.json\")`\" — two of the four rows are computed from the same script-relative constant. If \"path resolution\" spans rows 1-2, then two (not three) rows are project-root-shaped; if rows are the unit, two rows are plugin-anchored. C1's \"exactly one of the four resolution steps is plugin-anchored\" is unambiguous only as \"one plugin-anchored constant feeding two rows\".",
+     "suggestion": "Restate as \"four rows; the single plugin-anchored input is the script-relative `PROFILES_DIR` (rows 1-2); rows 3-4 are already root-agnostic / project-root-rooted.\""
+    },
+    {
+     "defect_id": "isfile-silent-project-fallback",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§3.1 (`isfile`) vs §3.6 headline",
+     "evidence": "Doc §3.1: \"`os.path.exists` becomes `os.path.isfile` at the same site: a same-named directory currently raises an uncaught `IsADirectoryError` from `open()`; `isfile` routes it to the normal error path.\" With the new two-layer search order (\"1. `<project_root>/.llm-provider.<name>.json` — project layer, overrides 2. `<PROFILES_DIR>/<name>.json`\"), a DIRECTORY at the project path is not an error: `isfile` returns False, resolution falls through to the bundled file (present for every shipped name) and proceeds — with no shadow line, because §3.6 prints only \"when `source == \\\"project\\\"`. The stated behavior holds only for the bundled layer. §3.6's headline is \"Shadowing is never silent (rule 3)\"; here a project-layer shadow attempt IS silent.",
+     "suggestion": "Decide and state the project-layer directory case — e.g. exist-but-not-a-file at the project path → `sys.exit` naming it (loud), rather than a silent fall-through."
+    },
+    {
+     "defect_id": "env-check-dryrun-unreachable",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§3.4 / §3.5 vs §5.1 placement and §6 item 5",
+     "evidence": "§5.1 assigns both tightenings to `_materialize_profile`: \"`_materialize_profile`: signature unchanged; unpacks internally; gains the `env` requirement and the `_family` advisory\". `_materialize_profile` is called only off the dry-run paths — `hetero_review.py:1299-1300` `if not args.dry_run and not args.dry_run_malform and not args.dry_run_budget: tmp_path = _materialize_profile(name)` and csr `:1476-1477`. So §3.4's \"converts ... from a silent misread into a loud failure\" does not hold under `--dry-run` (the mode all the DoD's other items use), while §3.3's name validation — placed in the fail-fast loop at `:1274-1277` / csr `:1441-1444` — does. §6 item 5 (\"Missing `env` → ... fails loudly\") silently requires a non-dry run and a live token.",
+     "suggestion": "Say which check runs in which mode, and make DoD item 5's invocation explicit (non-dry-run), or move the shape check into the fail-fast loop (which would also make it observable offline)."
+    },
+    {
+     "defect_id": "parity-gate-pass-condition",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§3.7",
+     "evidence": "The comparison SET is defined (\"git-tracked `*.json` only\") and the untracked case is covered (\"Extra untracked files observed during comparison are named in the coverage note\"), but the pass condition for one-sided presence is not: a profile present (and tracked) in pd's dir with no csr counterpart — the exact drift class ADR #68 exists for — is neither made a finding nor a coverage note in the described logic. Nor is the tracked/untracked asymmetry (one side tracked, the sibling untracked, e.g. mid-addition) addressed, on either the directional reading (\"csr's copies must equal pd's source\") or a name-set reading.",
+     "suggestion": "Specify the algorithm: enumerate the union of tracked `*.json` basenames on both sides; missing counterpart → finding; body mismatch → finding; untracked extras → coverage note."
+    },
+    {
+     "defect_id": "csr-adr-numbering-and-landed-records",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§5.5 (csr adds no ADR) + §5.4 drive-by on csr ADR #5 vs §7",
+     "evidence": "Doc §5.5: \"csr adds no ADR — it cross-references pd's numbering throughout (#40 / #53 / #57 / #68).\" The tree has a first-class csr ADR log with its own numbering, which the doc itself cites: `skills/cross-source-review/docs/design-decisions.md:19` \"## ADR #3 — Record schema evolution: breaking change, no migration\" (cited in §3.6 as \"ADR #3 treats schema evolution as a real cost\") and `:34` \"## ADR #5 — The different-family leg: wrapper resolves the profile; SKILL.md must not hardcode --profile\" (cited in §5.4 as \"csr `docs/design-decisions.md:36` (ADR #5)\"). The §5.4 plan edits that landed record (\"`minimax` was likewise renamed\") while §7 declares the other convention: \"Those are historical records of a landed change ... they are left as-is per the repo's convention of not rewriting landed records.\" At the time of ADR #5 the live file really did carry `deepseek,minimax` (it now carries `qwen-incoai-splash`), so the edit would assert a then-false state.",
+     "suggestion": "Correct §5.5 (csr owns a numbered ADR log; this proposal's csr-side decisions could land as csr ADR #8), and either annotate ADR #5 as superseded-by-rename instead of rewriting its historical state claim, or state why this landed record is edited when §7's class is not."
+    },
+    {
+     "defect_id": "qwen3-rename-attribution",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§5.4 drive-by item",
+     "evidence": "Doc: \"`USER_GUIDE.md:242` / `USER_GUIDE.zh-CN.md:241` — `--profile deepseek,qwen3`; `qwen3` was renamed by ADR #57 and exists in neither profiles directory\". The second half verifies (no `qwen3.json` in either profiles dir). The attribution does not: ADR #57's own heading is \"## 57. Profile naming follows the three-level doctrine ROUTE/FAMILY/MODEL ... aliyun-bailian -> qwen-bailian and minimax -> minimax-cn renames; pd's bigmodel copy synced\" — qwen3 appears nowhere in it, and a repo-wide grep for `qwen3.json` / \"`qwen3`\" finds no rename record at all.",
+     "suggestion": "Drop the ADR attribution or cite the record that actually retires `qwen3`; the fix (replace the stale example name) stands either way."
+    },
+    {
+     "defect_id": "psv-pin-claim",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "Header (psv gate line)",
+     "evidence": "Doc: \"The two non-local claims — gitignore pattern semantics and the path-join traversal — are standard-library/git-documented behaviours, each verifiable offline from the pinned sources named inline.\" No pin is named inline for either: §3.9 asserts the gitignore semantics bare (\"The pattern contains no `/`, so per gitignore semantics it matches at ANY depth\") with no git-doc citation, and §3.1/§3.3 assert the join/traversal behavior with no `os.path.join` / stdlib reference. The psv-skip rationale rests on a verification path the body does not supply.",
+     "suggestion": "Either name the pins (gitignore(5) / git docs section; the Python `os.path.join` doc) or restate the skip as resting on the claims' low stakes rather than on named offline sources."
+    },
+    {
+     "defect_id": "decwd-scope-pd-tests",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§5.2 (Test de-cwd-ing, pd list)",
+     "evidence": "Doc: \"Because that function prefers `CLAUDE_PROJECT_DIR`, pinning it to a scratch directory makes each affected test hermetic: pd `hetero_review_wiring.py` (in-process materialization `:360`, missing token `:371`, dual-provider dry-run `:396`, unknown provider `:424`)\". Two of the four already pin: `hetero_review_wiring.py:60-61` defines `def _env(td): return {**os.environ, \"CLAUDE_PROJECT_DIR\": td}`, used at the dual-provider call `:416` and the unknown-provider call `:443` — those subprocesses already resolve against an empty scratch root, so no new pin work exists there. The genuinely affected pd site is the in-process `:360` (`h._materialize_profile(\"deepseek\")` runs with the developer's env; its assertions on BASE_URL would break under a project-layer override), and the `:371` site ({**os.environ, ...} at `:385`, no pin) is resolution-insensitive because it asserts the missing-token message. Also: csr's listed sites must be pinned via CLAUDE_PROJECT_DIR, not cwd — their `cwd=ROOT` is load-bearing for `--artifact SKILL.md`.",
+     "suggestion": "Split the list: \"already pinned (`_env(td)`) — verify only\" vs \"needs a pin (`:360`)\", and state the pin target is CLAUDE_PROJECT_DIR."
+    },
+    {
+     "defect_id": "double-resolution-telemetry",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§3.2 + §3.6 (profile_source/profile_path provenance)",
+     "evidence": "Doc §3.2: \"`_materialize_profile` unpacks `_resolve_profile(name)` internally and discards the source, while the source is captured where it is ALREADY available — the fail-fast loop in `main()` ... already calls the resolver once per provider name.\" In the per-provider loop the materialization happens later and per provider — `hetero_review.py:1296-1300` `for name in provider_names: ... tmp_path = _materialize_profile(name)` — so the path used for the spawn is resolved by a SECOND call that can disagree with the loop's captured `(path, source)`. If the project-layer file appears/disappears between the loop and a later provider's materialization, `provider_runs[].profile_source/profile_path` (the declared post-hoc truth for \"which profile ran\") reports the stale resolution.",
+     "suggestion": "Feed the loop's `(path, source)` into the materialization (e.g. pass the resolved path, or re-resolve inside `_materialize_profile` and report from that same call) so the reported provenance is the one actually used."
+    },
+    {
+     "defect_id": "name-grammar-vs-guard-regex",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§3.3 (canonical name grammar) vs §5.2 csr disconnect_check change set",
+     "evidence": "§3.3 defines the canonical grammar (\"must fully match `[A-Za-z0-9][A-Za-z0-9._-]*`\"), but csr's checker — the very file §3.7 adds the parity gate to — polices `--profile` in SKILL.md with a different grammar: `skills/cross-source-review/infra/test/disconnect_check.py:156` `hardcoded_profile = re.findall(r\"--profile [A-Za-z][A-Za-z0-9_,]*\", skill)`. That regex cannot match three of the five shipped names (dash-bearing: `minimax-cn`, `qwen-bailian`, `qwen-token-plan-cn`), so a hardcoded `--profile minimax-cn` in SKILL.md stays unguarded — a pre-existing hole that the change's own grammar definition highlights and that rule 5's enumeration logic would normally round up with the file it is already editing.",
+     "suggestion": "Either align the guard's regex to the §3.3 grammar (and register it as an in-scope drive-by like the queued stale-name fixes), or record it explicitly as a known, out-of-scope gap."
+    },
+    {
+     "defect_id": "execution-not-run",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "method",
+     "evidence": "This leg is read-only with no shell: every behavioural claim I verified (the subset assertion surviving added keys; `_materialize_profile` being skipped on dry-run; the fail-fast loop's call order; the arm substring/exact-line gitignore logic) was verified by reading source, NOT by executing any test or gate. A claim that only fails at runtime (e.g. an assertion I misread) would not surface here.",
+     "suggestion": "Run the two batteries before acting on these findings; treat read-verified behaviour as unexecuted."
+    },
+    {
+     "defect_id": "byte-identity-not-hashed",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§2.2, §3.7, §3.8",
+     "evidence": "All byte-identity claims (pd-vs-csr `deepseek.json`; the two untracked `qwen-incoai-splash.json` copies; the two `.env.solidforge.example` copies) were checked by reading both files and comparing line-by-line text, not by hashing — whitespace/trailing-newline-only differences below my reading resolution would be missed. Tracking status (the `git-tracked *.json only` premise) comes from the session-start `git status` snapshot, which can be stale.",
+     "suggestion": "Confirm with `git ls-files` + a hash comparison before freezing the parity gate's comparison set."
+    },
+    {
+     "defect_id": "external-claims-not-fetched",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "Header (psv skip) + §3.9",
+     "evidence": "The two non-local claims — gitignore \"pattern with no slash matches at any depth\" and `os.path.join` traversal via a name containing `/` — were not checked against external documentation in this leg (no fetch capability used); both are consistent with my knowledge, but they are exactly the claims the doc's psv-skip decision exempts from a fetch. The traversal half is confirmed in-tree by reading `hetero_review.py:364` / `hetero_doc_review.py:362`; the gitignore half has no in-tree check.",
+     "suggestion": "If the gitignore depth claim is load-bearing for the subdirectory-invocation case, pin it (gitignore(5)) in the doc."
+    },
+    {
+     "defect_id": "scope-not-audited",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "outside the change surface",
+     "evidence": "Not checked: the published-snapshot repo (`../solidforge-public`), the untracked evidence corpus under `docs/papers/evidence-corpus/` and `workspace/` beyond the spots I used, `skills/cross-source-review/docs/{proposal,iteration-plan}.md` cross-references beyond the `profiles/` grep, and the plan/queue docs under `skills/*/docs/` (accepted as historical per §7 without reading each). The §7 \"Scope inventory honesty\" claim is therefore only spot-checked, not exhaustively enumerated.",
+     "suggestion": "Treat §7's inventory-honesty claim as spot-checked; a full enumeration pass over `skills/*/docs/` and `docs/` is still owed by another leg or the implementer."
+    },
+    {
+     "defect_id": "csr-i3-count-seven-not-eight",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§3.8 'Remediation' sentence + §5.3 first sentence",
+     "evidence": "Doc §3.8: 'strip the CSR-I3 provenance clause from ALL copies on BOTH sides (8 files carry it), drop minimax-cn's one-sided csr trailer'. Doc §5.3: 'Strip the CSR-I3 provenance clause from all 8 copies that carry it (both skills' `deepseek.json`, `bigmodel.json`, `qwen-token-plan-cn.json`) and drop the one-sided trailer from csr's `minimax-cn.json`, leaving 5 byte-identical pairs.' Source — reading every profile `_comment`: the CSR-I3 trailer 'Sanitized copy of parallel-development's profiles/<X>.json (CSR-I3 substrate — rule 7 copy-pattern)' is present in EXACTLY 7 files (pd: deepseek, bigmodel, qwen-token-plan-cn = 3; csr: deepseek, bigmodel, qwen-token-plan-cn, minimax-cn = 4). pd qwen-bailian.json:2 ends '... See model-routing.md. ADR #40.' (no trailer); csr qwen-bailian.json:2 ends '... See model-routing.md. ADR #40.' (no trailer); pd minimax-cn.json:2 ends '... See model-routing.md. ADR #40.' (no trailer). The §5.3 parenthetical already enumerates 7 (3 pairs × 2 = 6 + 'csr's minimax-cn' = 1), so the parenthetical is internally inconsistent with the headline 'all 8 copies'. Same-family review correctly counted 7 in their `drift-diagnosis-false` finding but did NOT flag the §3.8/§5.3 '8' count.",
+     "suggestion": "Replace '8 files carry it' / 'all 8 copies that carry it' with '7 files carry it' (or 'the 3 both-sides pairs + csr's minimax-cn one-sided'); the remediation list under the parenthetical is correct."
+    },
+    {
+     "defect_id": "minimax-cn-mdrouting-vs-installmd-residual",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "§3.8 'byte-identical' decision + §5.3 'leaving 5 byte-identical pairs' claim",
+     "evidence": "Doc §3.8: '**Decision (human-decided): byte-identical.**' Doc §5.3: 'leaving 5 byte-identical pairs'. Source — the only `_comment` field that differs between pd and csr copies (besides the CSR-I3 trailer addressed by §5.3) is the trailing reference: pd `skills/parallel-development/infra/scripts/profiles/minimax-cn.json:2` ends '... See model-routing.md. ADR #40.'; csr `skills/cross-source-review/infra/scripts/profiles/minimax-cn.json:2` ends '... See install.md. ADR #40. Sanitized copy of ...' (which §5.3 strips to '... See install.md. ADR #40.'). After §5.3's strip, the minimax-cn pair is still NOT byte-identical: pd carries 'See model-routing.md.' while csr carries 'See install.md.' — a difference no remediation in §5.3 or §5.4 addresses. §5.4 only schedules the 'copy this file' clause change for the 8 files that carry it; minimax-cn lacks the clause (both copies), so §5.4 leaves this pair untouched. The proposal's '5 byte-identical pairs' is false; the achieved count is 4.",
+     "suggestion": "Extend §5.3 (or add a §5.4 bullet) to unify the trailing reference in minimax-cn — pick one of 'See model-routing.md' / 'See install.md' and apply to BOTH copies; restate '5 byte-identical pairs' only after that edit lands."
+    },
+    {
+     "defect_id": "divergence-161-csr-i3-citation-vs-strip",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§5.4 (hetero_doc_review.divergence.md edit list) vs §3.8 / §5.3 (CSR-I3 trailer strip)",
+     "evidence": "Doc §5.4: 'narrow `:161`'s stale auto-cache clause while leaving its accurate CSR-I3 citation'. Source — divergence.md:161 reads 'The `_comment` cites CSR-I3 / rule 7 (copy-pattern) and notes DeepSeek's auto-cache rate ...'. But §3.8/§5.3 plan to strip the CSR-I3 trailer from all 7 files. After the strip, no `_comment` cites CSR-I3 — the first half of divergence.md:161 becomes inaccurate. The proposal cannot simultaneously (a) keep divergence.md:161's CSR-I3 citation as 'accurate' and (b) strip the CSR-I3 trailer the citation describes; the two are entangled. Same-family review's `divergence-161-fix-mistargeted` finding (which claimed §5.4 asserts the CSR-I3 citation is contradicted) is based on a misread of §5.4 — but the substantive inconsistency this flagging points at is real, just with the two halves swapped: §5.4's wording is wrong, not §3.8/§5.3's.",
+     "suggestion": "Either (a) rephrase §5.4's :161 edit to 'retire the CSR-I3 citation alongside the auto-cache clause (the _comment no longer carries CSR-I3 after §5.3's strip; provenance now lives in divergence.md's own history)', or (b) drop the CSR-I3 strip from §5.3 and keep the trailer in place — these are the only consistent pairs."
+    },
+    {
+     "defect_id": "scope-not-audited-csr-pdr-clipped",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "method (untested) + §5.4 text-surface list",
+     "evidence": "This leg is read-only with no execution: every behavioural claim verified (the `byte-count = 7`; the minimax-cn `_comment` divergence; the `_resolve_profile_path` mirror at csr :361-368) was checked by reading source. The §5.4 text-surface list was spot-checked against the proposals (model-routing.md citations, install.md :79-86, convergent-loop.md :80, hetero_doc_review.divergence.md :99) and every proposal cite I sampled verifies — but I did NOT grep for every other profile-shorthand mention (e.g. `claude -p --settings`, `profiles/<name>.json`, `HETERO_PROFILE`, `HETERO_DOC_PROFILE`, `<UPPERCASE>_ANTHROPIC_AUTH_TOKEN`) across `skills/*/references/`, `docs/`, the published-snapshot docs, and the historical `skills/parallel-development/docs/hetero-orchestration-*` series §7 accepts as landed. The §7 'scope inventory honesty' claim remains spot-checked, not enumerated. Same-family review's coverage-tier `execution-not-run` and `scope-not-audited` flags covered the same gap.",
+     "suggestion": "Treat §7's inventory as spot-checked; run `Grep` over `profiles/`, `HETERO_PROFILE`, `HETERO_DOC_PROFILE`, `--settings`, `_ANTHROPIC_AUTH_TOKEN` across `skills/`, `docs/`, and `workspace/` (excluding the corpus dirs §7 already excludes) to convert the spot-check into enumeration. Run pd's `disconnect_check.py` + csr's `disconnect_check.py` + `csr_progress_gates.py` to confirm `provider_source`/`profile_path` additions don't regress existing assertions."
+    },
+    {
+     "defect_id": "hetero-4-pointer-validity",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§3.8 parity contract (byte-identity blindness)",
+     "evidence": "Orchestrator-surfaced during verification of the minimax-cn residual (no leg reported it): qwen-bailian is byte-identical AND its csr copy cites model-routing.md, a file csr does not have — sameness implies nothing about correctness; a cmp gate passes the pair. Escalated together with the residual into the human's contract replacement."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "drift-diagnosis-false",
+     "action": "fixed",
+     "note": "BLOCKER. Verified independently by the orchestrator before acceptance: grep for the trailer across all 10 copies gives deepseek/bigmodel/qwen-token-plan-cn = present in BOTH sides, qwen-bailian = present in NEITHER, minimax-cn = csr only. The doc's two claims (trailer is a csr-side marker; deepseek's trailer is already gone) are both false. §3.8 fully rewritten around the measured per-pair table; the 'decay is measured' rationale and its evidence withdrawn, and decision 6 re-derived from the actual distribution (an inconsistently-applied marker plus a self-referential falsehood in pd's three copies)."
+    },
+    {
+     "defect_id": "divergence-161-fix-mistargeted",
+     "action": "fixed",
+     "note": "Verified: no copy of deepseek.json mentions caching or ADR #43 (grep empty), so the CSR-I3 half of :161 is accurate and the auto-cache half is stale. §3.8's table row 3 now splits the sentence into its TRUE and FALSE halves; §5.4 narrows the :161 edit to the stale clause only."
+    },
+    {
+     "defect_id": "byte-identity-remediation-incomplete",
+     "action": "fixed",
+     "note": "Took the stronger of the reviewer's two options: §5.3 now strips the CSR-I3 clause from ALL 8 copies on BOTH sides (pd's three self-referential copies included) and drops csr's one-sided minimax-cn trailer. §3.4/§4 row 6 record why: fields-only would preserve a false statement in shipped files."
+    },
+    {
+     "defect_id": "comment-clause-count",
+     "action": "fixed",
+     "note": "Verified by `grep -L`: the clause is in 8 files, absent from both minimax-cn copies and from both qwen-incoai-splash copies (which carry no `_comment` at all). §5.4 corrected and now names the exceptions."
+    },
+    {
+     "defect_id": "provider-runs-persistence",
+     "action": "fixed",
+     "note": "Verified by reading the named leg file: round9-hetero.json carries provider_runs (deepseek / 113 events / 28.8MB / 305.8s) and metrics.py:372 consumes it; no run.json under workspace/ carries the field. §3.6 restates the surface precisely. Consequence adopted: the absolute `profile_path` is DROPPED from the record (it would persist a volatile machine-local path into an evidence-consumed artifact); only `profile_source` is added, and §3.6 records why."
+    },
+    {
+     "defect_id": "provider-runs-assert-anchor",
+     "action": "fixed",
+     "note": "Verified: the subset assertion is at hetero_doc_guards.py:296, inside the ok6 block at :290-297; :270 is the check-6 banner comment. §3.6 now cites :290-297."
+    },
+    {
+     "defect_id": "observability-ripple-missing",
+     "action": "fixed",
+     "note": "Verified both sites read verbatim as reported. §5.4 now lists csr install.md:79-86 and model-routing.md:61-64."
+    },
+    {
+     "defect_id": "convergent-loop-example-missing",
+     "action": "fixed",
+     "note": "Verified: convergent-loop.md:80 carries the identical `claude -p --settings profiles/<backend>.json` shorthand for hetero_review.py. Added to §5.4."
+    },
+    {
+     "defect_id": "env-root-cwd-claims-stale",
+     "action": "fixed",
+     "note": "Verified: hetero_doc_review.py:331-332 and divergence.md:99 both say CWD-based while the code reads CLAUDE_PROJECT_DIR first. New §2.1 paragraph records the inaccuracy and that it becomes load-bearing; both texts added to the §5.1/§5.4 update lists."
+    },
+    {
+     "defect_id": "four-steps-arithmetic",
+     "action": "fixed",
+     "note": "Accepted. §2's lead now reads 'four ROWS fed by three inputs; exactly ONE input is plugin-anchored — PROFILES_DIR, which feeds rows 1 and 2', which is the only reading consistent with the table."
+    },
+    {
+     "defect_id": "isfile-silent-project-fallback",
+     "action": "fixed",
+     "note": "Accepted — this was a genuine rule-3 hole in the design: with two layers, isfile on a project-path DIRECTORY falls through silently to the bundled file. §3.1 now requires a loud sys.exit for an exists-but-not-a-file at the project layer; §6 gains test 6; §4 row 9's sibling decision recorded."
+    },
+    {
+     "defect_id": "env-check-dryrun-unreachable",
+     "action": "fixed",
+     "note": "Accepted, and resolved by moving the fix rather than by documenting the limitation: the `env` shape check and the `_family` advisory move OUT of `_materialize_profile` and into the fail-fast loop, so both fire under --dry-run with no token. §3.4/§3.5 rewritten; §4 row 8 records the decision; §6 items 1-6 are now explicitly dry-run and item 7 is the single live-token item."
+    },
+    {
+     "defect_id": "parity-gate-pass-condition",
+     "action": "fixed",
+     "note": "Accepted. §3.7 now specifies a six-step algorithm: union of tracked basenames; one-sided tracked name -> finding; byte mismatch -> finding; untracked present -> named coverage note; peer absent -> coverage note + skip; git unavailable -> degrade and disclose."
+    },
+    {
+     "defect_id": "csr-adr-numbering-and-landed-records",
+     "action": "fixed",
+     "note": "Accepted on both halves. §5.5 corrected: csr owns a first-class numbered log (the doc itself cites csr ADR #3 and #5), so the csr-side decisions land as csr ADR #8. The ADR #5 edit becomes an ANNOTATION rather than a rewrite, consistent with §7's landed-records convention now stated as a rule."
+    },
+    {
+     "defect_id": "qwen3-rename-attribution",
+     "action": "fixed",
+     "note": "Accepted. The ADR #57 attribution is dropped; §5.4 says plainly that no rename record for qwen3 was found, while the substantive fix (replace the stale example name) stands on the verified absence of qwen3.json in both directories."
+    },
+    {
+     "defect_id": "psv-pin-claim",
+     "action": "fixed",
+     "note": "Accepted, and resolved the way the spawn condition requires: both claims were sent to web-grounded legs BEFORE this disposition was recorded. Both returned `verified` with fetched quotes (gitignore(5) on separator-free patterns; the Python os.path doc on join being concatenation with no collapsing). The pins and their verification are now inline at §3.3 and §3.9, and the header's skip rationale no longer rests on unnamed sources."
+    },
+    {
+     "defect_id": "decwd-scope-pd-tests",
+     "action": "fixed",
+     "note": "Verified: the `_env(td)` helper exists at hetero_review_wiring.py:60-61 and is used at :416 and :443. §5.2 now splits the list into 'already pinned, verify only' vs 'needs a pin' (the in-process :360 call), and states the pin target as CLAUDE_PROJECT_DIR — never cwd, which stays load-bearing for --artifact."
+    },
+    {
+     "defect_id": "double-resolution-telemetry",
+     "action": "fixed",
+     "note": "Accepted — with two layers, a second independent resolution inside `_materialize_profile` can disagree with the loop's captured provenance. §3.2 rewritten: resolution happens ONCE in the fail-fast loop and `_materialize_profile` gains an ADDITIVE trailing `resolved=None` kwarg, preserving the divergence.md signature contract (the same additive-kwarg shape ADR #52 used and that contract table already records). §4 row 9 records it."
+    },
+    {
+     "defect_id": "name-grammar-vs-guard-regex",
+     "action": "fixed",
+     "note": "Verified: csr disconnect_check.py:156's regex `--profile [A-Za-z][A-Za-z0-9_,]*` cannot match a dash, so it misses minimax-cn, qwen-bailian and qwen-token-plan-cn. Taken as an in-scope drive-by in §5.2 — the same file is already being edited for the parity gate, and a guard that misses 3 of 5 shipped names is the same class as the stale-name fixes already queued."
+    },
+    {
+     "defect_id": "execution-not-run",
+     "action": "fixed",
+     "note": "Coverage finding about the leg's method. Mitigated by the orchestrator: every blocker and warning was independently re-verified by EXECUTION (cmp for byte-identity, grep -L for the clause census, git ls-files for the tracked set, python json to read the persisted leg file) rather than by re-reading. The finding's own suggestion — run the batteries before acting — is carried into §6, which is the implementation phase's gate."
+    },
+    {
+     "defect_id": "byte-identity-not-hashed",
+     "action": "fixed",
+     "note": "Done as suggested: byte comparison via `cmp` (the two qwen-incoai-splash copies) and the tracked set via `git ls-files` (5 tracked .json per side), which also confirmed the only tracked divergence is minimax-cn. The §3.7 comparison set and §3.8's table rest on those, not on the session-start git snapshot."
+    },
+    {
+     "defect_id": "external-claims-not-fetched",
+     "action": "fixed",
+     "note": "Resolved by the same two web-grounded legs as psv-pin-claim: both claims now carry fetched quotes and URLs; evidence persisted at evidence/psv-pin-gitignore.json and evidence/psv-pin-join.json, with each verdict's own scope caveat preserved verbatim in the evidence block rather than flattened."
+    },
+    {
+     "defect_id": "scope-not-audited",
+     "action": "fixed",
+     "note": "Accepted. §7's inventory-honesty claim is narrowed from an implied proof of exhaustiveness to 'every site found by that census, not every site', and now names what was NOT audited (the published-snapshot repo, the evidence corpus beyond the spots used, the historical plan/queue docs)."
+    },
+    {
+     "defect_id": "csr-i3-count-seven-not-eight",
+     "action": "escalated",
+     "note": "Different-family-only (no same-family finding covers the count). Verified independently by the orchestrator: `grep -l 'Sanitized copy of parallel-development' skills/*/infra/scripts/profiles/*.json | wc -l` => 7, and the per-file breakdown is pd deepseek/bigmodel/qwen-token-plan-cn (3) + csr deepseek/bigmodel/qwen-token-plan-cn/minimax-cn (4). The artifact's '8 files carry it' is the orchestrator's own arithmetic error — the same-family leg's evidence already contained the correct 7. Adjudicated WITH hetero-2 below into the corrected placement rule; the count is restated as 7 present / target 0-on-pd + 5-on-csr. (disposition originally recorded as hetero-1-trailer-count)"
+    },
+    {
+     "defect_id": "minimax-cn-mdrouting-vs-installmd-residual",
+     "action": "escalated",
+     "note": "BLOCKER, different-family-only. Verified: after removing csr's trailer, minimax-cn still differs — pd 'See model-routing.md. ADR #40.' vs csr 'See install.md. ADR #40.' — so 'leaving 5 byte-identical pairs' was false (achieved: 4). Escalated to the human because the fix forces a contract choice, not a text edit. Human adjudicated: replace the byte-identity contract with a FIELDS-IDENTICAL + POINTER-VALIDITY contract. Under that contract this finding dissolves — the pointer difference is legitimate, since csr has no model-routing.md. (disposition originally recorded as hetero-2-residual-divergence)"
+    },
+    {
+     "defect_id": "divergence-161-csr-i3-citation-vs-strip",
+     "action": "escalated",
+     "note": "Different-family-only. Verified: artifact line 240 tells the implementer to leave ':161's accurate CSR-I3 citation' while lines 167/224 strip the very trailer that citation describes — a genuine self-contradiction. The leg additionally claimed the same-family leg's divergence-161-fix-mistargeted finding was 'a misread of §5.4'; that part is REJECTED-in-substance: the same-family leg reviewed the PRE-fix §5.4 and its reading was correct against that version. The core (self-contradiction) is real and is resolved by the human's adjudication: csr-side copies RETAIN the trailer, so divergence.md:161's statement about csr's deepseek.json stays true and no contradiction remains. (disposition originally recorded as hetero-3-divergence-161-entanglement)"
+    },
+    {
+     "defect_id": "hetero-4-pointer-validity",
+     "action": "escalated",
+     "note": "NOT raised by either leg — surfaced by the orchestrator's own verification of hetero-2 and escalated as part of the same adjudication. Verified by a full pointer census: qwen-bailian is byte-identical AND csr's copy cites 'model-routing.md', a file that does not exist under skills/cross-source-review/ (ls confirms absent; csr's install.md is present). So a byte-identical pair can carry a broken per-skill reference — sameness is not correctness, and the byte-identity gate provably cannot catch this class. Human adjudicated: the gate becomes fields-identical PLUS a deterministic check that every 'See <doc>.md' inside a profile resolves within that skill."
+    },
+    {
+     "defect_id": "scope-not-audited-csr-pdr-clipped",
+     "action": "fixed",
+     "note": "Coverage finding on the leg's method (read-only, no execution) plus a request to enumerate the text surface rather than spot-check it. Both suggestions are carried into the artifact: §7's inventory claim is narrowed to a census scope, and §6 now names the batteries to run. The orchestrator independently executed the checks the leg could not (grep/cmp/ls/git ls-files), and every blocker and warning held under execution. (disposition originally recorded as hetero-5-method-untested)"
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "same_source_findings": 16,
+   "hetero_findings": 0,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "env-solidforge-value-not-as-cited",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "round-2 same-family (see disposition)",
+     "evidence": "The artifact cited .env.solidforge:1,4 as setting both provider vars to qwen-incoai-splash; the operator's mid-run provider switch made the claim false when read. General defect: citing a live value from a gitignored operator-mutable file in the present tense. [finding reconstructed from the round-2 disposition record — the standalone findings file was not persisted for that same-family-only round; wording is the orchestrator's reconcile summary, not the reviewer's original text]"
+    },
+    {
+     "defect_id": "csr-qwen-bailian-residual-dangling-pointer",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "round-2 same-family (see disposition)",
+     "evidence": "csr's qwen-bailian.json contains TWO mentions of the absent model-routing.md, only one preceded by 'See'; §3.7 step 4's pattern was too narrow and the remediation left the defect alive in the very file it edits. [finding reconstructed from the round-2 disposition record — the standalone findings file was not persisted for that same-family-only round; wording is the orchestrator's reconcile summary, not the reviewer's original text]"
+    },
+    {
+     "defect_id": "parity-field-set-omits-token-env",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "round-2 same-family (see disposition)",
+     "evidence": "_token_env is present in both minimax-cn copies and READ by the code (hetero_review.py:383-384) — credential wiring, not documentation; the compared set omitted it. [finding reconstructed from the round-2 disposition record — the standalone findings file was not persisted for that same-family-only round; wording is the orchestrator's reconcile summary, not the reviewer's original text]"
+    },
+    {
+     "defect_id": "failfast-loop-parse-path-unstated",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "round-2 same-family (see disposition)",
+     "evidence": "The new offline-observable checks require a read+parse the fail-fast loop does not do today; the parse-failure path was unstated, so a malformed project profile would surface as a bare traceback under --dry-run. [finding reconstructed from the round-2 disposition record — the standalone findings file was not persisted for that same-family-only round; wording is the orchestrator's reconcile summary, not the reviewer's original text]"
+    },
+    {
+     "defect_id": "validation-placement-two-homes",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "round-2 same-family (see disposition)",
+     "evidence": "§3.3/§3.4 attributed the checks to the loop while §5.1 attributed them to the resolver; neither settled whether the kwarg-omitted internal resolution path validates. [finding reconstructed from the round-2 disposition record — the standalone findings file was not persisted for that same-family-only round; wording is the orchestrator's reconcile summary, not the reviewer's original text]"
+    },
+    {
+     "defect_id": "profile-hardcode-guard-mischaracterised",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "round-2 same-family (see disposition)",
+     "evidence": "The artifact claimed disconnect_check's --profile hardcode guard 'cannot match three of the five shipped names'; executing the regex shows it DOES fire (truthy truncated match). The orchestrator's own claim was false. [finding reconstructed from the round-2 disposition record — the standalone findings file was not persisted for that same-family-only round; wording is the orchestrator's reconcile summary, not the reviewer's original text]"
+    },
+    {
+     "defect_id": "os-path-quote-elision",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "round-2 same-family (see disposition)",
+     "evidence": "§3.3's verbatim quotation of the os.path.join docs dropped the qualifying clause ', except the last' without an ellipsis. [finding reconstructed from the round-2 disposition record — the standalone findings file was not persisted for that same-family-only round; wording is the orchestrator's reconcile summary, not the reviewer's original text]"
+    },
+    {
+     "defect_id": "dogfood-anchor-off-by-one",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "round-2 same-family (see disposition)",
+     "evidence": "dogfood.py:71 closes a docstring; the invocation begins at :72. [finding reconstructed from the round-2 disposition record — the standalone findings file was not persisted for that same-family-only round; wording is the orchestrator's reconcile summary, not the reviewer's original text]"
+    },
+    {
+     "defect_id": "profile-runs-field-name-drift",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "round-2 same-family (see disposition)",
+     "evidence": "§5.5 said profile_runs[]; the implemented field is provider_runs[]; repo-wide grep matches only this proposal. [finding reconstructed from the round-2 disposition record — the standalone findings file was not persisted for that same-family-only round; wording is the orchestrator's reconcile summary, not the reviewer's original text]"
+    },
+    {
+     "defect_id": "openai-compat-not-a-shipped-profile",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "round-2 same-family (see disposition)",
+     "evidence": "Neither profiles directory contains openai-compat.json; §3.3 conflated shipped names with the documented-but-unshipped example. [finding reconstructed from the round-2 disposition record — the standalone findings file was not persisted for that same-family-only round; wording is the orchestrator's reconcile summary, not the reviewer's original text]"
+    },
+    {
+     "defect_id": "project-layer-default-name-undisclosed-hijack",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "round-2 same-family (see disposition)",
+     "evidence": "Provider name defaults to deepseek (hetero_review.py:1124), decision 3 makes the project layer override, and §3.9 sanctions committing a project-root profile — a repo-supplied .llm-provider.deepseek.json redirects the operator's existing token to a repo-controlled endpoint, undisclosed. [finding reconstructed from the round-2 disposition record — the standalone findings file was not persisted for that same-family-only round; wording is the orchestrator's reconcile summary, not the reviewer's original text]"
+    },
+    {
+     "defect_id": "coverage-byte-identity-not-shell-confirmed",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "round-2 same-family (see disposition)",
+     "evidence": "Read-only leg could not run cmp on the byte-identity claims. [finding reconstructed from the round-2 disposition record — the standalone findings file was not persisted for that same-family-only round; wording is the orchestrator's reconcile summary, not the reviewer's original text]"
+    },
+    {
+     "defect_id": "coverage-git-tracked-set-not-derivable",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "round-2 same-family (see disposition)",
+     "evidence": "Read-only leg could not derive the tracked/untracked split. [finding reconstructed from the round-2 disposition record — the standalone findings file was not persisted for that same-family-only round; wording is the orchestrator's reconcile summary, not the reviewer's original text]"
+    },
+    {
+     "defect_id": "coverage-web-pins-not-refetched",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "round-2 same-family (see disposition)",
+     "evidence": "No web tool; the two external pins rest on the r1 web legs' vendored evidence. [finding reconstructed from the round-2 disposition record — the standalone findings file was not persisted for that same-family-only round; wording is the orchestrator's reconcile summary, not the reviewer's original text]"
+    },
+    {
+     "defect_id": "coverage-self-gates-not-executed",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "round-2 same-family (see disposition)",
+     "evidence": "Read-only leg cannot run the batteries. [finding reconstructed from the round-2 disposition record — the standalone findings file was not persisted for that same-family-only round; wording is the orchestrator's reconcile summary, not the reviewer's original text]"
+    },
+    {
+     "defect_id": "coverage-ledger-verified-claims",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "round-2 same-family (see disposition)",
+     "evidence": "Positive verification ledger: C1-C11 all HELD under independent re-derivation (pd ADR log ends at #71; csr log holds #1-#7; §3.8 table reproduces row-for-row; recipe clause in exactly 8 files; C6 checker shapes). [finding reconstructed from the round-2 disposition record — the standalone findings file was not persisted for that same-family-only round; wording is the orchestrator's reconcile summary, not the reviewer's original text]"
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "env-solidforge-value-not-as-cited",
+     "action": "fixed",
+     "note": "Accepted, and the cause is the orchestrator's own mid-run edit: the artifact cited `.env.solidforge:1,4` as setting both provider vars to qwen-incoai-splash, and the operator's provider switch (recorded in this run's frame.md run log) changed those values to minimax-cn before this leg read them. The claim was true when written and false when read — the general defect is citing a live value from a gitignored, operator-mutable file in the present tense. §2.2 now cites the OBSERVED provider (recorded in this run's own progress.jsonl) and carries a sourcing note saying why a quoted value is not used."
+    },
+    {
+     "defect_id": "csr-qwen-bailian-residual-dangling-pointer",
+     "action": "fixed",
+     "note": "Verified: csr's qwen-bailian.json contains TWO mentions of the absent model-routing.md, only one of them preceded by 'See'. §3.7 step 4's pattern was therefore too narrow and the specified remediation left the defect alive in the very file it edits. Widened to every `<name>.md` token in the profile, with the parenthetical named as the witness; §3.8's remediation and §5.3's bullet now say 'both mentions'."
+    },
+    {
+     "defect_id": "parity-field-set-omits-token-env",
+     "action": "fixed",
+     "note": "Verified: `_token_env` is present in both minimax-cn copies and is READ by the code (hetero_review.py:383-384), so it is credential wiring, not documentation — a one-sided change would have passed the gate while switching which credential a skill reads. Added to the compared set in §3.7 step 3 and in §3.8's rationale, which now states that `_comment` is the ONLY exempt field."
+    },
+    {
+     "defect_id": "failfast-loop-parse-path-unstated",
+     "action": "fixed",
+     "note": "Accepted and it was a real design hole: the new offline-observable checks require a read+parse the loop does not do today, and the doc never stated the parse-failure path — so a malformed project profile would have surfaced as a bare traceback under --dry-run instead of the promised loud failure (rule 3). §3.4 gains an explicit parse-failure paragraph (malformed JSON, unreadable file, permission error → sys.exit naming path and reason, never a silent fall-through to the bundled layer); §6 item 4 now tests both missing-`env` and malformed JSON."
+    },
+    {
+     "defect_id": "validation-placement-two-homes",
+     "action": "fixed",
+     "note": "Accepted. §3.3/§3.4 attributed the checks to the loop while §5.1 attributed them to the resolver, and neither settled whether the kwarg-omitted internal resolution path validates. Resolved by construction rather than by wording: name validation moves INSIDE `_resolve_profile` so no caller can bypass it, and the shape rule becomes one helper `_check_profile_shape` with two call sites (the loop, for offline observability; `_materialize_profile`, which must parse anyway). §5.1's bullets now reflect that split."
+    },
+    {
+     "defect_id": "profile-hardcode-guard-mischaracterised",
+     "action": "fixed",
+     "note": "The leg CORRECTED the orchestrator, and the correction is right — verified by executing the regex: `re.findall(r\"--profile [A-Za-z][A-Za-z0-9_,]*\", '--profile qwen-token-plan-cn')` returns ['--profile qwen'], so the list is truthy and the finding DOES fire. The artifact's claim that the guard 'cannot match three of the five shipped names' was false. §5.2 now states the real, narrower gaps (truncated name in the message; no match for a leading-dot argument) and keeps the alignment in scope on that corrected basis."
+    },
+    {
+     "defect_id": "os-path-quote-elision",
+     "action": "fixed",
+     "note": "Verified against the vendored evidence file: the artifact's §3.3 quotation dropped the qualifying clause ', except the last' without an ellipsis while presenting the passage as verbatim. Restored. The repo treats fetched quotes as load-bearing (rule 13 / the fetched-QUOTE invariant), so an elided quote is a real defect even when it does not invert the argument."
+    },
+    {
+     "defect_id": "dogfood-anchor-off-by-one",
+     "action": "fixed",
+     "note": "Verified: dogfood.py:71 closes a docstring; the invocation begins at :72. Re-anchored."
+    },
+    {
+     "defect_id": "profile-runs-field-name-drift",
+     "action": "fixed",
+     "note": "Verified: the artifact's §5.5 said `profile_runs[]`; the implemented field is `provider_runs[]` (hetero_review.py:1451/1462/1474, hetero_doc_guards.py:290-297, metrics.py:372), and a repo-wide grep for `profile_runs` matches only this proposal. Typo corrected (rule 10, one term per concept)."
+    },
+    {
+     "defect_id": "openai-compat-not-a-shipped-profile",
+     "action": "fixed",
+     "note": "Verified: neither profiles directory contains openai-compat.json; it exists only as a documented example row. §3.3 now separates the SHIPPED names from the fixture names and the documented-but-unshipped example."
+    },
+    {
+     "defect_id": "project-layer-default-name-undisclosed-hijack",
+     "action": "fixed",
+     "note": "The sharpest substantive finding of this round, and it is a genuine gap: the provider name defaults to `deepseek` (hetero_review.py:1124), decision 3 makes the project layer override the bundled one, and §3.9 sanctions COMMITTING a project-root profile — so a repo-supplied `.llm-provider.deepseek.json` redirects the operator's existing token to a repo-controlled endpoint, the same harm shape §2.2 names for the traversal case but reached by design. Adopted as DISCLOSURE rather than a gate, because an opt-in would make the gated case the requirement's common case; bounded by the override file being in-repo and auditable pre-run, by the shadow line, and by `profile_source` (§7). Adopted the leg's enrichment too: the shadow stderr line now also names the resolved endpoint HOST, so an override reads as a credential redirect at the moment it happens."
+    },
+    {
+     "defect_id": "coverage-byte-identity-not-shell-confirmed",
+     "action": "rejected",
+     "note": "Coverage disclosure, and its suggestion was already discharged by the ORCHESTRATOR before this leg ran: `cmp` was executed on the qwen-incoai-splash pair (byte-identical: YES) and `git ls-files` enumerated the tracked set (5 .json per side, the only tracked divergence being minimax-cn). No action available to this leg, none needed."
+    },
+    {
+     "defect_id": "coverage-git-tracked-set-not-derivable",
+     "action": "rejected",
+     "note": "Same class: the tracked/untracked split the leg could not derive was derived by the orchestrator with `git ls-files` and `git status --porcelain` before the gate design was written; `.DS_Store` confirmed ignored via repo-root .gitignore:5. Recorded as covered, not outstanding."
+    },
+    {
+     "defect_id": "coverage-web-pins-not-refetched",
+     "action": "rejected",
+     "note": "Correct disclosure — this leg has no web tool. The pins were fetched and verified by two dedicated web-grounded legs earlier in the run, with quotes, URLs and scope caveats vendored at evidence/psv-pin-*.json. The one real defect this leg derived from those files (the elided quote) was found and fixed; the pins themselves need no refetch within this run."
+    },
+    {
+     "defect_id": "coverage-self-gates-not-executed",
+     "action": "rejected",
+     "note": "Correct and explicitly required by the protocol: a read-only leg cannot run the batteries, and the artifact must not read as though it did. §6 states the batteries as the implementation phase's gate. No action available to this leg."
+    },
+    {
+     "defect_id": "coverage-ledger-verified-claims",
+     "action": "fixed",
+     "note": "Not a defect — a positive verification ledger, and the most valuable single artifact this round produced. C1-C11 all HELD under independent re-derivation, including the facts the orchestrator needed and could not have assumed: pd's ADR log ends at #71 so #72 is free; csr's log holds exactly #1-#7; §3.8's table reproduces row-for-row; the copy-recipe clause is in exactly 8 files; pd's disconnect_check is platforms.json-driven with no required-file map (C6). Folded into the record as corroboration; the two field-set exceptions it names are the defects above."
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "same_source_findings": 13,
+   "hetero_findings": 5,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "parity-pointer-rule-vs-remediation",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§3.7 step 4 vs §3.8 table + decision vs §5.3 remediation vs §6 DoD",
+     "evidence": "§3.7 step 4 requires EVERY `<name>.md` token in a profile to resolve within that skill; csr's references/ contains ONLY install.md, while EVERY csr profile carries the `_family` parenthetical naming model-routing.md (deepseek/bigmodel/qwen-token-plan-cn/minimax-cn each have that single mention; qwen-bailian has two). So the rule fires on five csr profiles, but §3.8's table marked four clean and §5.3 said no other profile text changes — the new gate would stay red, contradicting §6's green-battery DoD. [evidence-gate: blocker->warning — evidence carries no verbatim quote (>=30-char normalized window) matching artifact/authority, and no URL marker]",
+     "suggestion": "Make §3.7/§3.8/§5.3/§6 agree: narrow step 4 to `See …`, or repoint the parenthetical in all five csr copies."
+    },
+    {
+     "defect_id": "see-only-rationale-false",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§3.7 step 4 rationale",
+     "evidence": "The doc justified the wide pattern by claiming a `See`-only pattern would pass qwen-bailian. But qwen-bailian contains BOTH a `See model-routing.md` clause and the parenthetical, so a `See`-only pattern catches it. The named witness does not support the rationale.",
+     "suggestion": "Restate against a parenthetical-only example (csr deepseek.json) or drop."
+    },
+    {
+     "defect_id": "cwd-based-third-text-outside-edit-list",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§2.1 vs §5.4 csr install.md ranges",
+     "evidence": "§2.1 said 'Two in-tree texts' describe the env root as CWD-based; a repo-wide grep finds a third at skills/cross-source-review/references/install.md:26 (a section heading) and :37, outside every install.md range §5.4 listed (:39-49, :79-86, :109-163).",
+     "suggestion": "Count the third text and add :26-37 to §5.4."
+    },
+    {
+     "defect_id": "openai-compat-appears-only-in-table",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§3.3 last sentence",
+     "evidence": "The doc said openai-compat 'appears only as a row in the install.md token-var table'; it also appears in both wrappers' `_resolve_token_var` docstrings, model-routing.md:81, and hetero_review_wiring.py:342.",
+     "suggestion": "Use the checkable form: no openai-compat.json exists in either profiles directory."
+    },
+    {
+     "defect_id": "dogfood-crossref-item-8",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§2.2 and §5.3 ('§6 test 8')",
+     "evidence": "§6 numbers the dogfood move as item 9 and the arm test as item 8; both cross-references land on the wrong item.",
+     "suggestion": "Change both to §6 item 9."
+    },
+    {
+     "defect_id": "token-env-dropped-from-decision-field-list",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§3.8 decision sentence vs §3.7 step 3",
+     "evidence": "§3.7 step 3 lists five compared fields including `_token_env`, and §3.8's rationale bullet re-adds it, but §3.8's decision sentence lists only four — the sentence a reader takes as the contract.",
+     "suggestion": "Add `_token_env` to the decision sentence."
+    },
+    {
+     "defect_id": "both-wrappers-observed-live-unsupported",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "§2.2 qwen-incoai-splash bullet",
+     "evidence": "The doc claimed both wrappers were observed using qwen-incoai-splash, citing the run sidecar; the sidecar records exactly one leg (csr's), and a workspace-wide search finds no other occurrence. pd's use is inferable from the untracked duplicate copy, which the sentence did not cite.",
+     "suggestion": "Cite the duplicate copies for the pd side or downgrade the claim."
+    },
+    {
+     "defect_id": "csr-self-check-description-not-in-edit-list",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§5.4 csr SKILL.md item",
+     "evidence": "§5.4 lists SKILL.md :41 and :111 only, but csr's self-check battery at :97 describes disconnect_check.py's coverage in-line (prong-level precedents at :100/:101), and csr_progress_gates.py:594-604 already gates exactly this enumeration.",
+     "suggestion": "Add SKILL.md:97 to §5.4."
+    },
+    {
+     "defect_id": "non-audit-scope-names-only-skills-docs",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§7 scope statement",
+     "evidence": "§7's unaudited set named 'historical plan/queue docs under skills/*/docs/', but docs/record-auditability-iteration-plan.md:74 and docs/record-auditability-fix-plan.md:109 carry the same profiles path plus the stale qwen3 name the doc treats as a drive-by defect elsewhere.",
+     "suggestion": "Widen §7's enumeration or annotate the two repo-root files."
+    },
+    {
+     "defect_id": "coverage-no-execution",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§6 DoD, §3.9, runtime claims",
+     "evidence": "Read-only leg with no shell: the batteries, arm dry-runs and the ruff battery were not executed; verified by reading code paths only."
+    },
+    {
+     "defect_id": "coverage-byte-identity-read-not-hashed",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§2.2 and §3.8 byte-identity claims",
+     "evidence": "Both pairs compared by reading, not by cmp/hashing; whitespace-only differences would be missed."
+    },
+    {
+     "defect_id": "coverage-external-pins-not-refetched",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§3.3 and §3.9 pins",
+     "evidence": "The two external facts rest on the vendored evidence files, which this leg opened and whose characterizations it confirmed, but it did not fetch the upstream URLs."
+    },
+    {
+     "defect_id": "coverage-unaudited-areas",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§7 scope statement",
+     "evidence": "Not checked: ../solidforge-public, the untracked evidence corpus beyond cited files, skills/*/docs/ historical docs, the published facade text, and the cited ADRs' bodies beyond spot checks."
+    },
+    {
+     "defect_id": "dod-arm-dry-run-flag-nonexistent",
+     "severity": "blocker",
+     "kind": "citation-error",
+     "location": "§6 Definition of done, item 8",
+     "evidence": "Doc: \"8. arm → in a scratch repo, arm `--dry-run` shows the pending entry; `--revert --dry-run` shows it removable\". Source (skills/parallel-development/infra/install/arm.py:22 usage line): \"python3 arm.py [project_dir] [--with-tools [--lang python|web|rust|swift|java|go]] [--scaffold-configs [vale,semgrep,spectral]] [--revert [--apply]]\" — a repo-wide grep for `--dry-run` in arm.py returns nothing, and the only flags the parser knows are --apply/--lang/--revert/--scaffold-configs/--with-tools. Unknown args are NOT rejected: main() does `args = [a for a in args if a not in (\"--with-tools\", \"--revert\", \"--apply\")]` then `project_dir = args[0] if args else ...`, so the written step's natural form `arm.py <scratch> --dry-run` ARMS the scratch repo for real while silently ignoring the flag; the literal `arm.py --dry-run` instead exits 1 with \"target project dir not found: --dry-run\". Previewing an ADDITION is not a capability arm has at all (only `--revert` is dry-run by default, and it previews removals), so the DoD step as written cannot be executed.",
+     "suggestion": "Rewrite item 8 against the real surface: arm the scratch repo directly (arm applies; there is no dry-run for the add path), then `--revert` (dry-run default) to show the entry removable — or state explicitly that the add has no preview mode."
+    },
+    {
+     "defect_id": "divergence-contract-range-miscited",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "§3.7 opening sentence (\"Parity gate — fields-identical + pointer-valid, csr-side, tracked-only\")",
+     "evidence": "Doc: \"`hetero_doc_review.divergence.md:23-29` and ADR #68 preserve the two skills' profile sets as lockstep copies. Today that is convention only ... so the rule becomes a deterministic gate (rule 4).\" Source (skills/cross-source-review/infra/scripts/hetero_doc_review.divergence.md:18): \"## Preserved function-signature CONTRACT (Phase-A compat — proposal §5 / finding F3)\" — the range 23-29 is the table of `_materialize_profile` / `_claude_argv` / `run_claude` / `_parse_cc_substrate_error` / `_validate_findings_shape` signatures. It says nothing about profile sets. The file's profile-set/lockstep statement is at :159 \"## Supporting infra created alongside the wrapper (rule 7 — mirror the exemplar)\" and :161 (csr's deepseek.json as a sanitized copy of pd's). §3.2 cites the SAME range correctly for the `_materialize_profile` signature, so the range appears reused by habit; the gate's stated basis does not carry the claim.",
+     "suggestion": "Repoint the §3.7 lockstep-copy citation to divergence.md:159-163."
+    },
+    {
+     "defect_id": "spec-ac7-transition-undispositioned",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§5.4 \"Verified as needing NO change\" list — `docs/prompt-content-spec.md:148`",
+     "evidence": "Doc: \"Verified as needing NO change: ... `docs/prompt-content-spec.md:148` (\"separate copies\" remains true)\". Source (docs/prompt-content-spec.md:149): \"Transition: the two current wrappers are grandfathered via this spec-side note until their first wrapper change — AC-7 arm c.\" and :212 \"AC-7 — L6 conformance, three arms: ... (c) is grandfathered — conforming via the spec-side §5 L6 note until its first wrapper change.\" §5.1 changes both wrappers (\"one change set each\"), i.e. their first change since the spec's 2026-09-13 baseline, so AC-7(c)'s trigger is this change; the census verified :148 and is silent on :149/AC-7. Disclosed ambiguity, not hidden: ODP-2 at :225 phrases the gate-promotion trigger as \"≥1 wrapper change touching assembly\", and §5.1's set does not touch `adversarial_prompt()` — under that reading the grandfathering stands. Either way the transition is asserted rather than dispositioned, which is the class rule 3 (\"never silently green\") forbids.",
+     "suggestion": "Add prompt-content-spec.md:149/AC-7 to §5.4 and state which arm each wrapper lands in, or explicitly extend the grandfathering under ODP-2's assembly-touch reading."
+    },
+    {
+     "defect_id": "parity-degrade-paths-untested",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§5.2 \"New cases\" (parity gate) vs §3.7 algorithm steps 6-7",
+     "evidence": "§3.7 defines seven algorithm steps, including step 6 \"Peer directory absent → **coverage note + skip** (each skill must remain independently deployable; a false green and a false red both violate rule 3)\" and step 7 \"`git ls-files` unavailable → degrade to a coverage note naming the degradation, and compare the tracked set best-effort.\" §5.2's enumeration reads: \"New cases: ... and one case per parity defect class — a one-sided tracked profile (finding), a mutated structured field (finding), a profile citing a doc its own skill lacks (two fixtures: a `See …` mention and a `_family` parenthetical ...), and an untracked extra (coverage note, not a finding).\" That carries cases for steps 2-5 only — the two degrade paths whose contract the doc states as \"never silent\" have no case, so a regression that turns a degrade into a false green or a false red would not be caught by the battery §6 makes the DoD.",
+     "suggestion": "Add two cases: peer profiles directory absent (coverage note + skip, no finding), and `git ls-files` unavailable (coverage note naming the degradation, best-effort set)."
+    },
+    {
+     "defect_id": "csr-guards-cwd-anchor-wrong-line",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§7 \"Latent cwd-dependence in an existing guard\"",
+     "evidence": "Doc: \"csr `hetero_doc_guards.py` runs its subprocess with `cwd=skills/cross-source-review` (`:38`)\". Source (skills/cross-source-review/infra/test/hetero_doc_guards.py:38): \"ROOT = os.path.dirname(os.path.dirname(HERE))  # skills/cross-source-review\" — that line defines the path and passes no `cwd`. The actual `cwd=ROOT` arguments are at :259 and :283 (check 6's `--dry-run --profile deepseek` spawn). The anchor therefore names the path's definition, not the subprocess rooting the disclosed risk is about; every other claim in the same bullet is anchored to code that performs the behaviour.",
+     "suggestion": "Cite :259/:283 (the `cwd=ROOT` call sites) for the subprocess rooting."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "parity-pointer-rule-vs-remediation",
+     "action": "fixed",
+     "note": "BLOCKER, and it was INTRODUCED BY THE ROUND-2 REVISION. Verified independently by the orchestrator: every tracked csr profile carries the `_family` parenthetical `(model-routing.md)` — deepseek/bigmodel/qwen-token-plan-cn/minimax-cn each have exactly ONE mention (the parenthetical) and qwen-bailian has two — while csr's references/ contains only install.md. So the widened §3.7 step 4 fires on five files, but §3.8's table marked four of them clean and §5.3 said 'no other profile text changes'. Root cause: the round-2 widening was written from a SINGLE instance (`qwen-bailian`) without re-running the census the wider rule implies. Fixed by completing the census, not by narrowing the rule: §3.7 step 4 keeps the wide pattern with a corrected rationale, §3.8's table gains the parenthetical column (which reads NO on all five rows), and §5.3/§3.8's remediation grows from one csr file to five."
+    },
+    {
+     "defect_id": "see-only-rationale-false",
+     "action": "fixed",
+     "note": "Verified: qwen-bailian carries BOTH a `See model-routing.md` clause and the parenthetical, so a `See`-only pattern WOULD have caught it, and the round-2 justification ('a See-only pattern would pass qwen-bailian') was false. The widened rule is still right, for the reason the census supplies instead: four csr profiles carry the parenthetical and nothing else. Rationale rewritten against the actual witnesses."
+    },
+    {
+     "defect_id": "cwd-based-third-text-outside-edit-list",
+     "action": "fixed",
+     "note": "Verified: a repo-wide grep for 'CWD-based' finds a third live text at skills/cross-source-review/references/install.md:26 ('## `.env` resolution (CWD-based — why csr is portable)') and :37, outside every install.md range §5.4 listed. §2.1 now counts three texts and §5.4 gains the `:26-37` range — this one matters more than the other two because it is a consumer-facing contract doc, not source."
+    },
+    {
+     "defect_id": "openai-compat-appears-only-in-table",
+     "action": "fixed",
+     "note": "Verified: the round-2 rewording ('appears only as a row in the install.md token-var table') was itself false — the name also appears in both wrappers' `_resolve_token_var` docstrings, model-routing.md:81, and one test fixture. Replaced with the checkable form ('no `openai-compat.json` exists in either profiles directory') plus the actual occurrence list."
+    },
+    {
+     "defect_id": "dogfood-crossref-item-8",
+     "action": "fixed",
+     "note": "Verified: §6 numbers the dogfood move as item 9 and the arm test as item 8, so both cross-references (in §2.2 and §5.3) landed on the wrong item. Corrected to '§6 item 9'."
+    },
+    {
+     "defect_id": "token-env-dropped-from-decision-field-list",
+     "action": "fixed",
+     "note": "Verified: the round-2 fix added `_token_env` to §3.7 step 3 and to §3.8's rationale bullet, but not to §3.8's DECISION sentence — which is the sentence a reader takes as the contract. Added; the five-field set is now stated identically in both places."
+    },
+    {
+     "defect_id": "both-wrappers-observed-live-unsupported",
+     "action": "fixed",
+     "note": "Verified: the run's sidecar records exactly one leg (round 1, provider qwen-incoai-splash) and a workspace-wide search finds no other occurrence, so 'observed live' evidences the csr wrapper only. Reworded to split what is observed (csr's use) from what is inferred and by what artifact (pd's need, from the untracked duplicate in pd's own directory)."
+    },
+    {
+     "defect_id": "csr-self-check-description-not-in-edit-list",
+     "action": "fixed",
+     "note": "Verified: csr SKILL.md:97 carries the disconnect_check line in the self-check battery, and the battery descriptions are prong-level (:100/:101) — so adding parity prongs to that script implies describing them there. The repo already gates this ripple class (csr_progress_gates.py:594-604 asserts enumeration-sync over exactly the SKILL.md self-check list), so leaving it out would have been caught at implementation. §5.4 now lists `:97`."
+    },
+    {
+     "defect_id": "non-audit-scope-names-only-skills-docs",
+     "action": "fixed",
+     "note": "Verified: docs/record-auditability-iteration-plan.md:74 and docs/record-auditability-fix-plan.md:109 both carry the profiles path and the stale `qwen3` name, and neither is named in §5 or §7 — so the scope statement's enumeration of the unaudited historical set was under-inclusive. §7 widened to include them explicitly."
+    },
+    {
+     "defect_id": "coverage-no-execution",
+     "action": "rejected",
+     "note": "Correct and required disclosure: a read-only leg cannot run the batteries or the arm dry-runs, and the artifact must not read as though it did. §6 states the batteries as the implementation phase's gate. No action available to this leg; the orchestrator's own executions (cmp, git ls-files, regex probing) are recorded separately."
+    },
+    {
+     "defect_id": "coverage-byte-identity-read-not-hashed",
+     "action": "rejected",
+     "note": "Same class, and already discharged by the orchestrator: `cmp` was run on the qwen-incoai-splash pair (byte-identical: YES). Note the qwen-bailian byte-identity claim in §3.8 was also confirmed by `diff -rq` across both directories (only minimax-cn differed at that time)."
+    },
+    {
+     "defect_id": "coverage-external-pins-not-refetched",
+     "action": "rejected",
+     "note": "Correct disclosure. The pins were fetched by two dedicated web-grounded legs with quotes, URLs and scope caveats vendored; this leg verified the doc's CHARACTERIZATION of those evidence files, which is the right division of labour. No refetch needed within the run."
+    },
+    {
+     "defect_id": "coverage-unaudited-areas",
+     "action": "rejected",
+     "note": "Correct disclosure; its §7-scope half is addressed by the non-audit-scope fix above. The facade-text item (rule 5's GitHub About/README enumeration) is outside this doc's change surface — §5.4 records README as verified-needing-no-change."
+    },
+    {
+     "defect_id": "dod-arm-dry-run-flag-nonexistent",
+     "action": "escalated",
+     "note": "BLOCKER, different-family-only. Verified by execution: arm.py's usage line offers only [project_dir] [--with-tools [--lang ...]] [--scaffold-configs [...]] [--revert [--apply]] — no --dry-run anywhere (grep returns only --revert's 'DRY-RUN by default' docstring). The unknown-arg claim also holds: main() filters only the known flags at :1291 then takes args[0] as project_dir at :1323, so 'arm.py <dir> --dry-run' arms for real while the flag silently rides along, and bare 'arm.py --dry-run' exits 1 on 'target project dir not found: --dry-run'. The add path has NO preview mode at all. §6 item 8's step is therefore unexecutable as written — both halves name a nonexistent flag. Escalated to the human with a recommended rewrite: arm the scratch repo for real, then verify removability via --revert (dry-run by default) and --revert --apply."
+    },
+    {
+     "defect_id": "divergence-contract-range-miscited",
+     "action": "escalated",
+     "note": "Different-family-only. Verified by execution: divergence.md:18 heads the 'Preserved function-signature CONTRACT' section whose table rows are :23-29 (_materialize_profile / _claude_argv / run_claude / _parse_cc_substrate_error / _validate_findings_shape) — nothing about profile sets; the profile-set/lockstep statement is the 'Supporting infra' section at :159-161. §3.2 uses :23-29 correctly for the signature, so the §3.7 reuse is a habit-miscite. Escalated with recommended fix: repoint §3.7's citation to divergence.md:159-163."
+    },
+    {
+     "defect_id": "spec-ac7-transition-undispositioned",
+     "action": "escalated",
+     "note": "Different-family-only. Verified by execution: prompt-content-spec.md:149 ends 'grandfathered via this spec-side note until their first wrapper change — AC-7 arm c' and AC-7 (:212) defines arm (c) the same way; ODP-2 records the gate-promotion trigger as '≥1 wrapper change touching assembly'. Both wrappers' adversarial_prompt() builders (pd :432, csr :429) are NOT in §5.1's change set (verified against the enumerated changes — resolution, shape check, materialisation kwarg, stderr line, provider_runs, text surface), so under ODP-2's reading the grandfathering stands; under the literal any-change reading it ends at this proposal. The artifact asserts 'no change needed' at :148 without dispositioning the transition — the class rule 3 forbids. Escalated with recommended fix: add :149/AC-7 to §5.4 stating the adopted reading (grandfathering stands; §5.1 touches no assembly) — alternative (promote the wrappers to arm b) noted and declined as it widens §5.1's code surface."
+    },
+    {
+     "defect_id": "parity-degrade-paths-untested",
+     "action": "escalated",
+     "note": "Different-family-only. Verified against the artifact's own text: §5.2's new-case enumeration carries one case each for §3.7 steps 2-5 (one-sided tracked, mutated field, dangling doc pointer x2 fixtures, untracked extra) and none for step 6 (peer directory absent → coverage note + skip) or step 7 (git ls-files unavailable → degraded coverage note). The two paths the doc itself marks 'never silent' are exactly the ones without a regression case. Escalated with recommended fix: add the two degrade-path cases to §5.2."
+    },
+    {
+     "defect_id": "csr-guards-cwd-anchor-wrong-line",
+     "action": "escalated",
+     "note": "Different-family-only. Verified by execution: hetero_doc_guards.py:38 is 'ROOT = os.path.dirname(os.path.dirname(HERE))' — a definition passing no cwd; the actual 'cwd=ROOT' subprocess arguments are :259 and :283. The §7 bullet's risk claim is about the subprocess rooting, so its anchor names a line that does not perform the behaviour. Escalated with recommended fix: cite :259/:283."
+    }
+   ]
+  },
+  {
+   "round": 4,
+   "same_source_findings": 6,
+   "hetero_findings": 6,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "F1-fixture-names",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§3.3 (doc line 91): \"as do the test fixture names (`qwen3`, `x`)\"",
+     "evidence": "No profile fixture named qwen3 or x exists in either test battery. pd hetero_review_wiring.py's --profile fixtures are deepseek (:380), deepseek,bigmodel (:409), nonexistent (:436), plus in-process openai-compat (:342); every csr test invokes deepseek only. 'qwen3' survives only in historical convergence records and the stale USER_GUIDE.md:242 example the doc itself flags; 'x' appears nowhere as a profile name. Grammar-compliance conclusion unaffected.",
+     "suggestion": "Replace the parenthetical with the real fixture names or drop it."
+    },
+    {
+     "defect_id": "F2-openai-compat-census",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§3.3 (doc line 91): \"The name appears only as an example — a token-var table row, model-routing.md:81, ...\"",
+     "evidence": "A repo-wide grep finds a sixth occurrence the census omits: skills/cross-source-review/references/install.md:149 — a second token-var table row. Substantive claims hold; the 'appears only as' list is incomplete as stated.",
+     "suggestion": "Add csr install.md:149 to the occurrence enumeration."
+    },
+    {
+     "defect_id": "F3-ac7-lapse-reading",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "§5.4 AC-7 disposition paragraph + §5.5 ADR #72 line",
+     "evidence": "AC-7 arm (c) at prompt-content-spec.md:212 lapses grandfathering 'until its first wrapper change' — unqualified — and §5.1 edits both wrapper files. ODP-2's actual text (:225) is a gate-promotion decision 'Blocked on ODP-1 sequencing and on ≥1 wrapper change touching assembly' — a precondition for building a future deterministic gate, not a restatement of the arm-(c) lapse trigger. The disposition merged two clauses whose literals disagree.",
+     "suggestion": "State both readings and route the choice to ADR #72/human adjudication — or add the arm-(b) coverage note to both wrapper headers."
+    },
+    {
+     "defect_id": "F4-csr-adr2-scope",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "§3.6 (doc line 117): \"the class csr ADR #2 already flags\"",
+     "evidence": "csr ADR #2 (csr docs/design-decisions.md:12-17) scopes to repo-external, unversioned, deletable adjudication SOURCES, not to volatile fields inside persisted telemetry artifacts. The principle it records supports the design choice; the citation implies direct coverage of the absolute-path-field class, which its text does not name.",
+     "suggestion": "Cite the principle rather than asserting ADR #2 flags this field class."
+    },
+    {
+     "defect_id": "F5-no-other-occurrence",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§2.2 (doc line 40): \"A workspace-wide search finds no other qwen-incoai-splash occurrence\"",
+     "evidence": "The repo-root .env.solidforge (gitignored) carries QWEN_INCOAI_SPLASH_ANTHROPIC_AUTH_TOKEN — the provider's credential wiring in underscore form. The hyphenated string does not literally occur there and the inference survives, but the absolute phrasing is falsified under normalization-insensitive search and the sentence does not scope itself to tracked files.",
+     "suggestion": "Qualify to 'no other TRACKED occurrence'."
+    },
+    {
+     "defect_id": "F6-coverage-disclosure",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "This leg's own verification bounds",
+     "evidence": "No Bash in the leg: byte-identity verified by visual comparison only; self-gates not executed; external pins not re-fetched (evidence records read and matched); §5.1's ~14-sites count not exhaustively enumerated; battery count verified against CLAUDE.md not pd SKILL.md.",
+     "suggestion": "Runner with Bash should run cmp on the claimed-identical pairs and the batteries before treating §3.8's measurements as execution-verified."
+    },
+    {
+     "defect_id": "new-1-dod-prefix-run-cannot-be-green",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§6 (doc line 291) vs §6 line 285, with §3.7 step 4 (line 134) and §3.8 (line 168)",
+     "evidence": "§6 requires a before-the-data-fix battery run AND a green DoD, which cannot both hold. Artifact, line 285: \"Self-gates (rule 1): pd's full battery (14 commands, ...) and csr's full battery (8 commands, csr `SKILL.md` Self-Checks), all green.\" Artifact, line 291: \"Both batteries are run BEFORE the changed profiles' `_comment` edits land, and again after: the parity gate is new and its two non-byte assertions (structured fields, pointer validity) are exactly the parts a reviewer cannot check by reading a diff.\" Artifact, line 134: \"For every compared profile on EITHER side, EVERY `<name>.md` token inside it must resolve under **that skill's** `references/` directory → otherwise **finding** (`profile-reference-dangling`)\". Verified source: `ls skills/cross-source-review/references/` returns install.md ONLY, and `grep -oh '[A-Za-z0-9_.-]*\\.md' skills/cross-source-review/infra/scripts/profiles/*.json` returns 6x model-routing.md + 4x install.md — i.e. all five tracked csr profiles dangle until §5.3's repoint lands. And csr `infra/test/disconnect_check.py:129` is `def _finding(rule, detail, suggestion, severity=\"blocker\")` with `emit()` (line 352) computing `passed = not any(f.get(\"severity\") == \"blocker\" ...)` and `sys.exit(0 if passed else 1)`. So on the mandated \"BEFORE\" run — gate landed, §5.3 data edits not yet applied — csr's battery exits 1. The doc never says the pre-fix run is expected red, nor that gate+data must land atomically; a test author following §6 literally will read a correct red gate as a failure of the change.",
+     "suggestion": "State the expected pre-fix status explicitly (the parity gate REDS on the real csr profiles until §5.3's repoint lands) or drop the before-run and require a single green run after gate+data land together."
+    },
+    {
+     "defect_id": "new-2-dry-run-shadow-line-conflict",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§3.6 stderr bullet (doc line 116) vs §6 item 1 (line 295)",
+     "evidence": "Artifact, line 116: \"**stderr**: when `source == \"project\"`, always print one line naming the resolved path AND the resolved `ANTHROPIC_BASE_URL` host ... Under `--dry-run`, print for every provider whichever source won.\" Artifact, line 295 (§6 item 1, the DoD test for the no-project-file case): \"No project-layer file → `--profile deepseek --dry-run` resolves the plugin path; no shadow line; `provider_runs[0].profile_source == \"bundled\"`.\" §3.6's dry-run clause mandates a line for EVERY provider (so a bundled source under --dry-run prints one), while item 1 asserts no line on exactly that input. §3.6 never distinguishes the two lines, and the term is used interchangeably elsewhere (§5.1 \"the stderr shadow line\"; §7 \"the shadow stderr line names the resolved path AND the resolved endpoint host\" — the project-source line). Either item 1 is wrong or the dry-run bundled line must be named as a distinct, always-printed source line.",
+     "suggestion": "Say which it is: either item 1 asserts \"no shadow line emitted for a bundled source\" and §3.6's dry-run clause names a separate always-printed source line, or §3.6's dry-run clause is scoped to `source == \"project\"` only."
+    },
+    {
+     "defect_id": "new-3-parity-gate-directionality",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§3.7 placement paragraph (doc line 127) vs §3.7 step 2 (line 132)",
+     "evidence": "Artifact, line 127: \"The invariant is also DIRECTIONAL (csr's copies must equal pd's source), so checking it once is sufficient — pd has nothing to check.\" Artifact, line 132 (the algorithm): \"A basename tracked on one side with no counterpart on the other → **finding** (`requirement-missing`), naming the side. This is the drift class ADR #68 exists for.\" Step 2 fires in BOTH directions: a pd-only basename reds the gate even though, under the stated directional invariant, csr's copies would all still equal pd's source (nothing violated). The directionality claim is the sole justification offered for placing the check csr-side only, and it is also inconsistent with the section's own first sentence, \"preserve the two skills' profile sets as lockstep copies\" (symmetric). An implementer cannot tell whether a pd-only profile is a finding or a non-event.",
+     "suggestion": "Pick one: state the invariant as bidirectional/lockstep (and justify csr-side placement on the checker-shape argument alone), or narrow step 2 to csr-side-missing counterparts only."
+    },
+    {
+     "defect_id": "new-4-qwen3-census-criterion-applied-unevenly",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§3.3 (doc line 91): the two occurrence enumerations",
+     "evidence": "Artifact, line 91: \"Every SHIPPED name complies (...) — as do the names the tests actually use (pd `hetero_review_wiring.py`: `deepseek`, the dual `deepseek,bigmodel`, `nonexistent`, and the in-process `openai-compat`; every csr test invokes `deepseek` only) and `openai-compat`, which is documented but NOT shipped ... The name appears only as an example — token-var table rows (`model-routing.md:81` and csr `install.md:149`), both wrappers' `_resolve_token_var` docstrings, and one test fixture — and every occurrence satisfies the grammar.\" Verified source, `skills/parallel-development/infra/test/hetero_review_wiring.py:340`: `assert h._resolve_token_var(\"qwen3\", {}) == \"QWEN3_ANTHROPIC_AUTH_TOKEN\"` — one line ABOVE the `_resolve_token_var(\"openai-compat\", {})` call at :342 that the doc does count as \"one test fixture\". So the doc's own occurrence criterion (an in-process `_resolve_token_var` argument counts) is applied to `openai-compat` but not to `qwen3`, and `qwen3` is likewise missing from the \"names the tests actually use\" list. This is the mirror of the prior round's finding (that one asserted qwen3 appears nowhere as a name; a live test file names it): the census must be complete for the claim \"every occurrence satisfies the grammar\" to be an enumeration rather than a sample. Grammar conclusion is unaffected (qwen3 complies), hence warning.",
+     "suggestion": "Add `qwen3` (wiring test :340) to the test-name enumeration — or state the criterion as \"names passed to `--profile`\" and apply it consistently."
+    },
+    {
+     "defect_id": "new-5-userguide-en-zh-census-asymmetry",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§5.4 (doc line 259): \"`USER_GUIDE.md` (`:89`, `:232`, `:242`) and `USER_GUIDE.zh-CN.md` (`:40`, `:89`, `:231`, `:241`)\"",
+     "evidence": "The two files carry the same provider-provisioning cross-reference at the same line number, but only the zh list includes it. Verified source: `USER_GUIDE.md:40` ends \"Provisioning + custom providers: [csr install.md](skills/cross-source-review/references/install.md).\" and `USER_GUIDE.zh-CN.md:40` ends \"配置与自定义提供方：[csr install.md](skills/cross-source-review/references/install.md)。\" — the same paragraph, same line, same link. The en list omits :40 while the zh list includes it; since the ripple criterion for the other entries is \"paragraph about provider provisioning\", one of the two lists is wrong. (The en/zh pairs that ARE listed are otherwise line-aligned: zh:231↔en:232, zh:241↔en:242.)",
+     "suggestion": "Add `:40` to the USER_GUIDE.md list (or drop it from the zh list) — whichever the criterion implies; state the criterion so the two enumerations can be checked against each other."
+    },
+    {
+     "defect_id": "new-6-this-leg-coverage-bounds",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "This different-family leg's own verification bounds (round 4)",
+     "evidence": "Verified by execution: the two pinned external quotes re-fetched live and matched verbatim (docs.python.org/3/library/os.path.html for os.path.join; git-scm.com/docs/gitignore for the separator bullet); profile pairs `cmp`-checked; csr `references/` listing; the `progress.jsonl` round-1 leg on provider qwen-incoai-splash (§2.2's OBSERVED claim); csr ADR #2/#3/#5 texts; pd ADR #41(d) notes-stamping, #52's additive-kwarg precedent, #68's \"both profile copies byte-identical\" Verified line; ~35 line anchors across §2/§3/§5/§6. NOT verified from this leg: (a) no self-gate was executed, so every \"batteries green\" claim (incl. §6's) is unverified as a current-state fact; (b) gitignore MATCHING was not exercised (`git check-ignore` not run) — same bound the doc's own scope note records; (c) `authority/gen_snapshot.py` was not re-run, so the snapshot's fidelity to the tree is sampled, not proven; (d) the published-snapshot repo `../solidforge-public` and the untracked evidence corpus beyond the spots used (both disclosed as unaudited in §7); (e) the \"arm's add path has no preview mode\" claim was checked only by grepping arm.py for `add_argument`/`dry_run` (which returned no flag-parsing hits), not by reading its whole argument surface; (f) §5.1's \"~14 sites each\" text-surface count was not enumerated exhaustively.",
+     "suggestion": "Runner with gate execution should run the pd+csr batteries against the tree plus `git check-ignore -v .llm-provider.deepseek.json` before treating §6's green and §3.9's match semantics as execution-verified."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-fixture-names",
+     "action": "fixed",
+     "note": "Verified by execution: wiring --profile fixtures read directly — deepseek (:380), deepseek,bigmodel (:409), nonexistent (:436), plus in-process openai-compat (:342); no qwen3 or x fixture exists anywhere. §3.3's parenthetical replaced with the real fixture enumeration."
+    },
+    {
+     "defect_id": "F2-openai-compat-census",
+     "action": "fixed",
+     "note": "Verified by execution: csr install.md:149 carries the openai-compat token-var row. §3.3's occurrence list now names both table rows (model-routing.md:81 and csr install.md:149)."
+    },
+    {
+     "defect_id": "F3-ac7-lapse-reading",
+     "note": "Verified by execution: ODP-2's literal text (prompt-content-spec.md:225) is the gate-promotion precondition, not a lapse-trigger restatement — the r3 disposition paragraph had merged the two clauses. Rewritten to state both literals, mark the choice interpretive, and record the human adjudication (2026-09-22, round-3 escalation, reaffirmed round 4) as the deciding authority rather than ODP-2. §5.5's ADR #72 line updated to match. The adjudicated OUTCOME is unchanged (arm-c grandfathering stands; no arm-b promotion).",
+     "action": "fixed"
+    },
+    {
+     "defect_id": "F4-csr-adr2-scope",
+     "action": "fixed",
+     "note": "Verified by execution: csr ADR #2 (csr docs/design-decisions.md:12-17) scopes to repo-external unversioned adjudication sources. §3.6 now cites the ADR's principle explicitly and states the ADR's own scope, rather than claiming class coverage."
+    },
+    {
+     "defect_id": "F5-no-other-occurrence",
+     "action": "fixed",
+     "note": "Verified by execution: QWEN_INCOAI_SPLASH_ANTHROPIC_AUTH_TOKEN present (count 1) in the gitignored repo-root .env.solidforge. §2.2 qualified to TRACKED occurrences with the underscore-form var named and correctly characterized as wrapper-agnostic credential wiring."
+    },
+    {
+     "defect_id": "F6-coverage-disclosure",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect — carried in the run's coverage notes. Its actionable suggestion was EXECUTED by the orchestrator: cmp across all six profile pairs (deepseek/bigmodel/qwen-bailian/qwen-token-plan-cn/qwen-incoai-splash IDENTICAL; minimax-cn DIFFERS) — §3.8's measurement table and §2.2's byte-identity claim are now execution-verified, including the load-bearing qwen-bailian witness (byte-identical AND pointer-broken). Battery execution remains §6's implementation-time DoD, not a current-state claim."
+    },
+    {
+     "defect_id": "new-1-dod-prefix-run-cannot-be-green",
+     "action": "escalated",
+     "note": "Different-family-only. Verified by execution: disconnect_check.py:129 defaults _finding to severity=blocker and emit() exits 1 on any blocker; csr references/ holds install.md only while all five tracked csr profiles name model-routing.md, so a before-the-repoints battery run is RED by construction. §6 mandates the before-run, demands all green, and never states the expected pre-fix status. Escalated with recommended fix: state the before-run's expected RED explicitly (the parity gate reds on the real dangling references until §5.3's repoints land — that red IS the gate catching real drift); the after-run is the green gate."
+    },
+    {
+     "defect_id": "new-2-dry-run-shadow-line-conflict",
+     "action": "escalated",
+     "note": "Different-family-only. Doc-internal contradiction, confirmed by inspection: §3.6's dry-run clause (print for every provider whichever source won) vs §6 item 1's 'no shadow line' on a bundled source under --dry-run. Escalated with recommended fix: name TWO distinct stderr lines — the SHADOW line (source==project only, always, the credential-redirect legibility mechanism) and the --dry-run SOURCE line (every provider, dry-run only, plain observability); item 1 then asserts no-shadow-line correctly and may additionally assert the dry-run source line names 'bundled'."
+    },
+    {
+     "defect_id": "new-3-parity-gate-directionality",
+     "action": "escalated",
+     "note": "Different-family-only. Doc-internal contradiction, confirmed by inspection: the placement paragraph calls the invariant DIRECTIONAL (csr copies must equal pd's source) while step 2 fires on a one-sided basename in EITHER direction; an implementer cannot tell whether a pd-only profile is a finding. Escalated with recommended fix: state the invariant as symmetric lockstep (a one-sided basename is drift in either direction — the class ADR #68 exists for), drop the directionality sentence, and rest csr-side placement on the checker-shape argument alone, which §3.7 already carries."
+    },
+    {
+     "defect_id": "new-4-qwen3-census-criterion-applied-unevenly",
+     "action": "escalated",
+     "note": "Different-family-only. Verified by execution: wiring:340 asserts _resolve_token_var('qwen3', {}) one line above the openai-compat call at :342 that the round-4 revision counts as 'one test fixture'. The occurrence criterion (an in-process _resolve_token_var argument counts) is applied to openai-compat but not qwen3. Grammar unaffected (qwen3 complies). Escalated with recommended fix: add qwen3 (wiring :340) to the in-process enumeration."
+    },
+    {
+     "defect_id": "new-5-userguide-en-zh-census-asymmetry",
+     "action": "escalated",
+     "note": "Different-family-only. Verified by execution: USER_GUIDE.md:40 and USER_GUIDE.zh-CN.md:40 end with the same provisioning cross-reference to csr install.md; the zh edit list includes :40, the en list omits it, and the other en/zh pairs are line-aligned. Escalated with recommended fix: add :40 to the USER_GUIDE.md list (zh is correct)."
+    },
+    {
+     "defect_id": "new-6-this-leg-coverage-bounds",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect — carried in the run's coverage notes. Notable positive: this leg independently RE-FETCHED both pinned external quotes live and matched them verbatim (os.path.join docs; gitignore(5) separator bullet), upgrading the r1 web-verifier verdicts to cross-family-corroborated. Its unexecuted items are DoD-time concerns: batteries are §6's implementation-time gate; git check-ignore is meaningless before the entry exists; gen_snapshot.py fidelity and the ~14-site count remain sampled (disclosed)."
+    }
+   ]
+  },
+  {
+   "round": 5,
+   "same_source_findings": 5,
+   "hetero_findings": 6,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "F1-invocation-dir-gloss",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§3.9 (gitignore pin paragraph) vs §3.1/§2",
+     "evidence": "§3.9 says the any-level gitignore entry matters 'because §3.1 resolves the profile against the invocation directory', but §3.1 defines the root as _project_root_for_env() (:311-312: CLAUDE_PROJECT_DIR or os.getcwd()) — CLAUDE_PROJECT_DIR preferred, not the invocation directory. Non-load-bearing: the pinned any-level semantics cover both readings.",
+     "suggestion": "Reword to name _project_root_for_env() (CLAUDE_PROJECT_DIR or the invocation cwd)."
+    },
+    {
+     "defect_id": "F2-verbatim-gloss",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§2 opening vs §5.1 last bullet / divergence.md:95,99",
+     "evidence": "§2: 'mirrored verbatim between the two wrappers' — but row 2's exit strings differ (pd appends '; see model-routing.md'), as the doc itself states in §5.1. The chain SHAPE is mirrored; the current row text is not verbatim (only the §3.1 NEW code is declared mirrored verbatim).",
+     "suggestion": "§2 say 'mirrored in shape (divergences logged)'; reserve 'mirrored verbatim' for the §3.1 addition."
+    },
+    {
+     "defect_id": "C1-web-pins-unaudited",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "Header psv-gate note; §3.3 os.path.join pin; §3.9 gitignore(5) pin",
+     "evidence": "This leg verified the pin evidence FILES exist but did not audit their fetched quotes — offline leg, not independent verification under the fetched-QUOTE discipline.",
+     "suggestion": "None needed if the round-1 web-leg records stand; otherwise a later web seat re-check closes it."
+    },
+    {
+     "defect_id": "C2-cmp-not-executable",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§2.2 byte-identity claims; §3.8 qwen-bailian witness",
+     "evidence": "No shell in the leg: all twelve profile files content-identical by full reads, but byte-level identity (trailing newline, EOL) unverified by this leg. The §3.8 census itself is fully verified by reading.",
+     "suggestion": "The gate never relies on byte identity; the gap does not propagate."
+    },
+    {
+     "defect_id": "C3-supporting-adr-bodies",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§3.9 (ADR #40 PARTIAL); decision 5 (ADR #46); §3.6 (csr ADR #2)",
+     "evidence": "ADR #41(d) / #46 / csr ADR #2 verified; ADR #40's PARTIAL status string not located by this leg (heading checks out).",
+     "suggestion": "A future sweep can pin the ADR #40 PARTIAL wording."
+    },
+    {
+     "defect_id": "qwen3-rename-record-exists",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§5.4, drive-by-fixes bullet (doc line 273: \"No rename record for it was found\")",
+     "evidence": "Doc: \"`USER_GUIDE.md:242` / `USER_GUIDE.zh-CN.md:241` — `--profile deepseek,qwen3`; `qwen3` exists in neither profiles directory. **No rename record for it was found**, so the fix replaces the stale example name without attributing it to an ADR.\" A same-repo record exists: `git log -1 5b06dd3` (2026-08-25) — subject \"csr+pd: qwen profile rework — qwen3.json retired (both skills), qwen-token-plan-cn + aliyun-bailian land; docs aligned\", body \"qwen3.json (the Alibaba token-plan profile) malformed hetero-stream-no-result in 12 consecutive csr rounds — 1 synthetic assistant event, zero findings every time. It is retired. Two replacements land in lockstep (rule 7): qwen-token-plan-cn.json ... and aliyun-bailian.json\" and \"model-routing.md's template list + examples sweep qwen3 -> qwen-token-plan-cn\". So the retirement is recorded, with its successor named, and that successor is exactly the name the stale example should become. Note the round-1 lineage: the round-1 finding `qwen3-rename-attribution` (mis-attribution to ADR #57) was dispositioned \"fixed\" by writing this sentence — the fix introduced a false negative-existence claim rather than removing the attribution question. (No ADR covers it — the grep over `design-decisions.md` finds `qwen3` only in ADR #47's and #48's Rejected lines — so 'without attributing it to an ADR' is right; 'no record' is not.)",
+     "suggestion": "Say \"recorded only in commit 5b06dd3 (no ADR)\" and name `qwen-token-plan-cn` as the successor the example should use."
+    },
+    {
+     "defect_id": "csr-adr-log-vs-adr61-rejection",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§5.5 (doc line 284) vs pd `references/design-decisions.md:450` (ADR #61) and workspace CLAUDE.md rule 6 (`:67`)",
+     "evidence": "Doc §5.5: \"**csr owns a first-class numbered ADR log of its own** (`skills/cross-source-review/docs/design-decisions.md`, ADRs #1-#7 — this proposal cites #3 and #5). The csr-side decisions here land as **csr ADR #8** ... csr does not merely borrow pd's numbering.\" The workspace's own ADR log records that placement as REJECTED: design-decisions.md:450 \"Rejected: ... (e) a csr-local design-decisions.md — the workspace keeps ONE ADR log (this file; csr-originated ADR #52 already lives here), and rule 6 names this path.\"; and workspace CLAUDE.md rule 6 names a single path (\"Log contentious or non-obvious choices in `skills/parallel-development/references/design-decisions.md`\"). No reversal is cited anywhere (`grep -n \"csr-local\"` over pd's log returns only :450), and §5.5 does not flag the conflict — an asymmetry, since §4 discloses a weaker one (install.md:48-49 catalog-vs-selection). Timeline makes the record the stale side, not the doc: the csr log was added 2026-08-08 (`git log --diff-filter=A` → 4738baf \"... (ADR 1-4)\"), three weeks BEFORE ADR #61 landed (1e64a62, 2026-08-27) — so #61(e) was written after the file already existed and rule 6's single-path text is likewise unamended.",
+     "suggestion": "Add one sentence: csr's log predates ADR #61(e), whose 'ONE ADR log' premise and rule 6's single named path are both stale — csr #8 lands in csr's log (the round-1 disposition's own reading), and the conflict is recorded rather than left for a maintainer to trip over."
+    },
+    {
+     "defect_id": "byte-identical-witness-singular",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§3.8 reading 3 (doc line 179) vs §3.7 step 4 (doc line 137) and §3.8's own table (doc lines 165-169)",
+     "evidence": "Doc §3.8: \"**3. Byte-identity provably cannot do the job.** `qwen-bailian` is byte-identical AND broken ... `This is the measurement that decided the contract — sameness implies nothing about correctness, and **the pair** that would slip through is in the tree right now.\" Singular is wrong by four: executing `cmp -s` over all six pairs gives deepseek IDENTICAL, bigmodel IDENTICAL, qwen-token-plan-cn IDENTICAL, qwen-bailian IDENTICAL (minimax-cn DIFFERS, qwen-incoai-splash IDENTICAL), and all four byte-identical csr copies carry the `(model-routing.md)` parenthetical from §3.8's table (all five rows read \"NO\" in the last column). The doc itself counts four elsewhere (§3.7 step 4: \"A `See`-only pattern would pass those four dangling references\"). A reader of reading 3 would conclude one pair escapes a `cmp` gate; four do.",
+     "suggestion": "Pluralize: name `qwen-bailian` as the witness pair and state that three more byte-identical pairs carry the same dangling reference."
+    },
+    {
+     "defect_id": "unvalidated-join-helper-reachable",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§3.3 (doc line 87) vs §3.1 code block (doc lines 51-54)",
+     "evidence": "§3.3: \"The check lives INSIDE `_resolve_profile`, not beside it, so **no caller can reach the path join with an unvalidated name** — including `_materialize_profile` when its additive kwarg is omitted (§3.2).\" But §3.1 introduces the join as its own reachable helper: \"`def _project_profile_path(name): return os.path.join(_project_root_for_env(), PROJECT_PROFILE_TMPL.format(name=name))`\" — a module-level function that takes a raw `name` and performs exactly the join into the project root (the string `PROFILES_DIR/../../foo.json` of §2.2 becomes `<project_root>/.llm-provider...`). The guarantee is therefore bounded by convention (only `_resolve_profile` calls it today, per §5.1), not by the code, while §3.3 states it as a structural property — and the doc's own L1 rationale for the rename (\"a name that contradicts what the code does is an L1 Constitution red line\", line 69) is the standard it sets here.",
+     "suggestion": "Either fold the project-path construction inline into `_resolve_profile` (no bare join helper), or state the guarantee as \"no resolution caller\" and note the helper is reachable with an unvalidated name."
+    },
+    {
+     "defect_id": "pointer-token-pattern-unspecified",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§3.7 step 4 (doc line 137) under the \"pass condition is specified, not implied\" claim (doc line 132)",
+     "evidence": "§3.7 asserts its algorithm's completeness — \"**Algorithm** (the pass condition is specified, not implied)\" — and pins every other comparator exactly: the field set (`env`, `model`, `_provider`, `_family`, `_token_env`), what is narrowed (\"deliberately not narrowed to `See <doc>.md`\"), the comparison set (\"git-tracked `*.json` only\"). Step 4 alone is left as prose — \"EVERY `<name>.md` token inside it must resolve under **that skill's** `references/` directory\" — with no token boundary (backticks? path prefixes? `references/install.md` would resolve to `references/references/install.md`?). This is not hypothetical latitude: the entire §3.8 remediation (\"five files rather than one\") and §6's DoD note that \"its two non-byte assertions ... are exactly the parts a reviewer cannot check by reading a diff\" both rest on the pattern being what the doc's census used. The same section quotes its sibling guard's matcher verbatim (`re.findall(r\"--profile [A-Za-z][A-Za-z0-9_,]*\", skill)`, §5.2), so the pinned-regex idiom is available and unused here.",
+     "suggestion": "Pin the pattern in step 4, e.g. `` `[A-Za-z0-9][A-Za-z0-9._-]*\\.md` ``, and state that a token is taken as a bare basename looked up directly under `references/`."
+    },
+    {
+     "defect_id": "leg-coverage-disclosure",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "this leg's own bounds (§3.3/§3.9 external pins; §6 runtime DoD; §7's declared non-audit)",
+     "evidence": "Offline leg, no web fetch: I read `evidence/psv-pin-join.json` and `evidence/psv-pin-gitignore.json` and confirmed both exist with verdict `verified`, quotes and scope notes matching the doc's rendering (§3.3's \"concatenation of path and all members of *paths*\" / \"an absolute segment discards all previous segments\"; §3.9's gitignore(5) separator sentence, incl. the disclosed \"no `git check-ignore` experiment\") — but I did NOT re-fetch docs.python.org or git-scm.com, so the fetched-quote discipline is still unexercised by this leg (same-family C1 stands; not closed). I also did not execute anything against arm.py (`--revert` reversibility, §6 item 8) or the non-dry-run paths (§6 items 7-9, the latter user-executed by design); all runtime claims rest on source reading. Areas §7 declares unaudited (published snapshot `../solidforge-public`, untracked evidence corpus, historical plan/queue docs) I likewise did not open. What I DID close, beyond the same-family leg: `cmp -s` executed (C2's byte-identity gap) and the qwen3 history search (which produced finding `qwen3-rename-record-exists`).",
+     "suggestion": "None needed for the doc; recorded so the convergence record's coverage set stays honest."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-invocation-dir-gloss",
+     "action": "fixed",
+     "note": "Verified by inspection (doc-internal + vendored :311-312): §3.9's 'invocation directory' gloss contradicted §3.1's _project_root_for_env() (CLAUDE_PROJECT_DIR preferred). §3.9 reworded to name the function and both orderings, and to extend the coverage rationale to the CLAUDE_PROJECT_DIR-differs-from-cwd case."
+    },
+    {
+     "defect_id": "F2-verbatim-gloss",
+     "action": "fixed",
+     "note": "Verified by inspection: §2's 'mirrored verbatim' conflicted with the doc's own §5.1 divergence statement (row 2 error tails). §2 now says 'mirrored in SHAPE' with the divergence log named; 'mirrored verbatim' remains reserved for the §3.1/§5.1 NEW code."
+    },
+    {
+     "defect_id": "C1-web-pins-unaudited",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect. ALREADY CLOSED within this run: the round-4 different-family leg (deepseek) re-fetched both pinned quotes live and matched them verbatim (its coverage block) — independent cross-family corroboration on record; the round-1 web-verifier verdicts stand corroborated."
+    },
+    {
+     "defect_id": "C2-cmp-not-executable",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect. ALREADY CLOSED within this run: the orchestrator executed cmp across all six profile pairs in round 4 (five IDENTICAL incl. the qwen-bailian witness, minimax-cn DIFFERS) — byte-level identity is execution-verified; this leg's read-level census independently re-confirmed the content."
+    },
+    {
+     "defect_id": "C3-supporting-adr-bodies",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect. CLOSED NOW by the orchestrator: grep pins the PARTIAL wording at pd design-decisions.md:300 — '异源 is PARTIAL, not a complete defense (ADR #38) … ADR #40 keeps this partialness honest' — §3.9's citation is accurate as written. ADR #41(d)/#46 and csr ADR #2 were verified by the leg itself."
+    },
+    {
+     "defect_id": "qwen3-rename-record-exists",
+     "action": "escalated",
+     "note": "Different-family-only. Verified by execution: git log -1 5b06dd3 (2026-08-25) — 'qwen3.json retired (both skills), qwen-token-plan-cn + aliyun-bailian land; docs aligned', body names the successor; pd ADR grep finds qwen3 only in #47/#48 Rejected lines (no ADR). The r1-era fix had written a false negative-existence claim ('No rename record for it was found'). Human adjudicated 2026-09-23: adopt — §5.4 now records the commit as the record (no ADR) and names qwen-token-plan-cn as the replacement for the stale example."
+    },
+    {
+     "defect_id": "csr-adr-log-vs-adr61-rejection",
+     "action": "escalated",
+     "note": "Different-family-only. Verified by execution: pd design-decisions.md:450 carries ADR #61 Rejected (e) ('a csr-local design-decisions.md — the workspace keeps ONE ADR log'); grep csr-local returns only :450 (no reversal); csr's log added 4738baf 2026-08-08, ADR #61 landed 1e64a62 2026-08-27 — the rejection postdates the file by three weeks, so the RECORD is the stale side. Human adjudicated 2026-09-23: adopt — §5.5 gained the disclosure sentence (conflict recorded, csr #8 lands in csr's log, maintainer resolves deliberately)."
+    },
+    {
+     "defect_id": "byte-identical-witness-singular",
+     "action": "escalated",
+     "note": "Different-family-only. Verified by the orchestrator's own round-4 cmp (four tracked pairs IDENTICAL incl. qwen-bailian; minimax-cn DIFFERS) plus the doc's own table (last column NO on all five rows) and §3.7's 'those four dangling references'. Reading 3's singular ('the pair') understated by four. Human adjudicated 2026-09-23: adopt — pluralized with qwen-bailian as the named witness and the four-slip count stated."
+    },
+    {
+     "defect_id": "unvalidated-join-helper-reachable",
+     "action": "escalated",
+     "note": "Different-family-only. Confirmed by inspection: §3.1's module-level _project_profile_path(name) was itself a reachable unvalidated join, contradicting §3.3's 'no caller can reach the path join with an unvalidated name' stated as structure. Human adjudicated 2026-09-23: adopt the STRONGER option — the helper is folded inline into _resolve_profile (§3.1 code block reduced to the constant; §3.3's claim now annotated STRUCTURAL; §5.1 bullet updated), making the guarantee true by construction rather than by convention."
+    },
+    {
+     "defect_id": "pointer-token-pattern-unspecified",
+     "action": "escalated",
+     "note": "Different-family-only. Confirmed by inspection: §3.7 claims 'the pass condition is specified, not implied' and pins every comparator except step 4's token boundary. Human adjudicated 2026-09-23: adopt — step 4 now pins the regex [A-Za-z0-9][A-Za-z0-9._-]*\\.md (no '/' in the class; path-prefixed mentions degrade to basename) and the bare-basename lookup under references/."
+    },
+    {
+     "defect_id": "leg-coverage-disclosure",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect — carried into the run's coverage notes. Its open items are honest bounds (pins not re-fetched by THIS leg — but the r4 leg did re-fetch both, verbatim matches; arm runtime claims rest on source reading — §6 items are implementation-time DoD; §7's declared unaudited areas unopened). It additionally EXECUTED cmp itself and the qwen3 history search that produced finding 1."
+    }
+   ]
+  }
+ ],
+ "substantive_converged": true,
+ "coverage": [
+  "core-claims-coverage: 11/11",
+  "cap=7, rounds=5",
+  "evidence gate: downgraded 1 blocker finding(s): round 3:parity-pointer-rule-vs-remediation",
+  "Protocol deviation (orchestrator): rounds 2 and 3 ran the same-family leg only; the different-family leg was skipped and caught up for round 3. Those rounds' clean counts are same-family-scoped.",
+  "Two different-family legs were killed mid-flight by operator decision (qwen-incoai-splash ~726s; minimax-cn 605s): no terminal hetero-leg-end events, no findings — NOT degraded or malformed legs, only trailing heartbeats.",
+  "One different-family leg malformed: bigmodel hit the 1200s wall clock (0 findings) before the deepseek re-run completed round 3 cleanly.",
+  "Operator lifted the round cap mid-run (2026-09-22, during round 3's re-run; frame.md run log): the run continued to the streak rather than cap-hit routing. The cap field keeps its Frame-declared value 7; stalemate was reachable only via operator abort.",
+  "Round 2's findings are reconstructions from the disposition record — the standalone findings file was not persisted for that same-family-only round; wording is the orchestrator's reconcile summary, not the reviewer's original text.",
+  "Round 1's different-family dispositions were re-keyed to the leg's finding ids (aliases recorded in each note); hetero-4-pointer-validity was orchestrator-surfaced at verification (no leg reported it) and escalated with the residual into the human's contract replacement.",
+  "Core-claims-coverage basis: round 2's disposition record carries the positive ledger (C1-C11 all HELD under independent re-derivation) and round 5's same-family leg independently verified all eleven — those two rounds supply the covered union; other rounds attest no per-claim set.",
+  "Evidence-gate context for the round-3 downgrade: the run's sidecar recorded round 3 with 2 new blockers (round-end event); the record's 1 reflects the gate's mechanical downgrade of the same-family blocker (parity-pointer-rule-vs-remediation — its evidence summarizes rather than quoting a >=30-char verbatim artifact/authority window). The finding's substance was real and was fixed in round 3; the hetero blocker (dod-arm-dry-run-flag-nonexistent) passed the gate on its verbatim arm.py usage quote.",
+  "psv gate skipped under rule 13's low-citation condition (load-bearing claims overwhelmingly local). The two non-local pins were web-verified in round 1 (evidence/psv-pin-*.json) and independently re-fetched verbatim-matching by the round-4 different-family leg.",
+  "Batteries/self-gates were NOT executed in this run: the artifact's section 6 battery runs are the implementation phase's DoD. The orchestrator DID execute cmp across all six profile pairs (r4) and the ADR #40 PARTIAL grep (r5).",
+  "LATEST symlink collision (2026-09-23): a parallel csr run's run-start repointed runs/LATEST mid-emit; one disposition file briefly mislanded and was recovered in-session; neither run's sidecar was polluted. This record is assembled from the absolute run dir 20260922-152004-project-root-profile.",
+  "Run dates: rounds 1-5 executed 2026-09-22; round-5 escalation adjudication and the post-adjudication revisions 2026-09-23; record emitted 2026-09-23 (these notes appended post-build by the orchestrator and the result re-validated against the schema)."
+ ],
+ "stalemate": false,
+ "rightness": "human_confirm_required",
+ "cap": 7,
+ "core_claims": [
+  "C1 — resolution-chain shape: exactly one of the four resolution steps is plugin-anchored (PROFILES_DIR, script-relative); the §2 table states the other three rows and their mirror anchors.",
+  "C2 — the token side needs no change: _load_dotenv reads the whole project-root .env.solidforge via setdefault; _resolve_token_var derives the var from the profile NAME.",
+  "C3 — the traversal is live: a --profile name reaches os.path.join(PROFILES_DIR, name+'.json') unvalidated today.",
+  "C4 — _materialize_profile's signature is contract (divergence.md:23-29); the fail-fast loop resolves once per provider, so source is capturable there.",
+  "C5 — provider_runs extension is schema-free and assertion-safe: stdout-only; the sole existing assertion is a subset assertion.",
+  "C6 — the parity check fits csr's checker only: pd's disconnect_check is platforms.json-driven with no required-file map.",
+  "C7 — the parity contract is contradicted in-tree and the tree matches neither statement (retrospective-eval-design:34 vs ADR #68 Verified line vs divergence.md:161).",
+  "C8 — arm's revert path needs no change: update_gitignore and uninstall_gitignore share GITIGNORE_ENTRIES; a new entry is symmetric.",
+  "C9 — the ripple inventory is complete and its anchors resolve (the vendored snapshot is the check).",
+  "C10 — the de-cwd-ing requirement is real: resolution becomes dependent on _project_root_for_env(); the named tests need CLAUDE_PROJECT_DIR pinning.",
+  "C11 — independence semantics: the layer shares a resolution INPUT for the first time; operative independence survives because selection stays per-skill."
+ ],
+ "authority_ref": "/Users/solosus/dev/ws-ai/solidforge/workspace/cross-source-review/runs/20260922-152004-project-root-profile/authority/verification-snapshot.md",
+ "size_tier": "long"
+}

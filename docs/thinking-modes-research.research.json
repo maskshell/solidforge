@@ -1,0 +1,254 @@
+{
+  "claims": [
+    {
+      "text": "RQ1/C1 (Anthropic): Thinking arrives as 'one or more thinking content blocks arrive before the text blocks'; the visible text 'is never the raw chain of thought' but a summary, and display 'omitted' is 'the default on many models' (blocks returned with an empty thinking field); thinking tokens 'are billed as output tokens, even when the thinking text isn't returned to you'; each block carries an encrypted 'signature' that 'you pass back unchanged in multi-turn and tool-use conversations'; and prior-turn preservation is family-specific: 'Claude Opus 4.5 and models numbered 4.6 and higher keep prior turns' thinking blocks in context and bill them as input, where Claude Sonnet 4.5, Claude Haiku 4.5, and earlier models stripped them'. Locator: platform.claude.com/docs/en/build-with-claude/thinking (How thinking works) and /extended-thinking (Migrating section).",
+      "source_refs": [
+        "src-anthropic-thinking",
+        "src-anthropic-ext"
+      ]
+    },
+    {
+      "text": "RQ1/C1 (OpenAI): 'Reasoning models introduce reasoning tokens in addition to input and output tokens'; they are used 'to think, breaking down the prompt and considering multiple approaches'; 'While reasoning tokens are not visible via the API ... they still occupy space in the model's context window and are billed as output tokens.' Locator: developers.openai.com/api/docs/guides/reasoning, sections 'Reasoning tokens' / 'Managing the reasoning context'.",
+      "source_refs": [
+        "src-openai-reasoning"
+      ]
+    },
+    {
+      "text": "RQ1/C1 (Gemini): 'Thinking models generate full thoughts to improve the quality of the final response'; 'By default, only the final output is returned. You can enable thought summaries'; pricing is 'based on the full thought tokens the model needs to generate, despite only the summary being output'; a 'signature' field is 'an encrypted representation of the model's internal reasoning state'. Locator: ai.google.dev/gemini-api/docs/thinking.",
+      "source_refs": [
+        "src-gemini-thinking"
+      ]
+    },
+    {
+      "text": "RQ1/C2 (DeepSeek-R1): Reasoning is trained, not a runtime engine: R1-Zero applies 'RL to the base model without relying on supervised fine-tuning (SFT)'; 'we adopt Group Relative Policy Optimization (GRPO)' which 'estimates the baseline from group scores'; a 'rule-based reward system' with an accuracy reward that 'evaluates whether the response is correct' and a format reward that 'enforces the model to put its thinking process between <think> and </think> tags'; through RL, behaviors like 'self-verification, reflection, and generating long CoTs' and the 'aha moment' emerge, and 'thinking time ... shows consistent improvement throughout the training process'. Abstract: 'the reasoning abilities of LLMs can be incentivized through pure reinforcement learning (RL)'. Locator: arXiv 2501.12948 §2.2 (full text) + abstract page (published in Nature 645:633-638, 2025).",
+      "source_refs": [
+        "src-deepseek-html",
+        "src-deepseek-abs"
+      ]
+    },
+    {
+      "text": "RQ1 (test-time compute): Snell et al.: in FLOPs-matched evaluation 'test-time compute can be used to outperform a 14x larger model'; compute-optimal allocation 'improve[s] the efficiency of test-time compute scaling by more than 4x' over best-of-N; the effectiveness of scaling approaches varies 'depending on the difficulty of the prompt', motivating adaptive per-prompt allocation. Locator: arXiv 2408.03314 abstract.",
+      "source_refs": [
+        "src-snell"
+      ]
+    },
+    {
+      "text": "RQ2/C4 (Anthropic knobs): Controls are quantity/placement only: budget_tokens ('Minimum of 1,024 tokens'; 'Less than max_tokens'; 'The budget is a target rather than a strict cap'), output_config.effort ('effort shapes the overall response while budget_tokens sets thinking depth'), and thinking.type ∈ {adaptive, enabled, between_tools, disabled} per the per-model configuration table; no strategy/style/perspective parameter appears. Locator: platform.claude.com extended-thinking 'Budget rules and tuning' + thinking overview configuration table.",
+      "source_refs": [
+        "src-anthropic-ext",
+        "src-anthropic-thinking"
+      ]
+    },
+    {
+      "text": "RQ2/C4 (OpenAI knobs + nuance): reasoning.effort 'guides the model on how much to think'; 'Supported values are model-dependent and can include none, minimal, low, medium, high, xhigh, and max'. NUANCE for C4: GPT-5.6/GPT-6 models add reasoning.mode ∈ {standard, pro} — 'Reasoning mode and reasoning effort are independent'; mode 'selects standard or pro execution' for tasks that 'need more model work and can tolerate higher latency' — a compute-tier selector, not a documented reasoning strategy/style; the page documents no parameter named style or strategy (page-level observation, not vendor prose); reasoning.context (auto/current_turn/all_turns) selects which prior-turn reasoning renders into new samples. Locator: developers.openai.com reasoning guide.",
+      "source_refs": [
+        "src-openai-reasoning"
+      ]
+    },
+    {
+      "text": "RQ2/C4 (Gemini knobs): Current official docs expose 'the thinking_level parameter' with values 'minimal, low, medium, high' (per-model subsets) and the model 'engage[s] in dynamic thinking by default, automatically adjusting the amount of reasoning effort'; the 2.5-era thinkingBudget parameter (incl. 0/-1 semantics) no longer appears on this page. Locator: ai.google.dev/gemini-api/docs/thinking.",
+      "source_refs": [
+        "src-gemini-thinking"
+      ]
+    },
+    {
+      "text": "RQ2/C4 (xAI knobs): reasoning_effort 'controls how much effort the model spends thinking before responding'; values low/medium/high (default)/xhigh (grok-4.6+; lower models treat xhigh as high); 'Reasoning cannot be disabled'; reasoning content 'is encrypted by us'. Adjacent knob: on grok-4.20-multi-agent 'the reasoning.effort parameter controls how many agents collaborate on a request rather than reasoning depth (4 or 16)'. Locator: docs.x.ai/docs/guides/reasoning.",
+      "source_refs": [
+        "src-xai-reasoning"
+      ]
+    },
+    {
+      "text": "RQ2/C4 (negative result, scoped): Across all fetched vendor doc pages (Anthropic, OpenAI, Google, xAI), no parameter named for a reasoning strategy, style, or perspective exists; every documented knob is a quantity (budget_tokens, effort), tier (reasoning.mode standard/pro), level (thinking_level), or on/off/placement (thinking.type incl. between_tools) control. A deliberate web search for 'reasoning strategy'/'thinking style' vendor parameters returned no such parameter names (search-derived corroboration, not fetch-derived).",
+      "source_refs": [
+        "src-anthropic-thinking",
+        "src-openai-reasoning",
+        "src-gemini-thinking",
+        "src-xai-reasoning"
+      ]
+    },
+    {
+      "text": "RQ2/C5 (interleaved thinking scheduling): Thinking between tool calls is turned on and shaped at the API/harness layer, not a model-internal switch: manual mode requires the 'interleaved-thinking-2025-05-14' beta header; 'Interleaved thinking lets Claude think between tool calls within a single assistant turn'; in interleaved mode 'budget_tokens can exceed max_tokens ... because the budget spans all thinking blocks within one assistant turn'; 'adaptive thinking interleaves automatically, and the Claude API ignores the header on these models'; the caller must pass signed thinking blocks back unchanged in tool-use conversations, and some models expose thinking.type 'between_tools' as an API-side placement control. Locator: platform.claude.com extended-thinking 'Interleaved thinking in manual mode' + thinking overview.",
+      "source_refs": [
+        "src-anthropic-ext",
+        "src-anthropic-thinking"
+      ]
+    },
+    {
+      "text": "RQ3/C3 (self-correction limits): Huang et al. (ICLR 2024): LLMs 'struggle to self-correct their responses without external feedback' and 'their performance even degrades after self-correction'; intrinsic self-correction is defined as correcting 'based solely on its inherent capabilities' without 'the crutch of external feedback'. Locator: arXiv 2310.01798 abstract.",
+      "source_refs": [
+        "src-huang"
+      ]
+    },
+    {
+      "text": "RQ3/C3 (verification blind spots): Tyen et al.: 'poor self-correction performance stems from LLMs' inability to find logical mistakes' rather than inability to fix a located error; state-of-the-art LLMs 'generally struggle' at mistake-finding 'even [on] highly objective, unambiguous cases', while 'a small classifier with out-of-domain data ... exhibits stronger mistake-finding performance than prompting a large model'. Locator: arXiv 2311.08516 abstract (BIG-Bench Mistake).",
+      "source_refs": [
+        "src-tyen"
+      ]
+    },
+    {
+      "text": "RQ3/C6 (instruction decay over long context): Liu et al.: performance 'is often highest when relevant information occurs at the beginning or end of the input context' and 'significantly degrades when models must access relevant information in the middle of long contexts', even 'for explicitly long-context models'. Locator: arXiv 2307.03172 abstract.",
+      "source_refs": [
+        "src-liu"
+      ]
+    },
+    {
+      "text": "RQ3/C6 (role/persona collapse): Suresh, 'Two-Faced Social Agents' (arXiv 2511.15573): role-conditioned LLMs show task-dependent 'context collapse' — GPT-5 showed 'complete contextual collapse and adopted a singular identity towards optimal responses' (PERMANOVA p=1.000), Gemini 2.5 Flash partial collapse, Claude Sonnet 4.5 'retained limited but measurable role-specific variation'; role separation was near zero on math items ('vs near zero separation for math') while 'socio-affective variation can reemerge when cognitive constraints are relaxed'; cause is stated as 'optimization-driven identity convergence under cognitive load combined with impaired role-contextual understanding'. Locator: arXiv 2511.15573 abstract.",
+      "source_refs": [
+        "src-persona-collapse"
+      ]
+    },
+    {
+      "text": "RQ4/C7 (state-machine orchestration): LangGraph: 'One of LangGraph's core strengths is the ability to mix deterministic steps with LLM-driven agentic steps in a single graph'; agents are built as StateGraph graphs whose nodes receive a shared state object and return updates; this yields 'bespoke workflows where parts of the logic are fully predictable and auditable' with 'fine-grained control over exactly where and how AI is applied'; 'LangGraph is very low-level, and focused entirely on agent orchestration.' Locator: docs.langchain.com/oss/python/langgraph/overview.",
+      "source_refs": [
+        "src-langgraph"
+      ]
+    },
+    {
+      "text": "RQ4/C7 (handoffs): OpenAI Agents SDK: 'Handoffs allow an agent to delegate tasks to another agent'; 'Handoffs are represented as tools to the LLM' (e.g. transfer_to_refund_agent); 'it's as though the new agent takes over the conversation, and gets to see the entire previous conversation history'; 'If you have multiple possible destinations, register one handoff per destination and let the model choose among them.' Locator: openai.github.io/openai-agents-python/handoffs/.",
+      "source_refs": [
+        "src-agents-handoffs"
+      ]
+    },
+    {
+      "text": "RQ4/C7 (output-contract enforcement): OpenAI Structured Outputs 'ensures the model will always generate responses that adhere to your supplied JSON Schema', with 'Reliable type-safety: No need to validate or retry incorrectly formatted responses'; the guarantee is qualified — safety refusals 'does not necessarily follow the schema' and token-limit truncation can break adherence; only structured outputs (vs JSON mode) 'ensure schema adherence'. Locator: developers.openai.com/api/docs/guides/structured-outputs.",
+      "source_refs": [
+        "src-structured-outputs"
+      ]
+    },
+    {
+      "text": "RQ4 (prompt-layer scaffolds): ReAct: 'the use of LLMs to generate both reasoning traces and task-specific actions in an interleaved manner', working 'while being prompted with only one or two in-context examples'. ToT: 'a new framework for language model inference' that 'generalizes over the popular Chain of Thought approach to prompting', enabling 'exploration over coherent units of text (thoughts)' with 'deliberate decision making', 'self-evaluating choices', and 'looking ahead or backtracking' (Game of 24: 4% CoT vs 74% ToT). Locators: arXiv 2210.03629 and 2305.10601 abstracts.",
+      "source_refs": [
+        "src-react",
+        "src-tot"
+      ]
+    },
+    {
+      "text": "RQ5 (engineerable cognitive architecture): CoALA 'describes a language agent with modular memory components', 'a structured action space to interact with internal memory and external environments', and 'a generalized decision-making process to choose actions'. Locator: arXiv 2309.02427 abstract.",
+      "source_refs": [
+        "src-coala"
+      ]
+    },
+    {
+      "text": "RQ5 (pipeline formalization): DSPy 'abstracts LM pipelines as text transformation graphs' with 'LMs ... invoked through declarative modules'; 'DSPy modules are parameterized, meaning they can learn'; 'We design a compiler that will optimize any DSPy pipeline to maximize a given metric.' Locator: arXiv 2310.03714 abstract.",
+      "source_refs": [
+        "src-dspy"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "source_id": "src-anthropic-thinking",
+      "ref": "https://platform.claude.com/docs/en/build-with-claude/thinking",
+      "provenance": "official-spec",
+      "fetched": true
+    },
+    {
+      "source_id": "src-anthropic-ext",
+      "ref": "https://platform.claude.com/docs/en/build-with-claude/extended-thinking",
+      "provenance": "official-spec",
+      "fetched": true
+    },
+    {
+      "source_id": "src-openai-reasoning",
+      "ref": "https://developers.openai.com/api/docs/guides/reasoning",
+      "provenance": "official-spec",
+      "fetched": true
+    },
+    {
+      "source_id": "src-gemini-thinking",
+      "ref": "https://ai.google.dev/gemini-api/docs/thinking",
+      "provenance": "official-spec",
+      "fetched": true
+    },
+    {
+      "source_id": "src-xai-reasoning",
+      "ref": "https://docs.x.ai/docs/guides/reasoning",
+      "provenance": "official-spec",
+      "fetched": true
+    },
+    {
+      "source_id": "src-deepseek-html",
+      "ref": "https://arxiv.org/html/2501.12948v1",
+      "provenance": "peer-reviewed",
+      "fetched": true
+    },
+    {
+      "source_id": "src-deepseek-abs",
+      "ref": "https://arxiv.org/abs/2501.12948",
+      "provenance": "peer-reviewed",
+      "fetched": true
+    },
+    {
+      "source_id": "src-snell",
+      "ref": "https://arxiv.org/abs/2408.03314",
+      "provenance": "unknown",
+      "fetched": true
+    },
+    {
+      "source_id": "src-huang",
+      "ref": "https://arxiv.org/abs/2310.01798",
+      "provenance": "peer-reviewed",
+      "fetched": true
+    },
+    {
+      "source_id": "src-tyen",
+      "ref": "https://arxiv.org/abs/2311.08516",
+      "provenance": "peer-reviewed",
+      "fetched": true
+    },
+    {
+      "source_id": "src-liu",
+      "ref": "https://arxiv.org/abs/2307.03172",
+      "provenance": "peer-reviewed",
+      "fetched": true
+    },
+    {
+      "source_id": "src-persona-collapse",
+      "ref": "https://arxiv.org/abs/2511.15573",
+      "provenance": "unknown",
+      "fetched": true
+    },
+    {
+      "source_id": "src-langgraph",
+      "ref": "https://docs.langchain.com/oss/python/langgraph/overview",
+      "provenance": "vendor-doc",
+      "fetched": true
+    },
+    {
+      "source_id": "src-agents-handoffs",
+      "ref": "https://openai.github.io/openai-agents-python/handoffs/",
+      "provenance": "vendor-doc",
+      "fetched": true
+    },
+    {
+      "source_id": "src-structured-outputs",
+      "ref": "https://developers.openai.com/api/docs/guides/structured-outputs",
+      "provenance": "official-spec",
+      "fetched": true
+    },
+    {
+      "source_id": "src-react",
+      "ref": "https://arxiv.org/abs/2210.03629",
+      "provenance": "unknown",
+      "fetched": true
+    },
+    {
+      "source_id": "src-tot",
+      "ref": "https://arxiv.org/abs/2305.10601",
+      "provenance": "unknown",
+      "fetched": true
+    },
+    {
+      "source_id": "src-coala",
+      "ref": "https://arxiv.org/abs/2309.02427",
+      "provenance": "unknown",
+      "fetched": true
+    },
+    {
+      "source_id": "src-dspy",
+      "ref": "https://arxiv.org/abs/2310.03714",
+      "provenance": "unknown",
+      "fetched": true
+    }
+  ]
+}

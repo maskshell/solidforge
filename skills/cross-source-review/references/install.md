@@ -21,32 +21,39 @@ Set the default provider's token:
 - OR the invoking project's `.env` (a `KEY=VALUE` line)
 - OR, in the solidforge workspace, `.env.solidforge` (arm-tools-provisioned)
 
-**Sole source (namespace isolation)**: the wrapper reads ONLY `<UPPERCASE-FILENAME>_ANTHROPIC_AUTH_TOKEN` for a provider's token. The provider's native `<FILENAME>_API_KEY` (e.g. `DEEPSEEK_API_KEY`) is NEVER read — the `_ANTHROPIC_AUTH_TOKEN` suffix namespaces the credential to this substrate's Anthropic gateway, so it cannot collide with the native var (which may be set in the same env for a different tool/SDK, possibly a different key/quota). A project carrying both `DEEPSEEK_API_KEY` (its own native-SDK use) and `DEEPSEEK_ANTHROPIC_AUTH_TOKEN` (this substrate) is the intended state, not a smell. See the namespace-isolation ADR.
+**Sole source (namespace isolation)**: the wrapper reads ONLY `<UPPERCASE-NAME>_ANTHROPIC_AUTH_TOKEN` for a provider's token. The provider's native `<FILENAME>_API_KEY` (e.g. `DEEPSEEK_API_KEY`) is NEVER read — the `_ANTHROPIC_AUTH_TOKEN` suffix namespaces the credential to this substrate's Anthropic gateway, so it cannot collide with the native var (which may be set in the same env for a different tool/SDK, possibly a different key/quota). A project carrying both `DEEPSEEK_API_KEY` (its own native-SDK use) and `DEEPSEEK_ANTHROPIC_AUTH_TOKEN` (this substrate) is the intended state, not a smell. See the namespace-isolation ADR.
 
-## `.env` resolution (CWD-based — why csr is portable)
+## `.env` resolution (CLAUDE_PROJECT_DIR-or-cwd — why csr is portable)
 
-csr's substrate (`infra/scripts/hetero_doc_review.py`) reads the INVOKING project's env
-(`CLAUDE_PROJECT_DIR` or `cwd`), in order:
+csr's substrate (`infra/scripts/hetero_doc_review.py`) reads the INVOKING project's env.
+The root is `$CLAUDE_PROJECT_DIR` when set, else the invocation cwd; in order:
 
-1. `<cwd>/.env.solidforge` — the host workspace's arm-env IF present (the solidforge arm
+1. `<root>/.env.solidforge` — the host workspace's arm-env IF present (the solidforge arm
    convention; absent + silently skipped in external projects).
-2. `<cwd>/.env` — the generic project env.
+2. `<root>/.env` — the generic project env.
 
 Then the shell env (always wins; between the two files, the first-loaded wins for a shared
 key). So: in solidforge → reads the armed `.env.solidforge`; in an external project →
-reads that project's `.env`. CWD-based = portable.
+reads that project's `.env`. The SAME root resolves the project-layer provider-profile
+override (`.llm-provider.<name>.json`, below) — a profile and its token are always read
+from ONE root. Root-agnostic = portable.
 
 ## Optional — the profile selector (`HETERO_DOC_PROFILE`)
 
-`HETERO_DOC_PROFILE` selects the provider NAME(S), resolved against csr's OWN
-`infra/scripts/profiles/`. Default `deepseek`. Comma-list = dual-/multi-different-family (each backend
-runs independently; findings merged + tagged with `provider`):
+`HETERO_DOC_PROFILE` selects the provider NAME(S). A name resolves in TWO layers: the
+PROJECT ROOT's `.llm-provider.<name>.json` first (project layer, overrides), then csr's
+OWN bundled `infra/scripts/profiles/<name>.json`. Default `deepseek`. Comma-list =
+dual-/multi-different-family (each backend runs independently; findings merged + tagged
+with `provider`):
 
 - `HETERO_DOC_PROFILE=deepseek` (default)
 - `HETERO_DOC_PROFILE=deepseek,qwen-token-plan-cn` (dual-different-family)
 
-csr's profile selector is SEPARATE from pd's `HETERO_PROFILE` (the two skills do not share
-it). The TOKEN vars ARE shared (same provider → same credential).
+csr's profile SELECTOR is SEPARATE from pd's (`HETERO_DOC_PROFILE` vs `HETERO_PROFILE`).
+What the project-root layer changed: the profile CATALOG is now shared — one
+project-root `.llm-provider.<name>.json` resolves for BOTH wrappers. Selection stays
+per-skill: adding a file changes neither skill's behaviour until that skill's selector
+names it. The TOKEN vars were already shared (same provider → same credential).
 
 ## Optional — the timeout (`HETERO_DOC_TIMEOUT`)
 
@@ -80,8 +87,14 @@ While a review runs, the wrapper emits a progress heartbeat line to stderr every
 30s (`{"type":"hetero-heartbeat",...}` — elapsed / stream bytes / assistant events / the
 RESOLVED model name / idle seconds). stdout stays the single result JSON. The
 result also carries a `provider_runs[]` array (resolved model / assistant events /
-bytes / elapsed per provider), so a post-hoc reader answers "which model actually ran,
-and was the stream alive?" from the record alone. The `--no-stream` CLI flag
+bytes / elapsed + `profile_source` per provider — `project` when a project-root
+`.llm-provider.<name>.json` override won, `bundled` when the bundled template was
+used), so a post-hoc reader answers "which model actually ran, was the stream alive,
+and which profile layer won?" from the record alone. A project-layer override is ALSO
+announced at resolution time on stderr (the shadow line: the resolved path + the
+resolved `ANTHROPIC_BASE_URL` host — an override is legible as a credential redirect
+the moment it happens); the absolute path stays out of the persisted record (the
+stderr line carries it for debugging). The `--no-stream` CLI flag
 restores the legacy single-envelope json spawn — the documented fallback if a
 Claude Code upgrade breaks the stream-json surface.
 
@@ -89,7 +102,7 @@ The run-progress sidecar (ADR #61) extends this observability OUTSIDE the invoki
 session: pass `--progress-file <path>` and the wrapper appends its leg boundaries +
 heartbeats as JSONL there too (best-effort — an unwritable path warns once and never
 fails the review); the csr orchestrator writes the round-level events via
-`csr_progress.py` (append/status, pure stdlib). An external terminal then watches a
+`csr_progress.py` (append/status/checkpoint/trace-append, pure stdlib). An external terminal then watches a
 live run with `csr_progress.py status <run-dir> --watch 5` — or the whole runs dir
 (`csr_progress.py status workspace/cross-source-review/runs/ --watch 5`) for one
 labeled block per active run under concurrent sessions (ADR #69). The wrapper ALSO
@@ -99,7 +112,7 @@ stream <run-dir> [--watch 5]` renders it in HUMAN form — reviewer prose + tool
 lines — or `tail -f` the raw JSONL; ADR #69). The same-family leg spawns foreground so
 its own subagent stream is that leg's live report, and its POST-HOC distilled record lands
 as `round<k>-same-family.stream.jsonl` — the reviewer's self-reported execution_trace,
-persisted by the orchestrator via `csr_progress.py trace-append` and read by the SAME
+The round-4-5 checkpoint arithmetic is deterministic (csr ADR #10): the orchestrator calls `csr_progress.py checkpoint <run-dir>` after each round-end at rounds >= 4 — the block computes p0-hat over the deduped round-end stream and fires the split-or-escalate prompt when the pinned conditions hold (a prompt, never an adjudication). persisted by the orchestrator via `csr_progress.py trace-append` and read by the SAME
 `stream` renderer (one format, every same-family spawn: the leg + each reconcile-moment
 web-claim-verifier check lands as `verify-<claim_id>.stream.jsonl`). The orchestrating
 session itself also narrates one condensed status line to its conversation every
@@ -108,14 +121,19 @@ the sidecar is the data source).
 
 ## Adding a custom third-party provider (zero code change)
 
-csr ships `infra/scripts/profiles/deepseek.json`. Add another provider by dropping a
-`profiles/<name>.json` (ROUTING ONLY — no secret) + setting its token var. csr resolves
-the profile against its OWN `profiles/` dir, INDEPENDENT from pd's (adding a csr profile
-does NOT affect pd).
+csr ships `infra/scripts/profiles/deepseek.json`. Add another provider by dropping
+`.llm-provider.<name>.json` at the PROJECT ROOT (ROUTING ONLY — no secret) + setting its
+token var — no plugin-dir copy (a plugin update can never touch a project-root file).
+Resolution is two-layer: the project-root file OVERRIDES csr's own bundled
+`infra/scripts/profiles/<name>.json` template. The project-root CATALOG is shared with
+pd (one file serves both wrappers); SELECTION stays per-skill — csr ignores the file
+until `HETERO_DOC_PROFILE` names it (adding it still changes no skill's behaviour until
+selected).
 
 ### Profile template (routing only)
 
-`profiles/<name>.json` carries `ANTHROPIC_BASE_URL` (the provider's Anthropic-compatible
+A profile (`.llm-provider.<name>.json` at the project root, or the bundled
+`profiles/<name>.json`) carries `ANTHROPIC_BASE_URL` (the provider's Anthropic-compatible
 endpoint) + model aliases (tier → the provider's model id) + an optional `model` default.
 NO `ANTHROPIC_AUTH_TOKEN` field, NO `${...}` ceremony. Example — a custom OpenAI-compatible
 gateway:
@@ -135,20 +153,21 @@ gateway:
 
 ### Token-var naming rule
 
-The token var is derived BY CONVENTION from the profile filename:
-`<UPPERCASE-FILENAME>_ANTHROPIC_AUTH_TOKEN`. Non-alphanumeric chars in the filename
+The token var is derived BY CONVENTION from the profile NAME (the bundled filename stem,
+or the `<name>` in a project-root `.llm-provider.<name>.json`):
+`<UPPERCASE-NAME>_ANTHROPIC_AUTH_TOKEN`. Non-alphanumeric chars in the name
 collapse to `_` before uppercasing.
 
-| profile filename (ROUTE) | `_family` (FAMILY) | token env var |
+| profile name (ROUTE) | `_family` (FAMILY) | token env var |
 | --- | --- | --- |
-| `deepseek.json` | deepseek | `DEEPSEEK_ANTHROPIC_AUTH_TOKEN` |
-| `bigmodel.json` | glm | `BIGMODEL_ANTHROPIC_AUTH_TOKEN` |
-| `minimax-cn.json` | minimax | `MINIMAX_CN_ANTHROPIC_AUTH_TOKEN` (bridged to `MINIMAX_ANTHROPIC_AUTH_TOKEN` via `_token_env` — the pre-existing var) |
-| `qwen-token-plan-cn.json` | qwen | `QWEN_TOKEN_PLAN_CN_ANTHROPIC_AUTH_TOKEN` |
-| `qwen-bailian.json` | qwen | `QWEN_BAILIAN_ANTHROPIC_AUTH_TOKEN` |
-| `openai-compat.json` | (user-set) | `OPENAI_COMPAT_ANTHROPIC_AUTH_TOKEN` |
+| `deepseek` | deepseek | `DEEPSEEK_ANTHROPIC_AUTH_TOKEN` |
+| `bigmodel` | glm | `BIGMODEL_ANTHROPIC_AUTH_TOKEN` |
+| `minimax-cn` | minimax | `MINIMAX_CN_ANTHROPIC_AUTH_TOKEN` (bridged to `MINIMAX_ANTHROPIC_AUTH_TOKEN` via `_token_env` — the pre-existing var) |
+| `qwen-token-plan-cn` | qwen | `QWEN_TOKEN_PLAN_CN_ANTHROPIC_AUTH_TOKEN` |
+| `qwen-bailian` | qwen | `QWEN_BAILIAN_ANTHROPIC_AUTH_TOKEN` |
+| `openai-compat` | (user-set) | `OPENAI_COMPAT_ANTHROPIC_AUTH_TOKEN` |
 
-**Naming — the three-level doctrine** (the profile FILENAME names the credential+endpoint ROUTE; the `_family` field names the MODEL LINEAGE — the same/different-family judgment unit; the `model` field is the pinned per-generation id, never part of the filename). One family rides many routes (qwen: token-plan subscription + bailian pay-per-use; glm: the BigModel endpoint — zai/bigmodel/zhipu are one lineage); a multi-family route's `_family` names the PINNED model's lineage. Pick review routes across FAMILIES, not across routes of one family. Full doctrine: parallel-development's model-routing.md.
+**Naming — the three-level doctrine** (the profile NAME names the credential+endpoint ROUTE — the bundled filename stem, or the `<name>` in a project-root `.llm-provider.<name>.json`; the `_family` field names the MODEL LINEAGE — the same/different-family judgment unit; the `model` field is the pinned per-generation id, never part of the name). One family rides many routes (qwen: token-plan subscription + bailian pay-per-use; glm: the BigModel endpoint — zai/bigmodel/zhipu are one lineage); a multi-family route's `_family` names the PINNED model's lineage. Pick review routes across FAMILIES, not across routes of one family. Full doctrine: parallel-development's model-routing.md.
 
 Override the var name via the profile's optional `_token_env` field (rarely needed — e.g.
 a profile that must read a non-conventional var).

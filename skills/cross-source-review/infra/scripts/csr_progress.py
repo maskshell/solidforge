@@ -51,10 +51,18 @@ from datetime import datetime
 # carries model/elapsed_s = null). `required` must all be present with the right
 # JSON type; `optional` may be present; ANY other key is rejected (strict
 # vocabulary — a typo'd field name is loud, never silent).
+# Value-level constraints (csr ADR #10): strict vocabulary extended from KEYS
+# to VALUES for fields whose value set is a closed contract. The tier union
+# RATIFIES both eras' named shapes (short/long legacy + narrow/wide
+# post-ADR-#6); free-form annotation belongs in run-start's `note`, not tier.
+VALUE_ENUMS = {
+    "run-start": {"tier": {"short", "long", "narrow", "wide"}},
+}
+
 EVENT_REGISTRY = {
     "run-start": {
         "required": {"artifact": "str", "tier": "str", "cap": "int"},
-        "optional": {"authority": "str"},
+        "optional": {"authority": "str", "note": "str"},
     },
     "same-family-spawn": {
         "required": {"round": "int"},
@@ -168,6 +176,13 @@ def _validate(etype, raw_fields):
             f"field 'outcome' of 'run-end' wants one of "
             f"{', '.join(TERMINAL_OUTCOMES)}, got {fields['outcome']!r}"
         )
+    for fname, allowed in VALUE_ENUMS.get(etype, {}).items():
+        if fname in fields and fields[fname] not in allowed:
+            return None, (
+                f"field '{fname}' of '{etype}' wants one of "
+                f"{', '.join(sorted(allowed))}, got {fields[fname]!r} "
+                "(free-form annotation belongs in 'note')"
+            )
     return fields, ""
 
 
@@ -310,9 +325,12 @@ def render_status(path):
 
     lines = []
     if run_start:
+        tier_txt = f"tier {run_start.get('tier', '?')}"
+        if run_start.get("note"):
+            tier_txt += f" ({run_start['note']})"
         lines.append(
             f"csr run: {run_start.get('artifact', '?')} "
-            f"(tier {run_start.get('tier', '?')}, cap {run_start.get('cap', '?')})"
+            f"({tier_txt}, cap {run_start.get('cap', '?')})"
         )
     else:
         lines.append("csr run: (no run-start event yet)")
@@ -420,6 +438,99 @@ def _resolve_status_path(target):
     if os.path.isdir(target):
         return os.path.join(target, "progress.jsonl")
     return target
+
+
+def render_checkpoint(path):
+    """Module K (csr ADR #10): the deterministic checkpoint arithmetic over the
+    sidecar's round-end events. Pure reader; the block always prints; decision
+    lines SURFACE the split-or-escalate decision and never adjudicate (the
+    engine's record stays the authoritative terminal verdict)."""
+    if not os.path.exists(path):
+        return [f"no progress file at {path}"]
+    events, _ = _read_events(path)
+    run_start = next((e for e in events if e.get("type") == "run-start"), None)
+    # per-round LAST-WINS dedup (module K rule; status renders every event —
+    # the two renders intentionally diverge on re-appended rounds)
+    per_round = {}
+    for e in events:
+        if e.get("type") == "round-end" and isinstance(e.get("round"), int):
+            per_round[e["round"]] = e.get("new_blockers")
+    rounds_sorted = sorted(per_round)
+    n = len(rounds_sorted)
+    # TERMINAL-POSITION: a run-end with NO round-end after it (later
+    # non-round-end events do not un-terminal it; resumed runs checkpoint)
+    terminal = False
+    for i, e in enumerate(events):
+        if e.get("type") == "run-end":
+            terminal = not any(x.get("type") == "round-end" for x in events[i + 1 :])
+    cap = run_start.get("cap") if run_start else None
+    cap_known = type(cap) is int and cap >= 0
+    z = sum(1 for r in rounds_sorted if type(per_round[r]) is int and per_round[r] == 0)
+    p0 = (z / n) if n else None
+    p0_txt = f"{p0:.2f}" if p0 is not None else "n/a (0 rounds)"
+    streak = 0
+    for r in reversed(rounds_sorted):
+        if type(per_round[r]) is int and per_round[r] == 0:
+            streak += 1
+        else:
+            break
+    if not run_start:
+        cap_txt = "cap=unknown (no run-start)"
+    elif "cap" not in run_start:
+        cap_txt = "cap=unknown (run-start lacks cap)"
+    elif type(cap) is int and cap < 0:
+        cap_txt = f"cap={cap} (invalid, negative)"
+    elif not cap_known:
+        cap_txt = f"cap={cap!r} (invalid, non-int)"
+    else:
+        cap_txt = f"cap={cap}"
+    lines = [
+        f"rounds={n} zero-new-blocker={z} p0-hat={p0_txt} streak={streak} {cap_txt}"
+    ]
+    fire_due = (
+        cap_known and not terminal and 4 <= n <= 5 and p0 is not None and p0 < 1 / 3
+    )
+    cap_due = cap_known and not terminal and n >= cap
+    if cap_due:
+        if fire_due:
+            lines.append(
+                f"CAP WINDOW (checkpoint conditions also met: p0-hat {p0_txt} "
+                f"< 1/3 at round {n}): route to the SAME split-or-escalate "
+                "decision (adversarial-stalemate only if the human declines "
+                "the split)"
+            )
+        else:
+            lines.append(
+                "CAP WINDOW: route to the SAME split-or-escalate decision "
+                "(adversarial-stalemate only if the human declines the split)"
+            )
+    elif fire_due:
+        lines.append(
+            "CHECKPOINT FIRED: split or escalate NOW — the decision is the "
+            "orchestrator's (a prompt, not a classifier)"
+        )
+    elif cap_known and not terminal:
+        unmet = []
+        if not 4 <= n <= 5:
+            unmet.append(f"window (rounds={n})")
+        if p0 is not None and p0 >= 1 / 3:
+            unmet.append(f"threshold (p0-hat={p0_txt} >= 1/3)")
+        lines.append(f"no prompt (window/fire condition unmet) — {' and '.join(unmet)}")
+    # cap-unknown (either render) and terminal blocks: arithmetic-only /
+    # full prompt silence — no decision line, no else line (the pinned classes)
+    return lines
+
+
+def cmd_checkpoint(args):
+    # one resolution locus with status (_resolve_status_path; LATEST-friendly).
+    # Disclosed divergence: a RUNS DIR (no own progress.jsonl, has
+    # */progress.jsonl) renders the all-runs view under `status` but is
+    # PER-RUN-ONLY here — the checkpoint arithmetic needs one run's event
+    # stream; name the run dir itself.
+    target = _resolve_status_path(args.target)
+    for line in render_checkpoint(target):
+        print(line)
+    return 0
 
 
 def cmd_status(args):
@@ -678,6 +789,20 @@ def main():
         help="key=value payload field (repeatable; bool/int/float coerced)",
     )
     ap_append.set_defaults(func=cmd_append)
+
+    ap_checkpoint = sub.add_parser(
+        "checkpoint",
+        help=(
+            "Module K: compute streak/p0-hat/cap-window over round-end events "
+            "and FIRE the split-or-escalate checkpoint (a prompt, never an "
+            "adjudication; pure reader — writes no events; per-run only — a "
+            "runs dir renders the all-runs view under status, not here)"
+        ),
+    )
+    ap_checkpoint.add_argument(
+        "target", help="progress.jsonl path OR a run dir containing one"
+    )
+    ap_checkpoint.set_defaults(func=cmd_checkpoint)
 
     ap_status = sub.add_parser(
         "status", help="render one-screen run state (read-only observer half)"

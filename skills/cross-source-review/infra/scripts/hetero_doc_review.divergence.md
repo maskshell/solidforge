@@ -22,8 +22,9 @@ Phase-B B1 (pd imports this substrate) / B3 (shared lib) can rely on them.
 
 | Function | Preserved signature | Body status |
 | --- | --- | --- |
-| `_materialize_profile` | `(name) -> <temp-path-str>` | near-verbatim (temp suffix + error message adapted — see the minor-divergence bullets) |
-| `_claude_argv` | `(profile, model, schema_json, prompt, budget_usd, allowed_tools, observe_hooks, max_turns=40, stream=True) -> list[str]` | extended ADDITIVELY by the ADR #52 shared substrate extension (trailing kwargs — pre-#52 positional callers stay source-compatible); flag surface per the CC v2.1.238 manifest |
+| `_materialize_profile` | `(name, resolved=None) -> <temp-path-str>` | extended ADDITIVELY by the project-root-profile change (trailing `resolved=None` kwarg receives the fail-fast loop's already-resolved `(path, source)` tuple, so the reported provenance is the file actually used; omitted, the profile resolves internally exactly as before — the ADR #52 trailing-kwarg precedent, `_claude_argv`/`run_claude`); pre-change positional callers stay source-compatible. Body otherwise near-verbatim (temp suffix + error message adapted — see the minor-divergence bullets) |
+| `_resolve_profile` | `(name) -> (path, source)`, `source ∈ {"project", "bundled"}` | NEW two-layer resolution (the project-root-profile layer, mirrored verbatim in both wrappers): the project root's `.llm-provider.<name>.json` OVERRIDES, else the bundled `profiles/<name>.json`; neither → exit naming BOTH paths. Renamed from `_resolve_profile_path` (it no longer returns a path). Name validation lives INSIDE (no caller can reach the path join unvalidated) |
+| `_claude_argv` | `(profile, model, schema_json, prompt, budget_usd, allowed_tools, observe_hooks, max_turns=60, stream=True) -> list[str]` | extended ADDITIVELY by the ADR #52 shared substrate extension (trailing kwargs — pre-#52 positional callers stay source-compatible; the pre-#52 default was `max_turns=40`, raised to 60 by ADR #52); flag surface per the CC v2.1.238 manifest |
 | `run_claude` | `(argv, timeout_s, dry_run, dry_findings, dry_malform=False, dry_budget=False, guards=None) -> dict` | signature extended ADDITIVELY (`guards` kwarg, ADR #52 — stream telemetry + byte cap, passes through to the fallback retry); DEGRADE handling EXACT (ADR #41); ADDED the `_stdout_indicates_success` success-quirk guard before the substrate-error parse (see minor divergence); docstring annotations adapted |
 | `_parse_cc_substrate_error` | `(raw) -> (subtype\|None, errors[list])` | verbatim (ADR #41 — preserved EXACTLY) |
 | `_validate_findings_shape` | `(obj) -> str` (malformation fingerprint, '' on success) | signature preserved; validation LOGIC diverges — see change #3 |
@@ -96,7 +97,8 @@ The doc domain does NOT drive pd's `loop_state` state machine. The CSR-I4 conver
 - `_materialize_profile` temp suffix. `-hetero-doc-<name>.json` (was `-hetero-<name>.json`) — domain-distinct, helps debugging when both wrappers run in the same project.
 - `_materialize_profile` missing-token error message. Dropped the pd-specific "See model-routing.md." trailer. The convention-explanation body is preserved.
 - `run_claude` + `_parse_json_return` + `_parse_stream_json` docstring annotations. "violation-log-shaped" → "doc-findings-shaped"; "P1-7 wiring test" → "CSR-I5 wiring gate". The LOGIC is preserved exactly; only docstring prose adapts.
-- `_load_dotenv` docstring reframed to host-generic language (was pd's "Solid Forge vars" / "arm-provisioned default" — solidforge-centric wording in portable code). The BODY is unchanged (still reads `<cwd>/.env.solidforge` then `<cwd>/.env`, CWD-based — portable: csr reads the invoking project's env). The provisioning model + custom-provider guide live in `references/install.md`.
+- `_load_dotenv` docstring reframed to host-generic language (was pd's "Solid Forge vars" / "arm-provisioned default" — solidforge-centric wording in portable code). The BODY is unchanged (still reads `<root>/.env.solidforge` then `<root>/.env`, where the root is `$CLAUDE_PROJECT_DIR` when set, else the invocation cwd — portable: csr reads the invoking project's env). The provisioning model + custom-provider guide live in `references/install.md`.
+- `_load_dotenv` body comment (2026-09-23, project-root-profile P1). pd's copy gained a 3-line trailing BODY comment inside `_load_dotenv` (the same-root-as-`_resolve_profile` note, pointing at `_resolve_profile`); csr's body carries no comment — the same statement lives in csr's docstring only. Comment-only, zero behaviour delta (both bodies read the same two files from the same root).
 - `run_claude` ADDED the `_stdout_indicates_success(raw)` guard before the substrate-error parse: a non-zero exit WITH a success envelope (CC `subtype:"success"`) short-circuits to the normal parse — the result is usable. Surfaced by the CSR-I6 dogfood on a long doc (a CC backend quirk: `subtype:"success"` + `is_error:true` + non-zero exit; the wrapper had malformationed `hetero-cc-error:success`, discarding the result). ADR #41 DEGRADE handling unchanged (a genuinely-degraded/error envelope still degrades/malforms). pd's copy does NOT have this guard yet — candidate B2 pattern-refresh if pd hits the same quirk on its domain. The `run_claude` SIGNATURE is unchanged (preserved-contract).
 
 ## Shared substrate extension (ADR #52, 2026-08-21) — csr-first port
@@ -158,7 +160,7 @@ csr→pd port status here). Surface:
 
 ## Supporting infra created alongside the wrapper (rule 7 — mirror the exemplar)
 
-- `infra/scripts/profiles/deepseek.json` — sanitized copy of pd's `profiles/deepseek.json` (routing-only, no secret). The `_comment` cites CSR-I3 / rule 7 (copy-pattern) and notes DeepSeek's auto-cache rate (cold-start transient; ADR #43).
+- `infra/scripts/profiles/deepseek.json` — sanitized copy of pd's `profiles/deepseek.json` (routing-only, no secret). The `_comment` cites CSR-I3 / rule 7 (copy-pattern). (Narrowed 2026-09-23: an earlier revision of this bullet also claimed the `_comment` "notes DeepSeek's auto-cache rate (cold-start transient; ADR #43)" — no copy ever carried that note; the live `_comment` carries the ADR #53/#68 annotations.)
 - `../../ruff.toml` (skill root) — mirrors pd's `skills/parallel-development/ruff.toml` `[lint]` rule set: selects `E4/E7/E9/F` only (real bug-catchers, no style churn), ignores E501. Necessary so the substrate (which deliberately uses `try/except/pass` and an `if/else` for the ADR #41 fingerprint logic, exactly like pd's source) lints under the SAME standard as its pd source. The repo-root `pyproject.toml` selects the broader `E/F/W/I/UP/B/SIM` set; this per-skill override is deliberate and matches pd exactly. Do NOT "widen" it without re-deriving the rule-7 rationale.
 - `open(..., "r", encoding="utf-8")` → `open(..., encoding="utf-8")` at 4 sites (`_read_schema`, `_load_prior`, `_load_dotenv_file`, `_materialize_profile`). Behavior-preserving (read is the default); the UP015 lint is enforced under the repo-root config but not under the per-skill override — this cleanup keeps the file clean under EITHER config.
 
@@ -221,3 +223,43 @@ Surface:
 - pd port candidacy: pd's loop has the same what-is-it-doing opacity; porting =
   the same ~80-line block (helpers + hook + loop wiring), a pd-side decision
   when wanted — NOT silently assumed here.
+
+## Shared substrate extension (2026-09-23) — the project-root provider-profile layer
+
+Mirrored VERBATIM in both wrappers (rule 7) — NO new divergence is introduced
+except the pre-existing one each side keeps (pd's error-tail "see
+model-routing.md" trailer; csr drops it — see the `_resolve_profile_path`
+minor-divergence bullet above). Surface (the project-root-profile proposal
+§3.1-§3.6; csr ADR #8 cross-references pd ADR #72):
+
+- `PROJECT_PROFILE_TMPL = ".llm-provider.{name}.json"` — the project path is
+  joined INLINE inside `_resolve_profile`; deliberately NO bare join helper (a
+  module-level join taking a raw name would itself be the reachable
+  unvalidated join the name validation closes).
+- `_resolve_profile` (renamed from `_resolve_profile_path`) returns
+  `(path, source)`, `source ∈ {"project", "bundled"}`; searches the project
+  root first, then the bundled dir; neither → exit naming BOTH paths; a
+  project path that exists but is NOT a regular file exits loudly (never a
+  silent fall-through); `os.path.isfile` → symlinks still followed. Name
+  validation (`[A-Za-z0-9][A-Za-z0-9._-]*`) lives INSIDE the function — no
+  caller can reach the path join with an unvalidated name.
+- `_check_profile_shape(name, path)` — the `env` requirement + the
+  parse-failure exits (malformed JSON / unreadable file → loud exit naming the
+  path, never a bare traceback) + the `_family` stderr ADVISORY for a
+  project-layer profile lacking it. One implementation, two call sites (the
+  fail-fast loop AND `_materialize_profile`) — neither skippable, so
+  `--dry-run` exercises it offline.
+- `main()`'s fail-fast loop resolves ONCE per name (`{name: (path, source)}`)
+  and passes the resolution into `_materialize_profile` via the ADDITIVE
+  trailing `resolved=None` kwarg (contract table updated above) — the reported
+  provenance is the file actually used.
+- Shadowing is never silent: when the project layer wins, ONE stderr line
+  names the resolved path + the resolved `ANTHROPIC_BASE_URL` host (an
+  override is legible as a credential redirect at the moment it happens);
+  under `--dry-run`, ONE source line per provider names whichever layer won.
+  stdout stays the single result JSON.
+- `provider_runs[]` gains `profile_source` ONLY — the absolute `profile_path`
+  is deliberately NOT persisted (a volatile machine-local field in artifacts a
+  downstream evidence pipeline consumes; `source` + the name make the path
+  derivable, and the stderr line carries it for debugging).
+- 2026-10-08 (module J, csr ADR #14): the prompt-tail rules citation inlined IN FULL ("rule 3 — never silent: ...; rule 4 — heuristics are advisory, never Blocker: ..." replacing the bare "(rule 3/4)") and the ambient CLAUDE.md channel DECLARED (a NOTE header line in the assembled prompt) — pd's `hetero_review.py` still carries its own bare-citation form; the whole-surface assert (`_assert_adversarial_prompt`) is csr-side only for now (pd adopts on its next wrapper change — the same arm-(c)-expiry rule applies there).

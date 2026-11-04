@@ -1,0 +1,24 @@
+{
+  "artifact": "/Users/solosus/dev/ws-ai/solidforge/docs/opencode-review-integration-evaluation.md",
+  "run": "workspace/primary-source-verification/runs/20260920-ocr-eval",
+  "run_date": "2026-09-20",
+  "mode": "full-M post-csr authoritative record (workspace rule 13, sequence step 3 — follows csr run 20260919-ocr-eval-r11's substantive convergence)",
+  "oracle_verified_under_known_coverage": "42 verified / 1 refuted / 5 narrowed / 0 unverifiable of 48 extracted claims (M = N+R+W+K = 42+1+5+0)",
+  "never_claimed": "correctness_converged — psv does not judge whether the doc is RIGHT (outcome axis, human only)",
+  "packet": "docs/opencode-review-integration-evaluation.psv-packet.json (per-claim verdicts + quotes; verified claims counted with quote anchors, findings carried in full)",
+  "sources_basis": "all 13 external surfaces fetched 2026-09-20 and persisted under the run dir's sources/ (curl direct; arXiv HTML via kindly-papers); local durable sources read in-repo; source manifest at the run dir. The fetched TEXT is the oracle throughout.",
+  "coverage": [
+    "Extractor blind spot (disclosed): M=48 is conditional on extraction — claims neither author nor extractor enumerated are absent. The extractor merged compound sentences only where one fetch adjudicates all facets and preserved the doc's assertion tiers (vendor-says vs world-true).",
+    "Comparison blind spot (disclosed): 'verified' means the comparison model found no contradiction in the fetched text, not that none exists.",
+    "Verifier batching (disclosed deviation): 12 source-grouped claim-verifier contexts instead of 48 isolated spawns — each claim still received an independent verdict + quote against its source text; grouping fixed the oracle per context and is recorded here per rule 3.",
+    "P17 refutation is facet-scoped: the metric-table-values-image-only facet STANDS (definitions-only table verified; image content read visually with numeric values); the refuted facet is 'README prose is qualitative only' — falsified by the '~1/9 of the tokens' ratio living in README prose (a numeric comparison the doc's own Section-3 locus note quotes).",
+    "P23 absence claims are fetched-span-scoped: the arXiv v3 HTML capture (~50KB) truncates at Appendix B's Table 6 header (in-file '…(truncated)' marker); the 640/Codex/no-token-figure absences hold over everything fetched (main text, references, Appendix A, Appendix B through Table 6) — the appendix tail (B remainder, C hyperparameters, D case studies) was not fetched and is the known-coverage residue.",
+    "P18 metadata facets: image-content facets verified by visual read (numeric leaderboard, 14 rows, OCR vs Claude Code/Codex same-model pairings); the byte-size/dimensions facets verified by orchestrator file-stat (416,020 bytes; 2560x1836 — exact), not by image content.",
+    "P39 caveat: blueprint byte sizes are capture-asserted (orchestrator stat at fetch time), not re-measured by the verifier. P40 caveat: bucket-rule provenance lives outside the capture; the verifier's independent raw recount + four-way reconciliation + 105-.py cross-check all hold exactly.",
+    "P22 narrowing is load-bearing for benchmark framing: the two-systems/six-LLMs configuration is the paper's COMMENT-GENERATION matrix (dataset construction); the paper's evaluations cover five LLMs (Gemini-3-Pro absent) with Claude Code as the Agent retrieval method — the doc's round-13 compression conflated the two.",
+    "Volatile-authority registry: none — every adjudicating source is a durable public URL (raw.githubusercontent, arxiv.org API/HTML, huggingface.co) or an in-repo tracked file; the fetched capture copies live in the gitignored run dir (workspace/primary-source-verification/runs/20260920-ocr-eval/sources/) and are re-fetchable from the manifest's URLs.",
+    "Disposition: all 6 findings (1 refuted + 5 narrowed) fixed at site in both language files the same day; none restructures the doc's R1-R3/A1-A3 verdicts, so the csr substantive-convergence claim stands (psv additive, non-merging); the doc's trail carries a psv addendum with the dispositions.",
+    "K=0: no claim escalated as unverifiable; the M=0 escalation path is not taken.",
+    "Incidental repo observation (not an artifact claim): the live .gitignore line 34 carried a mangled duplicate whitelist fragment ('!docs/papers/evidence-corpus/analysis/rq2_export.pyREADME.md') — inert for the tracked tree (last-match rule at line 42 governed) but a hygiene defect for the maintainers. FIXED the same day at operator order: the redundant mangled block removed (with an in-file cleanup note); the governing rule now sits at line 34 with the whitelists at 35-39; behavior verified preserved (raw corpus ignored, three scripts tracked, 432 paths unchanged)."
+  ]
+}

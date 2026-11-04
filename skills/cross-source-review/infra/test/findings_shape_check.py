@@ -34,6 +34,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 
 GATE = "findings-shape-check"
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -78,13 +79,20 @@ def _render_err(e):
 
 
 def _run_wrapper(args):
-    """Invoke hetero_doc_review.py, return (returncode, stdout, stderr)."""
-    proc = subprocess.run(
-        [sys.executable, HETERO] + args,
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-    )
+    """Invoke hetero_doc_review.py, return (returncode, stdout, stderr).
+
+    CLAUDE_PROJECT_DIR is pinned to a fresh EMPTY scratch root per call (the
+    project-root-profile de-cwd-ing, proposal §5.2): a developer-env
+    project-layer .llm-provider.*.json must never flip a prong's assertion.
+    cwd stays ROOT — the --artifact SKILL.md argument resolves against it."""
+    with tempfile.TemporaryDirectory() as scratch:
+        proc = subprocess.run(
+            [sys.executable, HETERO] + args,
+            cwd=ROOT,
+            env={**os.environ, "CLAUDE_PROJECT_DIR": scratch},
+            capture_output=True,
+            text=True,
+        )
     return proc.returncode, proc.stdout, proc.stderr
 
 

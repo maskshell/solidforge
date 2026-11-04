@@ -1,0 +1,1231 @@
+{
+ "artifact": "/Users/solosus/dev/ws-ai/solidforge/docs/csr-programmability-evaluation.md",
+ "rounds": [
+  {
+   "round": 1,
+   "same_source_findings": 7,
+   "hetero_findings": 8,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "R1",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "SS3.1",
+     "evidence": "run.json-absent claim stale (written at emission 09-23; assemble_run.py = a second reinvented builder).",
+     "suggestion": "Emit-time-only restatement + corroboration."
+    },
+    {
+     "defect_id": "R2",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "SS3.2",
+     "evidence": "ADR #7 debt: 2 of 4 loci already landed; K's payload overstated.",
+     "suggestion": "Scope to remaining loci."
+    },
+    {
+     "defect_id": "R3",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "SS1",
+     "evidence": "adversarial_prompt :429-483 -> live :567 (ADR #8 landing).",
+     "suggestion": "Re-anchor."
+    },
+    {
+     "defect_id": "R4",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "preamble",
+     "evidence": "'largest ring' unsupported by gate count (pd 24 vs csr 8).",
+     "suggestion": "State the metric."
+    },
+    {
+     "defect_id": "R5",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "SS3.1",
+     "evidence": "SKILL.md:41 quote spliced in reverse order.",
+     "suggestion": "Source order."
+    },
+    {
+     "defect_id": "R6",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "preamble/SS3.3",
+     "evidence": "'freshest run' instant-bound — now the 20260924 runs recur the gen_snapshot pattern (corroborates C3).",
+     "suggestion": "Re-anchor to named dirs."
+    },
+    {
+     "defect_id": "R7",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "SS6",
+     "evidence": "Disclosures verified honest; ADR #5 lead aged (superseded by ADR #8(b)).",
+     "suggestion": "Refresh on re-edit."
+    },
+    {
+     "defect_id": "D1",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "§4 Non-adopt, bullet 1 (vs §1 table row 3 and §3.4 J)",
+     "evidence": "§4: \"Legs as local code: both legs' VALUE is fresh-context semantic review; **the wrapper already carries every mechanical concern** (bounded-observable invocation, degrade classification, structured-output fallback).\" The wrapper claim is only true for ONE leg. The doc's own §1 row 3 says the same-family leg is \"spawned `solidforge:doc-reviewer` FOREGROUND; spawn prompt **hand-assembled** from the PINNED enumeration (SKILL.md:46)\", and §3.4's J module exists precisely because that leg's mechanical concerns are NOT carried: \"Both spawn prompts are pinned in prose yet hand-assembled every round\". SKILL.md:46 confirms the source: \"Run the **same-family leg** — spawn `solidforge:doc-reviewer` FOREGROUND\" (an in-session foreground subagent spawn); `hetero_doc_review.py` is the wrapper for the DIFFERENT-family leg only (SKILL.md:49), and infra/scripts/ contains no second wrapper. So §4's rejection rationale for the same-family half of \"legs as local code\" contradicts §1 and §3.4 on the same artifact.",
+     "suggestion": "Scope the wrapper clause to the different-family leg and let the same-family leg's mechanical concerns point at module J (they are J's whole subject)."
+    },
+    {
+     "defect_id": "D2",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§1 table row 2 (Frame + intake diagnosis) vs §2 verdict table / §4",
+     "evidence": "§1 identifies a codable slice: \"| Frame + intake diagnosis (span / cut quality / cap) | orchestrating session; span/cut 'orchestrator judgment, outer-ring … NOT enforced deterministically' (granularity proposal :52); newer runs persist frame.md | **semantic + a codable counting half** |\". But §2's seven registered modules (C, K, B, J, W′, D′, R′) contain no span/domain-count or crossing-ratio counting module — K is scoped as \"p0-hat / streak / cap-checkpoint computation\", which the doc itself places in §1's SEPARATE \"Convergence judgment\" row, not the intake row. §4's non-adopt list (legs-as-code, local-LLM, standalone extraction, disposition-feeds) rejects no intake-diagnosis slice, and §6's coverage notes disclose nothing about it. The doc names a codable slice and then drops it from both the register and the reject list without disclosure.",
+     "suggestion": "Either register the intake counting half (span domain count + crossing-ratio count, recorded into the record's coverage field) or list it in §4 with the reason it stays session-side."
+    },
+    {
+     "defect_id": "D3",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§6 coverage notes (preamble comparative claim, §Preamble line 5)",
+     "evidence": "Preamble: \"by share-of-pipeline-stages-already-local, csr's deterministic ring covers the most STAGES of the family\". The same-day sibling artifact produced by this parallel series asserts the competing superlative: docs/pd-programmability-evaluation.md:5 — \"pd is the most deterministically-instrumented skill in the family (comparative not independently re-verified — disclosed; the enumerated instrumentation below is verified)\". Two of the five parallel evaluations each claim the family superlative (different metric, neither acknowledging the other), and this doc's §6 coverage notes disclose no comparative-coverage limit for its own family-wide claim — unlike the pd doc, which at least marks its comparative leg unverified.",
+     "suggestion": "Add a §6 coverage disclosure naming the metric and marking the cross-skill comparison unverified against the sibling evaluations."
+    },
+    {
+     "defect_id": "D4",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§3.5 W′ — wrapper-output ingest",
+     "evidence": "§3.5 scopes the whole module as one happy path: \"extracting findings/coverage/degraded/verdict, tagging the round, merging into the round store and sidecar counts is mechanical parsing of an already-clean JSON the wrapper emits.\" The cited source (SKILL.md:49, already cited in §1) prescribes two further branches the module scope omits: \"if it exited non-zero with EMPTY stdout, read `<run-dir>/wrapper.stderr` for the cause (a pre-leg fail-fast: missing token / unknown profile). Where the harness lacks background execution, a synchronous call is the documented fallback — in that mode the stderr heartbeat lands in the tool result\". A registered build module whose scope omits the failure branch and the no-background-execution mode cannot be implemented from this doc without re-deriving them.",
+     "suggestion": "State in §3.5 that W′ also owns the non-zero-exit/empty-stdout → wrapper.stderr branch and the synchronous-fallback mode."
+    },
+    {
+     "defect_id": "D5",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "§3.1 C — bullet 3 (and §2 C row \"silent-green path\")",
+     "evidence": "Doc: \"A pre-freeze run passing such legs to converge.py hits the shape seam late **or silently loses gate coverage**.\" The engine's own documented behavior allows no silent path: converge.py `_validate_findings` — \"A finding that fails validation is REJECTED — the caller surfaces a clear error (rule 3 — never silently accept malformed input)\" — and the jsonschema-absent path is disclosed, not silent: `SKIP_FINDINGS_VALIDATION_NOTE = (\"findings-schema validation skipped: jsonschema absent \"…)\"`. Either the malformed leg is rejected loudly (late, not silent) or validation is skipped with an in-record coverage note. The \"silently\" disjunct is unsupported by the component it attributes the failure mode to.",
+     "suggestion": "Drop \"or silently loses gate coverage\", or name the actual mechanism (the jsonschema-absent skip note) if a silent-ish path is intended."
+    },
+    {
+     "defect_id": "D6",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§3.1 C — Sink",
+     "evidence": "Doc: \"a `validate-leg-packet` check **reusing the findings_shape_check validator**\". The cited component is an infra/test gate that explicitly forbids the implied reuse: findings_shape_check.py — \"Self-contained (rule 7): duplicates the schema-loader + validator\" and \"Mirrors parallel-development's adapter_shape_check.py (rule 7 — copy the helper, do NOT import a shared lib)\"; its validator is the private `_validate(instance, schema)` and its `run()` drives a wrapper dry-run, not the pluggable-seam finding check. The per-finding validator the seam actually uses lives in converge.py (`_resolve_finding_schema` :157, `_validate_findings` :179, over doc-findings.schema.json `$defs/finding`). The sink points at the wrong component, and the word \"reusing\" sits against the repo's own copy-don't-import convention.",
+     "suggestion": "Point the sink at converge.py's per-finding validator (or say \"duplicating the helper per rule 7\")."
+    },
+    {
+     "defect_id": "D7",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§1 table row 2 — span/cut quote attribution",
+     "evidence": "Doc: \"span/cut \\\"orchestrator judgment, outer-ring … NOT enforced deterministically\\\" (granularity proposal :52)\". At the cited locus the fragments appear in the OPPOSITE order: docs/csr-target-granularity-proposal.md:52 — \"an orchestrator judgment recorded in the convergence-record's coverage notes, the same honest status as span classes; **NOT enforced deterministically, outer-ring concern**\". The comma-joined form the doc quotes (\"orchestrator judgment, outer-ring\") occurs verbatim at SKILL.md:43 — \"cut quality = crossing ratio … at any proposed boundary (≤~10% = clean; **orchestrator judgment, outer-ring**)\" — i.e. the quote fuses two sources while citing one, and reorders the cited one. (Note: the same-kind finding R5 lodged against §3.1's SKILL.md:41 quote does not hold — that quote IS in source order: \"you pass each leg's findings to it. When you assemble the run.json, write `artifact`/`authority_ref` as absolute paths\".)",
+     "suggestion": "Quote the :52 sentence in its own order, or attribute the fused phrase to both loci."
+    },
+    {
+     "defect_id": "D8",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§3.3 and §3.1 — corpus evidence base (run dirs)",
+     "evidence": "The doc's strongest-signal claim (§3.3: \"the pattern RECURRED: the 20260924 runs … each carry their own gen_snapshot.py again\") and its persistence claim (§3.1: \"`run.json` present in the 20260913 prompt-content-spec run\") both rest on gitignored run dirs, which the doc itself classes as volatile via the granularity proposal: \"machine-local, gitignored, deletable; a repo reader cannot re-fetch them\". I could corroborate them only as of this machine's instant — six distinct gen_snapshot.py copies (md5 3724e81d…, cc15c523…, 82415e63…, b4aacda0…, f10beaa3…, 6e01759a…; 4749/2327/2609/2535/2554/2968 bytes — which does support the re-invention thesis rather than a copy-paste), and the 20260913 run.json present — but none of this is durably re-verifiable by a repo reader, and the doc's §6 disclosure does not mark this corpus evidence as volatile-class. A 'run.json absent mid-run' claim is additionally not provable from mtimes alone.",
+     "suggestion": "Add a §6 line marking the run-dir corpus evidence (and mtime-based persistence inferences) as volatile-class, verified only as of this machine's instant."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "R1",
+     "action": "fixed",
+     "note": "Emit-time-only + assemble_run.py corroboration."
+    },
+    {
+     "defect_id": "R2",
+     "action": "fixed",
+     "note": "Payload scoped to the two open loci; landed two noted."
+    },
+    {
+     "defect_id": "R3",
+     "action": "fixed",
+     "note": "Live range + historical position noted."
+    },
+    {
+     "defect_id": "R4",
+     "action": "fixed",
+     "note": "Stage-share metric stated; gate-count NB added."
+    },
+    {
+     "defect_id": "R5",
+     "action": "fixed",
+     "note": "Source order restored."
+    },
+    {
+     "defect_id": "R6",
+     "action": "rejected",
+     "note": "Coverage; the recurrence noted in SS3.3's fix."
+    },
+    {
+     "defect_id": "R7",
+     "action": "rejected",
+     "note": "Coverage; disclosures verified honest."
+    },
+    {
+     "defect_id": "D1",
+     "action": "escalated",
+     "note": "BLOCKER. Wrapper clause scoped to the different-family leg; the same-family leg's mechanics pointed at J. Adopted (standing delegation 2026-09-24; substance verified against SS1 row 3)."
+    },
+    {
+     "defect_id": "D2",
+     "action": "escalated",
+     "note": "Intake counting half marked DEFERRED in SS1 + a SS4 note."
+    },
+    {
+     "defect_id": "D3",
+     "action": "escalated",
+     "note": "Superlative cross-sibling conflict disclosed in SS6."
+    },
+    {
+     "defect_id": "D4",
+     "action": "escalated",
+     "note": "Wprime owns the stderr-branch + sync-fallback modes."
+    },
+    {
+     "defect_id": "D5",
+     "action": "escalated",
+     "note": "'Silently loses' dropped; engine rejection + disclosed skip cited."
+    },
+    {
+     "defect_id": "D6",
+     "action": "escalated",
+     "note": "Rule-7 duplication form."
+    },
+    {
+     "defect_id": "D7",
+     "action": "escalated",
+     "note": "Quote in source order."
+    },
+    {
+     "defect_id": "D8",
+     "action": "rejected",
+     "note": "Coverage: volatile-class corpus evidence disclosed in SS6."
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "same_source_findings": 6,
+   "hetero_findings": 7,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "csr-prog-1",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "SS3.3 + preamble",
+     "evidence": "VERBATIM quote attached to the 20260924 recurrence but belongs to the 20260922 helper's docstring; recurrence is census-true, text differs.",
+     "suggestion": "Attach to its generation; census for the recurrence."
+    },
+    {
+     "defect_id": "csr-prog-2",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "SS1 row 2",
+     "evidence": "The 'its own order' fix reversed the order again; source has coverage-notes clause first.",
+     "suggestion": "True source order."
+    },
+    {
+     "defect_id": "csr-prog-3",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "SS1 row 6",
+     "evidence": "'the table is enforced' overstates — only disposition shape + 1:1 are; direction semantics unenforced.",
+     "suggestion": "Scope the row."
+    },
+    {
+     "defect_id": "csr-prog-4",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "preamble",
+     "evidence": "Stage-share superlative unadjudicable — no family-common stage enumeration exists.",
+     "suggestion": "Metric-internal downgrade."
+    },
+    {
+     "defect_id": "csr-prog-5",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "lines 12/77/64/23",
+     "evidence": "SS4/Wprime ASCII residue from scripted fixes; stray line-23 fragment.",
+     "suggestion": "Normalize."
+    },
+    {
+     "defect_id": "csr-prog-cov-1",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "leg bounds",
+     "evidence": "Temporal emit-time claim not re-verifiable; knight-creds via snapshot only; SS6 leads stay leads.",
+     "suggestion": "None."
+    },
+    {
+     "defect_id": "csr2-h1",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "§3.3 bullet 1 (line 52); same claim echoed in the preamble (line 5, 'independently re-authored')",
+     "evidence": "DOC: \"The pattern RECURRED: all five 20260924 runs (this doc's own reviewers among them) each carry their own gen_snapshot.py again — same technique, independently re-authored docstrings (census-verified; no shared text)\". SOURCE (the five vendored helpers, read this session): 4 of the 5 open with the SAME sentence, skill name substituted — bc: '\"\"\"Vendored-authority snapshot generator for the bc-programmability csr run.\"\"\"'; csr: '...for the csr-programmability csr run.'; pas: '...for the pas-programmability csr run.'; pd: '...for the pd-programmability csr run.'; only psv differs ('Extracts the verbatim text of every repo anchor the artifact cites, at the line ranges its claims depend on.'). So the census shows a shared template line, not 'no shared text' (the file BODIES are md5-distinct: 3724e81d… / cc15c523… / 82415e63… / b4aacda0… / f10beaa3… / 6e01759a…). This parenthetical is new text: round2-dispositions.json records csr-prog-1 as fixed with note 'recurrence by census with independent-docstrings note.'",
+     "suggestion": "Scope the parenthetical to what the census supports — the bodies are textually distinct (md5) while four docstrings share one boilerplate line — or drop 'no shared text'; the 5/5 recurrence claim itself is census-true and needs no support."
+    },
+    {
+     "defect_id": "csr2-h2",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "preamble line 3 (letter gloss) vs §2 row 1 / §3.1 (module C)",
+     "evidence": "DOC: \"Companion to docs/psv-programmability-evaluation.md (the frame; read it first); module letters csr-local where concepts diverge from psv's.\" DOC §2: \"| C — run.json builder + leg-packet pre-validation (§3.1) | register, highest value | …\". SOURCE (the declared frame's letter map, docs/psv-programmability-evaluation.md:29): \"| C — structured source fetchers (§3.3) | register | metadata claims become string comparison | none |\". The doc's own convention marks divergence with a prime (csr's 'D′ — dispositions incremental validation' vs psv's 'D — fetch cache + provenance ledger'; bc's 'A′ — run-input staging … psv A/D analog'), and csr's UNPRIMED B is explicitly the psv concept (\"the psv-B technique\"). Unprimed C therefore asserts a psv-C identity that is false — psv's C is structured source fetchers, not composition.",
+     "suggestion": "Prime or re-letter csr's composition module (C′), or state the letter-namespace rule explicitly (which letters are psv-keyed and which are csr-local)."
+    },
+    {
+     "defect_id": "csr2-h3",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§3.4 bullet 2 (line 59); premise also under §2 row 4 (J) and §1 row 3",
+     "evidence": "DOC: \"Both enumerations are deterministic functions of persisted state (frame.md core-claims; the finding + defect_id) … a committed builder + assert-on-prompt-text moves them from prose discipline to gate-enforceable construction.\" SOURCE: `frame.md` is referenced NOWHERE in the skill (`grep -rn 'frame\\.md' skills/cross-source-review/` excluding runs/ → 0 hits — not in SKILL.md, not in references/, not in any script); SKILL.md:43's Frame step mandates recording the span COUNT in the record's coverage notes, not persisting a frame file. The pinned home for that enumeration is the schema'd record field: infra/schemas/convergence-record.schema.json:53-57 \"core_claims\": { \"type\": \"array\" … \"The enumerated core claims of the artifact (the coverage-verified prong checks these were each examined)\" }, consumed by converge.py:51-53 (\"prong_a (core-claims-coverage): every entry in core_claims appears in the union of core_claims_covered across all rounds\"). So J's named input is an unpinned, hand-written per-session artifact while the pinned field is never cited — the 'deterministic function of persisted state' premise has no contract behind it.",
+     "suggestion": "Name the record's `core_claims` field (schema'd, engine-consumed) as the builder's source, or state that J first requires pinning frame.md's core-claims block — otherwise J's assert has no stable input."
+    },
+    {
+     "defect_id": "csr2-h4",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§3.2 (lines 46-47) and preamble line 5; §1 row 7",
+     "evidence": "DOC §3.2: \"Sink: a `csr_progress.py` verdict-style subcommand computing streak / p0-hat / cap-hit and FIRING the round-4–5 checkpoint prompt decision-point\"; PREAMBLE: \"the RUNTIME DECISION ARITHMETIC (streak / p0-hat / cap checkpoint) … all currently model-performed inside the orchestrating session\". SOURCE (converge.py:49-55, already local code): \"prong_b (no-new-Blocker): the last >=2 rounds each had 0 new_blockers (and at least 2 rounds exist).\" and \"stalemate = (NOT substantive_converged) AND (len(rounds) >= cap)\". The doc's grep was scoped to 'p0' only (\"zero p0 hits in infra/scripts\") — true — but two of the three arithmetic members it calls session-side are already computed by the engine at record emission. K as specified would create a second implementation of the same streak/cap arithmetic — the second-truth-source hazard the doc itself names in this very section for `_resolve_cap` (\"a second cap truth source for cap-less records\").",
+     "suggestion": "Split K's value form: p0-hat is genuinely new; streak/cap-hit should re-home the engine's prong_b/stalemate (one implementation) rather than re-derive them, and say so."
+    },
+    {
+     "defect_id": "csr2-h5",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§3.5 bullet 1 (line 64)",
+     "evidence": "DOC: \"W′ ALSO owns the branches SKILL.md:49 prescribes beyond the happy path: the non-zero-exit/empty-stdout case … and the --no-stream synchronous-fallback mode.\" SOURCE SKILL.md:49: \"Where the harness lacks background execution, a synchronous call is the documented fallback — in that mode the stderr heartbeat lands in the tool result; treat those lines as progress, not errors (ADR #52)\" — SKILL.md:49 names no flag, and the wrapper's `--no-stream` is a different axis, not the synchronous-execution fallback: hetero_doc_review.py:173 \"`--no-stream` restores the legacy single-envelope json spawn (fallback if a CC …\", and it is mutually exclusive with the hook-observability path (infra/test/hetero_doc_guards.py:20 \"5. CLI conflict — --no-stream + --observe-hooks fails fast (exit 2)\"). So the sentence fuses two distinct fallbacks (no-background → synchronous call; stream-json → single end-of-run envelope) and attributes the fused mode to a source that prescribes only the first.",
+     "suggestion": "Split the two: 'the harness-lacks-background synchronous fallback (SKILL.md:49)' and 'the --no-stream single-envelope mode (hetero_doc_review.py)', noting --no-stream's --observe-hooks conflict."
+    },
+    {
+     "defect_id": "csr2-h6",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "preamble line 5, first clause",
+     "evidence": "DOC: \"> Short answer: under this doc's own SS1 stage decomposition, csr's deterministic ring covers the most stages …\". 'SS1' is undefined anywhere in the doc (no gloss, no legend) and conflicts with the document's own reference form, which is §N — used 9 times (§1 at line 77, §3.1-§3.7 at lines 27-33, §4 at line 12) and with U+00A7 rendered consistently (9 occurrences). It is a survivor of exactly the class the round-2 fix normalized in this same revision (round2-dispositions.json, csr-prog-5: 'SS4->par4 x2; Wprime->W'; line-23 leading space normalized.') — the SS4 instances became §4 but this one was missed. Rated warning, not blocker: the bc evaluation carries one comparable SSN form (docs/bc-programmability-evaluation.md:98, \"grounding SS3.5's negative\"), so the form is author-level shorthand rather than an invented reference.",
+     "suggestion": "SS1 → §1 (one-token fix), matching the doc's own 9 §N references."
+    },
+    {
+     "defect_id": "csr2-hcov-1",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§3.2 (lines 46-48) vs authority skills/cross-source-review/docs/design-decisions.md:107",
+     "evidence": "DOC: \"Landing K is the natural vehicle to clean the REMAINING debt loci in the same change — re-verified 2026-09-24: the SKILL.md '≥ 12' spelling and the record schema's stalemate description have ALREADY landed their fixes; still open are converge.py's `_resolve_cap` tier-default fallback (:250-256) and the sidecar tier-vocabulary divergence.\" I VERIFIED both landings against the working tree: SKILL.md:52 now reads \"if p0-hat (zero-new-blocker rounds ÷ recorded rounds, from `round-end` events) < 1/3\" (no '≥ 12'), and the schema now reads \"Cap-hit routing per csr ADR #6/#7 (an explicit amendment of the inherited pd ADR #40 (e) prescription, for csr)\" (convergence-record.schema.json:46). BUT the cited source still lists them as pending: design-decisions.md:107 \"Landing debt (recorded, deliberate): SKILL.md step-3's stale \"≥ 12\" spelling → the predicate form (p0-hat < 1/3); the record schema's stalemate description still cites the unamended ADR #40 (e)\" — vendored verbatim into this run's authority snapshot at Frame time. So the doc's claim is code-true and its citation is log-accurate, yet the two cannot be reconciled on the read surface available to either leg (the ADR log reads as un-updated at landing). DISCLOSED, not resolved — the log-vs-tree bookkeeping is outside this leg's scope, and a reader following §3.2's citation lands on a still-pending entry. I also did not re-read csr_progress.py's internals or the eight gates' bodies beyond counting them (8/8 present, matching §1 line 20 and design-decisions.md:63's 'csr's 8-command battery'), consistent with the doc's own exploration-pass disclosure in §6."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "csr-prog-1",
+     "action": "fixed",
+     "note": "Quote re-attached to 20260922; recurrence by census with independent-docstrings note."
+    },
+    {
+     "defect_id": "csr-prog-2",
+     "action": "fixed",
+     "note": "True source order; tag corrected."
+    },
+    {
+     "defect_id": "csr-prog-3",
+     "action": "fixed",
+     "note": "Row scoped to disposition shape + 1:1."
+    },
+    {
+     "defect_id": "csr-prog-4",
+     "action": "fixed",
+     "note": "Metric-internal downgrade; NB folded."
+    },
+    {
+     "defect_id": "csr-prog-5",
+     "action": "fixed",
+     "note": "SS4->par4 x2; Wprime->W'; line-23 leading space normalized."
+    },
+    {
+     "defect_id": "csr-prog-cov-1",
+     "action": "rejected",
+     "note": "Coverage."
+    },
+    {
+     "defect_id": "csr2-h1",
+     "action": "escalated",
+     "note": "Census scoped: bodies distinct, four docstrings share boilerplate — near-copy, not independent. Standing delegation."
+    },
+    {
+     "defect_id": "csr2-h2",
+     "action": "escalated",
+     "note": "Letter-namespace rule stated (psv-keyed frame letters; csr reuse with own senses; collisions resolved via own SS3)."
+    },
+    {
+     "defect_id": "csr2-h3",
+     "action": "escalated",
+     "note": "Builder source = record's schema'd core_claims; frame.md's grep-zero contract status disclosed."
+    },
+    {
+     "defect_id": "csr2-h4",
+     "action": "escalated",
+     "note": "K split: p0-hat new; streak/cap re-home the engine's prong_b/stalemate."
+    },
+    {
+     "defect_id": "csr2-h5",
+     "action": "escalated",
+     "note": "Two fallback modes split with their distinct sources."
+    },
+    {
+     "defect_id": "csr2-h6",
+     "action": "escalated",
+     "note": "SS1 residue -> par1."
+    },
+    {
+     "defect_id": "csr2-hcov-1",
+     "action": "rejected",
+     "note": "Coverage."
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "same_source_findings": 3,
+   "hetero_findings": 5,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "F1",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "preamble letter rule",
+     "evidence": "K/J/W'/R' are OUTSIDE psv's A-G — cannot be 'reuses'; only C/B/D-prime collide.",
+     "suggestion": "Restate collisions vs locals."
+    },
+    {
+     "defect_id": "F2",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "SS3.3 census",
+     "evidence": "5/5 share the boilerplate (one wraps); 'four of five' lacks the counting rule.",
+     "suggestion": "All five."
+    },
+    {
+     "defect_id": "F3",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "leg bounds",
+     "evidence": "Historical ranges not checkable read-only; 3 of 5 bodies not diffed.",
+     "suggestion": "None."
+    },
+    {
+     "defect_id": "df1-psv-b-mismatch",
+     "severity": "blocker",
+     "kind": "authority-chain-break",
+     "location": "§2 row B (line 29) and §3.3 first/second bullets (lines 52-53); the preamble's own letter rule (line 3) is the contradicting sibling claim",
+     "evidence": "ARTIFACT names the technique twice by cross-reference to a sibling eval's letter: \"B — authority-snapshot harvest promotion (§3.3) | register | the corpus's strongest signal: the psv-B technique re-invented per run as volatile code\" and \"This is the psv-B technique (citation/authority-surface harvest) being re-invented PER RUN as volatile code\". The doc's own preamble asserts the opposite relationship: \"B = snapshot promotion vs psv's B = citation harvest\" — i.e. the two B's carry DIFFERENT senses, yet §2/§3.3 say this module's technique IS psv's B. CITED SOURCE (docs/psv-programmability-evaluation.md §3.5, the letter table the preamble's rule points at): \"### 3.5 B — citation-surface harvest\" / \"Method: regex/markdown extraction of URLs, arXiv ids, DOIs, and bibliography entries from the artifact.\" The helper the doc quotes does the converse operation on the converse input: ARTIFACT quote of the helper docstring, \"reads the declared (file, start, end) anchor list and prints each anchor's VERBATIM current text\" — a HAND-DECLARED locus list resolved to repo source text (the source-text-cache / quote-anchoring side, i.e. psv's D input), not a string-level harvest of the artifact's citation surface. A builder agent told to implement 'the psv-B technique' would implement a citation-string extractor — the wrong module. The parenthetical \"(citation/authority-surface harvest)\" is a hybrid phrase present in neither doc (rule 10: one term per concept).",
+     "suggestion": "Relabel: the gen_snapshot primitive is an authority-text snapshot / source-text cache (the D-side input to anchoring), not psv-B; or drop the psv-B reference and state the harvest wording as csr-local."
+    },
+    {
+     "defect_id": "df2-assemble-run-census-undercount",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§3.1 line 40 (run.json persistence bullet), against the §3.3 census method (line 52)",
+     "evidence": "ARTIFACT reports a single instance: \"the same dir carries a hand-authored `assemble_run.py`: a SECOND mid-session-reinvented builder alongside gen_snapshot.py, corroborating the per-run-reinvention thesis below.\" Live corpus check: THREE textually-distinct copies of that same builder exist — workspace/cross-source-review/runs/20260922-152004-project-root-profile/assemble_run.py (14809 B), 20260924-pd-programmability/assemble_run.py, 20260924-psv-programmability/assemble_run.py (md5 af1a39f3c00e5b43c13f8fd589909531 / ba80e9a86adcddaeab67c0a4120ee911 / 9e98c032b8eb564ff44f12dc6824fa1f). Two of the three sit inside the very 20260924 dirs the doc's §3.3 census enumerated for gen_snapshot.py, so the recurrence evidence under module C — the doc's highest-value registered module — is understated 1 observed vs 3 present. The doc's §4 durability bullet likewise scopes the run-dir evidence to 'run.json presence/absence; the gen_snapshot.py recurrence census', so the gap is not disclosed.",
+     "suggestion": "Extend the §3.1 census over the 20260924 dirs and report the assemble_run.py recurrence count, or scope the sentence explicitly to one observed instance."
+    },
+    {
+     "defect_id": "df3-deferred-vs-rejected",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§1 row 2 (line 12) vs §4 heading and first bullet (lines 74, 76)",
+     "evidence": "§1 gives the item a DEFERRED disposition: \"semantic + a codable counting half (the span domain-count + crossing-ratio count — DEFERRED, see §4)\". §4 places the same item under an opposite disposition: \"## 4. Non-adopt (evaluated and rejected — do not re-derive)\", whose first bullet then says \"The intake counting half (span domain count; crossing-ratio count, recorded into the record's coverage field) is identified but NOT registered as a module — deferred with this note rather than silently dropped.\" One item, two dispositions: §1 sends the reader to §4 to revisit a deferred candidate; §4's heading instructs 'do not re-derive'. A future builder agent obeying the heading would permanently drop the counting-half candidate, defeating §1's and the bullet's own 'rather than silently dropped' intent (rule 10: one term per concept).",
+     "suggestion": "Split §4's checklist into rejected vs deferred sections (or retitle the heading) so the counting half's status is unambiguous."
+    },
+    {
+     "defect_id": "df4-verifier-spawn-selection-unnamed",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§1 row 4 (line 14) and §4 (line 76 onward)",
+     "evidence": "ARTIFACT row 4 classifies the web-claim-verifier stage's codable half as prompt assembly only: \"Web-claim verification (reconcile moments) | spawned `solidforge:web-claim-verifier`; spawn prompt hand-assembled from the PINNED enumeration (SKILL.md:47); verdict drops to `<run-dir>/evidence/` | semantic + codable prompt assembly\". The AUTHORITY (vendored SKILL.md:47, snapshot block) also prescribes a mechanical selection slice: \"at most 2 spawns per moment, highest-severity findings first; un-spawned claims carry the finding's own evidence and surface in the convergence-record's coverage notes\" — i.e. eligible-finding enumeration, severity ordering, a per-moment cap, and an un-spawned coverage-note roll-up. That slice is neither registered as a module in §2 nor named in §4's non-adopt list; §3.4 (module J) covers only the prompt TEXT, and §4's legs bullet speaks of 'both legs' only. The doc's own §4 discipline is to name such a slice explicitly (\"deferred with this note rather than silently dropped\"), as it does for the intake counting half.",
+     "suggestion": "Register the verifier-spawn selection/roll-up as a candidate module, or add it to §4 as an explicitly deferred/not-adopted slice."
+    },
+    {
+     "defect_id": "df5-run-history-unverifiable",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§3.1 line 40 (run.json 'absent mid-run') and §3.3 line 52 ('AUTHORED a deterministic helper mid-session')",
+     "evidence": "Could not verify from source: these are process-history claims, and only end-state artifacts are inspectable. What I did establish read-only: run.json exists now in 13 run dirs including 20260922-152004-project-root-profile, where assemble_run.py's mtime (2026-09-23 15:06) and progress.jsonl's (15:07) are CONSISTENT WITH but not probative of the doc's record-emission account; and the five 20260924 gen_snapshot.py bodies ARE five distinct files by md5 (cc15c5230604c1aaa92aabfba1b1575e / 82415e6307565b6d281ed8fcb717a73e / b4aacda0721e82fa5cce91fdb5376161 / f10beaa30f4e5f19f55bec951929db1c / 6e01759a7ae864549470065d6d3733 — so 'textually distinct' holds), authored in two clusters (four within 12:30:43-12:41:35, psv's at 08:19:58) — clustering that does not establish per-run mid-session authorship order. A repo reader cannot re-derive either claim.",
+     "suggestion": "Mark the mid-run-absence and mid-session-authorship statements as inferred from end-state artefacts (or drop the temporal wording)."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1",
+     "action": "fixed",
+     "note": "Collisions (C/B/D') vs csr-locals (K/J/W'/R') restated."
+    },
+    {
+     "defect_id": "F2",
+     "action": "fixed",
+     "note": "All five (one wraps); bodies-distinct 2-of-5 scoped."
+    },
+    {
+     "defect_id": "F3",
+     "action": "rejected",
+     "note": "Coverage."
+    },
+    {
+     "defect_id": "df1-psv-b-mismatch",
+     "action": "escalated",
+     "note": "BLOCKER — gen_snapshot relabeled as the psv-D-side authority-text cache; both B-sites corrected; the converse-operation contrast stated. Standing delegation."
+    },
+    {
+     "defect_id": "df2-assemble-run-census-undercount",
+     "action": "escalated",
+     "note": "Recurrence census extended to the 20260924 copies."
+    },
+    {
+     "defect_id": "df3-deferred-vs-rejected",
+     "action": "escalated",
+     "note": "SS4 retitled non-adopt AND deferred."
+    },
+    {
+     "defect_id": "df4-verifier-spawn-selection-unnamed",
+     "action": "escalated",
+     "note": "Added as DEFERRED with its trigger."
+    },
+    {
+     "defect_id": "df5-run-history-unverifiable",
+     "action": "rejected",
+     "note": "Coverage."
+    }
+   ]
+  },
+  {
+   "round": 4,
+   "same_source_findings": 7,
+   "hetero_findings": 4,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "same-1",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "SS3.2 re-verification",
+     "evidence": "ADR #6 (b)'s stale '>= 12' (design-decisions.md:45) is a THIRD open locus the exhaustive remaining-debt claim drops. [evidence-gate: blocker->warning — evidence carries no verbatim quote (>=30-char normalized window) matching artifact/authority, and no URL marker]",
+     "suggestion": "Add the locus."
+    },
+    {
+     "defect_id": "same-2",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "SS3.1",
+     "evidence": "assemble_run recurrence is 2-of-5; the others carry persist_* helpers.",
+     "suggestion": "True scope."
+    },
+    {
+     "defect_id": "same-3",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "SS3.3",
+     "evidence": "No mid-sentence wrap; psv continues past the line. Typo vendorses.",
+     "suggestion": "Checkable form."
+    },
+    {
+     "defect_id": "same-4",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "SS3.3",
+     "evidence": "'(2 of 5 diffed)' unparseable; bodies cluster 2+3 shapes.",
+     "suggestion": "Measured form."
+    },
+    {
+     "defect_id": "same-5",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "SS3.7",
+     "evidence": "R-prime glob names only the legacy convention.",
+     "suggestion": "Both conventions."
+    },
+    {
+     "defect_id": "same-6",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "SS4 header vs items",
+     "evidence": "'stated triggers' promised, none given.",
+     "suggestion": "One trigger each."
+    },
+    {
+     "defect_id": "same-7",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "leg bounds",
+     "evidence": "Timing claims mtime-bound; internals beyond anchors; pd gate count accepted on listing.",
+     "suggestion": "None."
+    },
+    {
+     "defect_id": "diff-1",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§2 verdict table, row C (Value form) — against §3.1 bullet 3",
+     "evidence": "§2's C row justifies the doc's only 'highest value' ranking with: 'closes a live shape-drift + silent-green path into the record engine'. §3.1 gives the opposite account of that same seam: 'A pre-freeze run passing such legs to converge.py hits the shape seam late (the engine REJECTS invalid findings — converge.py's _validate_findings, rule 3 — and the jsonschema-absent path is a DISCLOSED skip note, never silent).' The source matches §3.1's gated form: converge.py:414-419 — '# Graceful-skip when jsonschema absent (validator_cls is None): the coverage note is appended once below; CORE reconciliation still runs' followed by 'if validator_cls is not None:' — so a shape-drifted packet yields a loud reject or a disclosed skip, never an undisclosed green. Two rows of one doc cannot both describe the same mechanism; the ranking in §2 rests on the wording §3.1 denies.",
+     "suggestion": "Reconcile the two rows: either drop 'silent-green' from §2 (the closed path is a late-but-loud one) or restate it as the omitted/mis-merged-leg case that no shape validator catches, and note that §3.1's shape-drift framing does not cover that case."
+    },
+    {
+     "defect_id": "diff-2",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§3.5 W′ — the 'branches SKILL.md:49 prescribes' enumeration",
+     "evidence": "The sentence reads 'W′ ALSO owns the branches SKILL.md:49 prescribes beyond the happy path: the non-zero-exit/empty-stdout case … and the harness-lacks-background synchronous fallback (SKILL.md:49's ADR #52 mode) and the --no-stream single-envelope mode (the wrapper's own flag)'. SKILL.md contains zero occurrences of 'no-stream' (grep over the whole file), and SKILL.md:49 prescribes only the parse-the-result-JSON step, the non-zero-exit + wrapper.stderr cause, and the ADR #52 synchronous fallback — so the third item is not a branch SKILL.md:49 prescribes. The parenthetical '(the wrapper's own flag)' concedes the real locus is the wrapper, which does declare it (hetero_doc_review.py:40/80/173/1486).",
+     "suggestion": "Split the third item out of the SKILL.md:49 enumeration, e.g. '…beyond the happy path (SKILL.md:49), plus the wrapper-side --no-stream envelope mode'."
+    },
+    {
+     "defect_id": "diff-3",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§1 'Existing ring (verified this session)' paragraph; repeated at §5's jsonschema caveat",
+     "evidence": "The doc cites 'jsonschema graceful-skip with in-record note (`:96-103`)' (and §5: 'converge.py:96-103 verified'). In converge.py the item named — the in-record note — is `SKIP_FINDINGS_VALIDATION_NOTE`, which begins at :104 ('SKIP_FINDINGS_VALIDATION_NOTE = (') and closes at :107; :96-103 covers only the availability flag's comment + `HAVE_JSONSCHEMA` (:100) + the note's two comment lines (:102-103). The cited anchor therefore stops one line above the note it points at. The paragraph's other ranges are exact (:109-124 constants, :229-247 gate body), so this is a boundary slip rather than a wrong locus.",
+     "suggestion": "Widen the range to :96-107, or cite :104-107 for the in-record note specifically (both §1 and §5)."
+    },
+    {
+     "defect_id": "diff-4",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§3.1 bullet 2 and §3.3 bullet 1 — limits not carried into §4's volatile-class disclosure",
+     "evidence": "Two of this doc's load-bearing corpus claims are not verifiable against any readable source, and the doc's own disclosure does not name the limits. (a) Timing: §3.1's 'it was written ONLY at record emission (2026-09-23) — absent mid-run' and §3.3's 'AUTHORED a deterministic helper mid-session' rest on mtimes — run.json's mtime is Sep 23 15:07 and authority/gen_snapshot.py's is Sep 22 15:20:11, i.e. ~7s after the run dir's 15:20:04 creation; a last-write mtime cannot establish a mid-run ABSENCE, and it sits at the least 'mid-session' point available. (b) Lineage: §3.3's 'near-copy reinvention, not independent authorship' is inferred from text overlap — I confirmed csr/pd are line-identical modulo the anchor table, docstring title and H1 string (all differing lines are table/title lines), and that psv/bc/pas share the tuple + literal-path form with psv differing by two extra docstring sentences, a REGIONS.extend block, a redirect in the regeneration line and a different write mechanism — but authorship provenance is not evidenced in-repo. What I did verify (not at issue): the five-copy census is correct (5/5 runs carry authority/gen_snapshot.py), 2-of-5 carry assemble_run.py (pd, psv), run.json's presence in the 20260913 run and its emission-time write in the 20260922 run, and the run-dir corpus's gitignored status (.gitignore:7 'workspace/'). §4's volatile-class item discloses the corpus as non-re-fetchable but not the mtime-only limit or the lineage inference.",
+     "suggestion": "Extend §4's volatile-class disclosure with the two limits ('mid-run absence and mid-session authorship are mtime-based and not re-verifiable; the five-copy relationship is textual, not provenance evidence')."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "same-1",
+     "action": "fixed",
+     "note": "Third locus added with its live verification and the ADR-7-omits-it provenance."
+    },
+    {
+     "defect_id": "same-2",
+     "action": "fixed",
+     "note": "2-of-5 + persist_* family stated."
+    },
+    {
+     "defect_id": "same-3",
+     "action": "fixed",
+     "note": "Checkable form; typo fixed."
+    },
+    {
+     "defect_id": "same-4",
+     "action": "fixed",
+     "note": "Two-shapes form."
+    },
+    {
+     "defect_id": "same-5",
+     "action": "fixed",
+     "note": "Both conventions named."
+    },
+    {
+     "defect_id": "same-6",
+     "action": "fixed",
+     "note": "Triggers added to both slices."
+    },
+    {
+     "defect_id": "same-7",
+     "action": "rejected",
+     "note": "Coverage."
+    },
+    {
+     "defect_id": "diff-1",
+     "action": "escalated",
+     "note": "SS2 reconciled to SS3.1's late-but-loud account; 'silent-green' dropped. Standing delegation."
+    },
+    {
+     "defect_id": "diff-2",
+     "action": "escalated",
+     "note": "--no-stream split out as wrapper-side (SKILL.md grep-zero)."
+    },
+    {
+     "defect_id": "diff-3",
+     "action": "escalated",
+     "note": ":96-107 both sites; note constant located."
+    },
+    {
+     "defect_id": "diff-4",
+     "action": "rejected",
+     "note": "Coverage (timing/instant claims)."
+    }
+   ]
+  },
+  {
+   "round": 5,
+   "same_source_findings": 4,
+   "hetero_findings": 6,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "census-1",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "SS3.1 / SS2 / C3",
+     "evidence": "Census false both clauses: 3-of-5 assemble_run (not 2); csr carries NEITHER kind; psv/pas carry both. [evidence-gate: blocker->warning — evidence carries no verbatim quote (>=30-char normalized window) matching artifact/authority, and no URL marker]",
+     "suggestion": "Re-census."
+    },
+    {
+     "defect_id": "scope-1",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "SS6 vs SS3.3",
+     "evidence": "'No code was written' vs the runs' own helpers; narrow the reading.",
+     "suggestion": "No MODULE prototyped."
+    },
+    {
+     "defect_id": "cov-1",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "SS4 volatile list",
+     "evidence": "assemble_run/persist census + timing omitted from the volatile enumeration.",
+     "suggestion": "Extend."
+    },
+    {
+     "defect_id": "cov-2",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "leg bounds",
+     "evidence": "frame.md grep-zero UPHELD on content mode; intermediate key-presence anomaly discarded with reason.",
+     "suggestion": "None."
+    },
+    {
+     "defect_id": "shape-census-1",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "§3.3, second bullet (the gen_snapshot.py shape census)",
+     "evidence": "Doc: \"the helper BODIES take two shapes across five copies (csr/pd line-identical modulo the data table and title; psv/bc/pas a shared near-variant)\". Verified against the five files at workspace/cross-source-review/runs/2026092{4}-{csr,pd,psv,bc,pas}-programmability/authority/gen_snapshot.py: `diff csr pd` yields only the docstring line plus REGIONS data entries (claim upheld), and `diff csr pas` yields the same — only data entries plus one stray blank line, i.e. zero code-skeleton difference — while `diff csr psv` and `diff psv bc` show structural code differences (psv adds a multi-sentence docstring, a `REGIONS.extend([` round-2 block, and multi-line `(`/`)` region tuples). So pas sits in the csr/pd shape, not the psv/bc variant: the doc's own 'line-identical modulo the data table and title' criterion refutes its own grouping for pas.",
+     "suggestion": "Regroup as {csr, pd, pas} | {psv} | {bc}, or state per-copy deltas instead of a two-shape cluster."
+    },
+    {
+     "defect_id": "k-checkpoint-1",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§3.2 (Sink bullet) and §4 (non-adopt/deferred list)",
+     "evidence": "Doc §3.2: \"a `csr_progress.py` verdict-style subcommand computing streak / p0-hat / cap-hit and FIRING the round-4–5 checkpoint prompt decision-point\". The §3.2 quote of SKILL.md:52 elides with '…' exactly the clause the authority carries: \"at round 4–5, if p0-hat (zero-new-blocker rounds ÷ recorded rounds, from `round-end` events) < 1/3 — a near-always-on CHECKPOINT PROMPT (corpus-validated 14/17 fire rate; not a discriminating detector) — split or escalate AT THAT POINT\". Neither §3.2 nor §4 carries that characterization, so module K registers a deterministic firer for a trigger recorded as firing on 14 of 17 runs, including four early-decaying false positives — a soundness item precisely of the kind §4 exists to hold.",
+     "suggestion": "Record the near-always-on / 14-of-17 / not-discriminating characterization (and what a deterministic firer must therefore do about false positives) in §3.2 or §4."
+    },
+    {
+     "defect_id": "preamble-attr-1",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "preamble 'Short answer' parenthetical vs §1 'Existing ring (verified this session)'",
+     "evidence": "Preamble: \"by raw gate COUNT pd is larger — the entire different-family substrate, the convergence-policy engine (evidence gate, verdict logic, retention invariants), the sidecar, and eight self-gates are already local code.\" §1: \"Existing ring (verified this session): `converge.py` — evidence gate … ; `csr_progress.py` sidecar vocabulary; `hetero_doc_review.py` wrapper; eight self-gates.\" The engine, sidecar and eight self-gates offered as the reason pd's count is larger are csr's own ring (verified: the evidence gate lives in skills/cross-source-review/infra/scripts/converge.py:109-124/229-247, and skills/cross-source-review/infra/test holds exactly 8 gate scripts), so as written the justification names csr's components to support a claim about pd.",
+     "suggestion": "Scope the parenthetical to csr's ring (or to 'the shared substrate') so the pd comparative has an attributable basis."
+    },
+    {
+     "defect_id": "rule5-audit-1",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§5 Landing constraints, 'Rule-5 enumeration audit per capability' bullet",
+     "evidence": "Doc: \"Rule-5 enumeration audit per capability: SKILL.md steps 2-4, install.md, the granularity proposal's C1 landing list\". Workspace rule 5's enumeration set explicitly includes \"project facade docs (README, USER_GUIDE, GitHub About)\", and the doc's own authority records the csr precedent: \"C4 — doc-audit: the user-facing capability files updated — `USER_GUIDE.md` csr section (intake route + p0-hat warning) AND bc section (clean-cut authoring line), plus `README.md`'s csr capability line.\" Both facade files carry csr capability text today, so the landing audit list omits a named rule-5 site.",
+     "suggestion": "Add README.md / USER_GUIDE.md (and GitHub About) to the §5 rule-5 audit list."
+    },
+    {
+     "defect_id": "prongb-locus-1",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§2 table, row K (Value form column)",
+     "evidence": "Doc: \"streak/cap-hit RE-HOME the engine's existing prong_b/stalemate logic (converge.py:49-55) as one implementation\". That range is converge.py's module docstring prose — \"- prong_b (no-new-Blocker): the last >=2 rounds each had 0 new_blockers\" and \"- stalemate = (NOT substantive_converged) AND (len(rounds) >= cap)\" — not the logic to re-home; the implementation is at converge.py:473-485 (\"prong_b = all(rr[\\\"blockers\\\"] == 0 for rr in last_two)\", \"substantive_converged = prong_a and prong_b\", \"cap = _resolve_cap(run)\", \"stalemate = (not substantive_converged) and len(reconciled_rounds) >= cap\"). A builder told to re-home :49-55 lands in a comment block.",
+     "suggestion": "Cite converge.py:473-485 (optionally plus the :49-55 docstring)."
+    },
+    {
+     "defect_id": "psv-letters-cov-1",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "header letter-namespace rule; §6 Coverage notes",
+     "evidence": "Header: \"psv's letters A-G key FRAME concepts; of this doc's letters, C, B, D′ COLLIDE with psv's A-G carrying different senses (C = run.json builder vs psv's C = structured fetchers; B = snapshot promotion vs psv's B = citation harvest; D′ = dispositions validation vs psv's D = fetch cache)\". §6's read list names SKILL.md:35-52, converge.py, the granularity proposal, the csr design-decisions landing-debt paragraph, context-governance-adr, gen_snapshot.py head, run-dir listings, knight-creds round1 head and greps — the companion docs/psv-programmability-evaluation.md (the header's \"the frame; read it\") is absent, and this review's authority snapshot vendors no psv region either. The psv letter-senses and the A-G range the whole namespace discipline rests on were therefore not verifiable this round.",
+     "suggestion": "Add the psv eval's loci to §6's read list (or vendor it into the authority snapshot) so the namespace rule is adjudicable."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "census-1",
+     "action": "fixed",
+     "note": "True census: 3/5 assemble_run; persist_* in psv/bc/pas; csr neither; both-kinds note."
+    },
+    {
+     "defect_id": "scope-1",
+     "action": "fixed",
+     "note": "No-MODULE scoping."
+    },
+    {
+     "defect_id": "cov-1",
+     "action": "fixed",
+     "note": "Volatile enumeration extended."
+    },
+    {
+     "defect_id": "cov-2",
+     "action": "rejected",
+     "note": "Coverage; anomaly-discard reasoning recorded."
+    },
+    {
+     "defect_id": "shape-census-1",
+     "action": "escalated",
+     "note": "BLOCKER — pas sits in the csr/pd cluster; regrouped {csr,pd,pas}|{psv}|{bc} with per-delta form. Standing delegation."
+    },
+    {
+     "defect_id": "k-checkpoint-1",
+     "action": "escalated",
+     "note": "The elided near-always-on clause restored with the firer's must-surface duty."
+    },
+    {
+     "defect_id": "preamble-attr-1",
+     "action": "escalated",
+     "note": "Gate-count basis scoped (same convention)."
+    },
+    {
+     "defect_id": "rule5-audit-1",
+     "action": "escalated",
+     "note": "Facade docs + the csr C4 precedent."
+    },
+    {
+     "defect_id": "prongb-locus-1",
+     "action": "escalated",
+     "note": "Code locus :473-485; :49-55 named as docstring."
+    },
+    {
+     "defect_id": "psv-letters-cov-1",
+     "action": "rejected",
+     "note": "Coverage."
+    }
+   ]
+  },
+  {
+   "round": 6,
+   "same_source_findings": 5,
+   "hetero_findings": 4,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "F1-persistence-universal",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "SS3.1",
+     "evidence": "'every run hand-built' falsified by csr (neither kind).",
+     "suggestion": "No-reuse scoping."
+    },
+    {
+     "defect_id": "F2-pd-superlative-attribution",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "SS4",
+     "evidence": "pd's doc claims extent, not a superlative (all superlative forms grep-zero).",
+     "suggestion": "Reattribute."
+    },
+    {
+     "defect_id": "F3-freshest-run-indexical",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "preamble vs SS3.3",
+     "evidence": "'the freshest run' no longer resolves uniquely under the doc's own census (6/6).",
+     "suggestion": "Date-stamp/pluralize."
+    },
+    {
+     "defect_id": "F4-gate-body-range",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "SS1",
+     "evidence": ":229-247 includes 2 docstring-closing lines; executable :231-247.",
+     "suggestion": ":231-247."
+    },
+    {
+     "defect_id": "F5-coverage-limited-areas",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "leg bounds",
+     "evidence": "Timing post-hoc; clustering head-level; pas assemble unread; knight-creds via witness only.",
+     "suggestion": "None."
+    },
+    {
+     "defect_id": "D1-csr-persistence-census-falsified",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "SS3.1, the persistence census sentence (doc line 40)",
+     "evidence": "Artifact: \"persist_*.py helpers sit in psv, bc, and pas (psv and pas carry BOTH kinds); csr carries neither — no run reused another's tooling: every run that scripted persistence hand-built its own (re-census, 2026-09-24)\". Source (this machine, re-censused): workspace/cross-source-review/runs/20260924-persist-r1h.py (mtime 2026-09-24 12:56:23) holds csr_disp = [D1..D8] with csr-specific notes and writes f\"{base}/20260924-csr-programmability\" + csr_disp into round1-dispositions-hetero.json — whose own mtime is exactly 12:56:23. The run under review therefore DID hand-build its own persist_*.py; the census saw nothing because the helper sits one level ABOVE the run dir (runs/, not runs/20260924-csr-programmability/). Second facet: runs/20260924-persist-r2.py (13:08:18) writes BOTH 20260924-bc-programmability/round2-dispositions-hetero.json (mtime 13:08:18) and 20260924-pd-programmability/round2-dispositions.json, so one helper served two runs — \"every run that scripted persistence hand-built its own\" is false as well. SS4's volatile-class bullet does label the evidence \"run-dir corpus evidence\" (a scope disclosure), but SS3.1's sentence carries no such hedge at the point of the claim and draws its generalization from it; and the same-family leg's F1 assumed the opposite (that \"csr carries neither\" was true and falsified the universal).",
+     "suggestion": "Re-census with find over the runs root (not per-run ls), and restate SS3.1: csr IS a fourth persist_* instance (helper mis-located at runs/), and at least one helper served two runs — which strengthens, not weakens, the reinvention thesis."
+    },
+    {
+     "defect_id": "D2-pd-5-is-a-family-superlative",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "SS4, second bullet (doc line 80), citing pd's doc :5",
+     "evidence": "Artifact: \"pd's doc claims instrumentation EXTENT under its own enumeration (its :5 disclosure), not a sibling comparative; both disclosed, neither cross-audited.\" Source docs/pd-programmability-evaluation.md:5: \"pd is the most deterministically-instrumented skill in the family (comparative not independently re-verified — disclosed; the enumerated instrumentation below is verified)\" — a family-relative superlative over the siblings, i.e. exactly the sibling comparative the artifact denies exists. NOTE: the same-family leg's F2 rests on the inverted premise (\"pd's doc claims extent, not a superlative (all superlative forms grep-zero)\"); grep of pd's doc returns line 5 with \"most deterministically-instrumented skill in the family\", so that premise is falsified — the artifact's and F2's characterizations of the same source disagree with each other and both disagree with pd:5.",
+     "suggestion": "Correct SS4 to: pd:5 makes its own family-relative superlative with its own \"not independently re-verified\" marker — the two superlatives collide rather than one being absent."
+    },
+    {
+     "defect_id": "D3-letter-namespace-rule-under-scoped",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "Preamble, letter-namespace rule (doc line 3)",
+     "evidence": "Artifact: \"of this doc's letters, C, B, D′ COLLIDE with psv's A-G carrying different senses … ; K, J, W′, R′ are csr-LOCAL letters outside psv's A-G range — collisions resolved by citing this doc's own §3 for a module's definition.\" The rule resolves collisions against psv's A-G only, yet sibling docs use non-psv letters too: docs/pd-programmability-evaluation.md:41/:83 declares \"H / U / J — lower tier (§3.7)\" with \"J — debate-loop termination counter (PARTIAL)\" (a pd-local J, NOT csr-J spawn-prompt builders), so csr-J is not csr-local under the series convention pas states (\"a letter shared with the psv doc denotes the SAME module concept\") and pd states it deviates from. The primed ids are the same gap from the other side: bc's doc gives its base explicitly — docs/bc-programmability-evaluation.md:3 \"Prime rule: `A′` reuses psv-A's letter with a bc-specific sense\" — while csr's rule calls W′/R′ merely \"csr-LOCAL\", leaving unnamed the base letters they re-use (docs/prior-art-search-programmability-evaluation.md:28 \"| W — web-search provider adapter (§3.1)|\"; docs/bc-programmability-evaluation.md:30 \"| R — researcher placement adapter (§3.4)|\").",
+     "suggestion": "Extend the rule to the sibling letter space (name the pd-J collision, or re-letter/prime J), and add a prime-base clause naming W′/R′'s bases, mirroring bc's \"Prime rule\"."
+    },
+    {
+     "defect_id": "D4-census-scope-and-cross-root-helper-recurrence",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "SS3.1 census scope / SS4 volatile-class bullet (doc line 81)",
+     "evidence": "I could not verify the completeness of the persistence / gen_snapshot / assemble_run recurrence censuses as stated. The doc's evidence base is per-run-dir listings, and my own run-dir listing reproduced its numbers exactly (gen_snapshot.py 6/6 = the five 20260924 runs + 20260922; assemble_run.py 3/5 = psv/pd/pas with 4 distinct md5s; persist_* in psv/bc/pas; the csr run dir holds no .py besides authority/gen_snapshot.py) — but at least two helpers written FOR those runs live outside any run dir (runs/20260924-persist-r1h.py, runs/20260924-persist-r2.py), so run-dir listing cannot bound the recurrence. I ran find over workspace/ only; I did NOT scan the corpus's other project roots (the granularity proposal names seven: solidforge, solidforge-pi, fedaot-kb, dianplus, cloud-instance-github-runner, edgerouter, plus the skill-internal mirror), so the per-run recurrence rate beyond this repo's workspace/ is unverified by me. No artifact defect asserted here — honest disclosure of my own coverage bound.",
+     "suggestion": "If the recurrence claim ships as a count, scope it in-text to this repo's workspace/ runs cohort."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-persistence-universal",
+     "action": "fixed",
+     "note": "No-reuse scoping."
+    },
+    {
+     "defect_id": "F2-pd-superlative-attribution",
+     "action": "fixed",
+     "note": "Extent claim attribution."
+    },
+    {
+     "defect_id": "F3-freshest-run-indexical",
+     "action": "fixed",
+     "note": "6-of-6 recurrence form."
+    },
+    {
+     "defect_id": "F4-gate-body-range",
+     "action": "fixed",
+     "note": ":231-247."
+    },
+    {
+     "defect_id": "F5-coverage-limited-areas",
+     "action": "rejected",
+     "note": "Coverage."
+    },
+    {
+     "defect_id": "D1-csr-persistence-census-falsified",
+     "action": "escalated",
+     "note": "BLOCKER — the runs-root mis-located helper IS csr's; census corrected (find-over-root, all five). Standing delegation."
+    },
+    {
+     "defect_id": "D2-pd-5-is-a-family-superlative",
+     "action": "escalated",
+     "note": "Corrected: pd:5 IS a family-relative superlative; the two collide."
+    },
+    {
+     "defect_id": "D3-letter-namespace-rule-under-scoped",
+     "action": "escalated",
+     "note": "Rule extended to sibling space (pd-J named); W'/R' prime bases stated."
+    },
+    {
+     "defect_id": "D4-census-scope-and-cross-root-helper-recurrence",
+     "action": "rejected",
+     "note": "Coverage."
+    }
+   ]
+  },
+  {
+   "round": 7,
+   "same_source_findings": 4,
+   "hetero_findings": 5,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "R7-D1",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "preamble letter rule",
+     "evidence": "'outside every sibling's range' false — pas-W and bc-R collide with W'/R'.",
+     "suggestion": "K unique; W'/R' primed BECAUSE of collision."
+    },
+    {
+     "defect_id": "R7-D2",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "preamble priming basis",
+     "evidence": "No in-repo W/R ingest/record-copy vocabulary exists; the real sources are pas-W/bc-R.",
+     "suggestion": "Name the real sources."
+    },
+    {
+     "defect_id": "R7-D3",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "SS3.1 census",
+     "evidence": "A SECOND runs-root helper (persist-r2) accreted past the named instant — corroborates the thesis; disclosed.",
+     "suggestion": "Refresh at next touch."
+    },
+    {
+     "defect_id": "R7-D4",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "SS3.3 clustering depth",
+     "evidence": "Head-level verification only; no full diff.",
+     "suggestion": "None."
+    },
+    {
+     "defect_id": "R7-D5",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "preamble, short-answer bullet ('the corpus itself supplies the strongest single signal')",
+     "evidence": "Doc: 'runs re-invent a deterministic authority-snapshot helper per run and leave it in gitignored dirs — 6 of 6 recent runs carry their own copy (census, 2026-09-24; §3.3).' The same runs root the census cites holds NINE run dirs with a `run-start` event in the 2026-09-22→24 window, and three of them carry a DECLARED authority but no helper at all: 20260922-pstack-borrowing-eval (`{\"type\": \"run-start\", \"artifact\": \".../pstack-borrowing-evaluation.md\", \"authority\": \"/tmp/pstack-pin\"}`), 20260923-backlog-e5-delta (authority = docs/pstack-borrowing-evaluation.md), and 20260923-zh-backlog-fidelity (authority = docs/external-reference-candidates.md) — none has an authority/ dir or gen_snapshot.py. So the honest figure is 6 of 9; '6 of 6 recent runs' reads as a universal over recent runs while the census is a hand-picked set. §3.3 is precise ('all five 20260924 runs'), but the preamble's statistic — the sentence that carries the 'strongest single signal' to module B ('register, highest value') — is not.",
+     "suggestion": "State the denominator or name the set: '6 of the 6 runs that declared an authority snapshot (the 20260922 project-root-profile run + the five 20260924 runs)'; three same-window runs with a declared authority built none."
+    },
+    {
+     "defect_id": "R7-D6",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "§3.4 J — spawn-prompt builders, the 'NB:' frame.md sentence",
+     "evidence": "Doc: 'NB: `frame.md` itself is referenced nowhere in the skill (grep-zero) — the run-dir file is convention, not contract; J's builder reads the record-shaped claims, with that stated.' A skill-scoped grep cannot establish the inference: four of the five in-census 20260924 runs' OWN assemble_run.py open and index frame.md — 20260924-psv-programmability/assemble_run.py:14 `with open(os.path.join(RUN, \"frame.md\"), encoding=\"utf-8\") as fh:` then `claims_start = frame.index(\"## Core claims\")` / `claims_end = frame.index(\"## Intake diagnosis\")` to derive `core_claims`; likewise bc:30, pd:33, pas:49. In the doc's own census the file is consumed as a structural contract (its section headings are hard-coded markers), and it is the operational mid-run source of the very enumeration J must supply.",
+     "suggestion": "Name the four in-census frame.md consumers and justify J's input source against them (run.json/record core_claims vs frame.md), instead of resting the 'not contract' claim on a skill-scoped grep."
+    },
+    {
+     "defect_id": "R7-D7",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§2 verdict table row B ('5/5 gen_snapshot.py; 3/5 assemble_run.py') and §3.1 first bullet ('(psv, pd, pas)')",
+     "evidence": "Doc: '(5/5 gen_snapshot.py; 3/5 assemble_run.py; the persist_* family besides)' and '3 of the five 20260924 runs (psv, pd, pas) carry textually-distinct assemble_run.py copies'. bc is a fourth: 20260924-bc-programmability/assemble_run.py exists (76 lines, md5 dbc152cba6212957615d2cdbb2fc94da), builds the same artifact (`ART = \".../docs/bc-programmability-evaluation.md\"` + a `rounds` list assembled from round{k}-findings.json / -hetero.json / -dispositions*.json), and is textually DISTINCT from the three named (a `for k in range(1, 9)` loop with f-strings, vs psv/pd/pas's explicit literal dicts at 109/91/112 lines). The count is 4/5 — and bc's distinct shape is extra evidence for the reinvention thesis this bullet argues.",
+     "suggestion": "Correct to 4/5 and name bc: it strengthens (not weakens) the 'none reusing another's' claim the same sentence makes."
+    },
+    {
+     "defect_id": "R7-D8",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "preamble, letter-namespace rule (collision inventory)",
+     "evidence": "Doc: 'of this doc's letters, C, B, D′ COLLIDE with psv's A-G carrying different senses (C = run.json builder vs psv's C = structured fetchers; B = snapshot promotion vs psv's B = citation harvest; D′ = dispositions validation vs psv's D = fetch cache); K is SIBLING-UNIQUE ...; J collides with pd's local J ...'. The cross-sibling half of this inventory is incomplete: pd's own preamble declares 'pd's B, F, G COLLIDE with psv's letters but denote DIFFERENT concepts (pd-B = prompt builders vs psv-B = citation harvest)' and pd's §2 row reads '| B — reviewer/coder/reverse prompt builders (§3.4) | register |'. csr-B (authority-snapshot harvest promotion) therefore collides with pd-B just as csr-J collides with pd-J — but only the psv sense is declared for B, while the doc declares the analogous pd pair for J.",
+     "suggestion": "Add the csr-B ↔ pd-B pair to the collision map (one clause); the map otherwise reads as a complete cross-sibling inventory."
+    },
+    {
+     "defect_id": "R7-D9",
+     "severity": "coverage",
+     "kind": "citation-error",
+     "location": "§3.1 second bullet (run.json presence/absence) and §6 coverage notes",
+     "evidence": "Doc: 'in the 20260922 project-root-profile run it was written ONLY at record emission (2026-09-23) — absent mid-run' (re-verified 2026-09-24). I could reproduce the observable but not the absence: 20260922-152004-project-root-profile/run.json exists with mtime Sep 23 15:07 (run-start 2026-09-22T15:20) and 20260913-205544-prompt-content-spec/run.json with mtime Sep 14 00:23 — both consistent with emission-time writes, but a mid-run absence claim cannot be re-derived from a post-hoc mtime (no mid-run listing survives). Also not re-verifiable by me: the §6 exploration-pass anchors (hetero_doc_review.py internals beyond the builder, csr_progress.py internals, the eight gates' internals, the 20260831 skills-mirror run contents) — the doc's own §6 discloses these as leads, and I treated them the same way.",
+     "suggestion": "None required for the finding itself; if the mid-run absence is load-bearing for module C, cite the write-time ordering evidence (the emission timestamp) rather than 'absent mid-run'."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "R7-D1",
+     "action": "fixed",
+     "note": "Rule restated: K sibling-unique; J pd-collision; W'/R' primed-by-collision (pas-W, bc-R)."
+    },
+    {
+     "defect_id": "R7-D2",
+     "action": "fixed",
+     "note": "The nonexistent telemetry basis dropped; the real collision sources named."
+    },
+    {
+     "defect_id": "R7-D3",
+     "action": "rejected",
+     "note": "Coverage; accretion noted as volatile-instant."
+    },
+    {
+     "defect_id": "R7-D4",
+     "action": "rejected",
+     "note": "Coverage; verification-depth bound."
+    },
+    {
+     "defect_id": "R7-D5",
+     "action": "escalated",
+     "note": "Denominator scoped to declared-authority runs; the three no-authority siblings named. Standing delegation."
+    },
+    {
+     "defect_id": "R7-D6",
+     "action": "escalated",
+     "note": "Frame.md's run-convention status re-grounded: the four in-census consumers named; J's choice stated as against-observed-practice."
+    },
+    {
+     "defect_id": "R7-D7",
+     "action": "escalated",
+     "note": "4/5 assemble_run (bc added) at both sites."
+    },
+    {
+     "defect_id": "R7-D8",
+     "action": "escalated",
+     "note": "The csr-B/pd-B pair added — the map now three-way on B."
+    },
+    {
+     "defect_id": "R7-D9",
+     "action": "rejected",
+     "note": "Coverage (the mid-run absence is mtime-bounded)."
+    }
+   ]
+  },
+  {
+   "round": 8,
+   "same_source_findings": 2,
+   "hetero_findings": 8,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "R8-1",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "SS3.1 census",
+     "evidence": "'csr's own' scoping false — r1h is a SHARED csr+pd helper; a second bc-scoped r2 exists unnamed; 'none reusing' needs qualification.",
+     "suggestion": "Re-scope."
+    },
+    {
+     "defect_id": "R8-2",
+     "severity": "coverage",
+     "kind": "citation-error",
+     "location": "SS3.1/SS3.3 depth",
+     "evidence": "assemble_run distinctness offset-level; bc near-variant head-level; {csr,pd,pas} verified full-body.",
+     "suggestion": "None."
+    },
+    {
+     "defect_id": "X8-1",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "Preamble status blockquote (line 3) — the 'Letter-namespace rule'",
+     "evidence": "Doc states the prime rule for two ids only: \"W′/R′ are primed BECAUSE their unprimed forms collide — pas's W (web-search provider adapter) and bc's R (researcher placement adapter) — the prime marking the csr-local module senses\", while the same sentence lists D′ among the colliding ids: \"of this doc's letters, C, B, D′ COLLIDE with psv's A-G carrying different senses (… D′ = dispositions validation vs psv's D = fetch cache)\". So D′ collides with a psv letter (the C/B case) yet is primed (the W′/R′ case), and C/B collide with psv letters yet are unprimed — the stated rule ('primed BECAUSE their unprimed forms collide') predicts the opposite for both pairs, so it is neither sufficient nor necessary. The family convention that makes this checkable is stated in the sibling doc: \"Prime rule: `A′` reuses psv-A's letter with a bc-specific sense (run-input staging is the psv A/D ANALOG, not psv-A itself — §3.6) — the only primed id in this doc\" (docs/bc-programmability-evaluation.md:3). No stated discriminator explains why D′ is primed and C/B are not.",
+     "suggestion": "State the actual prime discriminator (e.g. prime = collides with a NON-frame sibling's local letter; psv-frame collisions are disclosed in prose) or prime C/B consistently as C′/B′."
+    },
+    {
+     "defect_id": "X8-2",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§3.3 first bullet — '(this doc's own reviewers among them)'",
+     "evidence": "§3.3: \"The pattern RECURRED: all five 20260924 runs (this doc's own reviewers among them) each carry their own gen_snapshot.py again\". The doc's own §3.1 establishes a different identity for that same set: \"4 of the five 20260924 runs (psv, pd, pas, bc) carry textually-distinct assemble_run.py copies\" — i.e. the fifth is this doc's own run. The run-dir listing confirms the five are the sibling skill evaluations, one per skill: workspace/cross-source-review/runs/20260924-{bc,csr,pas,pd,psv}-programmability. A doc's reviewers are its own round legs (the doc-reviewer spawn + the hetero leg), not the sibling evaluation runs; the parenthetical therefore asserts a membership the doc contradicts one section earlier.",
+     "suggestion": "Replace with 'the five sibling programmability-evaluation runs (this doc's own run among them)'."
+    },
+    {
+     "defect_id": "X8-3",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§5 Landing constraints — 'Rule-5 enumeration audit per capability' bullet",
+     "evidence": "§5: \"Rule-5 enumeration audit per capability: SKILL.md steps 2-4, install.md, the granularity proposal's C1 landing list, plus the facade docs — README / USER_GUIDE / GitHub About\". The authority attaches a further mandatory locus to ANY csr-side wrapper/template change: \"any csr-side template change logs divergence per `skills/cross-source-review/docs/proposal.md` §5 + `skills/cross-source-review/infra/scripts/hetero_doc_review.divergence.md` (preserved-signature + logged-divergence)\" (context-governance-adr spawn-contract table), and ADR #8(c) demonstrates the duty — \"the divergence-log contract updates (csr's owned artifact): the `_resolve_profile` row and the additive `_materialize_profile(name, resolved=None)` row in the preserved-signature table (`divergence.md:25-26`)\". §3.4 says the wrapper's own debt \"rides the same landing\", so a J build triggers this duty, but §5's enumeration list omits divergence.md.",
+     "suggestion": "Add the preserved-signature row update in `hetero_doc_review.divergence.md` to §5's enumeration-audit list whenever J's landing touches the wrapper."
+    },
+    {
+     "defect_id": "X8-4",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§3.4 last bullet — the wrapper's 'OWN open debt' enumeration",
+     "evidence": "§3.4: \"its OWN open debt (bare \"rule 3/4\" citation, undeclared ambient CLAUDE.md channel — context-governance-adr, read this session)\" enumerates two items; the cited source enumerates three: \"calibration fact-block; inline the bare \"(rule 3/4)\" citation; declare-or-cut the ambient channel. Any wrapper change EXPIRES the AC-7 arm-(c) grandfathering\". The parenthetical reads as the debt list, so a reader gets two of the three items the authority lists for that site.",
+     "suggestion": "Include the calibration fact-block item, or mark the list as partial ('two of its three recorded debts')."
+    },
+    {
+     "defect_id": "X8-5",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§1 table row 2 — 'Frame + intake diagnosis (span / cut quality / cap)'",
+     "evidence": "§1 row 2 asserts an unscoped convention: \"newer runs persist frame.md\". Three runs in the same 09-22/09-23 window — the same three the preamble counts as \"three sibling runs in the window declared no authority and carry no helper\" — carry no frame.md: 20260922-pstack-borrowing-eval, 20260923-backlog-e5-delta and 20260923-zh-backlog-fidelity each contain only progress.jsonl, round*-findings.json, round*-deepseek.stream.jsonl and wrapper.stderr. The claim holds only for the six authority-declaring runs (20260922-152004-project-root-profile + the five 20260924), and §3.4 itself scopes the file down to \"run-convention, not skill-contract\".",
+     "suggestion": "Scope the claim: 'the authority-declaring runs (6/6) persist frame.md'."
+    },
+    {
+     "defect_id": "X8-6",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§6 Coverage notes, final bullet — 'the SS3.3 recurrence evidence'",
+     "evidence": "§6: \"the runs' own gen_snapshot/assemble_run helpers are the SS3.3 recurrence evidence (review tooling), not build candidates\". Every other internal cross-reference in the artifact uses the section sign (§3.1, §3.3–§3.7, §4, §5, §1); 'SS3.3' is the file's only 'SS' token (single grep hit in the artifact), so the reference form is malformed and ambiguous to a token-level reader resolving sections.",
+     "suggestion": "Render as '§3.3'."
+    },
+    {
+     "defect_id": "X8-7",
+     "severity": "coverage",
+     "kind": "citation-error",
+     "location": "§3.3 first bullet — 'AUTHORED a deterministic helper mid-session' (20260922 run)",
+     "evidence": "The timing claim is not re-verifiable post hoc and my one suggestive datum points the other way: `workspace/cross-source-review/runs/20260922-152004-project-root-profile/authority/gen_snapshot.py` carries mtime Sep 22 15:20, the same minute as the run's start stamp (dir name 152004) — consistent with FRAME-time authoring rather than \"mid-session\"; the other runs' directory mtimes reflect last write, not start, so no ordering is derivable from them. The doc does class \"the write-time sequencing claims\" as volatile-class in §4, but §3.3 states \"mid-session\" as fact without repeating that disclosure there.",
+     "suggestion": "Either soften to 'authored during the run (Frame-time by mtime)' or restate the volatile-class caveat at the claim site."
+    },
+    {
+     "defect_id": "X8-8",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§3.3 first bullet + §6 read-directly list (provenance of the five-body cluster claim)",
+     "evidence": "§3.3 makes a content-level comparison across five files — \"the helper BODIES cluster as {csr, pd, pas} (line-identical modulo the data table, title, and a stray blank line) | {psv} (multi-sentence docstring + a REGIONS.extend block + multi-line tuples) | {bc} (its own near-variant)\" — plus a quoted docstring from a sixth (the 20260922 helper). §6's honest-disclosure list records only \"gen_snapshot.py head\" among direct reads and lists nothing about the 20260924 helpers in the exploration set. I verified the substance is TRUE (diffs: {csr,pd,pas} differ only in title/data-table/one blank line; psv has the multi-sentence docstring and REGIONS.extend at :48; bc is a tuple-form near-variant), so this is not a factual error — it is an undeclared provenance for the doc's self-declared 'strongest single signal'.",
+     "suggestion": "Declare the six helper files (or their body ranges) in §6's read-directly list."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "R8-1",
+     "action": "fixed",
+     "note": "Two-helper census; shared csr+pd scoping; reuse qualified as one-script-two-runs-from-wrong-dir."
+    },
+    {
+     "defect_id": "R8-2",
+     "action": "rejected",
+     "note": "Coverage (corroboration depth on head-verified claims)."
+    },
+    {
+     "defect_id": "X8-1",
+     "action": "escalated",
+     "note": "Prime discriminator stated (non-frame-sibling collision); D-prime folded consistently. Standing delegation."
+    },
+    {
+     "defect_id": "X8-2",
+     "action": "escalated",
+     "note": "'the five sibling runs (this doc's own run among them)'."
+    },
+    {
+     "defect_id": "X8-3",
+     "action": "escalated",
+     "note": "Divergence-log rows added to the audit list."
+    },
+    {
+     "defect_id": "X8-4",
+     "action": "escalated",
+     "note": "Two-of-three with the third cross-referenced to SS4's rejection."
+    },
+    {
+     "defect_id": "X8-5",
+     "action": "escalated",
+     "note": "Frame.md claim scoped to authority-declaring runs."
+    },
+    {
+     "defect_id": "X8-6",
+     "action": "escalated",
+     "note": "SS3.3 -> par3.3."
+    },
+    {
+     "defect_id": "X8-7",
+     "action": "rejected",
+     "note": "Coverage (timing; mtime datum points opposite — noted)."
+    },
+    {
+     "defect_id": "X8-8",
+     "action": "rejected",
+     "note": "Coverage (clustering depth)."
+    }
+   ]
+  }
+ ],
+ "substantive_converged": true,
+ "coverage": [
+  "core-claims-coverage: 10/10",
+  "cap=6, rounds=8",
+  "evidence gate: downgraded 2 blocker finding(s): round 4:same-1, round 5:census-1",
+  "Record emitted 2026-09-24; notes appended post-build by the orchestrator and re-validated against the schema.",
+  "Post-convergence polish (r8 hetero, standing delegation): the prime discriminator stated; 'five sibling runs' de-indexicalization; the divergence-log audit locus; two-of-three debt with the third cross-referenced; frame.md scoped to authority-declaring runs; the SS-token normalized.",
+  "Series context: the LAST of five programmability evaluations converged this run (psv 6r, pd 2r, pas 4r, bc 8r, csr 8r); this doc's own B/C modules document the per-run-reinvention evidence the series itself generated."
+ ],
+ "stalemate": false,
+ "rightness": "human_confirm_required",
+ "cap": 6,
+ "core_claims": [
+  "C1 — csr's deterministic ring is the family's largest (hetero substrate, converge.py evidence gate + verdict + retention, sidecar, eight self-gates).",
+  "C2 — the gap is the PER-ROUND COMPOSITION layer (run.json build, leg-packet validation, spawn-prompt builders, wrapper-output ingest) and the RUNTIME DECISION ARITHMETIC (streak / p0-hat / cap checkpoint) — session-side, mechanical, precedented.",
+  "C3 — the corpus's strongest signal: the freshest run authored a deterministic authority-snapshot helper (gen_snapshot.py) mid-session and left it gitignored.",
+  "C4 — C (run.json builder + leg-packet pre-validation): run.json has no schema; persistence inconsistent across runs; the knight-creds run's ad-hoc same-family shape witnesses the drift seam.",
+  "C5 — K (p0-hat/streak/cap computation): prescribed in prose (SKILL.md:52), \"computable\" per the granularity proposal, zero script hits; carries the ADR #7 landing-debt cleanup.",
+  "C6 — B (snapshot harvest promotion): promote the per-run-reinvented primitive; feeds the evidence gate.",
+  "C7 — J (spawn-prompt builders + assert): two PINNED spawn contracts hand-assembled per round; rule-15/spec-L6 duty; lands ODP-2's future gate; any wrapper change expires arm-(c) grandfathering.",
+  "C8 — W′/D′/R′ (wrapper-output ingest; dispositions incremental validation; durable record copy) — mechanical parsing/validation/copy shapes.",
+  "C9 — non-adopt quartet: legs-as-code (semantic value), local-LLM (smoke-only), standalone (ADR #46 closure), disposition-feeds (bias protection).",
+  "C10 — landing constraints: infra/scripts, stdlib, K as csr_progress subcommand (no new event type), composition never owns judgment, rule-5 audit (SKILL.md steps 2-4, install.md, granularity C1 list), J earns an ADR, jsonschema-skip honesty."
+ ],
+ "authority_ref": "/Users/solosus/dev/ws-ai/solidforge/workspace/cross-source-review/runs/20260924-csr-programmability/authority/verification-snapshot.md",
+ "size_tier": "long"
+}

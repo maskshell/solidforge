@@ -1,0 +1,568 @@
+{
+  "artifact": "/Users/solosus/dev/ws-ai/solidforge/docs/gate-dispatcher-proposal.md",
+  "rounds": [
+    {
+      "round": 1,
+      "same_source_findings": 7,
+      "hetero_findings": 6,
+      "hetero_degraded": false,
+      "blockers": 1,
+      "verdict": "rewrite",
+      "findings": [
+        {
+          "defect_id": "F1-repo-grep-count",
+          "severity": "blocker",
+          "kind": "contradiction",
+          "location": "§2 honesty note",
+          "evidence": "Doc said \"repo-wide grep for `infra/test/` hits 38 files; the remainder are historical records under `docs/`\" — plain ripgrep hits 118 files (61 py self-refs incl. gate scripts, 40 md, 17 schema/config); only 19 under docs/. The 38 derived from an unstated md-only workspace-excluded pattern. Table completeness conclusion survived (10 live sites; csr install.md has no gate invocations; bc has no references dir).",
+          "suggestion": "State both derivations precisely."
+        },
+        {
+          "defect_id": "F2-claude-md-s1-attribution",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§2 table pd row",
+          "evidence": "CLAUDE.md has 15 infra/test/ occurrences whole-file: 14 in §1 lines 17-30 + 1 path constant in §2 line 37; doc attributed all 15 to §1, contradicting its own §3.3 '14 command lines'."
+        },
+        {
+          "defect_id": "F3-pd-partition-missing-file",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§2 pd row + §7 R2",
+          "evidence": "Partition of pd's 24 files counted 23: plan_queue_loop_state_wiring.py in no named class nor R2's unclassified set; detect_toolchain_test.py matches *_test.py yet is an entry gate (double-count risk)."
+        },
+        {
+          "defect_id": "F4-registry-generation-attribution",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "§5",
+          "evidence": "Doc attributed 'the enumeration they read is generated from the same registry that executes' to the source article; the archive contains no such claim (quote itself verified verbatim at archive line 128). Generation is this proposal's design."
+        },
+        {
+          "defect_id": "F5-r1-collapse-scope-extending-md",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§7 R1 vs §3.3/§4",
+          "evidence": "R1 said collapse-all-in-same-change but §3.3 left extending.md's 13-ref per-gate invocation enumeration uncollapsed, defeating the mitigation."
+        },
+        {
+          "defect_id": "CV1-disposition-provenance",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "§8",
+          "evidence": "§8 dispositions record user decisions with no in-repo authority source; internal consistency + article-topic traceability verified; authenticity is outcome-axis."
+        },
+        {
+          "defect_id": "CV2-review-scope-limits",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "verification scope",
+          "evidence": "Archive fidelity to original article trusted per task designation; counts ripgrep-based; no gate executed (static verification only). All 12 per-site counts and per-skill .py counts independently reproduced exact."
+        },
+        {
+          "defect_id": "arch-count-half-false",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§2 honesty note",
+          "evidence": "The fixed note claimed \"40 after this proposal and the source archive themselves landed, both of which reference the paths\" — the archive contains zero infra/test/ references (grep -c = 0; only directory-level refs are tests-integration/benchmarks/xtask at archive lines 124-126). 38→40 reconciliation off by one. [evidence-gate: blocker->warning — evidence carries no verbatim quote (>=30-char normalized window) matching artifact/authority, and no URL marker]",
+          "suggestion": "Correct to 'this proposal references the path; the archive contains none'."
+        },
+        {
+          "defect_id": "unclassified-already-determined",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§2 table + taxonomy caveat",
+          "evidence": "The three 'unclassified' files self-classify as inner tests in docstrings (scope_check.py:2, arm_neutral_config.py:2, plan_queue_loop_state_wiring.py:2); design-decisions.md:117 records scope_check.py as tests; install.md:162 invokes arch_contract_java_test.py as a gate — taxonomy is a poor membership predictor."
+        },
+        {
+          "defect_id": "xcheck-invoker-undefined",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§3.2 + §7",
+          "evidence": "x_check.py is itself infra/test/*.py: unstated whether REGISTRY or EXEMPT; if EXEMPT, post-collapse nothing invokes it. infra/scripts/x.py also sits outside the stated invariant."
+        },
+        {
+          "defect_id": "nothing-detects-overbroad",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§1 vs §3.2",
+          "evidence": "'Nothing detects drift between prose and infra/test/' is false as an absolute: platforms.json + disconnect_check.py already registry-check prose for the language enumeration (exact mechanism §3.2 calls 'existing')."
+        },
+        {
+          "defect_id": "bc-single-entry-point-unreconciled",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§3/§4 vs bc SKILL.md:49",
+          "evidence": "bc SKILL.md:49 documents infra/scripts/ as library-only with produce.py the single entry point and operator CLIs not shell-pipeable; proposal adds a second subprocess-shaped entry point without reconciliation."
+        },
+        {
+          "defect_id": "collapse-residual-unaccounted",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "§3.3/§4 on §2 residual",
+          "evidence": "references/*.md gate mentions (maturity.md:102, arch-contracts.md:131, design-decisions.md x4) fall outside the residual partition and §4's edit list though rule 5 names two as per-capability sites."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "F1-repo-grep-count",
+          "action": "fixed",
+          "note": "Both derivations stated; 118 all-file decomposition added (61 py + 40 md + 17 other); table kept as live-surface-only."
+        },
+        {
+          "defect_id": "F2-claude-md-s1-attribution",
+          "action": "fixed",
+          "note": "Table now reads 15 whole-file: 14 in §1 + 1 path constant in §2."
+        },
+        {
+          "defect_id": "F3-pd-partition-missing-file",
+          "action": "fixed",
+          "note": "plan_queue_loop_state_wiring.py added; partition corrected."
+        },
+        {
+          "defect_id": "F4-registry-generation-attribution",
+          "action": "fixed",
+          "note": "§5 now presents generation-from-REGISTRY as this proposal's design property."
+        },
+        {
+          "defect_id": "F5-r1-collapse-scope-extending-md",
+          "action": "fixed",
+          "note": "§3.3 collapses extending.md invocation lines; §4 and R1 updated."
+        },
+        {
+          "defect_id": "CV1-disposition-provenance",
+          "action": "rejected",
+          "note": "Coverage disclosure, not a defect; carried to record coverage notes (outcome-axis)."
+        },
+        {
+          "defect_id": "CV2-review-scope-limits",
+          "action": "rejected",
+          "note": "Coverage disclosure bounding this leg's green; carried to record coverage notes."
+        },
+        {
+          "defect_id": "arch-count-half-false",
+          "action": "fixed",
+          "note": "Verified archive=0 refs and (via file-list diff) original count was actually 39; honesty note rewritten with verified numbers."
+        },
+        {
+          "defect_id": "unclassified-already-determined",
+          "action": "fixed",
+          "note": "Docstrings + design-decisions.md:117 + install.md:162 verified; partition recast (later refined to 18-battery classification)."
+        },
+        {
+          "defect_id": "xcheck-invoker-undefined",
+          "action": "fixed",
+          "note": "x_check.py declared a REGISTRY entry (self-membership closes invoker loop) + list smoke added."
+        },
+        {
+          "defect_id": "nothing-detects-overbroad",
+          "action": "fixed",
+          "note": "§1 scoped to gate-battery; platforms.json precedent named."
+        },
+        {
+          "defect_id": "bc-single-entry-point-unreconciled",
+          "action": "fixed",
+          "note": "Placement note added; §4 commits reconciling sentence to bc SKILL.md."
+        },
+        {
+          "defect_id": "collapse-residual-unaccounted",
+          "action": "fixed",
+          "note": "references/*.md classified rule-5 advisory doc-audit surface; added to §2 residual + §4."
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "same_source_findings": 6,
+      "hetero_findings": 6,
+      "hetero_degraded": false,
+      "blockers": 1,
+      "verdict": "rewrite",
+      "findings": [
+        {
+          "defect_id": "F1-second-largest-superlative",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§3.3",
+          "evidence": "'second-largest live enumeration (13 refs)' contradicts the doc's own table (install.md 18, CLAUDE.md 15, bc SKILL.md 15 are larger)."
+        },
+        {
+          "defect_id": "F2-forwarding-guard-overreach",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§3.2",
+          "evidence": "list --json exercises REGISTRY parse only, never the subprocess forwarding path the claim also covers."
+        },
+        {
+          "defect_id": "F3-61py-mischaracterization",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§2 honesty note",
+          "evidence": "4 of the 61 .py hits are not gate-script self-references: bc normalizer.py:15 / constraints_check.py:8 / plan_model.py:12 docstrings + csr converge_fixtures/verify.py:12 comment."
+        },
+        {
+          "defect_id": "F4-40md-decomposition-incomplete",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§2 honesty note",
+          "evidence": "Four md categories account for 38 of 40; csr fixtures README, bc golden sample.queue.md, prompt-content-spec.md:165 fall in none."
+        },
+        {
+          "defect_id": "F5-grep-flag-attribution",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§2 honesty note",
+          "evidence": "grep -rl lists files and cannot produce per-file counts; original survey used per-file grep -c over the -l list (numbers themselves reproduce exactly)."
+        },
+        {
+          "defect_id": "F6-reviewer-coverage-disclosure",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "reviewer disclosure",
+          "evidence": "§8 provenance user-sourced (corollaries hold: 第一性原理/消融实验 only in archive+§8; no skills/*/CHANGELOG*); archive fidelity per provenance note; §1 negative claim bounded by inspected files."
+        },
+        {
+          "defect_id": "diff-1",
+          "severity": "blocker",
+          "kind": "contradiction",
+          "location": "§2 table + taxonomy caveat vs install.md:141-162",
+          "evidence": "install.md's self-check list (the skill's stated definition of done) contains 18 entries including three files the doc classified as helpers: \"python3 infra/test/violation_log_schema.py\", \".../arch_deps_parsers.py\", \".../arch_tests_parsers.py\" (install.md:157-159) — four straddlers not one; §3.2's EXEMPT derived from §2 would silently drop three DoD checks (rule 3).",
+          "suggestion": "Classify by invocation: a live site invoking a file as a self-check makes it a REGISTRY entry."
+        },
+        {
+          "defect_id": "diff-2",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§3.1/§3.3",
+          "evidence": "REGISTRY membership unstated while two live batteries disagree (14 vs 18); collapse directives asymmetric — losslessness depends on an unstated membership choice."
+        },
+        {
+          "defect_id": "diff-3",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§1 vs §2/§3.3/§7",
+          "evidence": "§1's enumeration-site list omits extending.md, which the rest of the doc treats as a live site to collapse."
+        },
+        {
+          "defect_id": "diff-4",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§2 honesty note",
+          "evidence": "'converge_fixtures/verify.py:12' as written resolves under infra/test/ where no such file exists; correct anchor is skills/cross-source-review/infra/scripts/converge_fixtures/verify.py:12."
+        },
+        {
+          "defect_id": "diff-5",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§9",
+          "evidence": "Rules list omits rule 13, which the header depends on for the psv-gate skip."
+        },
+        {
+          "defect_id": "diff-6",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "§4 vs §6 vs rule 6",
+          "evidence": "§6's rejected-alternatives table covers only 2 of the 3 named rule-6 decisions (registry-vs-prose has no row) while §4 calls §6 the ADR's complete Rejected section."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "F1-second-largest-superlative",
+          "action": "fixed",
+          "note": "Rescoped: 13 refs, second-largest within pd after install.md."
+        },
+        {
+          "defect_id": "F2-forwarding-guard-overreach",
+          "action": "fixed",
+          "note": "Claim split: list smoke guards registry half; forwarding guarded by battery use (self-check subprocesses every entry)."
+        },
+        {
+          "defect_id": "F3-61py-mischaracterization",
+          "action": "fixed",
+          "note": "Decomposition restated 57 + 3 bc docstrings (file:line) + 1 csr comment."
+        },
+        {
+          "defect_id": "F4-40md-decomposition-incomplete",
+          "action": "fixed",
+          "note": "Fifth category added (non-enumeration stragglers, named)."
+        },
+        {
+          "defect_id": "F5-grep-flag-attribution",
+          "action": "fixed",
+          "note": "Derivation restated as per-file grep -c over the -l file list."
+        },
+        {
+          "defect_id": "F6-reviewer-coverage-disclosure",
+          "action": "rejected",
+          "note": "Coverage disclosure; carried to record coverage notes."
+        },
+        {
+          "defect_id": "diff-1",
+          "action": "fixed",
+          "note": "Verified install.md list = 18 incl. the 3 'helpers'; partition recast to 18 battery entries + 1 true helper (run_record_schema) + 5 non-invoked inner tests; membership rule stated; §1 gained the live 14-vs-18 disagreement evidence."
+        },
+        {
+          "defect_id": "diff-2",
+          "action": "fixed",
+          "note": "§3.1: pd REGISTRY = 18-entry install.md list verbatim; §3.3: collapse lossless because REGISTRY ⊇ §1's 14."
+        },
+        {
+          "defect_id": "diff-3",
+          "action": "fixed",
+          "note": "extending.md added to §1's site list."
+        },
+        {
+          "defect_id": "diff-4",
+          "action": "fixed",
+          "note": "Full repo-relative path written."
+        },
+        {
+          "defect_id": "diff-5",
+          "action": "fixed",
+          "note": "Rule 13 added to §9."
+        },
+        {
+          "defect_id": "diff-6",
+          "action": "fixed",
+          "note": "§4 bullet added: rule-6 ADR in design-decisions.md; (round 3 later added the status-quo row completing §6)."
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "same_source_findings": 6,
+      "hetero_findings": 5,
+      "hetero_degraded": false,
+      "blockers": 0,
+      "verdict": "pass",
+      "findings": [
+        {
+          "defect_id": "GD-R3-01",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§3.1 vs §3.2",
+          "evidence": "18-entry seed + x_check self-membership compose to a landed REGISTRY of 19, stated nowhere in one place."
+        },
+        {
+          "defect_id": "GD-R3-02",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§2 + honesty note",
+          "evidence": "pyproject.toml:33 pytest testpaths covers pd + bc infra/test; bare root pytest collects *_test.py files — slash-less surface outside the census, contradicting the absolute 'invoked by no live site'."
+        },
+        {
+          "defect_id": "GD-R3-03",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§9",
+          "evidence": "Rule 1 listed but never cited by number in-body (only unnumbered 'definition of done')."
+        },
+        {
+          "defect_id": "GD-R3-C1",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "§8",
+          "evidence": "Dispositions user-sourced; archive topic-basis verified (B2 line 136, B3 lines 168/181, C1 lines 176-179)."
+        },
+        {
+          "defect_id": "GD-R3-C2",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "§2 honesty note",
+          "evidence": "Authoring-time 39-md claim has no snapshot to re-diff; current-state half independently confirmed."
+        },
+        {
+          "defect_id": "GD-R3-C3",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "header/§5/§9",
+          "evidence": "Archive fidelity to original article not verifiable from leg; §5 quote character-identical vs archive; no generation-from-registry claim in archived text."
+        },
+        {
+          "defect_id": "census-method-not-reproducible",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§2 honesty note",
+          "evidence": "Re-running the stated plain grep yields 43 (42 + artifact), not 39/40: plain grep does not respect .gitignore and sees 3 gitignored corpus docs; the 39/40 figures are gitignore-respecting. Method as named not reproducible cross-environment.",
+          "suggestion": "Name the actual method / state both populations."
+        },
+        {
+          "defect_id": "straddler-docstring-contradiction",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§2 vs §7 R2",
+          "evidence": "§2's contrast makes arch_contract_java_test.py the non-unit-test straddler; its docstring reads 'Unit tests for arch_contract_java.check_checkstyle' — the three unit-test-reading straddlers are arch_deps/arch_tests/arch_contract_java_test; odd one out is violation_log_schema.py."
+        },
+        {
+          "defect_id": "nonexistent-adding-a-gate-step-list",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§3.3 + §4",
+          "evidence": "extending.md contains no gate-addition step list; its only step structure is the language touch-points table — and appending to it would contradict §3.3's own 'structural content untouched'."
+        },
+        {
+          "defect_id": "adr-rejected-section-incomplete",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§4 vs §6",
+          "evidence": "§6 supplies rejected text for 2 of the 3 named rule-6 decisions; the registry-vs-prose rejection has no row."
+        },
+        {
+          "defect_id": "census-bucket-labels-incomplete",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§2 honesty note",
+          "evidence": "17-file bucket: 2 members (d3-gates-plan-model.json, hetero-orchestration-plan-model.json — frozen plan-models) admitted by no stated class."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "GD-R3-01",
+          "action": "fixed",
+          "note": "§3.1 states seed-verbatim + gains x_check (landed pd REGISTRY = 19)."
+        },
+        {
+          "defect_id": "GD-R3-02",
+          "action": "fixed",
+          "note": "Scoped to 'no live enumeration site'; pyproject line added to honesty note + R2."
+        },
+        {
+          "defect_id": "GD-R3-03",
+          "action": "fixed",
+          "note": "§1's first 'definition of done' tagged (workspace rule 1)."
+        },
+        {
+          "defect_id": "GD-R3-C1",
+          "action": "rejected",
+          "note": "Coverage disclosure; carried to record coverage notes."
+        },
+        {
+          "defect_id": "GD-R3-C2",
+          "action": "rejected",
+          "note": "Coverage disclosure; carried to record coverage notes."
+        },
+        {
+          "defect_id": "GD-R3-C3",
+          "action": "rejected",
+          "note": "Coverage disclosure; carried to record coverage notes."
+        },
+        {
+          "defect_id": "census-method-not-reproducible",
+          "action": "fixed",
+          "note": "Root-caused in-session: the harness 'grep' wraps ugrep with --ignore-files (gitignore-respecting) — reproducibility caveat written into the honesty note with both populations."
+        },
+        {
+          "defect_id": "straddler-docstring-contradiction",
+          "action": "fixed",
+          "note": "§2 set corrected with names; odd-one-out = violation_log_schema.py."
+        },
+        {
+          "defect_id": "nonexistent-adding-a-gate-step-list",
+          "action": "fixed",
+          "note": "Instruction relocated to collapsed CLAUDE.md §1 line + x.py module docstring; §4 wording fixed (round 4 further corrected the parenthetical)."
+        },
+        {
+          "defect_id": "adr-rejected-section-incomplete",
+          "action": "fixed",
+          "note": "§6 status-quo row added (14/18 disagreement as counterexample)."
+        },
+        {
+          "defect_id": "census-bucket-labels-incomplete",
+          "action": "fixed",
+          "note": "Bucket enumerated: 9 schemas + platforms.json + activation.json + ruff.toml + 3 records + 2 frozen plan-models."
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "same_source_findings": 1,
+      "hetero_findings": 4,
+      "hetero_degraded": false,
+      "blockers": 0,
+      "verdict": "pass",
+      "findings": [
+        {
+          "defect_id": "COV1-corpus-and-harness-residuals",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "§2 honesty note (reviewer disclosure)",
+          "evidence": "Corpus count verified = exactly 3 by direct read; residual: 7 authority excerpts unread by the leg (orchestrator subsequently verified all 7 = 0 refs); harness-grep-wrap sub-claim is environment-provenance."
+        },
+        {
+          "defect_id": "ext-md-third-battery",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§1/§2/§6 vs extending.md:137-152",
+          "evidence": "extending.md carries a THIRD required battery: 'The deterministic inner ring self-applies and MUST be green on every skill change' + six invocation lines (139-144) + 'Run the six deterministic gates above (required)' — drift is three-way (14/18/6), not two-way."
+        },
+        {
+          "defect_id": "ext-md-step-structure-claim",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§3.3 parenthetical",
+          "evidence": "'its only step structure is the language touch-points table' is false: two numbered step lists exist (Structural 1-13 at :87-101; Loading-chain 1-4 at :103-110); touch-points is a table."
+        },
+        {
+          "defect_id": "pytest-collection-not-run",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "§2 + R2",
+          "evidence": "Collection consequent asserted from config + convention, not observed (pytest absent in leg interpreter); also stated as fact outside the honesty-note framing."
+        },
+        {
+          "defect_id": "authoring-time-census-unverifiable",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "§2 honesty note",
+          "evidence": "Current-state 40 re-derived exact; the 39 authoring-time state has no re-runnable baseline (artifact untracked, pre-artifact list session-only)."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "COV1-corpus-and-harness-residuals",
+          "action": "rejected",
+          "note": "Coverage disclosure; residual closed same round — orchestrator grepped the 7 excerpts (all 0 refs), count now fully verified."
+        },
+        {
+          "defect_id": "ext-md-third-battery",
+          "action": "fixed",
+          "note": "Verified extending.md:139-144; §1/taxonomy/§6 restated as three-way drift 14/18/6 (strengthens the problem statement)."
+        },
+        {
+          "defect_id": "ext-md-step-structure-claim",
+          "action": "fixed",
+          "note": "Parenthetical rewritten: two numbered per-language step lists + a touch-points table."
+        },
+        {
+          "defect_id": "pytest-collection-not-run",
+          "action": "fixed",
+          "note": "Converted assertion to observation: uv run pytest --collect-only -q collects 26 tests (adapter_shape_check_test 11, arch_contract_java_test 3, drift_check_test 12); detect_toolchain_test.py has 0 pytest items and is NOT collected — per-file facts corrected."
+        },
+        {
+          "defect_id": "authoring-time-census-unverifiable",
+          "action": "fixed",
+          "note": "Clause softened: diff verified in the authoring session, not re-runnable later."
+        }
+      ]
+    }
+  ],
+  "substantive_converged": true,
+  "coverage": [
+    "core-claims-coverage: 6/6",
+    "cap=7, rounds=4",
+    "evidence gate: downgraded 1 blocker finding(s): round 1:arch-count-half-false"
+  ],
+  "stalemate": false,
+  "rightness": "human_confirm_required",
+  "cap": 7,
+  "core_claims": [
+    "c1-inventory: §2 per-skill file counts, enumeration-site ref counts, pd 18+1+5 partition, census derivations",
+    "c2-quote: §5 cargo-x quote verbatim from archive; generation-from-registry attributed to this proposal",
+    "c3-design: REGISTRY membership (18 seed + x_check = 19), x_check detection-vs-registry split + self-membership, rule-14 lossless collapse, rule-6 ADR completeness, bc single-entry-point reconciliation",
+    "c4-impact: §4 add/edit lists complete incl. references advisory surface",
+    "c5-dispositions: §8 records B2/B3 drops + C1 not-encoded faithfully",
+    "c6-header: archive path exists; rule-13 psv-gate skip justified; §9 rules anchored in-body"
+  ],
+  "authority_ref": "/Users/solosus/dev/ws-ai/solidforge/docs/papers/tison-code-soundness-2026.md",
+  "size_tier": "short"
+}

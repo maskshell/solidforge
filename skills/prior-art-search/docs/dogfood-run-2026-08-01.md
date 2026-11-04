@@ -108,7 +108,7 @@ Tooling note: the `kindly` / `kindly-papers` MCP **search** returned empty/error
 ReConcile + Brilliant full text (richer than abstracts). This is itself an ADR #4 finding: the
 oracle's reach is bounded by whichever search channel is live.
 
-**Honest reading:** the broader oracle turned 1 finding into 5 (incl. 1 blocker) on the spec-gaming
+**Honest reading:** the broader oracle turned 1 finding into 5 (incl. 1 blocker) [count corrected 2026-09-24 against this run's own table at :77: 4 findings (collision 1 + uncited 3); the prose's 5 counts the clear-under-search outcome as well] on the spec-gaming
 paper alone. This is exactly the selection-side weakness named in design-decisions.md ADR #4: the
 arXiv-only oracle's recall was the bottleneck, not the comparator. Setting `PRIOR_ART_SEARCH_API_KEY`
 (wiring `search_prior_art.py`'s web path) or routinely augmenting with the orchestrator's web search

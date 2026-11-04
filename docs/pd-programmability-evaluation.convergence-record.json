@@ -1,0 +1,341 @@
+{
+ "artifact": "/Users/solosus/dev/ws-ai/solidforge/docs/pd-programmability-evaluation.md",
+ "rounds": [
+  {
+   "round": 1,
+   "same_source_findings": 8,
+   "hetero_findings": 5,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "F1-hetero-line-drift",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "SS1/SS3.4/SS6",
+     "evidence": "adversarial_prompt :432 -> live :571.",
+     "suggestion": "Symbol-cite."
+    },
+    {
+     "defect_id": "F2-slot-quote-misattributed",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "SS3.2",
+     "evidence": "'occupy the SAME slot serialized' is ADR #14:109's wording, not SKILL.md's.",
+     "suggestion": "Correct attribution."
+    },
+    {
+     "defect_id": "F3-adr33-truncated-sanction",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "header/SS3.1/SS3.2/SS4",
+     "evidence": "ADR #33's cost clause omitted; reconciliation not stated.",
+     "suggestion": "Full sentence + reconciliation line."
+    },
+    {
+     "defect_id": "F4-unsourced-inquote-phrase",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "SS3.3",
+     "evidence": "'data + gate beats remembered rule' matches no repo text; ADR #10's formula is the source.",
+     "suggestion": "Verbatim formula + own-proposal marking."
+    },
+    {
+     "defect_id": "F5-selfchecks-wrong-file",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "SS5",
+     "evidence": "Self-Checks lives at install.md:141; SKILL.md has none.",
+     "suggestion": "Fix the anchor."
+    },
+    {
+     "defect_id": "F6-readledger-incomplete",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "SS6",
+     "evidence": "SKILL.md:46-59/:177-224 + ADR #55 body lean on unlisted reads.",
+     "suggestion": "Extend the list."
+    },
+    {
+     "defect_id": "F7-findings-never-overstated",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "SS3.5",
+     "evidence": "'never persisted' overstates — --notes exists; the residue: no structured carrier, count asserted.",
+     "suggestion": "Narrow."
+    },
+    {
+     "defect_id": "F8-unverifiable-remainder",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "header/SS1",
+     "evidence": "'most instrumented' comparative unverified; 141-file count hedge.",
+     "suggestion": "Disclose."
+    },
+    {
+     "defect_id": "hetero-1-module-letter-namespace-collision",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "header, line 3 (Status block) vs the sibling evals' headers + all §2/§3 module labels",
+     "evidence": "Artifact claims blanket locality: \"Companion to `docs/psv-programmability-evaluation.md` (the frame; read it first); module letters are pd-local (this skill's concepts diverge most from psv's).\" The sibling docs the artifact sits beside state the opposite convention and implement it: `docs/prior-art-search-programmability-evaluation.md` — \"Module-letter convention: a letter shared with the psv doc denotes the SAME module concept (A runner, D cache, E anchoring, G rendering)\"; `docs/bc-programmability-evaluation.md` — \"(module-letter convention: shared letter = shared concept)\"; csr obeys it with prime-marking (`D'`, `W'`, `R'`) and even names psv's concept when reusing its letter (\"B — authority-snapshot harvest promotion ... the psv-B technique\"). pd reuses five letters with different concepts: pd §3.4 \"B — reviewer/coder/reverse prompt builders\" vs psv §2/§3.5 \"B — citation-surface harvest\" and csr \"B — authority-snapshot harvest promotion\"; pd §3.5 \"F — same-family findings persistence\" vs psv \"F — metadata drift check\"; pd §3.6 \"G — self-run-test selector\" vs psv \"G — report rendering\" (the exact letter prior-art-search enumerates as shared); pd §3.7 \"H — commit-stratification C-pre helper\" vs pa's declared pa-specific \"H — cited-surface harvest\"; pd §3.7 \"J — debate-loop termination counter\" vs csr \"J — spawn-prompt builders + assert\". Under the family convention two sibling docs state, these five labels resolve to the wrong concept; the artifact's blanket one-clause disclaimer does not map them, unlike pa's explicit list or csr/bc's prime convention.",
+     "suggestion": "Either publish an explicit mapping (pa's enumerating-list form: which pd letters are local, which reuse a psv/pa/csr concept) or drop letters for pd-only modules; the five collisions cannot stay silent while bc tells readers a shared letter means a shared concept."
+    },
+    {
+     "defect_id": "hetero-2-reconciliation-breaker-half-unwired",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§3.1, second bullet (the ADR #33 reconciliation)",
+     "evidence": "The reconciliation rests on the breaker half: \"...and doing so would lose the Intent-Blueprint + breaker integration for no semantic gain\" (design-decisions.md:250) — the loss clause does not bite skill-local helpers that KEEP the loop_state/breaker integration (module I's design drives loop_state's own anchors), which is the reconciliation this doc asserts.\" But the module's own described design never wires a breaker: \"The sink: one command composing per-marker-dir gate runs (recursive detection already exists as `find_marker_dirs`), merged 越权日志, then snapshot + status on green.\" `snapshot` and `set-status` are loop_state anchors; no `gate-fail`/fingerprint feed appears anywhere in §3.1 or §5 (while loop_state.py exposes exactly that feed — `s_gf = sub.add_parser(\"gate-fail\")` / `s_gf.add_argument(\"fingerprint\")` — and SKILL.md:175's Thrashing breaker is fed by \"same root-cause fingerprint ≥ N=3\"). So the claim that module I KEEPs the breaker integration is unsupported by the design it is attached to: a single composed command that reports only snapshot+status would suppress the per-gate fingerprints ADR #33 names as the thing scripting would lose.",
+     "suggestion": "State the breaker wiring in the sink (each failing gate emits its fingerprint via `gate-fail` before the command reports), or narrow the reconciliation to the anchor half only."
+    },
+    {
+     "defect_id": "hetero-3-selector-claim-covers-optional-branch",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§3.6, second bullet ('G — self-run-test selector')",
+     "evidence": "Claim: \"The run itself stays with the Coder; the selector removes the convention-dependence of WHICH tests.\" Its own cited source makes the mapping conditional — snapshot SKILL.md:24-25: \"- If the Intent Blueprint declares an AC → test mapping ... run the mapped test(s) for the AC(s) this change targets ... - Otherwise use the per-language convention (`tests/test_<module>.py` / `<module>_test.go` / `tests/test_*.rs`), or run what you judge relevant to the edited file. This is weaker than a declared mapping — state that honestly.\" `references/intent-blueprint.md:25` confirms the mapping is optional: \"Absent mapping → the gate degrades to an **inactive coverage note** (no name comparison runs ...). It is optional precisely so a minimal blueprint does not block on it\". A helper that reads the mapping therefore removes convention-dependence only in the declared-mapping branch; in the absent-mapping branch (and §3.6's own \"the same map `arch_contract_tests.py` gates on\" is inactive there) the convention path is untouched.",
+     "suggestion": "Scope the value claim to the declared-mapping branch and state that the absent-mapping branch stays convention-dependent (SKILL.md:25's honest-degrade wording)."
+    },
+    {
+     "defect_id": "hetero-4-rule5-audit-list-incomplete",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§5, third bullet ('Rule-5 enumeration audit per capability')",
+     "evidence": "The audit list reads: \"Rule-5 enumeration audit per capability: SKILL.md Quick Start; install.md gate table + Self-checks list (install.md:141 — SKILL.md itself carries no Self-Checks section); convergent-loop.md mechanism table; an ADR per non-obvious module (B earns one — it lands ODP-2); each module ships with an `infra/test/` entry and a battery line.\" The governing rule enumerates more, and two registered modules land exactly on the omitted ones: workspace CLAUDE.md rule 5 lists \"strength tables (`extending.md`)\", \"role triggers (`role-agent-mapping.md`)\", \"per-platform rows (`arch-contracts.md`)\", maturity caveats, domain enums; ADR #55's Context places the formula module T now commits in \"`role-agent-mapping.md` + the per-platform pattern docs (`rust-patterns.md:4`, `go-patterns.md:3`, `java-patterns.md:3`) — none of which the orchestrator loads at the plan-driven chaining-loop dispatch moment\". A builder following §5 as written would update the Quick Start, install.md's tables and convergent-loop.md while leaving role-agent-mapping.md's 14 prefixed dispatch citations and the per-platform pattern docs stale for modules T and I.",
+     "suggestion": "Add the omitted enumerations the registered modules touch — role triggers (role-agent-mapping.md) for T, and the per-platform/strength rows for I — or state why §5's list is deliberately narrower than rule 5's."
+    },
+    {
+     "defect_id": "hetero-5-authority-snapshot-scope-gap",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "header / §3.4 / §1 (citations outside the supplied authority)",
+     "evidence": "The authority I was given vendors only five excerpt ranges (pd SKILL.md 18-28 / 46-60 / 148-156 / 263-287, ADR #14/#15, ADR #33/#34, ADR #46/#47, convergent-loop.md 183-210, hetero_review.py 565-600, loop_state.py 530-560, plan-driven-mode.md 155-178). Several load-bearing anchors therefore fall outside it and I adjudicated them against the working tree instead, which is a different artifact from the Frame-time snapshot: `docs/prompt-content-spec.md:149` and `:212` (the entire justification for module B: \"BOTH wrappers are grandfathered arm (c) with NO assert\") and ODP-2's own entry at `:225`, which the doc never anchors; `install.md:141` (§5's Self-checks anchor); SKILL.md:177-224 (§1's pre-flight marker tables, which §6 asserts \"verified accurate\"); design-decisions.md:84 (§3.3's ADR #10 anchor). On those I can report only that the working tree supports the doc's wording (I confirmed each) — the snapshot alone does not adjudicate them, so the round's authority-based verification is partial by construction.",
+     "suggestion": "Regenerate the snapshot to cover the anchors the doc actually leans on (prompt-content-spec.md §5 L6 + ODP-2, install.md Self-checks, SKILL.md Pre-flight), or have the doc mark those anchors as tree-verified rather than snapshot-verifiable."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-hetero-line-drift",
+     "action": "fixed",
+     "note": "Symbol-citation + live range."
+    },
+    {
+     "defect_id": "F2-slot-quote-misattributed",
+     "action": "fixed",
+     "note": "Both wordings attributed."
+    },
+    {
+     "defect_id": "F3-adr33-truncated-sanction",
+     "action": "fixed",
+     "note": "Full sentence + reconciliation."
+    },
+    {
+     "defect_id": "F4-unsourced-inquote-phrase",
+     "action": "fixed",
+     "note": "ADR #10 verbatim + own-proposal marking."
+    },
+    {
+     "defect_id": "F5-selfchecks-wrong-file",
+     "action": "fixed",
+     "note": "install.md:141 anchor."
+    },
+    {
+     "defect_id": "F6-readledger-incomplete",
+     "action": "fixed",
+     "note": "Read-list extended."
+    },
+    {
+     "defect_id": "F7-findings-never-overstated",
+     "action": "fixed",
+     "note": "Narrowed to no-structured-carrier + asserted count."
+    },
+    {
+     "defect_id": "F8-unverifiable-remainder",
+     "action": "fixed",
+     "note": "Comparative disclosed as not re-verified."
+    },
+    {
+     "defect_id": "hetero-1-module-letter-namespace-collision",
+     "action": "escalated",
+     "note": "Explicit letter mapping published (B/F/G collisions named with both sides' concepts)."
+    },
+    {
+     "defect_id": "hetero-2-reconciliation-breaker-half-unwired",
+     "action": "escalated",
+     "note": "Breaker wiring stated in I's sink (gate-fail fingerprints before reporting)."
+    },
+    {
+     "defect_id": "hetero-3-selector-claim-covers-optional-branch",
+     "action": "escalated",
+     "note": "G scoped to the declared-mapping branch; absent-mapping degrade stated."
+    },
+    {
+     "defect_id": "hetero-4-rule5-audit-list-incomplete",
+     "action": "escalated",
+     "note": "role-agent-mapping (T) + arch-contracts/extending rows (I) + facade docs added."
+    },
+    {
+     "defect_id": "hetero-5-authority-snapshot-scope-gap",
+     "action": "rejected",
+     "note": "Coverage: snapshot extension noted as a close-time candidate."
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "same_source_findings": 4,
+   "hetero_findings": 5,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "W1-visual-if-token-truncated",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "SS3.4",
+     "evidence": "Token truncated (visual_ref) vs source's (visual_ref) is anchored — grep-zero shape.",
+     "suggestion": "Full token."
+    },
+    {
+     "defect_id": "W2-adr10-formula-anchor",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "SS3.3",
+     "evidence": "Arrow-form at :122 (ADR #15's rendering), not :84 (heading); #10's own wording at :88.",
+     "suggestion": "Co-locate quote and pin."
+    },
+    {
+     "defect_id": "CV1-historical-432-position",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "SS1/SS3.4",
+     "evidence": "Historical :432 position needs git history; by-symbol cite contains the risk.",
+     "suggestion": "None."
+    },
+    {
+     "defect_id": "CV2-exploration-cluster-unchecked",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "SS1/SS3.7/SS6",
+     "evidence": "Explorer leads stay disclosed-unverified.",
+     "suggestion": "None."
+    },
+    {
+     "defect_id": "D1-letter-map-invokes-convention-it-breaks",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "Header, line 3 (module-letter mapping blockquote)",
+     "evidence": "Doc: 'Module-letter mapping (explicit, per the family convention the sibling docs implement): pd's I/P/T/H/U/J are pd-local concepts; pd's B, F, G COLLIDE with psv's letters but denote DIFFERENT concepts ... collision accepted for readability, mapping recorded here.' The cited convention reads the other way. bc's header: '(module-letter convention: shared letter = shared concept)'. prior-art-search's header: 'a letter shared with the psv doc denotes the SAME module concept (A runner, D cache, E anchoring, G rendering); new letters denote prior-art-search-specific modules (W, H, Q, X). Two concepts are RE-LETTERED rather than shared: psv-B (citation-surface harvest) arrives here as H ... re-lettered because the shared letter would imply the shared output contract the convention promises.' So the sibling practice for a divergent concept is re-lettering, not collision — pd's header attributes to the siblings the practice they explicitly abandoned. The map is also incomplete against the sibling tables it cites as its source: pd-H ('H — commit-stratification C-pre helper', §3.7) collides with prior-art-search's H ('H — cited-surface harvest → uncited membership check'), pd-J ('J — debate-loop termination counter') collides with csr's J ('J — spawn-prompt builders + assert (§3.4)'), and pd-B (prompt builders) additionally collides with csr's B ('B — authority-snapshot harvest promotion ... the psv-B technique re-invented per run'). The header's stated purpose is exactly to prevent this cross-doc conflation, and it covers only the psv pairs.",
+     "suggestion": "Scope the claim to psv explicitly ('these letters collide with the frame doc psv's; pd is not claiming the family shared-letter convention here'), or add the pa-H / csr-J / csr-B rows to the recorded map."
+    },
+    {
+     "defect_id": "D2-module-T-second-home-unreconciled",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§3.3 (line 58) + §5 rule-5 enumeration (line 96)",
+     "evidence": "§3.3 proposes a second home for a formula that ADR #55 pinned inline: 'A committed mapping consumed at dispatch time closes the class: the orchestrator queries, never remembers (this doc's proposal: house it in infra/test/platforms.json, the disconnect-checker registry)'. ADR #55's title and Decision are the opposite placement discipline: 'the platform→agent formula is duplicated inline in `plan-driven-mode.md` step 4 (dispatch table + row-matching + companion routes) rather than trusted to a doc the dispatcher never loads' / '`plan-driven-mode.md` step 4 now names the `subagent_type` inline — a dispatch table (8 rows...)'. Yet §5's enumeration list for module T names only the other doc: 'role-agent-mapping.md's trigger rows (module T lands on them)' — plan-driven-mode.md, the file §3.3 itself cites as the table's home (plan-driven-mode.md:161-172, read this session), is absent from the landing list. The doc therefore registers a module that would create the exact two-homes drift ADR #55 was written to close, without stating the reconciliation (is the inline table replaced, or generated from the registry, or kept as precedent?).",
+     "suggestion": "Add plan-driven-mode.md step 4 to module T's rule-5 enumeration and state how the inline table relates to the registry (replace / derive-from / keep-with-precedence) — an ADR-owed decision per §5."
+    },
+    {
+     "defect_id": "D3-reverse-prompt-split-classification",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§1 table (line 24) vs §2 table (line 36) and §3.4 (line 62)",
+     "evidence": "§1 classifies the whole row as semantic: '| Verdict dispatch / rollback / reverse prompt | orchestrator semantic judgment | semantic BY DESIGN (ADR #33) |'. §3.4 says the reverse prompt is an assembly artifact: 'Coder dispatch prompts and the rollback reverse-prompt are likewise hand-assembled', and §2 registers 'B — reviewer/coder/reverse prompt builders (§3.4) | register'. ADR #33 sanctions only the verdict side — 'the loop's verdict dispatch (pass / rewrite / rollback / revision-channel) is a SEMANTIC model judgment ... not code routing' (design-decisions.md:250, verified verbatim) — it says nothing that makes the reverse-prompt TEXT semantic. The two rows conflict on the same artifact's nature, and the doc's own §3.4 constraint ('builders assemble; they do not invent') already supplies the correct split.",
+     "suggestion": "Split the §1 row: the rollback/verdict DECISION stays 'semantic BY DESIGN (ADR #33)'; the reverse-prompt ASSEMBLY is 'codable, currently prose' (module B)."
+    },
+    {
+     "defect_id": "D4-belonging-gate-missing-from-decomposition",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§1 decomposition table (lines 11-25, disclosed as 'covers the load-bearing loop only')",
+     "evidence": "The table enumerates every per-task loop stage — Coder dispatch, concurrency scheduling, inner convergence, outer ring, verdict dispatch, lifecycle bookkeeping — but has no row for the task-boundary belonging check, which is (a) inside that same per-task chain, (b) already local and deterministic, and (c) a separate axis from the gates listed in the 'Inner convergence' row. ADR #15: 'every existing gate verifies CORRECTNESS ... None verifies BELONGING', 'Implemented as `infra/scripts/scope_check.py` ... runs at the TASK boundary: after a Coder returns, before aggregation / building-on'; convergent-loop.md:222 lists it as a first-class loop layer: 'Scope/belonging (task boundary) | `scope_check.py` at the Coder→orchestrator handoff — actual writes ⊆ `files_touched` ∪ allowlist (ADR #15)'. Omitting it also understates the doc's own lead claim ('pd is the most deterministically-instrumented skill in the family') by one already-local deterministic stage.",
+     "suggestion": "Add a row: 'Task-boundary belonging check | DETERMINISTIC `scope_check.py` (ADR #15) | already local'."
+    },
+    {
+     "defect_id": "D5-file-count-basis-unreproducible",
+     "severity": "coverage",
+     "kind": "citation-error",
+     "location": "§1 opening line (line 9): 'pd's surface is large (141 files)'",
+     "evidence": "I could not reproduce 141 on any natural basis at the frame-time tree, and the doc states no basis (the number is attributed in §6 only to 'an Explore agent's map over 141 files'): `find skills/parallel-development -type f` = 302 (247 excluding `__pycache__`), `git ls-files skills/parallel-development` = 150, `*.md` = 68, `*.md`+`*.py`+`*.json` (excluding caches) = 140. The magnitude claim ('large') is unaffected and no load-bearing inference hangs on it, so I do not assert the figure is wrong — only that it is unverifiable as stated, and that the nearest match (140) is an unstated code+doc filter.",
+     "suggestion": "State the counting basis inline (e.g. '141 files: *.md/*.py/*.json excluding caches') or drop the exact number."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "W1-visual-if-token-truncated",
+     "action": "fixed",
+     "note": "Full token printed (is anchored)."
+    },
+    {
+     "defect_id": "W2-adr10-formula-anchor",
+     "action": "fixed",
+     "note": "Pinned :122 as ADR #15's rendering; :88's own wording noted."
+    },
+    {
+     "defect_id": "CV1-historical-432-position",
+     "action": "rejected",
+     "note": "Coverage (git history out of leg reach; by-symbol cite contains the risk)."
+    },
+    {
+     "defect_id": "CV2-exploration-cluster-unchecked",
+     "action": "rejected",
+     "note": "Coverage (SS6-disclosed leads)."
+    },
+    {
+     "defect_id": "D1-letter-map-invokes-convention-it-breaks",
+     "action": "escalated",
+     "note": "Reframed as a DEVIATION from the sibling convention. Standing delegation."
+    },
+    {
+     "defect_id": "D2-module-T-second-home-unreconciled",
+     "action": "escalated",
+     "note": "Second-home relation to ADR #55's inline table stated; plan-driven-mode step 4 added to T's audit."
+    },
+    {
+     "defect_id": "D3-reverse-prompt-split-classification",
+     "action": "escalated",
+     "note": "SS1 row split: decision semantic / assembly codable (module B)."
+    },
+    {
+     "defect_id": "D4-belonging-gate-missing-from-decomposition",
+     "action": "escalated",
+     "note": "Task-boundary belonging row added (scope_check.py, ADR #15)."
+    },
+    {
+     "defect_id": "D5-file-count-basis-unreproducible",
+     "action": "rejected",
+     "note": "Coverage; the 141 count hedged as unreproducible."
+    }
+   ]
+  }
+ ],
+ "substantive_converged": true,
+ "coverage": [
+  "core-claims-coverage: 10/10",
+  "cap=6, rounds=2",
+  "Run ledger: 2 rounds, BOTH legs every round, no protocol deviation; deepseek 2/2 clean. Streak r1+r2 from the start — the lightest convergence of the series.",
+  "Standing delegation 2026-09-24 governed all hetero escalations (4 in r1, 4 in r2): each executed-verified before adoption, recorded per-disposition.",
+  "The 141-file surface count is the explorer's map figure, not reproducible on a natural basis — hedged in-doc and recorded here.",
+  "Record emitted 2026-09-24; these notes appended post-build by the orchestrator and re-validated against the schema."
+ ],
+ "stalemate": false,
+ "rightness": "human_confirm_required",
+ "cap": 6,
+ "core_claims": [
+  "C1 — pd is the most deterministically-instrumented skill (hooks, gates, state machine, queue wiring, the different-family wrapper); its LLM legs are the product and stay.",
+  "C2 — the residue is the ORCHESTRATION MECHANICS performed by reading prose: gate sequencing, concurrency scheduling, dispatch row-matching, prompt assembly, findings persistence.",
+  "C3 — ADR #33 sanctions scripting the deterministic parts (\"gate→action, breaker counters, parallel scheduling\"); ADR #46 closes the outer boundary (plugin-only terminal state).",
+  "C4 — I (inner-convergence gate runner): sequence is orchestrator-remembered, not machine-enforced; one command composes; must NOT own reviewer dispatch/inner gating/verdict (ADR #14/#16/#33 boundary).",
+  "C5 — P (concurrency scheduler): markdown pseudo-code executed by the session; set-algebra over the task table; persists today-unrecorded conflict state; spawn stays orchestrator-side.",
+  "C6 — T (subagent_type dispatch resolver): row-matching the ADR #55 table; the platforms.json move (\"data + gate beats remembered rule\") closes the drift class.",
+  "C7 — B (prompt builders + assert): reviewer/coder/reverse prompts hand-filled from doc templates incl. conditional blocks; the wrapper's committed adversarial_prompt() is the positive counter-example; lands ODP-2; both wrappers grandfathered arm (c) with no assert.",
+  "C8 — F/G + H/U/J lower tier: same-family findings persistence (record-outer takes an int, not text — audit asymmetry); self-run-test selector (advisory, hook withdrawn); exploration-sourced lower tier.",
+  "C9 — non-adopt sextet: verdict dispatch (semantic per ADR #33), control-plane runner (ADR #14), auto-outer (ADR #16), standalone (ADR #46), local-LLM, inner-iteration gate (twice-rejected).",
+  "C10 — landing constraints: stdlib self-contained (ADR #1), violation-log schema + coverage-on-degrade, rule-5 audit (SKILL.md Quick Start + Self-Checks, install.md gate table, convergent-loop mechanism table), ADR per non-obvious module (B earns one), test + battery line each, runners stop at mechanics."
+ ],
+ "authority_ref": "/Users/solosus/dev/ws-ai/solidforge/workspace/cross-source-review/runs/20260924-pd-programmability/authority/verification-snapshot.md",
+ "size_tier": "long"
+}

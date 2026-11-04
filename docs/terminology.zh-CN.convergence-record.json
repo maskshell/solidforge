@@ -1,0 +1,647 @@
+{
+  "artifact": "/Users/solosus/dev/ws-ai/solidforge/docs/terminology.zh-CN.md",
+  "rounds": [
+    {
+      "round": 1,
+      "same_source_findings": 8,
+      "hetero_findings": 6,
+      "hetero_degraded": false,
+      "blockers": 0,
+      "verdict": "pass",
+      "findings": [
+        {
+          "defect_id": "F1-straddler-gloss",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "straddler row",
+          "evidence": "Gloss asserted inner-test membership as fact; source says docstring appearance (3/4) with violation_log_schema.py the odd one out. [evidence-gate: blocker->warning — evidence carries no verbatim quote (>=30-char normalized window) matching artifact/authority, and no URL marker]"
+        },
+        {
+          "defect_id": "F2-gate-default-reading",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "gate row",
+          "evidence": "Stated default (bare gate = arch-contract gate) contradicted dominant repo usage."
+        },
+        {
+          "defect_id": "F3-interaction-header",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "section 4 header",
+          "evidence": "Middle column held English equivalents, labeled 场景."
+        },
+        {
+          "defect_id": "F4-lunci-collision",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "run vs cap rows",
+          "evidence": "轮次 mapped to both run and round."
+        },
+        {
+          "defect_id": "F5-unmarked-dual-renderings",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "dogfood/rollout/undercount rows",
+          "evidence": "Dual renderings without selection criteria."
+        },
+        {
+          "defect_id": "F6-forward-declaration-unattested",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "forward-declaration rows",
+          "evidence": "Terms unattested outside the table at review time."
+        },
+        {
+          "defect_id": "F7-missing-attested-terms",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "whole table",
+          "evidence": "evidence gate/spawn contract/cap-hit/advisory/hot loop missing."
+        },
+        {
+          "defect_id": "F8-coverage-disclosure",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "unverifiable surfaces",
+          "evidence": "5db8968 + SKILL.md:8 parentheticals unverifiable read-only."
+        },
+        {
+          "defect_id": "term-battery-no-registry-qualifier-dropped",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "battery-no-registry row",
+          "evidence": "Invocation qualifier dropped; presence registries exist."
+        },
+        {
+          "defect_id": "term-stalemate-field-vs-outcome-conflation",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "stalemate row",
+          "evidence": "Record field conflated with terminal outcome."
+        },
+        {
+          "defect_id": "term-battery-gloss-injects-run-green",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "battery row",
+          "evidence": "Set key glossed with the run-green sense."
+        },
+        {
+          "defect_id": "term-gate-misquote-adding-a-gate",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "gate row quote",
+          "evidence": "Dropped the second 'add' inside quotation marks."
+        },
+        {
+          "defect_id": "term-exempt-concept-absent-from-proposal-table",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "proposal table",
+          "evidence": "EXEMPT first-class in authority, no row."
+        },
+        {
+          "defect_id": "term-provenance-claims-no-in-repo-anchor",
+          "severity": "coverage",
+          "kind": "citation-error",
+          "location": "discipline/footer",
+          "evidence": "电池-incident provenance session-only."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "F1-straddler-gloss",
+          "action": "fixed",
+          "note": "Fixed per round-1 reconcile."
+        },
+        {
+          "defect_id": "F2-gate-default-reading",
+          "action": "fixed",
+          "note": "Fixed per round-1 reconcile."
+        },
+        {
+          "defect_id": "F3-interaction-header",
+          "action": "fixed",
+          "note": "Fixed per round-1 reconcile."
+        },
+        {
+          "defect_id": "F4-lunci-collision",
+          "action": "fixed",
+          "note": "Fixed per round-1 reconcile."
+        },
+        {
+          "defect_id": "F5-unmarked-dual-renderings",
+          "action": "fixed",
+          "note": "Fixed per round-1 reconcile."
+        },
+        {
+          "defect_id": "F6-forward-declaration-unattested",
+          "action": "fixed",
+          "note": "Fixed per round-1 reconcile."
+        },
+        {
+          "defect_id": "F7-missing-attested-terms",
+          "action": "fixed",
+          "note": "Fixed per round-1 reconcile."
+        },
+        {
+          "defect_id": "F8-coverage-disclosure",
+          "action": "rejected",
+          "note": "Orchestrator verified: 5db8968 exists (git show, subject matches); SKILL.md:8 mangled parentheticals restored bilingual in-session."
+        },
+        {
+          "defect_id": "term-battery-no-registry-qualifier-dropped",
+          "action": "fixed",
+          "note": "Fixed per round-1 hetero reconcile."
+        },
+        {
+          "defect_id": "term-stalemate-field-vs-outcome-conflation",
+          "action": "fixed",
+          "note": "Fixed per round-1 hetero reconcile."
+        },
+        {
+          "defect_id": "term-battery-gloss-injects-run-green",
+          "action": "fixed",
+          "note": "Fixed per round-1 hetero reconcile."
+        },
+        {
+          "defect_id": "term-gate-misquote-adding-a-gate",
+          "action": "fixed",
+          "note": "Fixed per round-1 hetero reconcile."
+        },
+        {
+          "defect_id": "term-exempt-concept-absent-from-proposal-table",
+          "action": "fixed",
+          "note": "Fixed per round-1 hetero reconcile."
+        },
+        {
+          "defect_id": "term-provenance-claims-no-in-repo-anchor",
+          "action": "fixed",
+          "note": "Session-history provenance; anchored in-row as its own fixation."
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "same_source_findings": 5,
+      "hetero_findings": 6,
+      "hetero_degraded": false,
+      "blockers": 0,
+      "verdict": "pass",
+      "findings": [
+        {
+          "defect_id": "battery-green-section-scoping",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "section 4",
+          "evidence": "battery green attested in English docs but sat in 无英文文档对应 section."
+        },
+        {
+          "defect_id": "substconv-gloss-ambiguity",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "substantive-convergence row",
+          "evidence": "非零发现式收敛 two-way parseable."
+        },
+        {
+          "defect_id": "row13-reader-facing-carveout",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "同源/异源 row",
+          "evidence": "Row made USER_GUIDE.zh-CN.md's Chinese body non-conforming."
+        },
+        {
+          "defect_id": "row13-commit-hash-unverifiable",
+          "severity": "coverage",
+          "kind": "citation-error",
+          "location": "同源/异源 row",
+          "evidence": "5db8968 no repo textual anchor for read-only legs."
+        },
+        {
+          "defect_id": "battery-provenance-unverifiable",
+          "severity": "coverage",
+          "kind": "citation-error",
+          "location": "battery row",
+          "evidence": "Session-history provenance, self-disclosed."
+        },
+        {
+          "defect_id": "battery-banned-form-used-in-table",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "straddler + invocation-membership rows",
+          "evidence": "Table used its own banned calque 电池成员 in normative text. [evidence-gate: blocker->warning — evidence carries no verbatim quote (>=30-char normalized window) matching artifact/authority, and no URL marker]"
+        },
+        {
+          "defect_id": "evidence-gate-downgrade-stated-unconditional",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "evidence gate row",
+          "evidence": "Unqualified downgrade asserted; inoperative branch withholds it."
+        },
+        {
+          "defect_id": "rule13-gate-economics-read-as-psv-wide",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "footer",
+          "evidence": "Short-doc economics is gate-tier-scoped, not psv-wide."
+        },
+        {
+          "defect_id": "battery-green-anchor-filename-ambiguous",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "battery green row",
+          "evidence": "Five design-decisions.md files; anchor unresolved."
+        },
+        {
+          "defect_id": "streak-term-load-bearing-but-unregistered",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "clean round row",
+          "evidence": "streak used normatively, no ruling row."
+        },
+        {
+          "defect_id": "one-rendering-two-english-keys",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "coverage/coverage-note + fails-loudly/fail-loud",
+          "evidence": "1:2 ambiguous renderings."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "battery-green-section-scoping",
+          "action": "fixed",
+          "note": "Fixed per round-2 reconcile."
+        },
+        {
+          "defect_id": "substconv-gloss-ambiguity",
+          "action": "fixed",
+          "note": "Fixed per round-2 reconcile."
+        },
+        {
+          "defect_id": "row13-reader-facing-carveout",
+          "action": "fixed",
+          "note": "Fixed per round-2 reconcile."
+        },
+        {
+          "defect_id": "row13-commit-hash-unverifiable",
+          "action": "fixed",
+          "note": "Fixed per round-2 reconcile."
+        },
+        {
+          "defect_id": "battery-provenance-unverifiable",
+          "action": "rejected",
+          "note": "Honest self-disclosure."
+        },
+        {
+          "defect_id": "battery-banned-form-used-in-table",
+          "action": "fixed",
+          "note": "Fixed per round-2 hetero reconcile."
+        },
+        {
+          "defect_id": "evidence-gate-downgrade-stated-unconditional",
+          "action": "fixed",
+          "note": "Fixed per round-2 hetero reconcile."
+        },
+        {
+          "defect_id": "rule13-gate-economics-read-as-psv-wide",
+          "action": "fixed",
+          "note": "Fixed per round-2 hetero reconcile."
+        },
+        {
+          "defect_id": "battery-green-anchor-filename-ambiguous",
+          "action": "fixed",
+          "note": "Fixed per round-2 hetero reconcile."
+        },
+        {
+          "defect_id": "streak-term-load-bearing-but-unregistered",
+          "action": "fixed",
+          "note": "Fixed per round-2 hetero reconcile."
+        },
+        {
+          "defect_id": "one-rendering-two-english-keys",
+          "action": "fixed",
+          "note": "Fixed per round-2 hetero reconcile."
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "same_source_findings": 7,
+      "hetero_findings": 5,
+      "hetero_degraded": false,
+      "blockers": 0,
+      "verdict": "pass",
+      "findings": [
+        {
+          "defect_id": "streak-criterion-drops-consecutiveness",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "substantive-convergence row",
+          "evidence": "判据 lacked the engine's tail/consecutive requirement."
+        },
+        {
+          "defect_id": "evidence-gate-row-omits-url-pass",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "evidence gate row",
+          "evidence": "http(s) URL disjunct omitted."
+        },
+        {
+          "defect_id": "exempt-row-attributes-unlanded-checker",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "EXEMPT row",
+          "evidence": "Present-tense attribution to nonexistent registry_check.py; mis-sectioned."
+        },
+        {
+          "defect_id": "forward-declaration-section-mismatch",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "forward declaration row",
+          "evidence": "Home is gate-dispatcher records; wrong section."
+        },
+        {
+          "defect_id": "straddler-definition-covers-3-of-4",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "straddler row",
+          "evidence": "Definition counted 4 under a 3-of-4 property."
+        },
+        {
+          "defect_id": "run-row-missing-selection-criterion",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "run row",
+          "evidence": "Last dual without a criterion."
+        },
+        {
+          "defect_id": "commit-5db8968-subject-unverifiable",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "同源/异源 row",
+          "evidence": "Read-only legs cannot resolve; no contrary evidence."
+        },
+        {
+          "defect_id": "kind-enum-has-no-rows",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "severity row/whole table",
+          "evidence": "Finding kind enum (6 values) unregistered; zh-CN docs inline ad-hoc glosses."
+        },
+        {
+          "defect_id": "evidence-gate-row-omits-span-threshold",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "evidence gate row",
+          "evidence": "Pass predicate is >=30-normalized-char window, not quote presence."
+        },
+        {
+          "defect_id": "footer-self-convergence-claim-unsupported",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "footer",
+          "evidence": "Claimed completed csr convergence while run in flight."
+        },
+        {
+          "defect_id": "registry-constant-row-absent",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "proposal table",
+          "evidence": "REGISTRY central constant unregistered; three senses collapsed."
+        },
+        {
+          "defect_id": "reader-facing-carveout-time-bounded",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "同源/异源 row",
+          "evidence": "'Historical' carve-out had no cutoff; new .zh-CN docs uncovered."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "streak-criterion-drops-consecutiveness",
+          "action": "fixed",
+          "note": "Fixed per round-3 reconcile."
+        },
+        {
+          "defect_id": "evidence-gate-row-omits-url-pass",
+          "action": "fixed",
+          "note": "Fixed per round-3 reconcile."
+        },
+        {
+          "defect_id": "exempt-row-attributes-unlanded-checker",
+          "action": "fixed",
+          "note": "Fixed per round-3 reconcile."
+        },
+        {
+          "defect_id": "forward-declaration-section-mismatch",
+          "action": "fixed",
+          "note": "Fixed per round-3 reconcile."
+        },
+        {
+          "defect_id": "straddler-definition-covers-3-of-4",
+          "action": "fixed",
+          "note": "Fixed per round-3 reconcile."
+        },
+        {
+          "defect_id": "run-row-missing-selection-criterion",
+          "action": "fixed",
+          "note": "Fixed per round-3 reconcile."
+        },
+        {
+          "defect_id": "commit-5db8968-subject-unverifiable",
+          "action": "rejected",
+          "note": "Orchestrator git-verified round 1."
+        },
+        {
+          "defect_id": "kind-enum-has-no-rows",
+          "action": "fixed",
+          "note": "Fixed per round-3 hetero reconcile."
+        },
+        {
+          "defect_id": "evidence-gate-row-omits-span-threshold",
+          "action": "fixed",
+          "note": "Fixed per round-3 hetero reconcile."
+        },
+        {
+          "defect_id": "footer-self-convergence-claim-unsupported",
+          "action": "fixed",
+          "note": "Fixed per round-3 hetero reconcile."
+        },
+        {
+          "defect_id": "registry-constant-row-absent",
+          "action": "fixed",
+          "note": "Fixed per round-3 hetero reconcile."
+        },
+        {
+          "defect_id": "reader-facing-carveout-time-bounded",
+          "action": "fixed",
+          "note": "Fixed per round-3 hetero reconcile."
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "same_source_findings": 5,
+      "hetero_findings": 6,
+      "hetero_degraded": false,
+      "blockers": 0,
+      "verdict": "pass",
+      "findings": [
+        {
+          "defect_id": "kind-row-severity-gloss-drops-coverage-qualifier",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "finding-kind row",
+          "evidence": "SEVERITY glossed wholesale as disclosure; schema scopes it to coverage tier."
+        },
+        {
+          "defect_id": "straddler-row-section-home-inconsistent",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "straddler + admission criterion rows",
+          "evidence": "Proposal-coined terms in workspace section, inconsistent scoping."
+        },
+        {
+          "defect_id": "degrade-vocabulary-unregistered-collision",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "whole table",
+          "evidence": "降级 3+ senses unsplit; verdict/size-tier unregistered."
+        },
+        {
+          "defect_id": "first-occurrence-gloss-clause-vs-repo-reality",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "同源/异源 row",
+          "evidence": "'一律如此' overstated vs two legacy .zh-CN docs."
+        },
+        {
+          "defect_id": "commit-5db8968-unverifiable-in-this-leg",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "同源/异源 row",
+          "evidence": "Reflog pruned; prior disposition on record."
+        },
+        {
+          "defect_id": "gate-row-omits-target-project-sense",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "gate row",
+          "evidence": "Two-sense disambiguation vs the proposal's three; the row's own toolchain example IS the third sense."
+        },
+        {
+          "defect_id": "footer-cites-gitignored-run-dir",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "footer",
+          "evidence": "Terminal-form citation pointed at gitignored path."
+        },
+        {
+          "defect_id": "footer-cap-conflicts-with-cited-adr6-budget",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "footer vs size-tier row",
+          "evidence": "cap 5 conflicts with cited ADR #6 narrow→7."
+        },
+        {
+          "defect_id": "degraded-row-incomplete-degradable-set",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "degraded row",
+          "evidence": "Row named 3 of 5 DEGRADABLE_CC_SUBTYPES."
+        },
+        {
+          "defect_id": "exempt-row-obligation-cited-to-section-that-lacks-it",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "EXEMPT row",
+          "evidence": "Adjudication obligation lives in §7 R2, not §3.2; anchor unnamed."
+        },
+        {
+          "defect_id": "battery-incident-count-unverifiable-no-anchor",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "battery row + header",
+          "evidence": "Three-corrections count unverifiable from repo; self-disclosed."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "kind-row-severity-gloss-drops-coverage-qualifier",
+          "action": "fixed",
+          "note": "Fixed per round-4 reconcile."
+        },
+        {
+          "defect_id": "straddler-row-section-home-inconsistent",
+          "action": "fixed",
+          "note": "Fixed per round-4 reconcile."
+        },
+        {
+          "defect_id": "degrade-vocabulary-unregistered-collision",
+          "action": "fixed",
+          "note": "Fixed per round-4 reconcile."
+        },
+        {
+          "defect_id": "first-occurrence-gloss-clause-vs-repo-reality",
+          "action": "fixed",
+          "note": "Fixed per round-4 reconcile."
+        },
+        {
+          "defect_id": "commit-5db8968-unverifiable-in-this-leg",
+          "action": "rejected",
+          "note": "Prior disposition stands."
+        },
+        {
+          "defect_id": "gate-row-omits-target-project-sense",
+          "action": "fixed",
+          "note": "Fixed per round-4 hetero reconcile."
+        },
+        {
+          "defect_id": "footer-cites-gitignored-run-dir",
+          "action": "fixed",
+          "note": "Fixed per round-4 hetero reconcile."
+        },
+        {
+          "defect_id": "footer-cap-conflicts-with-cited-adr6-budget",
+          "action": "fixed",
+          "note": "Fixed per round-4 hetero reconcile."
+        },
+        {
+          "defect_id": "degraded-row-incomplete-degradable-set",
+          "action": "fixed",
+          "note": "Fixed per round-4 hetero reconcile."
+        },
+        {
+          "defect_id": "exempt-row-obligation-cited-to-section-that-lacks-it",
+          "action": "fixed",
+          "note": "Fixed per round-4 hetero reconcile."
+        },
+        {
+          "defect_id": "battery-incident-count-unverifiable-no-anchor",
+          "action": "rejected",
+          "note": "Self-disclosed session provenance."
+        }
+      ]
+    }
+  ],
+  "substantive_converged": true,
+  "coverage": [
+    "core-claims-coverage: 5/5",
+    "cap=5, rounds=4",
+    "evidence gate: downgraded 2 blocker finding(s): round 1:F1-straddler-gloss, round 2:battery-banned-form-used-in-table"
+  ],
+  "stalemate": false,
+  "rightness": "human_confirm_required",
+  "cap": 5,
+  "core_claims": [
+    "c1-row-fidelity: every English key attested in repo docs/skills with the stated meaning",
+    "c2-citation-fidelity: quotes/anchors/rule/code attributions verbatim (5db8968 subject; battery-green anchor; converge.py evidence-gate mechanics incl. 30-char window, URL disjunct, inoperative branch; DEGRADABLE set; schema enums)",
+    "c3-internal-consistency: banned calques absent incl. from the table's own text; every dual rendering carries a selection criterion; no 1:2 Chinese renderings; set-vs-run and stalemate-field-vs-outcome sense separations hold",
+    "c4-structural-coherence: section scoping by term home; column labels; maintenance-rule actionable and state-accurate",
+    "c5-bounded-completeness: severity/kind/disposition/rightness/terminal-outcome/verdict/degraded/tier vocabulary registered; central constants (REGISTRY, EXEMPT) present"
+  ],
+  "authority_ref": "/Users/solosus/dev/ws-ai/solidforge/docs/gate-dispatcher-proposal.md",
+  "size_tier": "short"
+}

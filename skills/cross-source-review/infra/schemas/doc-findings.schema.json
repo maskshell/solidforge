@@ -79,7 +79,7 @@
         "evidence": {
           "type": "string",
           "minLength": 1,
-          "description": "Concrete quote from the artifact (and from the source verified against, when applicable) + why it is a defect. A Blocker with no quote is downgraded."
+          "description": "Concrete quote from the artifact (and from the source verified against, when applicable) + why it is a defect. A Blocker with no quote is downgraded — enforced by converge.py's evidence gate (a >=30-char whitespace-normalized window matching the artifact/authority text, or an http(s) URL marker, passes; a failing Blocker becomes a warning with an evidence suffix + a coverage note; inoperative — no downgrade, disclosed — when neither text is readable)."
         },
         "suggestion": {
           "type": "string",

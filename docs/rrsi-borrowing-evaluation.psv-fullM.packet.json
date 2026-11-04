@@ -1,0 +1,48 @@
+{
+ "packet_type": "psv_fullM_doc_findings",
+ "non_verified_findings": [
+  {
+   "claim_ref": "C7",
+   "verdict": "narrowed",
+   "source_ref": "/tmp/rrsi-research/ (35-file MANIFEST) + session read logs",
+   "fetched_quote": "the LOAD-BEARING read set is the ~26 files enumerated in §1 (the full `rrsi/` core, ...) — original header text; find over the snapshot: 17 rrsi/ modules exist, §1 enumerates 12 (21 total)",
+   "note": "overcounted gloss 'full rrsi/ core'; caught r2 (rrsi-r2h-3) + r4 (RRSI-R4-1); fixed — header now states ~21 files / 12-of-17 modules"
+  },
+  {
+   "claim_ref": "C61",
+   "verdict": "narrowed",
+   "source_ref": "/tmp/rrsi-research/rrsi/selection.py + domains/eng/rrsi.json",
+   "fetched_quote": "shaped = cfg.w_s * delta_S - cfg.w_c * delta_C + cfg.w_n * nov > 0 (selection.py) | \"w_s\": 244.0 (eng rrsi.json — 1 per pass)",
+   "note": "'survive ONLY via token savings or new structural mechanism' holds for w_s=0 (coding) only; eng/workspace positive w_s admit small within-band gains; caught RRSI-R2-5; fixed — 'only' scoped to coding"
+  },
+  {
+   "claim_ref": "C72",
+   "verdict": "narrowed",
+   "source_ref": "repo grep over skills/*/infra/schemas/ + docs/ + skills/ md",
+   "fetched_quote": "grep hits: outcome-axis-skill-backlog.md:17 'Permanent non-goal ... significance — community judgment' (out-of-sense); self-evolution-rule-system-assessment.md 'A Real Bootstrapping Loop' (out-of-sense); the only in-sense carrier: docs/rrsi-borrowing-evaluation.md itself",
+   "note": "flat 'no in-repo doc carries the notion' falsified by the proposal doc itself; holds for every ADOPTED surface; caught by gate seat 3; fixed — scoped to ADOPTED surfaces + self-carrier named"
+  },
+  {
+   "claim_ref": "C76",
+   "verdict": "narrowed",
+   "source_ref": "/tmp/rrsi-research/rrsi/calibrate.py",
+   "fetched_quote": "wc -l rrsi/calibrate.py = 119; non-blank code lines excluding 27-line dual license header + 14-line docstring = 65",
+   "note": "'~40-line' wrong by any convention; caught at gate; fixed — 119/65 with convention named; gate record interim '76' also superseded (RRSI-R3-1)"
+  },
+  {
+   "claim_ref": "C77",
+   "verdict": "narrowed",
+   "source_ref": "/tmp/rrsi-research/rrsi/calibrate.py",
+   "fetched_quote": "line 51: from .evaluate import EvalResult; line 73: from .evaluate import TaskResult, aggregate",
+   "note": "'stdlib-only' wrong — first-party rrsi/evaluate dependency; no third-party imports is the true form; caught RRSI-R2-3; fixed"
+  },
+  {
+   "claim_ref": "C84",
+   "verdict": "narrowed",
+   "source_ref": "/tmp/rrsi-research/domains/workspace/SKILL.md",
+   "fetched_quote": "'Purely textual reference skills tend to wash out; make it concrete/executable.' (workspace constitution — abbreviated form, not the full sentence)",
+   "note": "doc attributed the full sentence to all three constitutions; full form in coding+eng only; caught at gate + refined RRSI-R2-9/RRSI-R2-5-cycle; fixed — per-constitution forms quoted separately"
+  }
+ ],
+ "verified_index_note": "86 verified claims adjudicated across gate seats, the deterministic layer, and csr-leg re-verification sweeps; per-claim ids follow the extractor's C1-C109 enumeration held in the orchestrating session; re-derivation = re-extract against the doc at the pinned sources"
+}

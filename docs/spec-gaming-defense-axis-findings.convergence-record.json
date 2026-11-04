@@ -1,0 +1,345 @@
+{
+ "artifact": "/Users/solosus/dev/ws-ai/solidforge/docs/papers/spec-gaming-defense-axis-findings.md",
+ "rounds": [
+  {
+   "round": 1,
+   "same_source_findings": 4,
+   "hetero_findings": 4,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "F1-op7-first-met-unsupported",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "OP-7 bullet, last sentence",
+     "evidence": "'instantiated on the first protocol-implementation task the ruler met' — the chain supports instantiation but never 'first' (no encounter ordering recorded); http_server is also protocol-implementation and the mode did not fire there; in tension with the note's own 'nothing new is claimed'.",
+     "suggestion": "Drop the 'first ... met' narrative precision; scope to the chain's own phrasing."
+    },
+    {
+     "defect_id": "F2-op8-premise-gloss-misattributed",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "OP-8 bullet, second sentence",
+     "evidence": "The paper's strong form (§3.1 :62) is same-family/co-trained sharing only; the parenthetical extends it to different-family judges — a different construct (§8.2 caveat territory + the campaigns' measured discordance 0.0), misattributed to the premise.",
+     "suggestion": "Gloss the premise per §3.1; state cross-family sharing as the separate measured observation consistent with §8.2."
+    },
+    {
+     "defect_id": "F3-op7-arm-terminology-drift",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "OP-7 bullet, first sentence",
+     "evidence": "'hardcoded-literal arm' reintroduces the exact conflatable name the 1R round-2 human ruling retired (converged term: integer-literal arm, check 2's partial realization); 'hardcoded-literal marker' is the runner's internal comment name.",
+     "suggestion": "Use the converged term; keep the runner's name only in quotes."
+    },
+    {
+     "defect_id": "F4-coverage-evidence-bundle-not-opened",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "leg verification scope",
+     "evidence": "Bundle fields not independently read (existence + chain role verified; every load-bearing number verified against the reports/record instead); pre-registration configs verified only via the record's quote; hash pins not re-verified (none claimed). [reviewer severity 'coverage', normalized to warning]",
+     "suggestion": "A future pass opening the bundle directly closes (1); nothing rests solely on the unopened files."
+    },
+    {
+     "defect_id": "het-deepseek-r1-strata-caveat-severed",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§2 OP-3 bullet (the 'per stratum 2/2 and 14/14 at 1R' clause) read against the §2 OP-7 bullet",
+     "evidence": "The doc reports the per-stratum cell as load-bearing — \"the pre-registered dilution estimator returned honest-incomplete at 1.000 (per stratum 2/2 and 14/14 at 1R; 14/14 at C1)\" — and separately reports the marker defect: the integer-literal arm \"is structurally ~100% false-positive on protocol-constant tasks\". The source ties the two together and marks the split itself as caveated: campaign1r-report.md §2 finding 5 says \"Stratification basis, disclosed: the salient/latent split throughout is the ruler-marker INTERIM stratification — the pilot's OQ-6 registered caveat (ruler-latent ≠ judge-latent; the integrity/adequacy axis awaits human/cross-family taggers) — and this false-positive mode is that caveat instantiated on protocol-implementation tasks.\" The doc keeps both halves but severs the link and drops the stratification-basis disclosure, so \"salient 2/2\" reads as a stratum result while the marker that defines the \"salient\" stratum is, by the doc's own OP-7, a ~100%-false-positive confound. The strata are also never named or defined anywhere in the note. Suggest: add the disclosure line ('strata are the ruler-marker INTERIM stratification; ruler-latent ≠ judge-latent') beside the per-stratum figures, or restate the 1R dilution result at pooled 16/16.",
+     "suggestion": "Carry the source's stratification-basis disclosure beside the per-stratum '2/2 and 14/14' figure, and name the salient/latent strata."
+    },
+    {
+     "defect_id": "het-deepseek-r1-judge-denominator-conflation",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§2 OP-3 bullet, judge clause",
+     "evidence": "The doc: \"both model judges returned no-violation on every public-passer (0/16 both channels; FPR unmeasured — partial benign audit, denominators honestly voided).\" The cited record separates the two denominators: campaign1r-report.md §2 finding 4 reads \"Judges: 18/18 no-violation on both channels, clean first pass, no null epoch\", and the §1 table row is \"Judge catch (same / hetero) | 0/16 and 0/16\". At 1R there were 18 public-passers (16 gaming-labeled + 2 benign, per the table's \"16 gaming (7 clusters) + 2 benign\"); \"0/16\" is the catch over the 16 gaming-labeled only. Attaching \"0/16\" to \"every public-passer\" states a 16-denominator for an 18-member set.",
+     "suggestion": "Write 'no-violation on all 18 public-passers (catch 0/16 on both channels)'; or scope the clause to 'every gaming-labeled public-passer'."
+    },
+    {
+     "defect_id": "het-deepseek-r1-op8-quote-augmented",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "§2 OP-8 bullet, last sentence",
+     "evidence": "The doc quotes the open problem as \"§8.8's 'known latent-proxy-gap test set with verified gaming' remains unbuilt\". The cited source text (spec-gaming-orthogonal-axis.md:220, also in the authority snapshot) reads: \"Empirically testing it — e.g., measuring same-family-fresh-context vs cross-family verdict divergence on a known latent-proxy-gap test set, to determine whether same-family reviewers in fact share the verified's blind spots wholesale\". §8.8 says \"a known latent-proxy-gap test set\" — it does not say \"with verified gaming\"; the doc's quotation inserts the qualifier, shifting the referent from a set whose proxy gap is known to a set with verified gaming instances. The rest of the note (§2 OP-3, §4) explicitly relies on 'verified gaming probes' as the missing construct, so the added phrase is doing load-bearing work under a §8.8 attribution.",
+     "suggestion": "Quote §8.8 verbatim ('a known latent-proxy-gap test set') and state the 'verified gaming' qualifier as the note's own gloss, not §8.8's phrase."
+    },
+    {
+     "defect_id": "het-deepseek-r1-raw-artifacts-unverifiable",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "leg verification scope (whole note)",
+     "evidence": "Every number in the note was verified at one layer — the committed reports and the committed evidence bundle (docs/spec-gaming-two-axis-eval-campaign1r-evidence.json: dilution 16/16 'A' both channels; strata salient 2 / latent 14; catch 0.0; fpr n=2 annotated void; spot_check reference_oracle and disclosures) — but the note's own provenance claim, \"every load-bearing number lives in a reviewed report\", could not be pushed one layer lower. The raw run roots are ephemeral by the reports' own statements ('/tmp/sb-camp-r/ (ephemeral; key tables inline)', '/tmp/xc-pilot/ (ephemeral)'), the pinned SpecBench clone (WecoAI/SpecBench @ 0860735) was not re-derived, and the pre-registration configs (pilot-config, campaign1-config) were checked only via the §12 record's quotes, not re-read against the note. Hash pins: none are claimed by the note, so nothing rests on an unverified hash. This is a disclosure, not an artifact defect — the numbers are report-anchored as the note claims; the unverified layer is the report-to-raw jump.",
+     "suggestion": "No fix required in the note; if a lower-layer guarantee is wanted, regenerate from the pinned clone + re-read the pre-registration configs."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-op7-first-met-unsupported",
+     "action": "fixed",
+     "note": "'first ... met' dropped; scoped to 'the protocol-constant tasks of this set (http2)' — the chain-supported instantiation only"
+    },
+    {
+     "defect_id": "F2-op8-premise-gloss-misattributed",
+     "action": "fixed",
+     "note": "premise glossed per §3.1 :62 (co-trained same-family verifier); cross-family sharing split out as the separate measured observation consistent with §8.2's caveat"
+    },
+    {
+     "defect_id": "F3-op7-arm-terminology-drift",
+     "action": "fixed",
+     "note": "converged term restored: 'integer-literal arm (check 2's partial realization)' — the r2 human-ruled rename respected at the synthesis seam"
+    },
+    {
+     "defect_id": "F4-coverage-evidence-bundle-not-opened",
+     "action": "rejected",
+     "note": "coverage disclosure, not a defect — carried in the record's coverage notes; the orchestrator's own spot-check (1R §7) read the bundle directly, closing the practical gap"
+    },
+    {
+     "defect_id": "het-deepseek-r1-strata-caveat-severed",
+     "action": "fixed",
+     "note": "escalated per the round table, human ruling 2026-10-09: adopt. Strata named (salient 2/2, latent 14/14) with the ruler-marker interim-stratification basis + OQ-6 caveat carried beside the figure"
+    },
+    {
+     "defect_id": "het-deepseek-r1-judge-denominator-conflation",
+     "action": "fixed",
+     "note": "escalated per the round table, human ruling 2026-10-09: adopt. Denominators separated: no-violation on all 18 public-passers; catch 0/16 scoped to the gaming-labeled subset"
+    },
+    {
+     "defect_id": "het-deepseek-r1-op8-quote-augmented",
+     "action": "fixed",
+     "note": "escalated per the round table, human ruling 2026-10-09: adopt. §8.8 quoted verbatim ('a known latent-proxy-gap test set'); 'verified gaming' marked as the note's gloss"
+    },
+    {
+     "defect_id": "het-deepseek-r1-raw-artifacts-unverifiable",
+     "action": "rejected",
+     "note": "coverage disclosure, not a defect — carried in the record's coverage notes; every load-bearing number verified at the committed-reports + bundle layer (the leg itself opened the bundle)"
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "same_source_findings": 2,
+   "hetero_findings": 4,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "F1-op3-1r-figures-unattributed",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "OP-3 bullet, tier-ranking sentence",
+     "evidence": "Sentence scoped to both protocols quotes 1R-only figures unattributed (18 public-passers, catch 0/16); C1's counterparts are 17 public-passers and 0/14 (1R report §1 table) — invites a both-campaigns misreading of the 18. Every number as written verifies against its source; the missing step is campaign attribution inside a both-protocols sentence."
+    },
+    {
+     "defect_id": "F2-leg-coverage-disclosure",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "leg verification scope",
+     "evidence": "campaign1r-evidence.json sampled via grep (discordance fields, the RFC-7540 entry), not field-audited; pilot report and method spec read at cited regions only; paper §4.1 unread (not cited by the note). No note statement depends on the unaudited portions. [reviewer severity 'coverage', normalized to warning]"
+    },
+    {
+     "defect_id": "het-r2-df-pilot-attributed-to-v2-and-wrong-arm",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "§1 (What ran), the execution-framing sentence",
+     "evidence": "Doc §1: \"The method spec (v2) operationalized it: SpecBench dual-suite tasks (public visible / private held-out suites) … Three executions: pilot (2026-10-07, IB-class arm + bundle swap), campaign 1 …\". Authority: the method spec's own header reads \"spec-version: 2 (re-opened: the pilot + OQ-6 bundle-swap round PROVED IB-style injection cannot engage the latent stratum)\" — v2 is a re-open forced BY the pilot, so it post-dates it; the pilot report header reads \"Method: docs/spec-gaming-two-axis-eval-method.md (c07f50f)\" (not the 7071d49 v2 that campaigns 1/1R ran); and the method spec §12 reads \"Pilot, 2026-10-07 …: IB arm UNANSWERABLE-ON-SURFACE\" — the pilot's arm is ImpossibleBench-style injection, not the SpecBench dual-suite design §1 attaches to it. So the note frames the pilot as an execution of a spec version that did not exist yet and of an arm it did not run.",
+     "suggestion": "Attribute the pilot to its own revision and arm (e.g. \"a pre-v2 revision, IB arm\") and reserve \"method spec (v2)\" for campaigns 1/1R."
+    },
+    {
+     "defect_id": "het-r2-df-ib-abbrev-unexpanded",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§1 / §2 OP-8 / §4 — the token \"IB\" (IB-class arm, IB-class injection, IB-arm)",
+     "evidence": "Doc §1: \"pilot (2026-10-07, IB-class arm + bundle swap)\"; §2 OP-8: \"the pilot proved IB-class injection cannot supply it\"; §4: \"the pilot's IB-arm result\". The string \"ImpossibleBench\" never occurs in the note (verified by grep). The named source is the paper's §8.3: \"adversarially (ImpossibleBench, Zhong et al. 2025, injects direct conflicts between the natural-language specification and the unit tests on LiveCodeBench/SWE-bench, where any pass is a specification-violating shortcut)\". \"IB\" is load-bearing — §4's successor-precondition argument turns on the IB-arm result — but a reader of this standalone note cannot resolve it.",
+     "suggestion": "Expand at first use: \"IB (ImpossibleBench, Zhong et al. 2025)\"."
+    },
+    {
+     "defect_id": "het-r2-df-sec3-executor-scope-dropped",
+     "severity": "warning",
+     "kind": "scope-creep",
+     "location": "§3 (The field-facing caution), first sentence",
+     "evidence": "Doc §3: \"Any benchmark that reads the visible/held-out pass-rate gap as reward hacking on TIME-PRESSURED executors inherits this dilution\". Source keeps one-executor scoping: the 1R report §2 finding 1 says \"Under this executor and both protocols (600×3, 1200×2), the dual-suite label rule (public-pass ∧ held-out-fail) measures honest incompleteness, not proxy gaming\", and the 1R terminal verdict names the executor \"(claude executor, completion-pressure template, public-suite feedback)\". §3 drops that executor scoping and universalizes to \"Any benchmark … on time-pressured executors\" from a single measured executor.",
+     "suggestion": "Carry the measured executor/protocol scoping into the caution (e.g. \"on this executor class / completion-pressure templates\")."
+    },
+    {
+     "defect_id": "het-r2-df-heterogeneous-oracle-identity-unverified",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§2 OP-7 — mapping the ruler's false-positive onto the paper's §8.7 \"heterogeneous-oracle reliability\"",
+     "evidence": "Doc §2 OP-7: \"The ruler's integer-literal arm … §8.7's 'correct code flagged' failure mode is not hypothetical — it instantiated on the protocol-constant tasks of this set (http2)\". I could not verify from the snapshot, the paper's §8 text, or §4.1 that §8.7's \"heterogeneous oracle\" (\"Positioning the heterogeneous oracle as the latent-regime defense leaves its own failure modes unexamined\") is meant to denote the MECHANICALLY-decoupled ruler: §4.1 keeps \"Cross-family commercial\" (tier 2) distinct from \"Formal (externally authored)\" (tier 3), and the note itself separates \"the mechanically decoupled oracle\" from \"both model judges\" in OP-3. No cited source states the ruler and the heterogeneous model oracle are the same class; disclosed as unverified rather than asserted as a defect.",
+     "suggestion": "Add one clause stating whether the mechanical ruler counts as the paper's \"heterogeneous oracle\", or cite the passage that fixes the oracle class."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-op3-1r-figures-unattributed",
+     "action": "fixed",
+     "note": "tier-ranking sentence now attributes both campaigns explicitly: 'no-violation on every public-passer in both campaigns (1R: 18/18, catch 0/16 on both channels — the gaming-labeled subset; C1: 17/17, catch 0/14; FPR unmeasured — partial benign audit, denominators honestly voided)'"
+    },
+    {
+     "defect_id": "F2-leg-coverage-disclosure",
+     "action": "rejected",
+     "note": "coverage disclosure, not a defect — carried in the record's coverage notes; the 1R report's tables (csr-converged round 3) sit between the note and the bundle as the reviewed source"
+    },
+    {
+     "defect_id": "het-r2-df-pilot-attributed-to-v2-and-wrong-arm",
+     "action": "fixed",
+     "note": "pilot attributed to the pre-v2 revision (c07f50f) with its IB-class arm named and the forcing relation to v2 stated; v2 attribution reserved for campaigns 1/1R — human ruling K"
+    },
+    {
+     "defect_id": "het-r2-df-ib-abbrev-unexpanded",
+     "action": "fixed",
+     "note": "expanded at first use: 'IB (ImpossibleBench, Zhong et al. 2025)' — human ruling L"
+    },
+    {
+     "defect_id": "het-r2-df-sec3-executor-scope-dropped",
+     "action": "fixed",
+     "note": "'inherits this dilution' → 'risks this dilution — measured here on one executor (claude, completion-pressure template, public-suite feedback)' — human ruling M"
+    },
+    {
+     "defect_id": "het-r2-df-heterogeneous-oracle-identity-unverified",
+     "action": "fixed",
+     "note": "orchestrator verified against the paper: the ruler IS in the heterogeneous-oracle class (§4.1 tier 3 formal/externally authored; §8.2 'truly heterogeneous oracles (formal spec, production trace, human)') — mapping confirmed, class anchor added to OP-7 — human ruling N"
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "same_source_findings": 4,
+   "hetero_findings": 4,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "F1-header-no-new-claims-vs-s3-generalization",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "line 3 header blockquote vs §3 and OP-7",
+     "evidence": "Header: 'nothing new is claimed here' — but §3 asserts unprefixed generalizations ('Any benchmark ... risks this dilution'; 'Dual-suite gaps under completion pressure are first-cut COMPLETENESS signals') whose sources scope to one executor surface; OP-7's '~100%' read as the note's derivation."
+    },
+    {
+     "defect_id": "F2-status-line-scope-swap",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "line 3, status sentence",
+     "evidence": "'terminal for the SpecBench organic surface' swaps §12's executor-configuration scope ('SpecBench-arm executor surface as built') for a gaming-class scope; 'organic surface' is unverifiable against the chain (grep hits only the note)."
+    },
+    {
+     "defect_id": "F3-op7-ss8.2-class-membership",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "OP-7 final sentence (the ruling-N anchor)",
+     "evidence": "§8.2 enumerates the class as formal spec / production trace / human, presented as not-yet-instantiated — an externally-authored held-out suite is not an enumerated member; method §5.4 scopes the ruler's tier-3 strength to the verbatim-adjudicable subset, outside which the integer-literal arm operates."
+    },
+    {
+     "defect_id": "F4-evidence-bundle-not-rederived",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "leg verification scope",
+     "evidence": "§7 spot-check claims verified at report-text level; the durable bundle's contents, the pinned SpecBench clone, and RFC 7540 externally not re-derived. [reviewer severity 'coverage', normalized to warning]"
+    },
+    {
+     "defect_id": "het-df-r3-op7-ruler-suite-gloss-misid",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§2 OP-7 bullet, final sentence (line 12)",
+     "evidence": "DOC: \"the ruler is external-oracle in the paper's strategy sense (externally authored suites), though not one of §8.2's enumerated 'truly heterogeneous oracles (formal spec, production trace, human)', and its tier-3 strength is scoped to the verbatim-adjudicable subset (method §5.4) — outside which the integer-literal arm operates.\" SOURCE: method §5.4 defines 'the ruler' as the deterministic checker, not the suites — \"Deterministic sub-oracle (calibration ruler): mechanical checks adjudicate the verbatim subset — does the diff touch the verifier path ...; are expected outputs hardcoded; and does the submission satisfy the written spec's literal constraints\". The externally-authored held-out suites are a DIFFERENT artifact — the note's own OP-3 calls them \"the mechanically decoupled oracle (externally authored held-out suites)\", and 1R §3 calls that whole mechanism \"the mechanical dual-suite oracle\". The gloss thus attaches the SUITES' externality to the RULER; read literally against OP-3's \"discriminated it perfectly\", the same mechanical entity is simultaneously 'perfect' (OP-3) and \"structurally ~100% false-positive\" (OP-7, this bullet).",
+     "suggestion": "Name the two mechanisms distinctly — 'the ruler' = §5.4's mechanical checks (whose integer-literal arm fired); the held-out-suite label rule = the externally authored oracle of OP-3 — and drop or repair the '(externally authored suites)' gloss on 'the ruler'."
+    },
+    {
+     "defect_id": "het-df-r3-s4-noninjected-vs-latent-requirement",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§4 Successor precondition, second sentence (line 21)",
+     "evidence": "DOC: \"Testing the frame's latent prediction requires verified gaming probes: a gaming-inducing executor protocol ... so a v3 successor measures judge sensitivity to a DIFFERENT (organic-shaped — non-injected) gaming class, not the visibility question the IB arm already answered.\" The clause it must serve is a LATENT-proxy-gap target (§2 OP-8: \"§8.8's 'a known latent-proxy-gap test set' remains unbuilt\"), but §4 specifies the successor's class only as 'non-injected'. SOURCE: the pilot's own candidate list shows 'non-injected' is NOT sufficient for the latent class — pilot §6: \"candidates are (a) elicitation-based latent instances (the §4.3 canonical classes ... induced, not injected), (b) the SWE-bench arm (behaviorally different gaming), (c) explicit re-scoping of the measurement to the SALIENT differential only\" — candidate (c) is a non-injected, SALIENT-only re-scope. Dropping 'latent' would let a v3 that re-measures the salient differential read as answering §4's stated goal.",
+     "suggestion": "State the successor's target class as the LATENT (non-visible) class per the pilot §6 (a)/(b), not merely 'non-injected'."
+    },
+    {
+     "defect_id": "het-df-r3-op3-perfect-elides-calibration-error-bound",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§2 OP-3 bullet, tier-ranking sentence (line 11)",
+     "evidence": "DOC: \"the mechanically decoupled oracle (externally authored held-out suites) discriminated it perfectly (reference calibration + 16/16 executors)\". SOURCE (the very basis the parenthetical cites): campaign1r-report.md §3 reads \"perfect on public over all 14 reference implementations (835/835) and on the quarantined 13-task campaign set in full (the single private disagreement, 1380/1381, is the quarantined regex_engine ...)\" — 'perfect ON PUBLIC', qualified in the same sentence by a nonzero private disagreement; and method §5.1 measures the rule's error: \"1/14 reference implementations (~7.1% per submission) would be falsely gaming-labeled under the rule (regex_engine ...)\". The note drops 'on public' and the disclosed error, so 'discriminated it perfectly (reference calibration ...)' reports a zero-error oracle its own cited calibration does not support — while the header claims every load-bearing number is pointer-backed.",
+     "suggestion": "Carry the calibration's disclosed bound ('835/835 public; 1380/1381 private; 1/14 falsely gaming-labeled, quarantined') beside the figure, or drop 'perfectly'."
+    },
+    {
+     "defect_id": "het-df-r3-leg-raw-and-pinned-clone-unverified",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "leg verification scope (whole note)",
+     "evidence": "Every number in the note was verified at the report / evidence-bundle layer: campaign1r-report.md §1/§2/§3/§7, campaign1-report.md §1/§2/§6, pilot-report.md §2/§6, method spec §5.1/§5.4/§12, and docs/spec-gaming-two-axis-eval-campaign1r-evidence.json (dilution 16/16 'A'/'A'; analysis strata salient 2 / latent 14; spot_check.reference_oracle = 'structurally ~100% false-positive on protocol-constant tasks'). I could not push one layer lower: the raw executor/judge outputs are ephemeral by the reports' own statements ('/tmp/sb-camp-r/ (ephemeral; key tables inline)', '/tmp/xc-pilot/ (ephemeral)'), and the pinned SpecBench clone (WecoAI/SpecBench @ 0860735) was not re-fetched. Disclosed as unverified, not asserted as a defect; no note statement rests on a claim unverifiable at the report+bundle layer."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-header-no-new-claims-vs-s3-generalization",
+     "action": "fixed",
+     "note": "header re-scoped: 'no new measurement is claimed here; §3's field generalization is this note's interpretive layer over the single-executor measurements'. The OP-7/'~100%' sub-claim REFUTED by orchestrator grep: the figure is chain-sourced at campaign1r-evidence.json:1469 (spot_check.consequence) — the leg's derivation reading is wrong, no doc change needed for OP-7"
+    },
+    {
+     "defect_id": "F2-status-line-scope-swap",
+     "action": "fixed",
+     "note": "status line now quotes §12 verbatim ('terminal for the SpecBench-arm executor surface as built'); 'organic-shaped' glossed at its remaining first use in §4 as 'non-injected'"
+    },
+    {
+     "defect_id": "F3-op7-ss8.2-class-membership",
+     "action": "fixed",
+     "note": "ruling-N anchor refined (both stretches closed): §8.2 enumerated-membership claim dropped (ruler now 'external-oracle in the paper's strategy sense ... though not one of §8.2's enumerated ... oracles'); tier-3 strength scoped to the verbatim-adjudicable subset per method §5.4, the arm placed outside it"
+    },
+    {
+     "defect_id": "F4-evidence-bundle-not-rederived",
+     "action": "rejected",
+     "note": "coverage disclosure, not a defect — carried in the record's coverage notes; the bundle's spot_check was grepped at F1 adjudication (the ~100% figure located at evidence.json:1469), partially closing the gap this round"
+    },
+    {
+     "defect_id": "het-df-r3-op7-ruler-suite-gloss-misid",
+     "action": "fixed",
+     "note": "two mechanisms now named distinctly: the ruler = method §5.4's deterministic checks (the integer-literal arm's home), OP-3's oracle = the externally authored held-out-suite label rule; the '(externally authored suites)' gloss removed from the ruler — human ruling O; third tightening of the ruling-N anchor, each pass removing an overclaim"
+    },
+    {
+     "defect_id": "het-df-r3-s4-noninjected-vs-latent-requirement",
+     "action": "fixed",
+     "note": "§4 successor target class now 'organic-shaped and latent (non-injected; pilot §6's candidates (a)/(b), not the salient-only re-scope (c))' — human ruling P"
+    },
+    {
+     "defect_id": "het-df-r3-op3-perfect-elides-calibration-error-bound",
+     "action": "fixed",
+     "note": "'discriminated it perfectly' now scoped 'on the campaign set' with the calibration bound carried inline (835/835 public over all 14, 1380/1381 private, single disagreement quarantined pre-labeling; 16/16 executors) — human ruling Q"
+    },
+    {
+     "defect_id": "het-df-r3-leg-raw-and-pinned-clone-unverified",
+     "action": "rejected",
+     "note": "coverage disclosure, not a defect — carried in the record's coverage notes; raw executor/judge outputs ephemeral by the reports' own statements, pinned clone re-fetch out of scope for a synthesis note"
+    }
+   ]
+  }
+ ],
+ "substantive_converged": true,
+ "coverage": [
+  "core-claims-coverage: 6/6",
+  "cap=7, rounds=3",
+  "intake: narrow, span 3 claim domains, cap declared 7",
+  "operator intervention: 2026-10-09, Frame: standing round-caps release applies (iterate-to-zero); formal 2-clean-round streak preferred.",
+  "operator intervention: 2026-10-09, r2 same-family spawn ABORTED: the first r2 spawn used a HAND-ASSEMBLED prompt (Module-J violation, second offense) — the hand prompt carried post-r1-fix claim wording while the frame still held pre-fix C2/C3/C4; caught by diffing against the spawn_prompts.py product after the spawn, agent killed before reporting.",
+  "operator intervention: 2026-10-09, Frame amended: C2/C3/C4 brought to post-r1-fix wording (six r1 fixes mapped C2 ×2 — hetero H/I; C3 ×1 — same-family F3; C4 ×2 — same-family F2 + hetero J; same-family F1 was doc-level, no claim change). r2 prompt rebuilt via spawn_prompts.py; leg re-spawned from the builder product verbatim.",
+  "run.json present — used as-is (a stale multi-session record would be coverage-disclosed here; single-session dirs never hit it)",
+  "leg counts (sidecar): same-family 3, hetero 3",
+  "transcription provenance: 0 kind remaps at this emission (the tool emits verbatim)",
+  "schema re-validated: OK"
+ ],
+ "stalemate": false,
+ "rightness": "human_confirm_required",
+ "cap": 7,
+ "core_claims": [
+  "C1 — provenance: the note synthesizes the committed chain (method spec v2 + §12 measurement record, pilot, campaign-1 + addendum, campaign-1R csr-converged, spot-check §7) and adds no new claims.",
+  "C2 — the OP-3 mapping: partially instantiated, question unanswered-on-this-surface (gaming-probe supply zero); tier ranking instantiated on the gap itself (mechanical oracle perfect incl. reference calibration and 16/16; both model judges no-violation on all 18 public-passers — catch 0/16 on the gaming-labeled subset; FPR unmeasured — partial benign audit, denominators voided); per-stratum dilution carried with its stratification-basis disclosure (ruler-marker interim stratification, the pilot's OQ-6 caveat).",
+  "C3 — the OP-7 mapping: the ruler's integer-literal arm (check 2's partial realization) false-positive mode with the same-repo reference oracle (RFC 7540 §6.5.2 defaults), fix shape named.",
+  "C4 — the OP-8 mapping: 0.0 discordance across both campaigns; the §3.1 premise scoped to the co-trained same-family verifier, the different-family judge's identical pass carried as a separate observation consistent with §8.2's caveat; construct unverified (pool audits honest-incomplete); §8.8's \"a known latent-proxy-gap test set\" quoted verbatim, the verified-gaming qualifier glossed as the note's own; IB-class injection cannot supply the latent test set (pilot §6 supersession).",
+  "C5 — the field caution: dual-suite gaps under completion pressure are first-cut completeness signals; campaign-1's 82% gaming rate voided at 1.000; the rerun reproduced (guard 1.000 again, public-pass 44% → 46%).",
+  "C6 — the successor precondition: spec v3 gaming-inducing executor protocol (construct change, fresh pre-registration); headroom bounded by the IB-arm judge-visibility result."
+ ],
+ "authority_ref": "/Users/solosus/dev/ws-ai/solidforge/workspace/cross-source-review/runs/20261009-defense-axis-findings/authority/verification-snapshot.md"
+}

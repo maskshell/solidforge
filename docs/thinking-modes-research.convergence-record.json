@@ -1,0 +1,1098 @@
+{
+  "artifact": "/Users/solosus/dev/ws-ai/solidforge/docs/thinking-modes-research.md",
+  "rounds": [
+    {
+      "round": 1,
+      "same_source_findings": 8,
+      "hetero_findings": 6,
+      "hetero_degraded": false,
+      "blockers": 0,
+      "verdict": "pass",
+      "findings": [
+        {
+          "defect_id": "F1-uniformity-attributes-overreach",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "§2 line 28",
+          "evidence": "Uniformity sentence claims five attributes for all three vendors; integrity-signed grounded for Anthropic+Gemini only, context-resident quote-grounded for OpenAI only. [evidence-gate: blocker->warning — evidence carries no verbatim quote (>=30-char normalized window) matching artifact/authority, and no URL marker]",
+          "suggestion": "Rescope to attribute-level grounding."
+        },
+        {
+          "defect_id": "F2-mode-intensity-compression",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§7.1 vs §3/§1",
+          "evidence": "'each model call remains controlled only by intensity' contradicts the doc's own placement category (thinking.type between_tools) and reasoning.mode tier control. [evidence-gate: blocker->warning — evidence carries no verbatim quote (>=30-char normalized window) matching artifact/authority, and no URL marker]",
+          "suggestion": "Restate the dichotomy."
+        },
+        {
+          "defect_id": "F3-runtime-engine-heading-strength",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "§2 heading",
+          "evidence": "Heading states 'not a runtime engine' as fact; body supports absence-of-documentation only.",
+          "suggestion": "Soften."
+        },
+        {
+          "defect_id": "F4-interleaved-single-vendor-scope",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "§3 line 50",
+          "evidence": "Vendor-generic interleaved sentence with Anthropic-only evidence.",
+          "suggestion": "Scope qualifier."
+        },
+        {
+          "defect_id": "F5-access-dates-misattributed",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "line 151",
+          "evidence": "Access dates claimed carried in plan-model; model has no such field.",
+          "suggestion": "Drop attribution."
+        },
+        {
+          "defect_id": "F6-tyen-mechanism-analogy",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "§7.3",
+          "evidence": "[src-tyen] anchors generation-distribution mechanism analogically.",
+          "suggestion": "Mark analogy."
+        },
+        {
+          "defect_id": "F7-stage-vs-state-machines",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§7.1 vs §1/§5",
+          "evidence": "'stage machines' vs 'state machines' term drift.",
+          "suggestion": "Unify."
+        },
+        {
+          "defect_id": "F8-leg-coverage-live-refetch",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "reviewer leg scope",
+          "evidence": "Leg verified doc vs research.json only; core-claims map 8/8 present.",
+          "suggestion": "Coverage note."
+        },
+        {
+          "defect_id": "knob-taxonomy-level-drift",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§3 negative-result vs §1/table",
+          "evidence": "4-kind taxonomy in paragraph vs 3-kind in §1/table/heading; thinking_level classified differently across renderings.",
+          "suggestion": "Pick one taxonomy."
+        },
+        {
+          "defect_id": "xai-effort-value-scope-dropped",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§3 xAI row",
+          "evidence": "Row drops the scoping/default its authority carries ('low/medium/high (default)/xhigh (grok-4.6+...)'); live-fetched docs.x.ai confirms.",
+          "suggestion": "Restore scoping."
+        },
+        {
+          "defect_id": "csr-loop-ring-conflation",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§7.3",
+          "evidence": "Attributes bc's inner/outer-ring architecture to the csr loop; csr's structure is same-family+different-family legs adjudicated by converge.py.",
+          "suggestion": "Describe csr by its actual structure."
+        },
+        {
+          "defect_id": "family-switch-gap-mispointer",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§7.3 → §8",
+          "evidence": "Pointer to §8 item 3 does not resolve: item 3 is scoped to §7.2's comparative half.",
+          "suggestion": "Fix pointer."
+        },
+        {
+          "defect_id": "one-layer-up-unanchored",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§1 strategy parameter entry",
+          "evidence": "'one layer up' resolves to prompt layer, contradicting §7.1's orchestration conclusion.",
+          "suggestion": "Absolute layer."
+        },
+        {
+          "defect_id": "live-source-refetch-partial",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "reviewer leg scope",
+          "evidence": "3 anchors live-verified (all held); CEUR hats paper streams not extractable; possible single-prompt baseline noted unverified.",
+          "suggestion": "Record-only."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "F1-uniformity-attributes-overreach",
+          "action": "fixed",
+          "note": "rescoped to common core + attribute-level variation"
+        },
+        {
+          "defect_id": "F2-mode-intensity-compression",
+          "action": "fixed",
+          "note": "dichotomy restated over quantity/tier/placement"
+        },
+        {
+          "defect_id": "F3-runtime-engine-heading-strength",
+          "action": "fixed",
+          "note": "heading softened to documented form"
+        },
+        {
+          "defect_id": "F4-interleaved-single-vendor-scope",
+          "action": "fixed",
+          "note": "scoped to Claude (only vendor fetched)"
+        },
+        {
+          "defect_id": "F5-access-dates-misattributed",
+          "action": "fixed",
+          "note": "doc-side statement"
+        },
+        {
+          "defect_id": "F6-tyen-mechanism-analogy",
+          "action": "fixed",
+          "note": "marked mechanism-by-analogy"
+        },
+        {
+          "defect_id": "F7-stage-vs-state-machines",
+          "action": "fixed",
+          "note": "'state machines'"
+        },
+        {
+          "defect_id": "F8-leg-coverage-live-refetch",
+          "action": "fixed",
+          "note": "coverage note carried to record"
+        },
+        {
+          "defect_id": "knob-taxonomy-level-drift",
+          "action": "fixed",
+          "note": "unified to 3-kind taxonomy, level folded into quantity"
+        },
+        {
+          "defect_id": "xai-effort-value-scope-dropped",
+          "action": "fixed",
+          "note": "scoping/default restored"
+        },
+        {
+          "defect_id": "csr-loop-ring-conflation",
+          "action": "fixed",
+          "note": "csr described by actual structure; ring vocabulary reserved for bc/pd"
+        },
+        {
+          "defect_id": "family-switch-gap-mispointer",
+          "action": "fixed",
+          "note": "pointer retargeted (later round gave the gap its own §8 item 12)"
+        },
+        {
+          "defect_id": "one-layer-up-unanchored",
+          "action": "fixed",
+          "note": "absolute layer phrasing"
+        },
+        {
+          "defect_id": "live-source-refetch-partial",
+          "action": "fixed",
+          "note": "coverage note; CEUR ambiguity appended to §8 item 2"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "same_source_findings": 7,
+      "hetero_findings": 5,
+      "hetero_degraded": false,
+      "blockers": 0,
+      "verdict": "pass",
+      "findings": [
+        {
+          "defect_id": "tms-1",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§2 vs §3 xAI row",
+          "evidence": "'integrity-signing Anthropic+Gemini only' vs xAI 'is encrypted by us'; distinguishing criterion never stated.",
+          "suggestion": "Define integrity-signing."
+        },
+        {
+          "defect_id": "tms-2",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "§2 + §7.1",
+          "evidence": "Trained-behavior evidence is DeepSeek-R1-only; cross-vendor generalization unmarked.",
+          "suggestion": "Scope to R1."
+        },
+        {
+          "defect_id": "tms-3",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "§3 line 50",
+          "evidence": "'not by a model-internal mode switch' is an inference from absence.",
+          "suggestion": "Documented-absence form."
+        },
+        {
+          "defect_id": "tms-4",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "§7.2 element 5",
+          "evidence": "Advisory-heuristics half appears in no fetched source (substrate doctrine).",
+          "suggestion": "Mark substrate-carried."
+        },
+        {
+          "defect_id": "tms-5",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§1 vs §3",
+          "evidence": "'on/off' undefined; three taxonomy renderings.",
+          "suggestion": "Fold into placement."
+        },
+        {
+          "defect_id": "tms-6",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "reviewer leg scope",
+          "evidence": "Quotes verified vs research.json only; 8/25 split not itemized anywhere verifiable.",
+          "suggestion": "Coverage note."
+        },
+        {
+          "defect_id": "tms-7",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "reviewer leg scope",
+          "evidence": "Run-history files unopened for independence; 8 core claims verified; no blockers.",
+          "suggestion": "None."
+        },
+        {
+          "defect_id": "tms-r2-het-1",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§8 item 10 vs §9",
+          "evidence": "Provenance enumeration omits the vendor-doc tier used by two §9 rows; 'vendor API docs are official-spec' false for those rows.",
+          "suggestion": "Add vendor-doc tier."
+        },
+        {
+          "defect_id": "tms-r2-het-2",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "§7.2 element 5 + §7.3 caveat",
+          "evidence": "Element-5 grounding pointer unmapped: no §5/§6 item documents gate semantics; structured-outputs quote already claimed by element 3.",
+          "suggestion": "Mark substrate-carried."
+        },
+        {
+          "defect_id": "tms-r2-het-3",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§7.3 fit caveat",
+          "evidence": "Caveat's element map wrong both ways (element 4 prior-art-grounded but excluded; element 2 uncovered but included).",
+          "suggestion": "Rewrite map."
+        },
+        {
+          "defect_id": "tms-r2-het-4",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§7.3 → §8 item 11",
+          "evidence": "Item 11 does not address family-vs-persona comparison; no §8 item did.",
+          "suggestion": "Own §8 item."
+        },
+        {
+          "defect_id": "tms-r2-het-5",
+          "severity": "coverage",
+          "kind": "citation-error",
+          "location": "§7.2 + §8 item 2",
+          "evidence": "Hats-study venue attribution rests on a search snippet, outside verified coverage.",
+          "suggestion": "Tag search-derived."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "tms-1",
+          "action": "fixed",
+          "note": "integrity-signing defined (pass-back semantics); xAI classified"
+        },
+        {
+          "defect_id": "tms-2",
+          "action": "fixed",
+          "note": "R1-scoped with extrapolation marker"
+        },
+        {
+          "defect_id": "tms-3",
+          "action": "fixed",
+          "note": "documented-absence restyle"
+        },
+        {
+          "defect_id": "tms-4",
+          "action": "fixed",
+          "note": "substrate-carried marking"
+        },
+        {
+          "defect_id": "tms-5",
+          "action": "fixed",
+          "note": "on/off folded into placement definition"
+        },
+        {
+          "defect_id": "tms-6",
+          "action": "fixed",
+          "note": "coverage note carried"
+        },
+        {
+          "defect_id": "tms-7",
+          "action": "fixed",
+          "note": "coverage note carried"
+        },
+        {
+          "defect_id": "tms-r2-het-1",
+          "action": "fixed",
+          "note": "vendor-doc tier added to §8 item 10"
+        },
+        {
+          "defect_id": "tms-r2-het-2",
+          "action": "fixed",
+          "note": "element 5 downgraded to adjacent-prior-art; gate semantics substrate-carried"
+        },
+        {
+          "defect_id": "tms-r2-het-3",
+          "action": "fixed",
+          "note": "element map rewritten to per-element sourcing"
+        },
+        {
+          "defect_id": "tms-r2-het-4",
+          "action": "fixed",
+          "note": "§8 item 12 created for the family-switch gap"
+        },
+        {
+          "defect_id": "tms-r2-het-5",
+          "action": "fixed",
+          "note": "venue tagged search-derived/unverified"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "same_source_findings": 6,
+      "hetero_findings": 6,
+      "hetero_degraded": false,
+      "blockers": 0,
+      "verdict": "pass",
+      "findings": [
+        {
+          "defect_id": "F1",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§7.2 vs §8 item 2",
+          "evidence": "Categorical paper-level negative ('does not compare the two forms') about an unfetched paper while §8 item 2 carries the contrary unverified signal; violates the quote-bearing contract. [evidence-gate: blocker->warning — evidence carries no verbatim quote (>=30-char normalized window) matching artifact/authority, and no URL marker]",
+          "suggestion": "Scope to fetched material."
+        },
+        {
+          "defect_id": "F2",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "§1 + §2",
+          "evidence": "xAI 'without pass-back semantics' absence unmarked (no page-level-observation marking unlike the OpenAI parallel).",
+          "suggestion": "Mark."
+        },
+        {
+          "defect_id": "F3",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "§3 Gemini row",
+          "evidence": "thinkingBudget 0/-1 semantics search-derived but presented unlabeled.",
+          "suggestion": "Marker inline."
+        },
+        {
+          "defect_id": "F4",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§7.2 element 4",
+          "evidence": "'one-line-summary form'/'home-harness' undefined at point of use.",
+          "suggestion": "Gloss."
+        },
+        {
+          "defect_id": "F5",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§8 item 5",
+          "evidence": "'placement/quantity switch' drifts from single-kind taxonomy.",
+          "suggestion": "'placement switch'."
+        },
+        {
+          "defect_id": "F6",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "reviewer leg scope",
+          "evidence": "Doc-companion verification only; no page snapshots; process claims unverifiable from artifacts.",
+          "suggestion": "Pipeline note: archive snapshots."
+        },
+        {
+          "defect_id": "tmr3-dangling-7.3-pointer",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§7.2 element 4",
+          "evidence": "The round-3 F4 fix's §7.3 pointer does not resolve (§7.3 carries no one-line-summary convention).",
+          "suggestion": "Re-anchor."
+        },
+        {
+          "defect_id": "tmr3-tier-axis-unassigned",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§7.1",
+          "evidence": "Dichotomy sets up three knob kinds then maps only two to axes; tier unassigned.",
+          "suggestion": "Three-kind-to-two-axis mapping."
+        },
+        {
+          "defect_id": "tmr3-grpo-quote-not-traceable",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§2 DeepSeek bullet",
+          "evidence": "GRPO fragment edited mid-quote without ellipsis; not a traceable quotation.",
+          "suggestion": "Quote verbatim."
+        },
+        {
+          "defect_id": "tmr3-grounds-index-omits-7.x",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§9 src-tyen/src-langgraph rows",
+          "evidence": "Grounds cells omit the §7.2/§7.3 citation sites.",
+          "suggestion": "Extend."
+        },
+        {
+          "defect_id": "tmr3-falsification-hypothesis-asymmetry",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "§7.4 vs §7.2/§7.3",
+          "evidence": "Family-switching hypothesis has no stated falsifier while §7.2's does.",
+          "suggestion": "Third falsifier."
+        },
+        {
+          "defect_id": "tmr3-coverage-live-verification",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "reviewer leg scope",
+          "evidence": "2 sources live-verified (Du-number mismatch holds; Gemini pass-back confirmed live — research.json quote under-inclusive).",
+          "suggestion": "Re-quote action for full-M."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "F1",
+          "action": "fixed",
+          "note": "negative scoped to fetched material ('whether the paper compares the two forms is unknown')"
+        },
+        {
+          "defect_id": "F2",
+          "action": "fixed",
+          "note": "page-level-observation marking added (later refuted at round 5 — xAI does document pass-back)"
+        },
+        {
+          "defect_id": "F3",
+          "action": "fixed",
+          "note": "search-corroboration marker inline"
+        },
+        {
+          "defect_id": "F4",
+          "action": "fixed",
+          "note": "glossed at point of use (pointer later corrected at round 3 hetero)"
+        },
+        {
+          "defect_id": "F5",
+          "action": "fixed",
+          "note": "'placement switch'"
+        },
+        {
+          "defect_id": "F6",
+          "action": "fixed",
+          "note": "coverage note carried; snapshot-archiving suggestion recorded"
+        },
+        {
+          "defect_id": "tmr3-dangling-7.3-pointer",
+          "action": "fixed",
+          "note": "re-anchored to workspace rule 15 (outside the doc)"
+        },
+        {
+          "defect_id": "tmr3-tier-axis-unassigned",
+          "action": "fixed",
+          "note": "quantity and tier fold into intensity axis"
+        },
+        {
+          "defect_id": "tmr3-grpo-quote-not-traceable",
+          "action": "fixed",
+          "note": "verbatim quote restored"
+        },
+        {
+          "defect_id": "tmr3-grounds-index-omits-7.x",
+          "action": "fixed",
+          "note": "grounds cells extended"
+        },
+        {
+          "defect_id": "tmr3-falsification-hypothesis-asymmetry",
+          "action": "fixed",
+          "note": "third falsifier added"
+        },
+        {
+          "defect_id": "tmr3-coverage-live-verification",
+          "action": "fixed",
+          "note": "coverage note; re-quote action recorded"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "same_source_findings": 4,
+      "hetero_findings": 3,
+      "hetero_degraded": false,
+      "blockers": 1,
+      "verdict": "rewrite",
+      "findings": [
+        {
+          "defect_id": "tm-r4-1",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§3 xAI row",
+          "evidence": "'unsupported models' paraphrase diverges from the record's 'lower models'.",
+          "suggestion": "Restore."
+        },
+        {
+          "defect_id": "tm-r4-2",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "§2 gloss",
+          "evidence": "Gloss drops Anthropic's 'the default on many models' qualifier.",
+          "suggestion": "Carry qualifier."
+        },
+        {
+          "defect_id": "tm-r4-3",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§7.3",
+          "evidence": "csr/bc/pd never expanded for an agent reader without workspace context.",
+          "suggestion": "Expand."
+        },
+        {
+          "defect_id": "tm-r4-4",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "reviewer leg scope",
+          "evidence": "Doc-record fully verified; zero dangling pointers; zero blockers; 8 core claims delivered.",
+          "suggestion": "Cross-family/psv territory."
+        },
+        {
+          "defect_id": "tm-attr-openai-integrity",
+          "severity": "blocker",
+          "kind": "contradiction",
+          "location": "§2 attribute matrix + §1 definition",
+          "evidence": "'documented by Anthropic and Gemini only' contradicted by the doc's own cited OpenAI page: reasoning items 'include an encrypted_content property by default', 'containing encrypted reasoning tokens that you can pass to future calls', guidance to 'preserve every output item, append the next user message, and replay the complete history'.",
+          "suggestion": "OpenAI into the integrity group."
+        },
+        {
+          "defect_id": "tm-attr-residency-family",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§2 residency attributions",
+          "evidence": "OpenAI residency is family-scoped too ('Persisted reasoning can be reused only within the same model family. When a different family is used, the API omits incompatible reasoning from the model's context'); Gemini's page not silent (stateful auto-management; stateless requires resending thought blocks exactly).",
+          "suggestion": "Correct attributions."
+        },
+        {
+          "defect_id": "tm-coverage-xai-unfetched",
+          "severity": "coverage",
+          "kind": "citation-error",
+          "location": "§2 xAI clause",
+          "evidence": "xAI half unverified by the leg (same-shaped open check as the refuted OpenAI half).",
+          "suggestion": "Re-fetch xAI before final."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "tm-r4-1",
+          "action": "fixed",
+          "note": "'lower models' restored"
+        },
+        {
+          "defect_id": "tm-r4-2",
+          "action": "fixed",
+          "note": "qualifier carried"
+        },
+        {
+          "defect_id": "tm-r4-3",
+          "action": "fixed",
+          "note": "expanded at first use"
+        },
+        {
+          "defect_id": "tm-r4-4",
+          "action": "fixed",
+          "note": "coverage note carried"
+        },
+        {
+          "defect_id": "tm-attr-openai-integrity",
+          "action": "fixed",
+          "note": "OpenAI moved into integrity group (live quotes); xAI half adjudicated by web-claim-verifier (REFUTED — xAI documents send-back) and also moved in; §8 item 13 records the correction"
+        },
+        {
+          "defect_id": "tm-attr-residency-family",
+          "action": "fixed",
+          "note": "residency attributions corrected against live pages"
+        },
+        {
+          "defect_id": "tm-coverage-xai-unfetched",
+          "action": "fixed",
+          "note": "re-fetch executed via web-claim-verifier spawn; outcome folded into the blocker fix"
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "same_source_findings": 6,
+      "hetero_findings": 4,
+      "hetero_degraded": false,
+      "blockers": 2,
+      "verdict": "rewrite",
+      "findings": [
+        {
+          "defect_id": "tm5-interleaved-scheduling-scope",
+          "severity": "blocker",
+          "kind": "contradiction",
+          "location": "§3 line 51 vs line 53",
+          "evidence": "Blanket 'is scheduled at the API/harness layer' contradicted by its own bullet ('adaptive thinking interleaves automatically, and the Claude API ignores the header on these models'); doc also strengthened the authority's 'turned on and shaped' phrasing.",
+          "suggestion": "Scope to manual mode."
+        },
+        {
+          "defect_id": "tm5-xai-residency-gap",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "§2 + §8",
+          "evidence": "xAI counted in the four-vendor claim but gets no residency attribution and no §8 entry.",
+          "suggestion": "Not-found entry."
+        },
+        {
+          "defect_id": "tm5-gate-region-overbroad",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "§8 item 13",
+          "evidence": "Non-adjudication disclosure overbroad: claims[0] (Anthropic signature clause) WAS gate-adjudicated.",
+          "suggestion": "Scope."
+        },
+        {
+          "defect_id": "tm5-mode-term-collision",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§7.1 vs §1/§3",
+          "evidence": "Doc axis 'mode' vs vendor parameter 'reasoning.mode' — one term, two concepts.",
+          "suggestion": "Disambiguate."
+        },
+        {
+          "defect_id": "tm5-autoregressive-gloss",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "§2 line 29",
+          "evidence": "'autoregressive' is doc-side gloss under vendor attribution.",
+          "suggestion": "Mark."
+        },
+        {
+          "defect_id": "tm5-leg-coverage-disclosure",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "reviewer leg scope",
+          "evidence": "8 core claims coverage-checked; live region verified against the local round-4 archive (all quotes match).",
+          "suggestion": "None."
+        },
+        {
+          "defect_id": "tm-r5-xai-residency-not-silent",
+          "severity": "blocker",
+          "kind": "authority-chain-break",
+          "location": "§8 item 13 + §2 residency sentence",
+          "evidence": "The round-5 'xAI page is silent on residency' claim refuted by the live page: 'pass them back unchanged in the next request's input so the model keeps its reasoning across turns even when you manage conversation history yourself'; server-side storage for rehydration governed by store.",
+          "suggestion": "Replace silence with documented retention."
+        },
+        {
+          "defect_id": "tm-r5-src-index-xai-gap",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§9 src-xai/src-openai rows",
+          "evidence": "Grounds cells omit the §2 pass-back/residency citation sites.",
+          "suggestion": "Extend."
+        },
+        {
+          "defect_id": "tm-r5-mode-layer-undefined",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§7.4 bullet 1",
+          "evidence": "'the mode layer' undefined; conflicts with §7.1's three-layer model.",
+          "suggestion": "Restate."
+        },
+        {
+          "defect_id": "tm-r5-live-coverage",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "reviewer leg scope",
+          "evidence": "3 pages live-verified verbatim; sole live mismatch was the xAI silence claim.",
+          "suggestion": "Coverage note."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "tm5-interleaved-scheduling-scope",
+          "action": "fixed",
+          "note": "scoped to manual mode; authority phrasing restored"
+        },
+        {
+          "defect_id": "tm5-xai-residency-gap",
+          "action": "fixed",
+          "note": "silence recorded (itself refuted same round by the hetero leg and replaced with documented retention)"
+        },
+        {
+          "defect_id": "tm5-gate-region-overbroad",
+          "action": "fixed",
+          "note": "disclosure scoped to round-4-corrected attributes"
+        },
+        {
+          "defect_id": "tm5-mode-term-collision",
+          "action": "fixed",
+          "note": "disambiguating parenthetical added"
+        },
+        {
+          "defect_id": "tm5-autoregressive-gloss",
+          "action": "fixed",
+          "note": "doc-side terminology marked inline"
+        },
+        {
+          "defect_id": "tm5-leg-coverage-disclosure",
+          "action": "fixed",
+          "note": "coverage note carried"
+        },
+        {
+          "defect_id": "tm-r5-xai-residency-not-silent",
+          "action": "fixed",
+          "note": "documented retention replaces the silence claim; refutation-of-own-fix recorded in §8 item 13"
+        },
+        {
+          "defect_id": "tm-r5-src-index-xai-gap",
+          "action": "fixed",
+          "note": "grounds cells extended"
+        },
+        {
+          "defect_id": "tm-r5-mode-layer-undefined",
+          "action": "fixed",
+          "note": "restated as strategy control at the model layer"
+        },
+        {
+          "defect_id": "tm-r5-live-coverage",
+          "action": "fixed",
+          "note": "coverage note carried"
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "same_source_findings": 5,
+      "hetero_findings": 3,
+      "hetero_degraded": false,
+      "blockers": 0,
+      "verdict": "pass",
+      "findings": [
+        {
+          "defect_id": "CSR6-F1",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "§2 heading",
+          "evidence": "Heading's first clause asserts unconditionally what the body scopes (R1-only; doc-side term).",
+          "suggestion": "Rescope."
+        },
+        {
+          "defect_id": "CSR6-F2",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§3 negative result",
+          "evidence": "Sentence parse-broken by the taxonomy edit (stranded 'control' head noun).",
+          "suggestion": "Restructure."
+        },
+        {
+          "defect_id": "CSR6-F3",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§8 item 1",
+          "evidence": "'fetched and verified' with no carrier the leg could find (carriers exist in round1/3/5-hetero.json under gitignored workspace/).",
+          "suggestion": "Point at carriers."
+        },
+        {
+          "defect_id": "CSR6-F4",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "§2 + §8 item 13",
+          "evidence": "Round-4/5 live-quote carriers found only after workspace/ lookup; no raw page snapshots.",
+          "suggestion": "Disclose carrier set."
+        },
+        {
+          "defect_id": "CSR6-F5",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "reviewer leg scope",
+          "evidence": "No web seat; doc-to-carrier clean; zero blockers; all pointers resolve.",
+          "suggestion": "None."
+        },
+        {
+          "defect_id": "tm6-anthropic-budget-deprecation-omitted",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "§3 budget_tokens row",
+          "evidence": "No currency caveat while the cited page carries: 'Extended thinking (thinking.type: \"enabled\" with budget_tokens) is deprecated on the Claude 4.6 models (requests using it still succeed). Claude 4.7 and later models do not support it and reject requests that use it, returning a 400 error.' Asymmetric with the Gemini row's currency note.",
+          "suggestion": "Add caveat."
+        },
+        {
+          "defect_id": "tm6-visibility-knob-kind-missing",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§3 universal + §1 + §2",
+          "evidence": "Visibility controls (Anthropic display; Gemini thinking_summaries; OpenAI reasoning.summary) documented on 3 of 4 surfaces fit no taxonomy kind; the universal conflicts with the doc's own §2.",
+          "suggestion": "Scope or add kind."
+        },
+        {
+          "defect_id": "tm6-remaining-sources-unverified-live",
+          "severity": "coverage",
+          "kind": "citation-error",
+          "location": "§9",
+          "evidence": "7 sources live-verified this leg (all verbatim); 12 checked only against research.json (same generative source).",
+          "suggestion": "Extend full-M re-quote scope."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "CSR6-F1",
+          "action": "fixed",
+          "note": "heading rescoped"
+        },
+        {
+          "defect_id": "CSR6-F2",
+          "action": "fixed",
+          "note": "sentence restructured with per-kind control heads"
+        },
+        {
+          "defect_id": "CSR6-F3",
+          "action": "fixed",
+          "note": "carrier pointers added"
+        },
+        {
+          "defect_id": "CSR6-F4",
+          "action": "fixed",
+          "note": "carrier set disclosed in §8 item 13"
+        },
+        {
+          "defect_id": "CSR6-F5",
+          "action": "fixed",
+          "note": "coverage note carried"
+        },
+        {
+          "defect_id": "tm6-anthropic-budget-deprecation-omitted",
+          "action": "fixed",
+          "note": "currency note added (its own wording caused a round-7 warning, fixed there)"
+        },
+        {
+          "defect_id": "tm6-visibility-knob-kind-missing",
+          "action": "fixed",
+          "note": "negative rescoped to depth/execution knobs; visibility defined out-of-taxonomy (the §7.1 fold caused a round-7 warning, fixed there)"
+        },
+        {
+          "defect_id": "tm6-remaining-sources-unverified-live",
+          "action": "fixed",
+          "note": "full-M re-quote scope extended to the 12 sources"
+        }
+      ]
+    },
+    {
+      "round": 7,
+      "same_source_findings": 6,
+      "hetero_findings": 7,
+      "hetero_degraded": false,
+      "blockers": 0,
+      "verdict": "pass",
+      "findings": [
+        {
+          "defect_id": "F1-budget-deprecation-uncarried",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "§3 budget_tokens row",
+          "evidence": "Currency note has no quote carrier in research.json or the disclosed item-13 set.",
+          "suggestion": "Carry the quote."
+        },
+        {
+          "defect_id": "F2-rundir-carrier-durability",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§8 items 1/13",
+          "evidence": "'Archived' overstates durability: carriers in a gitignored workspace path the doc never names.",
+          "suggestion": "Name path; reword."
+        },
+        {
+          "defect_id": "F3-heading-knob-scope",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§3 heading vs §1",
+          "evidence": "'Native knobs' vs §1 knob definition admitting visibility controls as knobs.",
+          "suggestion": "Scope heading."
+        },
+        {
+          "defect_id": "F4-visibility-in-mode-axis",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§7.1 vs §3",
+          "evidence": "Round-6 fix folded visibility into mode = process shape while §3 excludes it.",
+          "suggestion": "Placement slice only."
+        },
+        {
+          "defect_id": "F5-effort-quantity-definition-fit",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§1 vs §3 effort row",
+          "evidence": "Quantity definition does not cover the response-scoped effort knob filed under it.",
+          "suggestion": "Widen."
+        },
+        {
+          "defect_id": "F6-leg-coverage-live-pages",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "reviewer leg scope",
+          "evidence": "No web seat; doc-to-carrier clean; zero blockers.",
+          "suggestion": "None."
+        },
+        {
+          "defect_id": "r7-hetero-prov-tyen-liu-mistagged",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§9 src-tyen/src-liu rows vs §8 item 10 rule",
+          "evidence": "Live pages state venues in the arXiv Comments field: 2311.08516 prints 'Comments: ACL 2024 Findings'; 2307.03172 prints 'Comments: ... Accepted for publication in Transactions of the Association for Computational Linguistics (TACL), 2023'. By the doc's own item-10 rule both are 'peer-reviewed', not 'unknown'; controls (Snell, persona-collapse — no Comments field) confirm the rule reading. [evidence-gate: blocker->warning — evidence carries no verbatim quote (>=30-char normalized window) matching artifact/authority, and no URL marker]",
+          "suggestion": "Retag + extend enumeration."
+        },
+        {
+          "defect_id": "r7-hetero-effort-called-depth-control",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§3 budget row vs effort row + §1",
+          "evidence": "Round-7 currency note called effort 'the current depth control' while the adjacent row and §1 say effort is response-scoped.",
+          "suggestion": "Restate without the category claim."
+        },
+        {
+          "defect_id": "r7-hetero-budget-less-than-max-tokens",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§3 budget row vs interleaved bullet",
+          "evidence": "'Less than max_tokens' stated unqualified while the same section documents the interleaved exception.",
+          "suggestion": "Scope inline."
+        },
+        {
+          "defect_id": "r7-hetero-knob-def-vs-visibility-entry",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§1 knob entry vs visibility entry",
+          "evidence": "Knob definition excludes visibility controls while the visibility entry calls one 'a knob'.",
+          "suggestion": "Widen knob definition."
+        },
+        {
+          "defect_id": "r7-hetero-psv-gate-record-account",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "§8 item 13",
+          "evidence": "Gate account under-reports (8-claim subset, round-1 NO-GO, two narrowed-and-repaired claims unmentioned); gate-record.json never cited.",
+          "suggestion": "Cite + state history."
+        },
+        {
+          "defect_id": "r7-hetero-src-index-anthropic-thinking-underreports",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§9 src-anthropic-thinking row",
+          "evidence": "Grounds cell omits the §3 interleaved citation site.",
+          "suggestion": "Extend."
+        },
+        {
+          "defect_id": "r7-hetero-live-coverage",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "reviewer leg scope",
+          "evidence": "13 more sources live-verified verbatim; 18 of 19 sources now live-verified across the run (only src-deepseek-html full-text remains).",
+          "suggestion": "Carry remainder to full-M."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "F1-budget-deprecation-uncarried",
+          "action": "fixed",
+          "note": "quote archived as evidence/src-anthropic-ext-deprecation.json; item 13 carrier set extended"
+        },
+        {
+          "defect_id": "F2-rundir-carrier-durability",
+          "action": "fixed",
+          "note": "path named; 'archived' reworded workspace-local with full-M landing"
+        },
+        {
+          "defect_id": "F3-heading-knob-scope",
+          "action": "fixed",
+          "note": "heading scoped to depth/execution knobs"
+        },
+        {
+          "defect_id": "F4-visibility-in-mode-axis",
+          "action": "fixed",
+          "note": "§7.1 restricted to placement slice; visibility separate observability surface"
+        },
+        {
+          "defect_id": "F5-effort-quantity-definition-fit",
+          "action": "fixed",
+          "note": "definition widened with response-scoped annotation"
+        },
+        {
+          "defect_id": "F6-leg-coverage-live-pages",
+          "action": "fixed",
+          "note": "coverage note carried"
+        },
+        {
+          "defect_id": "r7-hetero-prov-tyen-liu-mistagged",
+          "action": "fixed",
+          "note": "retagged peer-reviewed in §9 AND model.json (research.json regenerated via produce); item 10 rule extended"
+        },
+        {
+          "defect_id": "r7-hetero-effort-called-depth-control",
+          "action": "fixed",
+          "note": "currency note restated without the category claim"
+        },
+        {
+          "defect_id": "r7-hetero-budget-less-than-max-tokens",
+          "action": "fixed",
+          "note": "interleaved exception scoped inline"
+        },
+        {
+          "defect_id": "r7-hetero-knob-def-vs-visibility-entry",
+          "action": "fixed",
+          "note": "knob definition widened"
+        },
+        {
+          "defect_id": "r7-hetero-psv-gate-record-account",
+          "action": "fixed",
+          "note": "gate record cited with full history stated"
+        },
+        {
+          "defect_id": "r7-hetero-src-index-anthropic-thinking-underreports",
+          "action": "fixed",
+          "note": "grounds cell extended"
+        },
+        {
+          "defect_id": "r7-hetero-live-coverage",
+          "action": "fixed",
+          "note": "coverage note; remainder carried to full-M"
+        }
+      ]
+    }
+  ],
+  "substantive_converged": true,
+  "coverage": [
+    "core-claims-coverage: 8/8",
+    "cap=7, rounds=7",
+    "intake: narrow, span 6 claim domains, cap declared 7",
+    "evidence gate: downgraded 4 blocker finding(s): round 1:F1-uniformity-attributes-overreach, round 1:F2-mode-intensity-compression, round 3:F1, round 7:r7-hetero-prov-tyen-liu-mistagged"
+  ],
+  "stalemate": false,
+  "rightness": "human_confirm_required",
+  "cap": 7,
+  "core_claims": [
+    "C1 reserved-segment thinking generation, default-hidden/summarized, billed, integrity-signed, vendor-varying residency (4 vendors)",
+    "C2 RL-trained reasoning strategy (R1-only training evidence, extrapolation marked); no runtime engine documented",
+    "C3 depth/execution knobs = quantity/tier/placement only; visibility out-of-taxonomy; no strategy parameter (scoped negative)",
+    "C4 Claude interleaved thinking API/harness-shaped in manual mode; no model-internal switch documented",
+    "C5 prompt-layer stance control has four documented failure modes",
+    "C6 orchestration-layer process-shape enforcement is established practice",
+    "C7 formalization precedents exist (CoALA, DSPy)",
+    "C8 synthesis separates grounded halves from marked hypotheses/carried doctrine"
+  ],
+  "authority_ref": "/Users/solosus/dev/ws-ai/solidforge/docs/thinking-modes-research.research.json"
+}

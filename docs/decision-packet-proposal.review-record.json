@@ -1,0 +1,126 @@
+{
+  "artifact": "docs/decision-packet-proposal.md",
+  "mode": "ADR #17 two-leg bootstrap (csr same-family doc-reviewer + bc outer-ring plan-reviewer), background subagents, fresh contexts per leg per round",
+  "hetero_leg": "run 2026-10-28 as round 4 (deepseek, deepseek-flash; see rounds[2]) — this top-level field's earlier 'not run' value contradicted the round-4 entry below and was corrected per cursor-auto DP-R5-08",
+  "rounds": [
+    {
+      "round": 1,
+      "date": "2026-10-28",
+      "legs": [
+        {
+          "agent": "solidforge:doc-reviewer",
+          "findings": [
+            {"defect_id": "DP-01", "severity": "blocker", "kind": "contradiction", "location": "Boundary vs Proposed design + Enumerations + Gap analysis", "evidence": "Boundary forbids re-encoding the decision-item format in-repo ('per-skill copies drift'); design mandates a self-contained inline gloss (rule 10) — a self-contained gloss IS a per-skill copy. No line drawn between permitted gloss and forbidden re-encoding; no drift control stated. Land-the-gloss violates Boundary; honor-Boundary leaves L1 unfollowable in consumer sessions.", "suggestion": "Sanction a labeled verbatim quotation (rule-10 gloss), not a re-encoding; add drift note."},
+            {"defect_id": "DP-02", "severity": "warning", "kind": "contradiction", "location": "Scope/Boundary 'both live outside this repo'", "evidence": "In-repo vendored STC copy exists (skills/parallel-development/infra/vendor/stc/规范.md, untracked campaign fixture). Binding master is outside; the absolutist claim is literally false for STC as of this tree.", "suggestion": "Scope to binding masters; footnote the vendor fixture as non-binding."},
+            {"defect_id": "DP-03", "severity": "warning", "kind": "citation-error", "location": "'STE100/STC output norms'", "evidence": "No workspace binding instrument names STE100; the vendored STC spec itself states it borrows ASD-STE100's method but is not its translation. The STE100 half has no binding instrument to cite.", "suggestion": "Name norms by binding instruments or drop STE100."},
+            {"defect_id": "DP-04", "severity": "warning", "kind": "citation-error", "location": "csr step-3 quote", "evidence": "Quoted 'escalates to the human, never silent-pick' attributed to step 3; step 3 verbatim is 'escalate to human, never silent-pick' (no 's', no 'the'); the quoted form matches §Core Positioning line 14.", "suggestion": "Quote step 3 verbatim or cite §Core Positioning alongside."},
+            {"defect_id": "DP-05", "severity": "warning", "kind": "structural-gap", "location": "L3 shape vs R3 mitigation", "evidence": "R3 claims rollback/decision-line as packet-wide anchoring counterweight; L3's shape carried only 'SWOT table + recommendation' — cost/rollback implicit. Anchoring-prone class had the weakest mitigation.", "suggestion": "State L3 inherits the decision-item fields explicitly."},
+            {"defect_id": "DP-06", "severity": "warning", "kind": "structural-gap", "location": "layer trigger classification; no error-detection seat", "evidence": "L1/L2/L3 routing rests on the author's qualitative judgment; an evidence-dependent load-bearing decision misrouted to L1 silently reproduces the pain. ADR #21 added an advisory reviewer seat for its classification problem; this proposal added none and did not disclose the omission.", "suggestion": "Add or reject-with-rationale an advisory plan-reviewer misclassification check."},
+            {"defect_id": "DP-07", "severity": "coverage", "kind": "coverage-gap", "location": "unverifiable areas", "evidence": "(a) born-from provenance has no on-disk artifact; (b) '~6 files' is a forward estimate; (c) derived-copy population (~/.cursor/rules/*.mdc) not enumerated — 'keeps exactly one master' verified only against the maintenance note's text.", "suggestion": "Landing-time one-grep enumeration of .mdc copies; maintainer adjudicates (a)/(b)."}
+          ]
+        },
+        {
+          "agent": "solidforge:plan-reviewer",
+          "findings": [
+            {"defect_id": "novel-1", "severity": "blocker", "kind": "contradiction", "location": "Boundary vs rules + L1 row + Enumerations", "evidence": "Same root as DP-01: mandated self-contained gloss vs locked no-re-encoding Boundary; two directives cannot both be satisfied.", "suggestion": "Define gloss scope (labeled non-normative restatement + pointer) and a rule-14-style drift note."},
+            {"defect_id": "novel-2", "severity": "warning", "kind": "gap", "location": "L3 normative reference unresolvable", "evidence": "L3 references 'the workspace's existing human-facing output norms', which consumer sessions cannot read and the Boundary forbids encoding — L3 only partially followable under ODP-1 option A.", "suggestion": "L3 carries its own minimal self-contained shape spec."},
+            {"defect_id": "novel-3", "severity": "warning", "kind": "blind-spot", "location": "Consequence 1 + ODP-1", "evidence": "'seats 2–5 already covered' conflicted with 'a consumer project's session does not load it' (the doc's own environment model). [Round-2 note: this finding's premise was itself wrong — see r2-novel-1.]", "suggestion": "Scope the coverage claim; restate B's delta."},
+            {"defect_id": "novel-4", "severity": "warning", "kind": "gap", "location": "L2 vs L3 triggers overlap", "evidence": "An adopt-vs-build ODP is simultaneously strategy-class and load-bearing+evidence-dependent; no precedence or composition rule.", "suggestion": "Higher-layer precedence; L3 embeds L2 evidence table."},
+            {"defect_id": "novel-5", "severity": "warning", "kind": "contradiction", "location": "L2 'same reach-condition shape as rule 13' vs 'fetchable-or-experimentable'", "evidence": "Rule 13 admits only fetchable sources; experiment-open ODPs (ADR #21) would be excluded by a verbatim mirror.", "suggestion": "'Modeled on, but broader than' wording."},
+            {"defect_id": "novel-6", "severity": "warning", "kind": "blind-spot", "location": "L2 researcher output routing unstated", "evidence": "Packet research either bypasses plan_model['research'] (unstaged, outside the convergence oracle) or coexists unstated with artifact-proper research.", "suggestion": "Route into plan_model['research'] via research_constraints; distinct source_ids."},
+            {"defect_id": "novel-7", "severity": "warning", "kind": "gap", "location": "'researcher pass FIRST' vs ADR #13 dispatch bound", "evidence": "ADR #13 dispatches the researcher only for multi-source web gathering; single-fetchable-source evidence does not meet the bound.", "suggestion": "ADR #3 self-authoring for single-source/local; researcher only when ADR #13 warrants."},
+            {"defect_id": "novel-8", "severity": "warning", "kind": "blind-spot", "location": "companion doc unclassified", "evidence": "No artifact class (frozen vs ephemeral), no convergence owner; if persisted and re-read, in-repo ADR/section pointers violate ADR #18 self-containedness.", "suggestion": "Classify ephemeral; ADR #18 if persisted."},
+            {"defect_id": "novel-9", "severity": "warning", "kind": "gap", "location": "rule-5 audit list incomplete", "evidence": "README ×2 and GitHub About absent from the enumeration; the audit step itself is required.", "suggestion": "Add as audit targets."},
+            {"defect_id": "novel-10", "severity": "coverage", "kind": "blind-spot", "location": "STE100/STC referent unverifiable", "evidence": "Term load-bearing but no in-repo definition; master not fetched.", "suggestion": "Gloss the referent or align naming with CLAUDE.md's citation. [Folded into DP-03 fix.]"}
+          ]
+        }
+      ],
+      "dispositions": "15 fixed / 2 merged (novel-1+DP-01 same root; novel-10 merged into DP-03). All folded into revision 2 of the doc."
+    },
+    {
+      "round": 2,
+      "date": "2026-10-28",
+      "legs": [
+        {
+          "agent": "solidforge:doc-reviewer",
+          "findings": [
+            {"defect_id": "R2-01", "severity": "warning", "kind": "authority-chain-break", "location": "Composition section, ADR #21 bullet", "evidence": "'no naked asks / no naked assumptions' in quotation marks; ADR #21 contains neither phrase — regression of the DP-04 class.", "suggestion": "Drop quotes or quote ADR #21's actual wording."},
+            {"defect_id": "R2-02", "severity": "warning", "kind": "citation-error", "location": "ODP-1 option A+", "evidence": "'USER_GUIDE's decision guidance' — no such section exists (heading scan + grep); the option names a non-existent destination.", "suggestion": "Name an existing anchor or state A+ creates the section."},
+            {"defect_id": "R2-03", "severity": "warning", "kind": "structural-gap", "location": "L3 row vs Gap-analysis line 21", "evidence": "L3 shape omitted rationale and alternatives fields of the format declared binding on every option presentation; pure-strategy L3 would ship non-conforming where the norms load.", "suggestion": "Reconciling clause (S/W cells carry rationale; option set carries alternatives) or explicit deviation."},
+            {"defect_id": "R2-04", "severity": "coverage", "kind": "coverage-gap", "location": "§Review record", "evidence": "Round-1 accounting internally consistent and all dispositions verified against the revised body, but no persisted round artifact — history not auditable.", "suggestion": "Link the run record when emitted."},
+            {"defect_id": "R2-05", "severity": "coverage", "kind": "coverage-gap", "location": "hetero leg not run", "evidence": "New material (Boundary exception, L3 spec, precedence, routing) has same-family coverage only; the blind-spot class both ADR #19 consequence-3 and ADR #21 name is uncompensated.", "suggestion": "Run the hetero leg before the adoption call or record its absence."}
+          ]
+        },
+        {
+          "agent": "solidforge:plan-reviewer",
+          "findings": [
+            {"defect_id": "r2-novel-1", "severity": "blocker", "kind": "contradiction", "location": "Gap analysis Consequence 1 + ODP-1", "evidence": "'Consumer sessions carry NO format coverage' is false for this user: ~/.claude/CLAUDE.md is user-global ('private global instructions for all projects'), auto-loads in every session including consumer projects, and carries the format verbatim; the master ~/.pi/agent/AGENTS.md is likewise user-level. Uncovered population = third-party adopters only. Round-1's novel-3 fix swapped one mis-scoping for another and corrupted ODP-1's evidence base.", "suggestion": "Re-scope to sessions without the user-global config (third-party adopters); re-point or drop the deployment-context citations."},
+            {"defect_id": "r2-novel-2", "severity": "blocker", "kind": "contradiction", "location": "Boundary drift note vs Gap analysis + Enumerations", "evidence": "The named maintenance flow ('master first, then sync both derived copies') synchronizes only the user-level derived copies; the bc SKILL.md quotation is not in that flow, the Enumerations do not amend the note, and the landing-time enumeration omits the gloss — the drift-safety claim is mechanized by nothing; a master change silently desyncs a still-labeled-verbatim quotation.", "suggestion": "Amend the maintenance note to name the gloss as a sync target, or disclose sync as maintainer discipline (rule-3 style)."},
+            {"defect_id": "r2-novel-3", "severity": "warning", "kind": "gap", "location": "DP-06 seat trigger unobservable", "evidence": "The packet is main-context narration, never frozen, no field records the routing act — the reviewer has no artifact in which 'routed to L1' is written; the seat as specified cannot fire on its stated input.", "suggestion": "Re-point the trigger at the routed ODP's plan-model entry (resolution text/status)."},
+            {"defect_id": "r2-novel-4", "severity": "warning", "kind": "contradiction", "location": "DP-06 wording (disjunctive) vs R5 (conjunctive) vs L2 trigger (AND)", "evidence": "A load-bearing but non-evidence-dependent pure-preference decision legitimately routes L1; the disjunctive check wording would flag correct routing.", "suggestion": "Align to the conjunctive form."},
+            {"defect_id": "r2-cov-1", "severity": "coverage", "kind": "coverage", "location": "cited deployment-context sessions", "evidence": "Could not verify whether the two cited consumer sessions had the user-global file (point-in-time machine state). [Dissolved by the r2-novel-1 re-scope: the coverage claim no longer depends on session configuration.]", "suggestion": "Live-check or re-scope."}
+          ]
+        }
+      ],
+      "dispositions": "10 findings — 8 fixed / 2 coverage-folded (R2-05 stands disclosed; r2-cov-1 dissolved by re-scope). Both round-2 blockers hit round-1 fixes (repair-introduces-next-blocker pattern). All folded into revision 3 of the doc; this record file satisfies R2-04."
+    },
+    {
+      "round": 3,
+      "date": "2026-10-28",
+      "legs": [
+        {
+          "agent": "solidforge:doc-reviewer",
+          "findings": [
+            {"defect_id": "R3-01", "severity": "warning", "kind": "citation-error", "location": "Gap analysis retraction sentence", "evidence": "Doc's retraction quote ('load neither master nor derivative') diverges from the record's preserved round-1 phrasing ('does not load it'); the round-1 artifact is overwritten so neither is adjudicable verbatim.", "suggestion": "Paraphrase without quotes."},
+            {"defect_id": "R3-02", "severity": "warning", "kind": "contradiction", "location": "Gap analysis line 21 vs ODP-2/ODP-3", "evidence": "The doc's own decision presentations (options lead, recommendation trails in brackets, no cost/rollback) violated the decision-item format it declares binding two sections earlier; ODP-1 conformed.", "suggestion": "Lead ODP-2/ODP-3 with the recommendation."},
+            {"defect_id": "R3-03", "severity": "warning", "kind": "coverage-gap", "location": "Enumerations vs Routing rules", "evidence": "The misclassification seat lands in agents/plan-reviewer.agent.md; the rule-5 enumeration never names it — landing per the list leaves the R5 mitigation nonexistent.", "suggestion": "Add the plan-reviewer agent definition to the enumeration."},
+            {"defect_id": "R3-C1", "severity": "coverage", "kind": "coverage-gap", "location": "'both were this user's sessions and carried coverage'", "evidence": "ADR #18's session is verifiably the user's (tianwang, notebook node); ADR #21's names no session/machine — the assertion rests partly on unverified machine state.", "suggestion": "Drop the coverage assertion; stand on the auto-load fact alone."},
+            {"defect_id": "R3-C2", "severity": "coverage", "kind": "coverage-gap", "location": "'auto-loads in EVERY session'", "evidence": "Verified for Claude-Code-family and pi sessions; other harnesses unchecked — universal quantifier not fully verifiable.", "suggestion": "Scope to harnesses verified to read the user-level config."}
+          ]
+        },
+        {
+          "agent": "solidforge:plan-reviewer",
+          "findings": [
+            {"defect_id": "r3-novel-1", "severity": "warning", "kind": "gap", "location": "Routing rules line 43 vs Enumerations", "evidence": "Same as R3-03 (cross-leg corroboration): the seat's landing target absent from the rule-5 list.", "suggestion": "Add agents/plan-reviewer.agent.md entry."},
+            {"defect_id": "r3-novel-2", "severity": "warning", "kind": "contradiction", "location": "Landing-time note vs Boundary", "evidence": "Grep claimed to catch desync of 'every in-repo and derived copy' but ~/.claude/CLAUDE.md is a derived copy whose sync belongs to the master-first flow, not this grep — over-attribution in a disclosure rewritten to be precise.", "suggestion": "Scope to 'every copy not already covered by the master-first flow'."},
+            {"defect_id": "r3-novel-3", "severity": "coverage", "kind": "coverage", "location": "'carried coverage' session-state assertion", "evidence": "Same class as R3-C1.", "suggestion": "Drop or mark as maintainer attestation."}
+          ]
+        }
+      ],
+      "dispositions": "8 findings (6 unique fixes after cross-leg dedup — count corrected round 4, het4-a03) — ALL FIXED into revision 4. ZERO new blockers: first blocker-free round."
+    },
+    {
+      "round": 4,
+      "date": "2026-10-28",
+      "legs": [
+        {
+          "agent": "different-family: deepseek (deepseek-flash) via hetero_doc_review.py",
+          "findings_file": "workspace/cross-source-review/runs/decision-packet-bootstrap/round4-hetero.json",
+          "findings_count": 9,
+          "blockers": 0,
+          "findings_summary": [
+            "het4-a01 warning: 0005-output-language-and-style.mdc is flow-covered (master names BOTH derived copies) — grep scope was mis-drawn",
+            "het4-a02 warning: 'ONLY third-party adopters' excluded unverified-harness sessions — second disclosed population needed",
+            "het4-a03 warning: doc said six round-3 fixes, record said five — record wrong, corrected",
+            "het4-a04 warning: codebase-local evidence branch unreachable under 'external-only' evidence-dependent definition",
+            "het4-a05 warning: csr standard restated with the coverage-verified conjunct dropped",
+            "het4-a06 warning: 'user-routed' ODP qualifier unobservable (no schema marker) — circular",
+            "het4-a07 warning: standing drift note had no landing destination — no reader at fire time",
+            "het4-a08 warning: misclassification seat named no fold target (schema pins four kinds)",
+            "het4-a09 coverage: pi's format coverage comes from the master, not the ~/.claude derivative — attribution corrected"
+          ]
+        }
+      ],
+      "dispositions": "9 findings — ALL FIXED into revision 5 (details in the proposal's Review record §Round 4). Zero blockers: different-family clean pass. Provider run: deepseek-flash, 53 assistant events, 315s, ~31MB stream, verdict pass / not degraded."
+    }
+  ],
+  "adoption": "2026-10-28 maintainer ('proceed per recommendations'): ODP-1=A (bc-only), ODP-2=include SWOT as L3, ODP-3=qualitative gate, hetero leg executed as round 4. Landed as bc ADR #22. README x2 + GitHub About audited — no change needed (below their granularity).",
+  "post_adoption_control": {
+    "run": "2026-11-02, cursor-agent CLI v2026.01.23, --mode ask --sandbox enabled, model alias 'auto' (init event discloses only the alias — underlying model unrecorded; provenance gap disclosed)",
+    "artifact": "docs/decision-packet-proposal.md at revision 5 (the 4-round-converged control)",
+    "findings": 9,
+    "triage": "8 real (DP-R5-01..08: post-adoption staleness x3 + record self-contradiction x1 + citation precision x3 + quotation-source attribution x1), 1 coverage restatement (harness-premise disclosure, matches R3-C2); 0 false positives; all 8 incremental vs the 44 prior findings; severity recalibration (persisted 2026-11-02 per cursor-seat-trigger-design novel-11): of the 4 blocker calls, DP-R5-01/02 stood (real contradictions), DP-R5-03/04 were downgraded to warning on fold (real findings, wrong severity — citation looseness / attribution precision)",
+    "dispositions": "all 8 folded 2026-11-02 into the proposal (revision 6), SKILL.md + bc ADR #22 (quotation attribution), bc ADR #13 (inherited staging-via-convergence pointer), and this record's top-level hetero_leg field",
+    "event_profile": "82 tool calls, 653 thinking events, 5 assistant messages — multi-file verification pass, not a shallow read"
+  }
+}

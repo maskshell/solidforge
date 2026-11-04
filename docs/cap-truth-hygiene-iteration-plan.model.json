@@ -1,0 +1,216 @@
+{
+ "plan_model_version": "v1",
+ "artifact_type": "iteration-plan",
+ "authority_chain": [
+  "docs/cap-truth-hygiene-proposal.md"
+ ],
+ "conflict_rule": "on conflict, authority_chain[0] (the proposal) wins; its csr convergence record and the per-batch operator ratifications (2026-09-24 to 2026-09-30) are CLOSED — no downstream stage may reopen them",
+ "items": [
+  {
+   "item_id": "C1",
+   "seq": 1,
+   "depends_on": [],
+   "dod_ref": "docs/cap-truth-hygiene-proposal.md#§2.1 + §1.3 items 1-2 + §4 budget",
+   "title": "converge.py — guard tightening + the three notes + the carrier",
+   "scope": "type(cap) is int and cap >= 0 guard; the cap-provenance note (pinned string embedding the asserted substring); the intake-note carrier reading intake/span from run.json with the conditional cap segment; the span-not-declared note; ~20-30 lines with comments",
+   "source_location": "proposal §1.3 items 1+2, §2.1, §2.2",
+   "complexity": "M",
+   "risk": "pinned-string drift from the landed verify.py assertion; semantics must stay unchanged for absent/non-int/negative",
+   "odp_status": [],
+   "constraints_profile": "iteration-plan",
+   "parallel_group": "wave-1",
+   "blueprint_subset": []
+  },
+  {
+   "item_id": "C2",
+   "seq": 2,
+   "depends_on": [],
+   "dod_ref": "docs/cap-truth-hygiene-proposal.md#§1.3 items 7-8",
+   "title": "fixtures — six new run inputs",
+   "scope": "six fixtures with pinned tier/cap/intake/span states (cap_declared / cap_boolean / intake_present / intake_derived / intake_no_span / intake_absent) and the CANONICAL body: all six reuse converged.json's shape (2 rounds, zero findings, conv=true/stale=false) so C3/C4's CASES/COUNT_INVARIANTS values are spec-derived, never build-derived; findings shape-valid (prong-3)",
+   "source_location": "proposal §1.3 items 7+8, §2.1",
+   "complexity": "M",
+   "risk": "a fixture's pinned state mismatching its specification, or expected-values derived from what was built — canonical-body pin + post-write grep verification are the DoD clauses (phantom-fix discipline)",
+   "odp_status": [],
+   "constraints_profile": "iteration-plan",
+   "parallel_group": "wave-1",
+   "blueprint_subset": []
+  },
+  {
+   "item_id": "C3",
+   "seq": 3,
+   "depends_on": [
+    "C1",
+    "C2"
+   ],
+   "dod_ref": "docs/cap-truth-hygiene-proposal.md#§1.3 items 3-4 + 9(policy half) + 10(literals)",
+   "title": "policy_check.py — three tables created + four-table docstring + literals",
+   "scope": "CREATE COUNT_INVARIANTS + COVERAGE_CONTAINS mirroring verify.py's post-C4 ELEVEN-row state (five existing rows per the :25-27 duplication contract + six new per §4's matrix); CREATE coverage_not_contains with the new-set per-note rows only (the five existing fixtures all fire the cap-note post-C1 — no negative rows exist for them); four-table docstring, typo fixed; :6/:118 literals to 11",
+   "source_location": "proposal §1.3 items 3+4, §4",
+   "complexity": "M",
+   "risk": "per-note row matrix transcribed wrong, or the mirror broken at 6 rows vs verify.py's 11 — §4 names each note per row and the docstring contract names the mirror",
+   "odp_status": [],
+   "constraints_profile": "iteration-plan",
+   "parallel_group": "wave-2",
+   "blueprint_subset": []
+  },
+  {
+   "item_id": "C4",
+   "seq": 4,
+   "depends_on": [
+    "C1",
+    "C2"
+   ],
+   "dod_ref": "docs/cap-truth-hygiene-proposal.md#§1.3 item 9(verify half) + 10(literal)",
+   "title": "verify.py — six-fixture rows + the negative table + literal",
+   "scope": "CASES / COUNT_INVARIANTS / COVERAGE_CONTAINS gain all six fixtures; CREATE coverage_not_contains (cap-note absent on all four explicit-cap fixtures; intake-note declared/DERIVED/absent rows; span-note presence/absence rows); :233 literal to 11; the landed stalemate row ratified unchanged",
+   "source_location": "proposal §1.3 item 9, §4",
+   "complexity": "M",
+   "risk": "asymmetry between the two harnesses' row matrices — §4's matrix is the single checklist; the rows assert C1's note strings, so C1 lands first (schema-invalid cap_boolean record pre-C1)",
+   "odp_status": [],
+   "constraints_profile": "iteration-plan",
+   "parallel_group": "wave-2",
+   "blueprint_subset": []
+  },
+  {
+   "item_id": "C5",
+   "seq": 5,
+   "depends_on": [
+    "C1"
+   ],
+   "dod_ref": "docs/cap-truth-hygiene-proposal.md#§1.3 items 5-6 + 12, §2.2",
+   "title": "doc tier — two-axis amendments + producer instruction",
+   "scope": "SKILL.md:54 amended (span-inclusive format + conditional cap segment, replacing not appending); schema size_tier.description same two-axis form; SKILL.md Emit gains the run.json intake/span producer instruction",
+   "source_location": "proposal §1.3 items 5+6+12, §2.2",
+   "complexity": "S",
+   "risk": "appending beside the landed sentence instead of replacing — the description must never carry both formats",
+   "odp_status": [],
+   "constraints_profile": "iteration-plan",
+   "parallel_group": "wave-2",
+   "blueprint_subset": []
+  },
+  {
+   "item_id": "C6",
+   "seq": 6,
+   "depends_on": [
+    "C1",
+    "C2"
+   ],
+   "dod_ref": "docs/cap-truth-hygiene-proposal.md#§1.3 item 10 remainder",
+   "title": "converge_fixtures/README.md — census + discipline list",
+   "scope": "both fixture tables to the count of 11; the coverage-notes discipline list gains the three note forms AND names both engine families (SKIP note + evidence-gate notes); cap= line stays single",
+   "source_location": "proposal §1.3 item 10",
+   "complexity": "S",
+   "risk": "naming the cap= line twice (it is already the list's third bullet)",
+   "odp_status": [],
+   "constraints_profile": "iteration-plan",
+   "parallel_group": "wave-2",
+   "blueprint_subset": []
+  },
+  {
+   "item_id": "C7",
+   "seq": 7,
+   "depends_on": [
+    "C2"
+   ],
+   "dod_ref": "docs/cap-truth-hygiene-proposal.md#§1.3 item 11",
+   "title": "disconnect_check.py — six REQUIRED_FILES rows",
+   "scope": "one required-file row per new fixture, matching the :80-88 row-per-fixture convention",
+   "source_location": "proposal §1.3 item 11",
+   "complexity": "S",
+   "risk": "none material — the row convention exists; a registered-but-missing file reds by the gate's own loop",
+   "odp_status": [],
+   "constraints_profile": "iteration-plan",
+   "parallel_group": "wave-2",
+   "blueprint_subset": []
+  },
+  {
+   "item_id": "C8",
+   "seq": 8,
+   "depends_on": [
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6",
+    "C7"
+   ],
+   "dod_ref": "docs/cap-truth-hygiene-proposal.md#§1.3 + §3 + rule 6",
+   "title": "csr ADR #9 — the landing record",
+   "scope": "Context/Decision/Why/Rejected: ratify-and-complete over revert; the bool-corner semantics change (armed-build severity); the three-note design + carrier; the module-K deferred boundary; the four parallel-session edits ratified",
+   "source_location": "proposal §1.3, §3; workspace rule 6",
+   "complexity": "S",
+   "risk": "re-deriving rather than recording — every element is enumerated in the proposal and this plan's C-items",
+   "odp_status": [],
+   "constraints_profile": "iteration-plan",
+   "parallel_group": "wave-3",
+   "blueprint_subset": []
+  },
+  {
+   "item_id": "C9",
+   "seq": 9,
+   "depends_on": [
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6",
+    "C7",
+    "C8"
+   ],
+   "dod_ref": "docs/cap-truth-hygiene-proposal.md#§4",
+   "title": "End-to-end verification",
+   "scope": "the full csr battery (8 commands) green in one pass under a jsonschema-present interpreter (a schema-prong graceful-skip is NOT a pass, rule 3); the five-eval records byte-unchanged; ruff under both configs; the red-to-green witnessing recorded",
+   "source_location": "proposal §4",
+   "complexity": "M",
+   "risk": "battery green while an unenumerated file drifted — C7's registration closed that gap class",
+   "odp_status": [],
+   "constraints_profile": "iteration-plan",
+   "parallel_group": "wave-4",
+   "blueprint_subset": []
+  }
+ ],
+ "anchors": {
+  "complexity-tiers": {
+   "present": true,
+   "ref": "docs/cap-truth-hygiene-iteration-plan.md §2"
+  },
+  "dependency-edges": {
+   "present": true,
+   "ref": "docs/cap-truth-hygiene-iteration-plan.md §3"
+  },
+  "per-iteration-dod": {
+   "present": true,
+   "ref": "docs/cap-truth-hygiene-iteration-plan.md §4"
+  },
+  "dag": {
+   "present": true,
+   "ref": "docs/cap-truth-hygiene-iteration-plan.md §3 DAG + fan-out"
+  },
+  "phase-acceptance-gates": {
+   "present": true,
+   "ref": "docs/cap-truth-hygiene-iteration-plan.md §5"
+  },
+  "risks-mitigations": {
+   "present": true,
+   "ref": "docs/cap-truth-hygiene-iteration-plan.md §6"
+  },
+  "out-of-scope": {
+   "present": true,
+   "ref": "docs/cap-truth-hygiene-iteration-plan.md §7"
+  },
+  "cross-cutting-tasks": {
+   "present": true,
+   "ref": "docs/cap-truth-hygiene-iteration-plan.md §8"
+  },
+  "facade-impact-assessment": {
+   "present": true,
+   "ref": "docs/cap-truth-hygiene-iteration-plan.md §9"
+  }
+ },
+ "anchors_meta": {
+  "source": "author-supplied"
+ }
+}

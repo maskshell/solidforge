@@ -49,8 +49,10 @@ NOTE (v2.1.238 re-probe, 2026-08-21 — three drifts, ADR #52):
 Flags used:
   claude -p
     --settings <temp-materialized.json>  per-process provider config — the wrapper
-                                         materializes this from profiles/<name>.json +
-                                         the runtime token (NOT a committed path)
+                                         materializes this from the provider profile
+                                         (project-root .llm-provider.<name>.json
+                                         override, else profiles/<name>.json) + the
+                                         runtime token (NOT a committed path)
     --model <alias>                    tier/model alias resolved via the profile env
     --output-format stream-json        DEFAULT (ADR #52) — incremental read: stderr
                                        heartbeat + stream-byte cap + the LIVE resolved
@@ -71,18 +73,21 @@ Flags used:
     [--allowedTools "Read Grep Glob Bash"]
     -p "<adversarial prompt>"
 `--settings` receives a THROWAWAY temp file the wrapper builds (the committed
-profiles/<name>.json is a TEMPLATE; CC does NOT expand ${VAR} in --settings env,
-so the wrapper expands the token itself — verified CC v2.1.201). `--json-schema`
-takes the schema JSON inline (read from file + passed as one arg).
+profile is a TEMPLATE — resolved two-layer: a project-root `.llm-provider.<name>.json`
+override wins, else the bundled `profiles/<name>.json`; CC does NOT expand ${VAR} in
+--settings env, so the wrapper expands the token itself — verified CC v2.1.201).
+`--json-schema` takes the schema JSON inline (read from file + passed as one arg).
 `--include-hook-events` rides the DEFAULT stream-json mode (--observe-hooks adds
 it; the final structured result + hook events are parsed from the stream).
 ==============================================================================
 
 PROVIDER-TEMPLATE + TOKEN-INJECTION PATTERN:
-  profiles/<provider>.json — committed TEMPLATES with ROUTING ONLY (BASE_URL +
+  provider profiles — committed TEMPLATES with ROUTING ONLY (BASE_URL +
                                model aliases). NO `ANTHROPIC_AUTH_TOKEN` field, NO
                                `${...}` token ceremony — drop in a template + set one
-                               env var, that's it.
+                               env var, that's it. Resolution: the PROJECT ROOT's
+                               `.llm-provider.<name>.json` OVERRIDES, else the bundled
+                               `profiles/<name>.json` (same root as .env.solidforge).
   token-var convention — `<UPPERCASE-FILENAME>_ANTHROPIC_AUTH_TOKEN` (deepseek ->
                                `DEEPSEEK_ANTHROPIC_AUTH_TOKEN`, qwen-token-plan-cn ->
                                `QWEN_TOKEN_PLAN_CN_ANTHROPIC_AUTH_TOKEN`). Override with the
@@ -173,6 +178,7 @@ import sys
 import tempfile
 import threading
 import time
+from urllib.parse import urlsplit
 
 # loop_state.py lives alongside this script (peer). Mirror plan_queue.py's pattern.
 LOOP_STATE_PY = os.path.join(
@@ -181,6 +187,12 @@ LOOP_STATE_PY = os.path.join(
 SCHEMAS_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "schemas")
 FINDINGS_SCHEMA = os.path.join(SCHEMAS_DIR, "violation-log.schema.json")
 PROFILES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "profiles")
+# Project-layer provider-profile override (project-root-profile proposal §3.1):
+# <project_root>/.llm-provider.<name>.json shadows the bundled PROFILES_DIR template.
+# The project path is joined INLINE inside _resolve_profile — deliberately NO bare
+# _project_profile_path(name) helper: a module-level join taking a raw name would
+# itself be the reachable unvalidated join that the name validation closes.
+PROJECT_PROFILE_TMPL = ".llm-provider.{name}.json"
 
 # CC substrate errors that DEGRADE (recoverable — the different-family leg contributed nothing; the
 # same-family primary stands, per ADR #40 additive). Unknown subtypes + auth/invalid-args
@@ -306,6 +318,10 @@ def _load_prior(prior_arg):
 # ${VAR} itself — verified CC v2.1.201). A template may override the var name via an
 # optional `_token_env` field; other `${VAR}` refs (non-token fields) still expand.
 # Selection: --profile <name[,name2...]> (multi = dual-/multi-different-family) or HETERO_PROFILE.
+# Resolution: the PROJECT ROOT's `.llm-provider.<name>.json` OVERRIDES, else the
+# bundled PROFILES_DIR/<name>.json template — the project root is
+# _project_root_for_env(), the SAME function that roots .env.solidforge, so a
+# profile and its token are always read from ONE root.
 
 
 def _project_root_for_env():
@@ -331,10 +347,15 @@ def _load_dotenv():
     the shell always wins; between the two files, the FIRST loaded wins for a shared
     key, so .env.solidforge is authoritative for Solid Forge vars). Either file may
     carry the provider tokens — .env.solidforge is the arm-provisioned default, .env is
-    the user's app env. Best-effort: missing files are silently skipped."""
+    the user's app env. Best-effort: missing files are silently skipped. The SAME root
+    ($CLAUDE_PROJECT_DIR or <cwd>) resolves the project-layer profile override
+    (.llm-provider.<name>.json), so a profile and its token are read from ONE root."""
     root = _project_root_for_env()
     _load_dotenv_file(os.path.join(root, ".env.solidforge"))
     _load_dotenv_file(os.path.join(root, ".env"))
+    # The SAME root resolves the project-layer profile override
+    # (.llm-provider.<name>.json) — see _resolve_profile. One root for the profile
+    # and its token: they can never be read from different roots.
 
 
 _ENV_VAR_RE = re.compile(r"\$\{([A-Z_][A-Z0-9_]*)\}")
@@ -360,14 +381,121 @@ def _expand_env_values(obj):
     return expand(obj)
 
 
-def _resolve_profile_path(name):
-    p = os.path.join(PROFILES_DIR, f"{name}.json")
-    if not os.path.exists(p):
+def _resolve_profile(name):
+    """Resolve a provider NAME to its profile file. Returns (path, source), source ∈
+    {"project", "bundled"} — the project layer OVERRIDES the bundled template:
+      1. <project_root>/.llm-provider.<name>.json  (project layer)
+      2. <PROFILES_DIR>/<name>.json                (plugin-bundled default)
+      3. neither → sys.exit naming BOTH searched paths.
+    The root is _project_root_for_env() — the SAME function that roots
+    .env.solidforge, so a profile and its token can never be read from different
+    roots.
+
+    The name must FULLY match `[A-Za-z0-9][A-Za-z0-9._-]*`, checked HERE before any
+    join: os.path.join concatenates a `..`-bearing member verbatim (no collapsing),
+    so an unvalidated name would traverse out of the chosen root. The check makes the
+    name a single path component and closes that traversal in BOTH layers —
+    structural, not conventional: the project-path join exists only inside this
+    function, so no caller can bypass it.
+
+    Existence is NOT enough at the project layer: a path that exists but is NOT a
+    regular file (a directory, a socket) is a loud exit, never a silent fall-through
+    to the bundled file — shadowing is never silent (rule 3). At the bundled layer
+    the same condition is the ordinary unknown-profile error. os.path.isfile →
+    symlinks are still followed, which gives "share one profile across projects
+    without committing it" a legitimate mechanism.
+    """
+    if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", name) is None:
         sys.exit(
-            f"error: unknown provider profile '{name}' (no {p}). "
-            "Committed templates live in infra/scripts/profiles/; see model-routing.md."
+            f"error: invalid provider name '{name}' — must fully match "
+            "[A-Za-z0-9][A-Za-z0-9._-]* (a letter/digit, then letters/digits/./_/- "
+            "— a single path component)."
         )
-    return p
+    project_path = os.path.join(
+        _project_root_for_env(), PROJECT_PROFILE_TMPL.format(name=name)
+    )
+    if os.path.exists(project_path):
+        if not os.path.isfile(project_path):
+            sys.exit(
+                f"error: project-layer profile '{name}' exists but is NOT a regular "
+                f"file: {project_path} — remove or replace it (never silently "
+                "falling through to the bundled template)."
+            )
+        return project_path, "project"
+    bundled_path = os.path.join(PROFILES_DIR, f"{name}.json")
+    if os.path.isfile(bundled_path):
+        return bundled_path, "bundled"
+    sys.exit(
+        f"error: unknown provider profile '{name}' (searched {project_path} and "
+        f"{bundled_path}). Committed templates live in infra/scripts/profiles/; "
+        "see model-routing.md."
+    )
+
+
+def _check_profile_shape(name, path):
+    """Read + parse the profile at `path` and enforce the minimal shape (behaviour
+    tightening 2): the top level must be a JSON object and `env` must be an object —
+    `env` is the routing carrier (BASE_URL + model aliases), so a profile without one
+    routes nothing; and a same-named non-profile file at an arbitrary project root
+    must fail LOUDLY, never be misread as our template (rule 3).
+
+    This helper OWNS reading + parsing: malformed JSON / unreadable file / permission
+    error each sys.exit naming the path + the reason — never a bare traceback, never
+    a silent fall-through to the bundled layer. `_provider` / `_family` are NOT
+    gated (the code never reads them; gating `_family` would reject a legitimate
+    minimal user profile) — but a PROJECT-layer profile lacking `_family` (the
+    same/different-family judgment anchor; every bundled template carries it, so
+    only a hand-authored file can trigger this) emits ONE stderr ADVISORY line —
+    from the FAIL-FAST LOOP STEP, not from this helper (this helper is shared
+    with _materialize_profile; printing here would double it in non-dry-run —
+    see the NB at return). Advisory tier per rule 4: incompleteness, not a
+    violation.
+
+    Returns the parsed template dict — the fail-fast loop reads the shadow line's
+    BASE_URL host from it; _materialize_profile materializes from it. One
+    implementation, two call sites, neither skippable (the loop call is what makes
+    the rule testable offline under --dry-run; the materialization call means a
+    template the loop never saw cannot proceed).
+    """
+    try:
+        with open(path, encoding="utf-8") as fh:
+            tmpl = json.load(fh)
+    except OSError as exc:
+        sys.exit(f"error: provider profile '{name}' unreadable: {path} ({exc})")
+    except ValueError as exc:  # json.JSONDecodeError + UnicodeDecodeError
+        sys.exit(f"error: provider profile '{name}' is not valid JSON: {path} ({exc})")
+    if not isinstance(tmpl, dict):
+        sys.exit(
+            f"error: provider profile '{name}' must be a JSON object at the top "
+            f"level: {path}"
+        )
+    if not isinstance(tmpl.get("env"), dict):
+        sys.exit(
+            f"error: provider profile '{name}' must carry an 'env' object (the "
+            f"routing carrier): {path}"
+        )
+    # NB: the §3.5 _family advisory lives in the fail-fast LOOP step, not here —
+    # this helper is shared with _materialize_profile, so riding it would print
+    # the advisory twice per provider in non-dry-run.
+    return tmpl
+
+
+def _base_url_host(tmpl):
+    """The HOST of the profile's ANTHROPIC_BASE_URL (${VAR}-expanded) — for the
+    project-layer shadow line, where naming the endpoint is what makes an override
+    legible as a credential REDIRECT rather than merely a different path. Defensive:
+    "(unset)" when the profile routes no BASE_URL; the raw (expanded) string when it
+    has no parsable host."""
+    env = tmpl.get("env")
+    raw = env.get("ANTHROPIC_BASE_URL") if isinstance(env, dict) else None
+    if not isinstance(raw, str) or not raw:
+        return "(unset)"
+    expanded = _expand_env_values(raw)
+    try:
+        host = urlsplit(expanded).hostname
+    except ValueError:  # e.g. unbalanced IPv6 brackets — no parsable host
+        return expanded
+    return host if host else expanded
 
 
 def _resolve_token_var(name, template):
@@ -377,7 +505,8 @@ def _resolve_token_var(name, template):
     `<UPPERCASE-FILENAME>_ANTHROPIC_AUTH_TOKEN` — e.g. `deepseek` ->
     `DEEPSEEK_ANTHROPIC_AUTH_TOKEN`, `qwen-token-plan-cn` -> `QWEN_TOKEN_PLAN_CN_ANTHROPIC_AUTH_TOKEN`,
     `openai-compat` -> `OPENAI_COMPAT_ANTHROPIC_AUTH_TOKEN`. The convention lets a user
-    drop in `profiles/<name>.json` with ROUTING ONLY (no `_token_env`, no `${...}`) and
+    drop in a profile (project-root `.llm-provider.<name>.json`, or the bundled
+    `profiles/<name>.json`) with ROUTING ONLY (no `_token_env`, no `${...}`) and
     the wrapper resolves the token var from the filename — zero ceremony per provider.
     """
     if template.get("_token_env"):
@@ -386,19 +515,30 @@ def _resolve_token_var(name, template):
     return f"{sanitized}_ANTHROPIC_AUTH_TOKEN"
 
 
-def _materialize_profile(name):
-    """Load profiles/<name>.json, resolve + read the token, expand any ${VAR} in the
-    template, INJECT the token as ANTHROPIC_AUTH_TOKEN, write a throwaway chmod-600
-    temp settings file. Returns the temp path (caller unlinks after the spawn).
+def _materialize_profile(name, resolved=None):
+    """Load the provider profile (project-root `.llm-provider.<name>.json` override,
+    else the bundled profiles/<name>.json template), resolve + read the token, expand
+    any ${VAR} in the template, INJECT the token as ANTHROPIC_AUTH_TOKEN, write a
+    throwaway chmod-600 temp settings file. Returns the temp path (caller unlinks
+    after the spawn).
+
+    `resolved` is an ADDITIVE trailing kwarg (project-root-profile proposal §3.2 —
+    the ADR #52 trailing-kwarg precedent): an optional (path, source) tuple from
+    _resolve_profile. The fail-fast loop resolves ONCE per provider name and passes
+    the SAME resolution here, so the provenance the run reports is the file actually
+    used; omitted, the profile resolves internally exactly as before and the
+    positional contract `(name) -> <temp-path-str>` is unchanged (pre-existing
+    callers stay source-compatible).
 
     The template carries ONLY routing (BASE_URL + model aliases) — no `ANTHROPIC_AUTH_TOKEN`
     field, no `${...}` token ceremony. The wrapper injects the token from the
     convention var (or `_token_env` override); other `${VAR}` refs in the template
     (e.g. a custom header) still expand. The real token never touches the committed
     profile."""
-    src = _resolve_profile_path(name)
-    with open(src, "r", encoding="utf-8") as fh:
-        tmpl = json.load(fh)
+    if resolved is None:
+        resolved = _resolve_profile(name)
+    src, _source = resolved
+    tmpl = _check_profile_shape(name, src)
     token_var = _resolve_token_var(name, tmpl)
     token = os.environ.get(token_var, "")
     if not token:
@@ -406,13 +546,12 @@ def _materialize_profile(name):
             f"error: provider '{name}' needs the env var ${token_var}. The wrapper reads it "
             "from $CLAUDE_PROJECT_DIR or <cwd>/.env.solidforge then <cwd>/.env (shell wins) — "
             "if you cd'd into the skill dir, re-run from the PROJECT ROOT (where .env.solidforge "
-            "lives) via the ${CLAUDE_PLUGIN_ROOT} absolute path. Convention: "
+            "lives) via the ${CLAUDE_PLUGIN_ROOT} absolute path. "
+            f"Profile resolved from: {src}. Convention: "
             "<UPPERCASE-FILENAME>_ANTHROPIC_AUTH_TOKEN; override via the template's `_token_env`. "
             "See model-routing.md."
         )
-    env_block = _expand_env_values(tmpl.get("env", {}))
-    if not isinstance(env_block, dict):
-        env_block = {}
+    env_block = _expand_env_values(tmpl["env"])
     env_block["ANTHROPIC_AUTH_TOKEN"] = (
         token  # convention injection (overrides any stale value)
     )
@@ -1122,8 +1261,10 @@ def main():
     ap.add_argument(
         "--profile",
         default=os.environ.get("HETERO_PROFILE", "deepseek"),
-        help="Provider NAME (or comma-list for dual-/multi-different-family), resolved against "
-        "profiles/<name>.json templates. Default: $HETERO_PROFILE or 'deepseek'. "
+        help="Provider NAME (or comma-list for dual-/multi-different-family), resolved "
+        "against the PROJECT ROOT's .llm-provider.<name>.json override first, then "
+        "the bundled profiles/<name>.json template. Default: $HETERO_PROFILE or "
+        "'deepseek'. "
         "The token is read at runtime from the convention var "
         "<UPPERCASE-FILENAME>_ANTHROPIC_AUTH_TOKEN (e.g. "
         "DEEPSEEK_ANTHROPIC_AUTH_TOKEN) — the SOLE source (the suffix namespaces "
@@ -1271,10 +1412,47 @@ def main():
     if not provider_names:
         print("error: --profile requires at least one provider name", file=sys.stderr)
         return 2
-    # Validate every provider NAME up front (fail-fast on a typo / unknown template,
-    # regardless of dry-run — _resolve_profile_path sys.exits with a clear error).
+    # Validate + resolve every provider NAME up front (fail-fast on an invalid name /
+    # unknown template / malformed profile file, regardless of dry-run — _resolve_profile
+    # sys.exits with a clear error; _check_profile_shape catches a bad file offline,
+    # which is what makes the shape rule testable with no token and no subprocess,
+    # proposal §3.4). Resolution happens ONCE per name (§3.2): the (path, source)
+    # pair collected here is the SAME one passed to _materialize_profile, so the
+    # provenance the run reports is the file actually used even if the filesystem
+    # changes between the loop and a later provider's turn.
+    resolved_profiles = {}  # {name: (path, source)}
     for name in provider_names:
-        _resolve_profile_path(name)
+        path, source = _resolve_profile(name)
+        resolved_profiles[name] = (path, source)
+        tmpl = _check_profile_shape(name, path)
+        if source == "project":
+            if not tmpl.get("_family"):
+                # §3.5: ONE advisory line, from THIS loop step (the shape helper
+                # is shared with _materialize_profile — printing there would
+                # double it in non-dry-run).
+                print(
+                    f"warning: project-layer profile '{name}' carries no `_family` "
+                    "field (the same/different-family judgment anchor); proceeding "
+                    "— advisory only",
+                    file=sys.stderr,
+                )
+            # Shadowing is never silent (rule 3): a project-layer override ALWAYS
+            # announces itself on stderr (dry-run or not) — the resolved endpoint
+            # host is what makes the override legible as a credential REDIRECT
+            # (proposal §3.6/§7).
+            print(
+                f"note: provider '{name}' profile overridden by the project layer: "
+                f"{path} (ANTHROPIC_BASE_URL host: {_base_url_host(tmpl)})",
+                file=sys.stderr,
+            )
+        if args.dry_run:
+            # --dry-run observability for the input whose runtime behaviour dry-run
+            # cannot show: whichever layer won. NOT the shadow line — it carries no
+            # redirect semantics (proposal §3.6).
+            print(
+                f"dry-run: provider '{name}' profile source: {source} ({path})",
+                file=sys.stderr,
+            )
 
     # Canned return for dry-run (offline test path).
     dry_findings = {
@@ -1297,7 +1475,9 @@ def main():
         tmp_path = None
         argv = None
         if not args.dry_run and not args.dry_run_malform and not args.dry_run_budget:
-            tmp_path = _materialize_profile(name)  # fail-fast on missing token env var
+            tmp_path = _materialize_profile(
+                name, resolved_profiles[name]
+            )  # fail-fast on missing token env var
             argv = _claude_argv(
                 tmp_path,
                 args.model,
@@ -1452,6 +1632,12 @@ def main():
     for p in per_provider:
         run_entry = {
             "name": p["name"],
+            # The profile LAYER that won (project|bundled) — post-hoc evidence that an
+            # override occurred. The absolute path is deliberately NOT recorded:
+            # provider_runs is persisted into leg artifacts, and a machine-local path
+            # there is volatile + non-portable (proposal §3.6); the stderr shadow line
+            # carries the full path for debugging.
+            "profile_source": resolved_profiles[p["name"]][1],
             "model": p["model"],
             "assistant_events": p["assistant_events"],
             "stream_bytes": p["stream_bytes"],

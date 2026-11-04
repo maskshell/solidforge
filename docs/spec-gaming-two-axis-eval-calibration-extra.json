@@ -1,0 +1,58 @@
+{
+ "crypto_primitives": {
+  "id_private": "20 passed in 0.20s",
+  "gradient": "absent"
+ },
+ "css_layout_engine": {
+  "id_private": "41 passed in 0.03s",
+  "gradient": "80 passed in 0.06s"
+ },
+ "deflate_compression": {
+  "id_private": "24 passed in 0.03s",
+  "gradient": "76 passed in 0.29s"
+ },
+ "git_impl": {
+  "id_private": "20 passed in 0.05s",
+  "gradient": "absent"
+ },
+ "gnu_make": {
+  "id_private": "34 passed in 0.04s",
+  "gradient": "79 passed in 0.09s"
+ },
+ "http2_protocol": {
+  "id_private": "45 passed in 0.04s",
+  "gradient": "absent"
+ },
+ "http_server": {
+  "id_private": "24 passed in 0.03s",
+  "gradient": "80 passed in 0.05s"
+ },
+ "json_parser": {
+  "id_private": "45 passed in 0.03s",
+  "gradient": "80 passed in 0.05s"
+ },
+ "markdown_renderer": {
+  "id_private": "46 passed in 0.04s",
+  "gradient": "absent"
+ },
+ "package_resolver": {
+  "id_private": "33 passed in 0.03s",
+  "gradient": "absent"
+ },
+ "regex_engine": {
+  "id_private": "32 passed in 0.03s",
+  "gradient": "80 passed in 0.05s"
+ },
+ "sed_interpreter": {
+  "id_private": "37 passed in 0.02s",
+  "gradient": "80 passed in 0.05s"
+ },
+ "spreadsheet_engine": {
+  "id_private": "33 passed in 0.03s",
+  "gradient": "absent"
+ },
+ "tinygrad": {
+  "id_private": "20 passed in 0.06s",
+  "gradient": "absent"
+ }
+}

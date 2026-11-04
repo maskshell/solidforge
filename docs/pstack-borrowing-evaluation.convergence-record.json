@@ -1,0 +1,277 @@
+{
+  "artifact": "/Users/solosus/dev/ws-ai/solidforge/docs/pstack-borrowing-evaluation.md",
+  "authority_ref": "/tmp/pstack-pin (painhardcore/pstack @ 04830a98367e41c79d1565e0c4903cc6ddedce1b, sha256 MANIFEST in-snapshot) + docs/pstack-borrowing-evaluation.gate-record.json",
+  "substantive_converged": true,
+  "stalemate": false,
+  "rightness": "human_confirm_required",
+  "cap": 7,
+  "size_tier": "short",
+  "core_claims": [
+    "C12: pstack eval.md blinding checklist content; increment over skill-creator's comparator/grader surfaces (candidate-side + self-report ban + judge-model-name blindness); paper :152 anchor + LoopX corroboration",
+    "C13: create/maintain-verification-skill prescriptions; scope correction — pd's in-task TDD/AC-seam + convergence-gate proof exists, residual is the standing asset + maintenance loop",
+    "C14: pause-safely/session-pickup prescriptions (explicit-only trigger, compaction-trigger + hedges); machine-side premise exists; calibrate-framing marked as own synthesis",
+    "C15: experiment 24/24 criterion-derived on export tree @7af8e06, ~22s full / ~20s 14-file; publish gitleaks-to-rsync with no battery; apply moment bound by backlog ADR policy",
+    "Non-adopt bases (8 entries incl. behavioural suites + reviewed-no-residual line incl. three principle leaves)",
+    "Coverage notes: five-plus honest disclosures incl. upstream-unread, checkout mutability, pin MANIFEST provenance"
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "same_family_findings": [
+        {
+          "id": "F1",
+          "sev": "warning",
+          "disposition": "fixed",
+          "what": "C13 row retained collapsed SKILL.md:26 citation; split to :11-18 + :26"
+        },
+        {
+          "id": "F2",
+          "sev": "coverage",
+          "disposition": "fixed",
+          "what": "pin mirror incomplete; extended (validate-packaging.py, adapt_skills.py)"
+        },
+        {
+          "id": "F3",
+          "sev": "coverage",
+          "disposition": "rejected",
+          "what": "session facts non-adjudicable; already correctly framed as tier context"
+        },
+        {
+          "id": "F4",
+          "sev": "coverage",
+          "disposition": "fixed",
+          "what": "run-skill anchor not disk-verifiable; reworded to bind webapp-testing, mark run as session-listed"
+        }
+      ],
+      "different_family_findings": [
+        {
+          "id": "pstack-1",
+          "sev": "blocker",
+          "disposition": "fixed",
+          "what": "experiment denominator: 24 __main__ test files, hand-list ran 20 (4 omitted); orchestrator-verified vs git ls-tree + grep, re-run full 24/24 green, denominator corrected in doc + C15 rows + EXPERIMENT-RERUN capture"
+        },
+        {
+          "id": "pstack-2",
+          "sev": "warning",
+          "disposition": "fixed",
+          "what": "§2 'everything else is non-adopt' falsified by §1 decomposition; narrowed + §4 no-residual line added"
+        },
+        {
+          "id": "pstack-3",
+          "sev": "warning",
+          "disposition": "fixed",
+          "what": "'no coverage-disclosure concept' contradicted by validate.sh skip messages; qualified to no-per-finding-coverage-record"
+        },
+        {
+          "id": "pstack-4",
+          "sev": "warning",
+          "disposition": "fixed",
+          "what": "'read verbatim' framing overclaimed; compaction-trigger condition + 'a file like' hedge restored"
+        },
+        {
+          "id": "pstack-5",
+          "sev": "coverage",
+          "disposition": "fixed",
+          "what": "pin mirror lacked how/swarm/unslop/principle leaves/authoring/test scripts; extended to full scripts set"
+        }
+      ],
+      "new_blockers": 1
+    },
+    {
+      "round": 2,
+      "same_family_findings": [
+        {
+          "id": "SF-1",
+          "sev": "warning",
+          "disposition": "fixed",
+          "what": "no-residual line not mirrored into backlog; mirrored (en+zh)"
+        },
+        {
+          "id": "SF-2",
+          "sev": "warning",
+          "disposition": "fixed",
+          "what": "'33 files' unverifiable; restated as snapshot-verifiable enumeration"
+        },
+        {
+          "id": "SF-3",
+          "sev": "warning",
+          "disposition": "fixed",
+          "what": "paraphrase-fidelity parenthetical overclaimed; explicit-only trigger carried into doc + C14 rows"
+        },
+        {
+          "id": "SF-4",
+          "sev": "coverage",
+          "disposition": "rejected",
+          "what": "non-pin metadata acceptable under declared provenance tier"
+        },
+        {
+          "id": "SF-5",
+          "sev": "coverage",
+          "disposition": "rejected",
+          "what": "pstack-2 provenance pointer; this record now materializes it"
+        }
+      ],
+      "different_family_findings": [
+        {
+          "id": "pstack-r2-adr-surface",
+          "sev": "blocker",
+          "disposition": "fixed",
+          "what": "'no ADR surface' contradicted the backlog's own ADR-before-adoption policy (orchestrator-verified against the backlog header + Frame exit rules); reconciled — policy binds the apply moment, this record + row are the decision note"
+        },
+        {
+          "id": "pstack-r2-grader-unaccounted",
+          "sev": "warning",
+          "disposition": "fixed",
+          "what": "skill-creator grader.md (transcript-grounded process-claim grading, SKILL.md:225) missing from the increment boundary; added (orchestrator-verified :225 + grader.md Step 4)"
+        },
+        {
+          "id": "pstack-r2-eval-flow-lines",
+          "sev": "warning",
+          "disposition": "fixed",
+          "what": "§5 cited :325-327/:434 as 'the eval flow'; retargeted to :163-266 + separate blind-comparison cites"
+        },
+        {
+          "id": "pstack-r2-pin-file-count",
+          "sev": "warning",
+          "disposition": "fixed",
+          "what": "27 = 26 pstack files + EXPERIMENT-RERUN.txt; header restated"
+        },
+        {
+          "id": "pstack-r2-pin-sha-unverifiable",
+          "sev": "coverage",
+          "disposition": "fixed",
+          "what": "fetch MANIFEST (sha256 + URL + pin) added to the snapshot"
+        }
+      ],
+      "new_blockers": 1
+    },
+    {
+      "round": 3,
+      "same_family_findings": [
+        {
+          "id": "F1-gate-record-oracle-timestamp",
+          "sev": "warning",
+          "disposition": "fixed",
+          "what": "gate record registry pointed at superseded capture; supersession postscript appended (history not rewritten)"
+        },
+        {
+          "id": "F2-evalmd-paraphrase-as-verbatim",
+          "sev": "warning",
+          "disposition": "fixed",
+          "what": "'artifact shape'/'skill-following' drift; source wording 'code shape'/'chain-following' restored in doc + C12 rows; bullet list marked close-paraphrase"
+        },
+        {
+          "id": "F3-skill-creator-mutability",
+          "sev": "coverage",
+          "disposition": "fixed",
+          "what": "§5 mutability bullet added"
+        },
+        {
+          "id": "F4-leg-scope",
+          "sev": "coverage",
+          "disposition": "rejected",
+          "what": "leg-scope disclosure; hetero legs ran"
+        }
+      ],
+      "different_family_findings": [
+        {
+          "id": "r3-env-binding-present-tense",
+          "sev": "warning",
+          "disposition": "fixed",
+          "what": "'bound by .env.solidforge' false under selection reading (selectors read deepseek; orchestrator-verified at session start); disambiguated to token-var-only wiring, no selector"
+        },
+        {
+          "id": "r3-gate-behavioural-tests-omitted",
+          "sev": "warning",
+          "disposition": "fixed",
+          "what": "test-adapt/test-sync behavioural suites named in §1/§4 + both backlog variants; 'strictly weaker' narrowed to on-those-dimensions"
+        },
+        {
+          "id": "r3-smw-audit-half-undispositioned",
+          "sev": "warning",
+          "disposition": "fixed",
+          "what": "show-me-your-work audit/cross-model half dispositioned — covered by csr's machine-checkable capture"
+        },
+        {
+          "id": "r3-pin-upstream-fidelity-spotcheck",
+          "sev": "coverage",
+          "disposition": "rejected",
+          "what": "spot-check bound (26/26 manifest-local, 2/26 re-fetched); carried here as coverage note"
+        }
+      ],
+      "new_blockers": 0
+    },
+    {
+      "round": 4,
+      "same_family_findings": [
+        {
+          "id": "F1-backlog-en-stale-strictly-weaker",
+          "sev": "warning",
+          "disposition": "fixed",
+          "what": "EN non-adopt row retained disavowed 'strictly weaker' (zh was synced, en missed); synced"
+        },
+        {
+          "id": "F2-sync-upstream-gate-ordering",
+          "sev": "warning",
+          "disposition": "fixed",
+          "what": "§1 arrow chain: content-gate on stage pre-replacement, full make check post-replacement; reworded"
+        },
+        {
+          "id": "F3-pin-scripts-completeness",
+          "sev": "coverage",
+          "disposition": "fixed",
+          "what": "upstream scripts/ tree listing (gh api) recorded in MANIFEST; 'full' now verifiable"
+        },
+        {
+          "id": "F4-nonpin-metadata",
+          "sev": "coverage",
+          "disposition": "rejected",
+          "what": "accurately scoped disclosures"
+        },
+        {
+          "id": "F5-session-side-conditions",
+          "sev": "coverage",
+          "disposition": "rejected",
+          "what": "denominator + selector-negative grep-verified; wall-clock/token-var-positive rest on session conditions — re-run in operator shell at the C15 apply moment (carried here)"
+        }
+      ],
+      "different_family_findings": [
+        {
+          "id": "blinding-attributed-to-paper-8.3",
+          "sev": "warning",
+          "disposition": "fixed",
+          "what": "'blinding is load-bearing on BOTH sides' was this evaluation's inference, not a paper prescription (paper §8.3 prescribes no blinding; orchestrator-verified by grep — only blind-spot/blind-validation senses); marked as inference with pstack eval.md as the observer-effect source"
+        },
+        {
+          "id": "principle-leaves-undispositioned",
+          "sev": "warning",
+          "disposition": "fixed",
+          "what": "three read principle leaves added to the no-residual line with one-line equivalences; mirrored en+zh"
+        },
+        {
+          "id": "c12-leak-surface-incomplete",
+          "sev": "warning",
+          "disposition": "fixed",
+          "what": "per-run leak surface (iteration-<N>/eval-<ID>/... verbatim in the candidate task block, SKILL.md:180 + eval_metadata.json; orchestrator-verified) added to §3.1 + C12 rows"
+        }
+      ],
+      "new_blockers": 0
+    }
+  ],
+  "coverage": [
+    "convergence: clean rounds 3+4 (streak 2) after blocker rounds 1+2; warnings fixed at their round's reconcile — residual warnings at convergence: none open",
+    "different-family-only blockers (2) were orchestrator-verified against source before fixing (git ls-tree/grep; backlog header + Frame exit rules), per the verify-before-disposition discipline; both surfaced prominently in the conversation as human-visible",
+    "psv full-M NOT run after convergence — disclosed deviation from the rule-13 double-run default: the gate verified all 53 load-bearing claims against fetched text, and all four rounds' legs independently re-read the same fetched authorities; a full-M pass would re-adjudicate the same claims with no new oracle. The gate record (with its supersession postscript) + this record jointly document the admissible surface; the human may request full-M",
+    "pin upstream fidelity: manifest-consistency 26/26 locally, 2/26 re-fetched against the pinned URL (round-3 spot check); full re-verification recipe in the MANIFEST",
+    "session-side experiment conditions: 24/24 + timings re-executed in-session (twice: 20-file hand-list superseded, then the corrected 24-file criterion-derived run); re-run in the operator shell at the C15 apply moment",
+    "upstream cursor/plugins pstack NOT read; non-pin repo metadata (stars, created date, maintainer count) session-fetch-only; skill-creator sources are unpinned marketplace checkouts (anchors verified identical in both local checkouts this session)",
+    "terminology audit mid-run (user-instructed re-read of docs/terminology.zh-CN.md): zh-CN mirror additions fixed for same-family/different-family first-occurrence glossing + 同源腿/异源腿 form"
+  ],
+  "run_dir": "workspace/cross-source-review/runs/20260922-pstack-borrowing-eval/",
+  "providers": [
+    "deepseek (deepseek-flash, 4 legs ok, 0 degraded)"
+  ],
+  "date": "2026-09-22/23",
+  "postscript_2026_09_23_full_m": "The coverage note above disclosed a full-M psv skip; the human subsequently requested it. Full-M ran 2026-09-23 (M=134: 126 verified / 0 refuted / 7 narrowed — all reworked in the artifact — / 1 unverifiable — escalated): the AUTHORITATIVE record is docs/pstack-borrowing-evaluation.psv-coverage-record.json (+ findings packet .psv-findings.json); this postscript supersedes the skip disclosure only, not any verdict herein.",
+  "postscript_2026_09_23_full_m_2": "M8 closure (same day, human-requested collaborators/contributors query): the full-M postscript above reported 1 unverifiable/escalated; the follow-up moved M8 to narrowed (contributors: owner-only, all commits; collaborators sense 403-unobservable) — final full-M counts N=126/R=0/W=8/K=0, human_review_recommended=false. Authoritative record unchanged: docs/pstack-borrowing-evaluation.psv-coverage-record.json."
+}

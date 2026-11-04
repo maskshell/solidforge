@@ -110,6 +110,10 @@ def t_apply_removes_arming_keeps_user():
             "gitignore runs/ entry added on arm",
             ".claude/parallel-dev/runs/" in gi_after_arm,
         )
+        check(
+            "gitignore .llm-provider.*.json entry added on arm",
+            ".llm-provider.*.json" in gi_after_arm,
+        )
         rc, _ = run([tmp, "--revert", "--apply"])
         check("revert apply exit 0", rc == 0)
         # arming artifacts removed
@@ -150,6 +154,10 @@ def t_apply_removes_arming_keeps_user():
             ".claude/parallel-dev/loop-state.json" not in gi,
         )
         check("gitignore runs/ entry removed", ".claude/parallel-dev/runs/" not in gi)
+        check(
+            "gitignore .llm-provider.*.json entry removed",
+            ".llm-provider.*.json" not in gi,
+        )
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

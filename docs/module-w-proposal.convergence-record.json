@@ -1,0 +1,226 @@
+{
+  "artifact": "/Users/solosus/dev/ws-ai/solidforge/docs/module-w-proposal.md",
+  "rounds": [
+    {
+      "round": 1,
+      "same_source_findings": 3,
+      "hetero_findings": 6,
+      "hetero_degraded": false,
+      "blockers": 0,
+      "verdict": "pass",
+      "findings": [
+        {
+          "defect_id": "w-r1-1",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§1.1",
+          "evidence": "the extract/tag/merge chain attributed to :49 wholesale; :49 prescribes the PARSE only — the extract description is the eval §3.5's own.",
+          "suggestion": "split the attribution."
+        },
+        {
+          "defect_id": "w-r1-2",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§5",
+          "evidence": "the --no-stream quote drops '/ heartbeat / byte cap (subprocess.run full-buffer).' unmarked and alters the sentence boundary inside quotes.",
+          "suggestion": "mark the elision [...] and keep the source capitalization."
+        },
+        {
+          "defect_id": "w-r1-3",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "§2.3",
+          "evidence": "'ADR #15' unverified from the snapshot (SKILL.md cites #52/#61/#62/#69).",
+          "suggestion": "state the J-run-resolved basis: csr's own log runs #1→#14 (ADR #14's entry carries the number-basis clause); the #69-class citations are pd's number space."
+        },
+        {
+          "defect_id": "het-w-df-1",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§2.1 (line 26) — the committed ingest's happy-path actions",
+          "evidence": "Doc: 'writes `round<k>-hetero.json` ...; appends the sidecar's `hetero-leg-end` event.' The wrapper already appends that exact event itself, unconditionally, once per provider per leg: hetero_doc_review.py:1742 `_progress_append(\"hetero-leg-end\", round=round_index, provider=name, outcome=(\"ok\" if rc[\"ok\"] else ...))`, and csr_progress.py:16 classifies it as a WRAPPER event ('WRAPPER events (hetero-leg-start / hetero-heartbeat / hetero-leg-end) — written ...'). So on the happy path (the one SKILL.md:49 always drives with `--progress-file`) the wrapper has already written leg-end; an ingest that 'appends the sidecar's hetero-leg-end event' writes a SECOND one, and `render_status` (csr_progress.py:310 `het = [e for e in events if e.get(\"type\") == \"hetero-leg-end\"]`) then double-counts het_ok/het_deg per leg. §2.2's failure-branch append is legitimate (a pre-leg fail-fast exits before the per-provider loop's leg-end); §2.1's happy-path append is the duplicate.",
+          "suggestion": "State which writer owns leg-end on the happy path (the wrapper's) and scope the ingest's append to the failure branch only, where no leg-end exists."
+        },
+        {
+          "defect_id": "het-w-df-2",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§1.2 (line 16) vs §2.2 (line 32) — the --no-stream branch",
+          "evidence": "§1.2: 'is a third branch SKILL.md names NOWHERE: a run that trips it parses differently and the prescription gives no route.' §2.2: '`--no-stream` ... a single end-of-run envelope with the SAME top-level shape — the ingest accepts it ... identical parsing; the branch is the LAUNCH mode, not a parse mode; the ingest is mode-blind by design (stated) ... the envelope-vs-stream difference lives in provider_runs' telemetry richness, never in the top-level keys the ingest reads.' The two sections assert opposite properties of the same flag: §1.2 says the run 'parses differently', §2.2 says parsing is identical and the mode is invisible to the ingest. The wrapper confirms §2.2 (hetero_doc_review.py:1858-1871 builds one `result` dict with the same top-level keys and `print(json.dumps(result ...))` unconditionally, independent of `args.no_stream`), which makes §1.2's 'parses differently' the stale half.",
+          "suggestion": "Reword §1.2 to 'a run whose output arrives as a single envelope and whose branch the prescription gives no route for' — the difference is launch/telemetry, not parsing."
+        },
+        {
+          "defect_id": "het-w-df-3",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "§2.1 (line 26) and §4 (line 49) — the reused enum",
+          "evidence": "Doc §2.1: 'The findings pass through the doc-findings kind/severity enums on ingest (the packet check's own enum — reused, not re-derived).' Doc §4: 'The kind/severity enum enforcement on ingest (a bad kind refuses at ingest, not at the terminal build).' The cited source does not carry a severity enum. assemble_run.py's packet check owns ONLY the kind enum: `DOC_FINDINGS_KINDS = (\"contradiction\", \"authority-chain-break\", \"scope-creep\", \"structural-gap\", \"citation-error\", \"coverage-gap\")` (:725) and the branch `if f.get(\"kind\") not in DOC_FINDINGS_KINDS:` (:821); the schema half that would carry severity is imported from converge._validate_findings and is SKIP-disclosed when jsonschema is absent — assemble_run.py:839 emits 'note {name}: schema half skipped — jsonschema absent (kind-enum half only; rule 3 disclosed)'. So 'the packet check's own enum' yields kind only; a bad SEVERITY does not necessarily refuse at ingest, and §4's DoD as written is not achievable by enum reuse.",
+          "suggestion": "Split the attribution: kind rides the packet check's duplicate-pinned enum; severity rides the jsonschema-dependent schema half and must be disclosed as skip-capable."
+        },
+        {
+          "defect_id": "het-w-df-4",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§2.2 (line 31) — the sync-fallback bullet",
+          "evidence": "Doc: 'THE SYNC FALLBACK (harness lacks background): the same result JSON, synchronously produced — identical parsing; the branch is the LAUNCH mode, not a parse mode; the ingest is mode-blind by design (stated).' The ingest's own signature is `ingest_hetero(run_dir, result_path, round_no)` and §2.1 sources result_path from 'the task's output file' — precisely what does not exist when the harness lacks background execution. SKILL.md:49 itself says the sync path's channel differs: 'Where the harness lacks background execution, a synchronous call is the documented fallback — in that mode the stderr heartbeat lands in the tool result; treat those lines as progress, not errors.' The step that yields result_path in this branch (contaminated stdout+stderr vs a pure result file) is never stated, so 'identical parsing' is asserted over an acquisition step the doc does not provide.",
+          "suggestion": "State how result_path is obtained in the sync branch (e.g. the orchestrator writes the tool result's JSON span to a file) before claiming identical parsing."
+        },
+        {
+          "defect_id": "het-w-df-5",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§5 (line 54) — the corpus census decomposition",
+          "evidence": "Doc: 'the session's own 23 hetero legs (D′ 16 + J 5 + the r1 legs) as the live corpus.' The live run dirs do not give 16: workspace/cross-source-review/runs/20261007-module-dp/progress.jsonl (the D′ run) carries 18 `hetero-leg-end` events — rounds 1-18, provider deepseek, every one `\"outcome\": \"ok\"` — and 18 matching `hetero-leg-start` events; the J run (20261008-module-j) carries 5 (matches 'J 5'); the W run's r1 leg is in flight (leg-start + heartbeats, no leg-end yet). D′ = 18, not 16, so the stated decomposition (16+5+2) and the total 23 both miss the corpus as it stands; the counting basis is unstated.",
+          "suggestion": "Re-derive the counts at authoring time and state the basis (leg-end events per run dir), or mark the numbers as a point-in-time reading."
+        },
+        {
+          "defect_id": "het-w-df-6",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§2.1 (line 26) — the wrapper keyset enumeration",
+          "evidence": "Doc: 'validates the envelope (the wrapper's own top-level keys: verdict/findings/coverage/degraded/provider_runs — the explicit engine keyset the wrapper stamps).' The wrapper stamps nine top-level keys, not five: hetero_doc_review.py:1857-1868 builds `result = {\"verdict\": ..., \"degraded\": ..., \"degraded_providers\": ..., \"findings_count\": ..., \"findings\": ..., \"coverage\": ..., \"malformation\": ..., \"providers\": [...], \"provider_runs\": ...}` — it omits degraded_providers, findings_count, malformation, providers. The list is also mislabelled: 'the engine keyset' is the builder's term for the assembled run.json's keys (assemble_run.py:21 'output — the engine's OWN keyset, every per-round key explicit'), not the wrapper's envelope; conflating the two makes an exact-match envelope check reject a real envelope and a subset check look exhaustive.",
+          "suggestion": "Either enumerate the wrapper's full top-level keyset or scope the phrase to 'the five keys the ingest reads' and drop the 'engine keyset' label."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "w-r1-1",
+          "action": "fixed",
+          "note": "attribution split: :49 prescribes the parse; the eval §3.5 owns the extract/tag/merge description"
+        },
+        {
+          "defect_id": "w-r1-2",
+          "action": "fixed",
+          "note": "the --no-stream quote carries the marked elision [...] and the source capitalization"
+        },
+        {
+          "defect_id": "w-r1-3",
+          "action": "fixed",
+          "note": "ADR #15 basis stated per ADR #14's resolved clause (csr's log #1->#14; the #69-class citations are pd's space)"
+        },
+        {
+          "defect_id": "het-w-df-1",
+          "action": "fixed",
+          "note": "happy-path leg-end stays the wrapper's own (:1742, unconditional per provider); the ingest's append is failure-branch-only"
+        },
+        {
+          "defect_id": "het-w-df-2",
+          "action": "fixed",
+          "note": "reworded: a LAUNCH/telemetry difference, never a parse difference"
+        },
+        {
+          "defect_id": "het-w-df-3",
+          "action": "fixed",
+          "note": "kind = the packet check's duplicate-pinned enum; severity = the schema half's jsonschema dependency, skip-capable with the same disclosure"
+        },
+        {
+          "defect_id": "het-w-df-4",
+          "action": "fixed",
+          "note": "the sync branch's result_path provenance stated (the orchestrator writes the tool result's JSON span to a file; the ingest takes a path, never a live stream)"
+        },
+        {
+          "defect_id": "het-w-df-5",
+          "action": "fixed",
+          "note": "census re-derived with its basis (leg-end events at authoring time: D' 18, J 5, r1) and marked point-in-time"
+        },
+        {
+          "defect_id": "het-w-df-6",
+          "action": "fixed",
+          "note": "scoped to 'the five keys the ingest reads' of the wrapper's nine-key result; the other four never claimed"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "same_source_findings": 1,
+      "hetero_findings": 4,
+      "hetero_degraded": false,
+      "blockers": 0,
+      "verdict": "pass",
+      "findings": [
+        {
+          "defect_id": "w-r2-1",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "§2.1's :1742 citation",
+          "evidence": "the leg-end-append region is not vendored (the snapshot vendors only the --no-stream help for this file); the no-double-append invariant rests on it.",
+          "suggestion": "vendor the :1742 region and regenerate."
+        },
+        {
+          "defect_id": "het-w2-df-1",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§1.3 (line 20) — the problem statement's claimed consequence",
+          "evidence": "Doc §1.3: \"A truncated or malformed envelope hand-parsed on a tired round writes a junk round file that surfaces only at the terminal build (the emit-bound drift class D′ just closed for dispositions — the same shape for the hetero result itself).\" Source: SKILL.md:41 (the very file the doc cites at :49) states the packet check is \"the per-round packet check, run after each round's dispositions are written (both packets): findings content and dispositions entry shapes + cross-round id continuity; a bad file of either packet fails its round, not the emit\" — and assemble_run.py's validate_packet_dir scans route 'hetero' files (classify_file('round2-hetero.json') → ('hetero', 2)) through extract_findings, which raises AssembleError on an unparseable/malformed envelope, plus the DOC_FINDINGS_KINDS check. So a truncated/malformed hetero envelope fails its ROUND at the packet check, not 'only at the terminal build' — the D′ analogy is broken, since the findings half of the same packet check already covers this class (module C, ADR #11).",
+          "suggestion": "Anchor §1.3's consequence to the earlier locus the ingest actually adds ('not caught before the round-store write'), and drop 'surfaces only at the terminal build' — or reconcile it with SKILL.md:41's per-round packet check."
+        },
+        {
+          "defect_id": "het-w2-df-2",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§2.1 (line 26) vs §4 (line 47) — the ingest's happy-path sidecar behaviour",
+          "evidence": "§2.1: \"the ingest's own sidecar append is FAILURE-branch-only, where no leg-end exists.\" §4 DoD: \"The happy path: a real result JSON ingests → the round file written in the established shape, the sidecar event appended, the counts true.\" Read as an ingest action (it sits beside two other ingest outputs), §4's happy-path bullet re-asserts the happy-path sidecar write that round-1's w-df-1 removed because the wrapper already appends `hetero-leg-end` unconditionally per provider (hetero_doc_review.py:1742) and a second append double-counts het_ok/het_deg per leg — i.e. the DoD and the design decision contradict.",
+          "suggestion": "Qualify §4's happy-path bullet: assert the WRAPPER's single leg-end is present (ingest appends nothing on the happy path), with the counts read from that event."
+        },
+        {
+          "defect_id": "het-w2-df-3",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "§2.3 (line 36) — the ADR number-basis clause attribution",
+          "evidence": "Doc §2.3: \"the #52/#61/#62/#69 citations in SKILL.md are cross-log references into pd's number space, per ADR #14's resolved clause\". Source, csr ADR #14: \"Number basis: this log carried exactly thirteen ADR headings running #1→#13 — #14 is the next free number (the ADR-#69 citations in SKILL.md are pd's number space, cross-log).\" ADR #14 names only #69; the doc extends that clause to a four-number set. (The four are in fact pd numbers — pd's log carries #52/#61/#62/#69 — but the cited clause does not say so.)",
+          "suggestion": "Cite ADR #14's clause for #69 only, or record the separate basis for #52/#61/#62 rather than folding them under it."
+        },
+        {
+          "defect_id": "het-w2-df-4",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§2.1 (line 26) / §2.2 (lines 30-32) vs §4 (line 49) — the validation-refusal route is undefined",
+          "evidence": "§4: \"The kind/severity enum enforcement on ingest (a bad kind refuses at ingest, not at the terminal build).\" But §2.2 is \"The three branches, each loud\" and enumerates only (a) non-zero exit / empty stdout, (b) the sync fallback, (c) --no-stream — none of which is an ingest-side content refusal; and §2.1 scopes the event: \"the ingest's own sidecar append is FAILURE-branch-only\". A validation refusal therefore lands in no named route: it is unclear whether a rejected envelope writes no round file, appends any sidecar disclosure, or leaves the round open — and a refusal with no named sidecar event is the silent-failure shape rule 3 forbids.",
+          "suggestion": "Name the refusal's route explicitly (e.g. no round file + a sidecar failure event carrying the offending key/kind, round stays open) as a fourth loud branch."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "w-r2-1",
+          "action": "fixed",
+          "note": "registry extended to four regions (the :1741-1744 leg-end append) and regenerated"
+        },
+        {
+          "defect_id": "het-w2-df-1",
+          "action": "fixed",
+          "note": "§1.3 anchored to 'not caught before the round-store write' with the post-D' kind coverage acknowledged"
+        },
+        {
+          "defect_id": "het-w2-df-2",
+          "action": "fixed",
+          "note": "the happy-path DoD asserts the wrapper's own leg-end present + the ingest's append absent (no double-append)"
+        },
+        {
+          "defect_id": "het-w2-df-3",
+          "action": "fixed",
+          "note": "the ADR-#14 clause scoped to #69; #52/#61/#62 given their own basis (the sidecar/observability lineage, cross-references not slots)"
+        },
+        {
+          "defect_id": "het-w2-df-4",
+          "action": "fixed",
+          "note": "the validation refusal named as the fourth loud branch (no round file, sidecar failure event, round open)"
+        }
+      ]
+    }
+  ],
+  "substantive_converged": true,
+  "coverage": [
+    "core-claims-coverage: 3/3",
+    "cap=7, rounds=2",
+    "intake: narrow, span 2 claim domains, cap declared 7"
+  ],
+  "stalemate": false,
+  "rightness": "human_confirm_required",
+  "cap": 7,
+  "core_claims": [
+    "CW1 — the ingest is narration-prescribed and hand-performed every round (parse/extract/tag/merge over an already-clean JSON); nothing validates the parsed shape before it enters the round store.",
+    "CW2 — the failure branches are split: :49 prescribes non-zero-exit/empty-stdout (read wrapper.stderr) + the sync fallback; the wrapper's own --no-stream mode is a third branch SKILL.md names nowhere.",
+    "CW3 — the design: a committed ingest (envelope validation against the wrapper's own top-level keys, the kind/severity enums reused from the packet check, the established round-file name, the sidecar event) + the three branches each loud + the :49 clause for the unnamed branch."
+  ],
+  "authority_ref": "/Users/solosus/dev/ws-ai/solidforge/workspace/cross-source-review/runs/20261008-module-w/authority/verification-snapshot.md"
+}

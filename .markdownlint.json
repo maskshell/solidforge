@@ -11,7 +11,8 @@
       "action",
       "observable",
       "path",
-      "anti-pattern"
+      "anti-pattern",
+      "br"
     ]
   }
 }

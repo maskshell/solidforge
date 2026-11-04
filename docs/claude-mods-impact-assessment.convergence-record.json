@@ -1,0 +1,300 @@
+{
+  "artifact": "/Users/solosus/dev/ws-ai/solidforge/docs/claude-mods-impact-assessment.md",
+  "rounds": [
+    {
+      "round": 1,
+      "same_source_findings": 4,
+      "hetero_findings": 5,
+      "hetero_degraded": false,
+      "blockers": 0,
+      "verdict": "pass",
+      "findings": [
+        {
+          "defect_id": "F1-module-letter-enumeration-conflict",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "docs/claude-mods-impact-assessment.md line 3 vs line 66, against docs/pd-programmability-evaluation.md section 2",
+          "evidence": "Artifact line 3: 'module letters I/P/T/B/F/G — registered Python build candidates'. Artifact line 66: 'The registered programmability modules (I / P / T / B / F in docs/pd-programmability-evaluation.md §2) land as Python per their evaluations.' The cited source's section-2 table registers EIGHT entries, all verdict 'register': I, P, T, B, F, G ('register, advisory'), and 'H / U / J — lower tier (§3.7) | register, advisory'. The artifact's two enumerations (6 letters vs 5 letters) disagree with each other and neither matches the source's full registration; the §5 universal ('The registered programmability modules') is qualified by a subset parenthetical that even omits G, which line 3 itself lists.",
+          "suggestion": "Use one enumeration matching the source (I/P/T/B/F/G/H/U/J), or state the selection criterion for whichever subset each section intends."
+        },
+        {
+          "defect_id": "F2-rule15-already-satisfied-vs-pd-eval",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "docs/claude-mods-impact-assessment.md line 49 (section 3, prompt.submit row), against pd-programmability-evaluation.md section 3.4 and section 2 module-B row",
+          "evidence": "Artifact line 49: 'rule 15 ... is already satisfied by the committed Python builders; this is a host swap.' The pd evaluation records the opposite present state: 'BOTH wrappers are grandfathered arm (c) with NO assert' and 'Module B lands that future gate: committed builders + assert-on-assembled-text for the same-family spawns' (section 3.4), with module B's registered value form being exactly 'rule-15 compliance; lands ODP-2's named future gate' (section 2). Committed builders exist only on the different-family leg (adversarial_prompt()); the assert half exists nowhere; same-family spawn prompts are hand-assembled from a doc template — that gap is B's registered raison d'etre. The artifact's present-tense 'already satisfied' conflicts with its own cited source and, read strictly, would collapse module B's registered value.",
+          "suggestion": "Restate as: rule-15 compliance will live in committed Python once module B lands (per its evaluation), so engine-internal hosting adds nothing — the no-gain conclusion survives the correction."
+        },
+        {
+          "defect_id": "F3-sep9-sourcing-primary-vs-secondhand",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "docs/claude-mods-impact-assessment.md line 86 (section 7) vs lines 9, 32, 93 (section 1 and Sources)",
+          "evidence": "Sources (line 93), under 'Primary (fetched this session)': 'issue #91870 — proposal (Sep 3), naming + commitment update (Sep 9), staff comments'. Section 1 (line 9) attributes the load-bearing verbatim definition to 'issue #91870, Sep 9 staff update, verbatim', and line 32's timeline states '2026-09-09 named \"Claude Mods\"' with no inline flag — yet section 7 (line 86) classifies 'the 2026-09-09 naming date (neurycode summary)' as 'Secondhand, non-load-bearing'. The same fact is primary in Sources/section 1 and secondhand in the coverage notes; line 4's own discipline ('Secondhand items are flagged inline and carry no load') is not honored at the timeline entry.",
+          "suggestion": "Pick one: if the issue itself carries the Sep 9 staff update, drop the naming date from the secondhand list (or mark it 'corroborating, non-load-bearing'); if it does not, downgrade lines 9/32/93 accordingly."
+        },
+        {
+          "defect_id": "F4-external-claims-unverified-by-this-leg",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "Reviewer-leg scope disclosure, applies to sections 1, 4, 5 and Sources (not an artifact defect)",
+          "evidence": "This leg verified all workspace-internal citations by reading sources (plugin_layout.py:148 exact; hooks/hooks.json matchers/timeouts exact; 23/1/5 layout counts; ADR #1/#14/#46/#55/#59/#69 bodies; fast_gate.py:10 'Tool missing or not configured -> silent pass (exit 0)'; existence of loop_state/detect_toolchain/converge/plan_queue). It could NOT verify any external claim: the issue #91870 quotes and dates, the mods/ tree file shapes and four built-in mods, docs-site/llms.txt/hooks-guide absence, CHANGELOG 2.1.277 AGENTS.md entry, five-tier ordering and sec-default seating, Bun p99 50us, engine fail-open semantics, and 'no deprecation timeline in any official source'. These were checked for internal consistency only; web adjudication happens elsewhere.",
+          "suggestion": "No artifact change required from this leg; the external surface should be covered by the web-capable adjudicator."
+        },
+        {
+          "defect_id": "cm-r1-python-language-attribution",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "docs/claude-mods-impact-assessment.md line 3 (header) + line 49 (§3 `prompt.submit` row) + line 66 (§5 bullet 1)",
+          "evidence": "Artifact line 3: \"the full registered set of Python build candidates for sinking session-side orchestration mechanics into local deterministic code\"; line 49: \"module B already registers landing it in Python (its registered value form, pd-programmability-evaluation.md §2)\"; line 66: \"The registered programmability modules (I/P/T/B/F/G/H/U/J in `docs/pd-programmability-evaluation.md` §2) land as Python per their evaluations.\" The cited source states no language anywhere: its §2 module-B row reads \"| B — reviewer/coder/reverse prompt builders (§3.4) | register | rule-15 compliance; lands ODP-2's named future gate | none |\", and a case-insensitive full-text grep of docs/pd-programmability-evaluation.md for \"python\" returns exactly ONE hit — the filename `arch_contract_python.py` (:47). The actual authority for the language is ADR #1 (\"all `infra/` scripts are Python with stdlib only\", design-decisions.md:9), which the artifact never cites for this claim. NOTE: distinct from the same-family leg's finding on line 49 (that one is about rule-15's present state); the object here is the LANGUAGE attribution, which that leg did not examine.",
+          "suggestion": "Re-point the language claim to ADR #1 (\"stdlib-only Python\", design-decisions.md:9) and drop \"per their evaluations\" / \"its registered value form\" — the pd evaluation registers a value form and prereq, not a language."
+        },
+        {
+          "defect_id": "cm-r1-converge-consumer-claim",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "docs/claude-mods-impact-assessment.md line 47 (§3 `$.store` row, NEGATIVE assessment)",
+          "evidence": "Artifact: \"State leaving disk makes it unreadable by the Python side (converge.py, plan_queue.py, multi-run views) and by the orchestrating session\". The named consumer contradicts the claim: `skills/cross-source-review/infra/scripts/converge.py` :15-16 states \"No imports from pd's loop_state or any shared lib (proposal Q3 — the doc domain does NOT drive pd's loop_state state machine; field NAMES are aligned for Phase-B map-ability only)\", and a grep for `loop_state|loop-state` across converge.py returns ONLY those docstring lines — it never reads loop-state.json. plan_queue.py (via `_run_loop_state`, :65-69) and the run-record rollup (loop_state.py:766) are genuine consumers; converge.py is not.",
+          "suggestion": "Drop converge.py from the reader list (or replace it with the csr convergence-record path if a cross-skill reader was intended); the disk-state argument survives on plan_queue.py + the orchestrating session alone."
+        },
+        {
+          "defect_id": "cm-r1-mod-read-path-unstated",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "docs/claude-mods-impact-assessment.md §5 bullet 2 (the recommended adoption shape) vs §1 runtime bullet (line 17)",
+          "evidence": "§5 recommends: \"build a small standalone observability mod that READS on-disk run-records and renders a pane. No gate logic, no state writes; fail-open is harmless to a read-only display. This is the only recommended shape of adoption.\" The read path this rests on is never established: §1 says \"Module environment has NO Node/DOM/`require`; every side effect goes through `$`, where an outer tier can audit or withhold it\", and the only `$` nouns the doc ever names are `$.telemetry` (line 24) and `$.store` (line 47, persistent KV — a write-side store). No file-read surface is named, and §7's coverage notes do not disclose the read path as unverified. So the sole recommended build's feasibility premise is assumed rather than stated or sourced.",
+          "suggestion": "State which `$` noun (or `fs.*` event) performs the file read and whether it is available at user tier under the enable flag, or add it to §7 as an unverified premise."
+        },
+        {
+          "defect_id": "cm-r1-tool-describe-undefined",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "docs/claude-mods-impact-assessment.md line 46 (§3 enhancement-table row 1 of the agent rows)",
+          "evidence": "Artifact: \"| `agent.spawn` / `tool.describe` interception | Could enforce the ADR #55 dispatch table at engine level … | Capability NOT new: a classic PreToolUse hook matching `Task` can read `tool_input.subagent_type` and `decision:block` today.\" `tool.describe` appears in NO enumeration or source in the doc: §1's event list (line 14) carries \"`tool.register`, `tool.call`, `command.run`\" and no `tool.describe`; a workspace-wide grep for `tool.describe` (md/json/py, excluding workspace/) returns this single row as the only occurrence. The row's rebuttal answers only the agent-spawn-equivalent path, so what `tool.describe` interception is and how it would enforce a (platform, DoD-shape) dispatch table is never defined — and it is not carried by §Sources.",
+          "suggestion": "Either cite `tool.describe` to the declarations/§1 event list, or drop it from the row header and keep the `agent.spawn` path the rebuttal actually addresses."
+        },
+        {
+          "defect_id": "cm-r1-shadowed-gate-not-audited",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "docs/claude-mods-impact-assessment.md line 39 (§2 enterprise note) vs line 58 (§4 fail-open paragraph)",
+          "evidence": "§2: \"on managed-settings / Team / Enterprise machines, org tiers outrank the user tier — solidforge's hooks and its 23 scoped agents (`agent.offer` / `agent.spawn` are hookable) can be shadowed or refused by org policy. That is tier semantics working as designed, not a solidforge bug.\" §4 makes the silent-no-gate class the doc's central risk: \"engine-level fail-open is unchosen — a hung gate equals no gate, which is the fake green rule 3 forbids.\" A hook shadowed/refused by org policy produces the same observable state by a different route (no gate ran, no report), and the doc neither asks whether that state is detectable (arm report / coverage note) nor names it in §7's coverage notes — the rule-3 lens is applied to the migration case but not to the enterprise case the doc itself raises.",
+          "suggestion": "Add one line stating whether a shadowed/refused solidforge hook is observable to the session (and if not, record it in §7 as an unclosed rule-3 surface for public-snapshot/enterprise users)."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "F1-module-letter-enumeration-conflict",
+          "action": "fixed",
+          "note": "enumeration unified to I/P/T/B/F/G/H/U/J with advisory-tier marker (status header + §5)"
+        },
+        {
+          "defect_id": "F2-rule15-already-satisfied-vs-pd-eval",
+          "action": "fixed",
+          "note": "row restated: assert branch absent today; module B registers landing it (conclusion unchanged)"
+        },
+        {
+          "defect_id": "F3-sep9-sourcing-primary-vs-secondhand",
+          "action": "fixed",
+          "note": "web-claim-verifier VERIFIED (issue #91870 body 'Community Update: Sep 9, 2026'; evidence/ packet); §7 secondhand list corrected, attribution re-worded (staff→community-update, affiliation not badge-confirmed)"
+        },
+        {
+          "defect_id": "F4-external-claims-unverified-by-this-leg",
+          "action": "rejected",
+          "note": "leg-scope coverage disclosure, not an artifact defect — carried into record coverage notes"
+        },
+        {
+          "defect_id": "cm-r1-python-language-attribution",
+          "action": "fixed",
+          "note": "language authority re-pointed to ADR #1 stdlib-only (status header, §3 row, §5)"
+        },
+        {
+          "defect_id": "cm-r1-converge-consumer-claim",
+          "action": "fixed",
+          "note": "converge.py removed from reader list (deliberately reads no loop-state); replaced by loop_state.py run-record rollup"
+        },
+        {
+          "defect_id": "cm-r1-mod-read-path-unstated",
+          "action": "fixed",
+          "note": "§5 states fs.* read surface (sec-default attestation) + §7 unverified-premise bullet"
+        },
+        {
+          "defect_id": "cm-r1-tool-describe-undefined",
+          "action": "fixed",
+          "note": "tool.describe added to §1 event list (sec-default what-it-hooks); §3 row narrowed to agent.spawn"
+        },
+        {
+          "defect_id": "cm-r1-shadowed-gate-not-audited",
+          "action": "fixed",
+          "note": "§2 observability-of-shadowing marked unverified; §7 unclosed rule-3 surface bullet"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "same_source_findings": 4,
+      "hetero_findings": 6,
+      "hetero_degraded": false,
+      "blockers": 0,
+      "verdict": "pass",
+      "findings": [
+        {
+          "defect_id": "F1",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "§3, $.store row: 'exactly the ADR #69 observability and run-record audit surface'",
+          "evidence": "ADR #69 (design-decisions.md:502) covers streams, pointers, multi-run status view — not run-record audit. The run-record audit surface is ADR #11 (design-decisions.md:91, 'Run-record evidence: append-only event log + schema'd aggregate', realized in loop_state.py:290 build_run_record). Partial overlap only.",
+          "suggestion": "Cite both: observability/status-view → ADR #69; run-record audit → ADR #11."
+        },
+        {
+          "defect_id": "F2",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "§3, prompt.submit row: 'rule-15 compliance (committed builders + assert on assembled text) does NOT exist today'",
+          "evidence": "Rule 15 (CLAUDE.md:147) is a disjunction: assert OR declared coverage note. The wrappers' recorded state (pd-programmability-evaluation.md:66) is 'grandfathered arm (c) with NO assert' — the coverage-note branch IS their compliant state. The assert branch is what does not exist. Restatement unfaithful; underlying factual claim (no assert anywhere) correct.",
+          "suggestion": "Reword to 'the assert branch of rule 15 does not exist today; the different-family wrapper sits on the coverage-note branch (grandfathered arm c)'."
+        },
+        {
+          "defect_id": "F3",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "§3, agent.spawn row: 'a classic PreToolUse hook matching Task can read tool_input.subagent_type and decision:block today'",
+          "evidence": "Load-bearing premise of the C11 'Capability NOT new' verdict; no source citation, no verification marker — unlike §7's discipline for comparable premises. Sources lists hooks-guide.md only for hook-kind enumeration, not the decision:block capability.",
+          "suggestion": "Cite hooks-guide.md PreToolUse decision schema, or move to §7 as unverified premise."
+        },
+        {
+          "defect_id": "F4",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "Whole doc — external-claim surface + gitignored run-dir pointer 'run-dir evidence file F3' (line 86)",
+          "evidence": "Leg-scope disclosure: external claims internally consistent but not web-verifiable on this leg; the run-dir evidence pointer lives in a gitignored dir not locatable from the repo.",
+          "suggestion": "No doc change strictly required; anchor the pointer to the convergence-record or drop it."
+        },
+        {
+          "defect_id": "diff-r2-hetero-leg-substrate",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§3 enhancement inventory, `model.complete` / `model.classify` interception row (line 50)",
+          "evidence": "Artifact: \"Not applicable: different-family legs run OUTSIDE Claude Code (provider wrappers, e.g. DeepSeek); in-engine interception cannot reach them\". The workspace's recorded substrate says the opposite: pd log ADR #40(a) (design-decisions.md:296) — \"异源 adversarial review runs as a non-interactive Claude Code subprocess (`claude -p --settings <profile>.json --model <alias> --output-format json --json-schema <findings-schema> ...`), spawned by a thin wrapper (`infra/scripts/hetero_review.py`)\" — and adds \"The subprocess inherits SKILL.md / hooks / Skills / MCP — the skill substrate is NOT stranded (the decisive advantage over a custom Agent SDK harness)\". `hetero_review.py:628-630` builds that argv verbatim (\"claude\", \"-p\", \"--settings\"). The leg is therefore not a provider wrapper outside Claude Code — it IS a Claude Code process, one that inherits the plugin's hooks; the differing axis is provider/model, not harness. The row's dismissal rests on a premise the repo contradicts, and it is the one row where hook reach into the different-family leg would matter (provider/model policy on the adversarial leg).",
+          "suggestion": "Re-derive the row: the leg is a `claude -p` CC subprocess that inherits hooks (ADR #40(a)), so the limitation is per-process engine scope plus the injected provider/profile — not \"runs OUTSIDE Claude Code\". State whether a user-tier function hook would load in that subprocess and what it could (not) intercept there."
+        },
+        {
+          "defect_id": "diff-r2-live-pane-reads-terminal-records",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§5 verdict, adoption-shape bullet (line 67) vs §3 `ui.*` row (line 48)",
+          "evidence": "§5: \"build a small standalone observability mod that READS on-disk run-records (via the `fs.*` surface …) and renders a pane\", presented as realizing §3's \"Live pane rendering convergence-loop state; alternative form for the run-progress sidecar\". But a run-record is a terminal aggregate, not a live stream: ADR #11 (design-decisions.md:91-93) — \"every anchor appends to an append-only `events[]` in loop-state (bounded to the last 1000) … at terminal status `run-record` aggregates events + state into a record conforming to `infra/schemas/run-record.schema.json`\" — and the write path confirms it: `loop_state.py:763-767` emits it only when the `run-record` subcommand runs (driven by the plan_queue `complete`/`block`/`skip` hooks). A pane reading only run-records cannot show \"live\" progress; the live surfaces are loop-state's `events[]` or the csr `progress.jsonl` sidecar named in the same §3 row.",
+          "suggestion": "Name one read target consistently: loop-state `events[]` (or the ADR #61 progress sidecar) for the live view, run-records for the post-hoc view — the current shape cannot satisfy the live requirement it states."
+        },
+        {
+          "defect_id": "diff-r2-watch-triggers-miss-one-precondition",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§6 Watch triggers (lines 76-79) vs §5 gate-migration preconditions (lines 69-72)",
+          "evidence": "§5 makes four preconditions, all required: \"an official docs page for function hooks exists (stabilization signal) / a stable-API commitment replaces \"may change without notice\" / default-enabled (the `CLAUDE_CODE_ENABLE_FUNCTION_HOOKS` flag retires) / a fail-closed semantics option exists\". §6's recheck list maps only three of them: \"A function-hooks page appears on the docs site.\" / \"`CLAUDE_CODE_ENABLE_FUNCTION_HOOKS` retires (modules load by default).\" / \"Fail-closed semantics appear for hook errors.\" — plus \"Issue #91870 progression\". The second precondition (stable-API commitment replacing the not-under-notice clause, recorded in §1's stability axis and observable in the `mods/` declarations header) has no watch trigger, so a reader executing §6's recheck procedure cannot observe one of the four conditions §5 says must all land.",
+          "suggestion": "Add a fifth §6 trigger — e.g. \"the `mods/` declarations header drops 'may change between releases without notice' / an API-stability statement appears\" — keeping §6 a superset of §5's preconditions."
+        },
+        {
+          "defect_id": "diff-r2-classic-hooks-run-everywhere",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§4 Migration cost, final bullet (line 62) vs §2 enterprise deployment note (line 39) and §1 tier order (line 16)",
+          "evidence": "§4: \"Public-snapshot user burden: classic command hooks run everywhere; a mod form adds a CC-version + flag compatibility matrix for every installer.\" §2 states the opposite for a whole deployment class: \"on managed-settings / Team / Enterprise machines, org tiers outrank the user tier — solidforge's hooks and its 23 scoped agents (`agent.offer` / `agent.spawn` are hookable) can be shadowed or refused by org policy\", and §1's own tier ordering puts an org-controlled tier below the user tier (\"`user` (person-installed — where solidforge seats) > `append` (admin defaults)\"), so §2's plural \"org tiers\" is loose against §1 as well. The §4 absolute is the one a public-snapshot installer would rely on when choosing the classic form.",
+          "suggestion": "Scope §4's absolute to the axis it means (CC-version/flag parity, no per-install matrix) and cross-reference §2's enterprise-shadowing caveat instead of contradicting it."
+        },
+        {
+          "defect_id": "diff-r2-status-line-vs-record-pointer",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§0 status line (line 3) vs §7 secondhand bullet (line 86)",
+          "evidence": "§0: \"Status: research note, authored in one session (2026-09-24); NOT csr-converged (running csr is an explicit `/cross-source-review` invocation, maintainer's call).\" §7: \"the naming itself is primary and web-verified this session (issue #91870 body, \"Community Update: Sep 9, 2026\" section; the verdict packet is carried in this doc's convergence-record)\" — asserting a record for this doc while §0 implies no csr run exists. A csr run on this exact artifact is in flight: `workspace/cross-source-review/runs/20260924-190140-claude-mods-impact/progress.jsonl` opens {\"ts\": \"2026-09-24T19:01:53\", \"type\": \"run-start\", \"artifact\": \"/Users/solosus/dev/ws-ai/solidforge/docs/claude-mods-impact-assessment.md\", \"tier\": \"short\", \"cap\": 7} and has completed round 1 (both legs) plus round 2's same-family leg. The two lines disagree about whether a convergence-record for this doc exists, and a reader cannot resolve it from the doc.",
+          "suggestion": "Make the status line report run state explicitly (e.g. \"csr in flight — run 20260924-190140, round k; record lands at <path>\") and align §7's pointer with the same path."
+        },
+        {
+          "defect_id": "diff-r2-dollar-noun-surface-uncovered",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "§1 event space / §3 `$.store` row (line 47) / §4 process.run bullet (line 59) vs §7 coverage notes",
+          "evidence": "This leg could not adjudicate the `$` side-effect-noun surface the analysis leans on: §3's `$.store` row (\"`$.store` persistent KV | Could replace loop_state.py's on-disk JSON\") and §4's \"Calling back into Python via `$.process.run` adds a layer over today's subprocess model (in-process hook → subprocess), strictly worse\" both rest on nouns whose semantics come only from the external `mods/` tree / issue #91870 — the source list names those URLs but the repo holds no fetched capture, so nothing here is checkable in-tree. §7 enumerates other unverified premises (testing-kit coverage, enable-flag status, `fs.*` read noun) but not `$.store`'s persistence/visibility semantics or `$.process.run`'s existence and shape — the two nouns the §3 `$.store` verdict and the §4 no-incremental-path argument respectively depend on.",
+          "suggestion": "Extend §7 with one line naming the `$`-noun surface (`$.store` persistence scope/visibility, `$.process.run` shape) as externally attested only, so the two rows that depend on it carry the same honest-coverage status as the `fs.*` premise."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "F1",
+          "action": "fixed",
+          "note": "ADR #69/#11 disambiguated in §3 $.store row (observability vs run-record audit)"
+        },
+        {
+          "defect_id": "F2",
+          "action": "fixed",
+          "note": "rule-15 disjunction faithfully restated (assert branch absent; wrappers on coverage-note branch, grandfathered arm c)"
+        },
+        {
+          "defect_id": "F3",
+          "action": "fixed",
+          "note": "web-claim-verifier NARROWED: PreToolUse blocks via exit-2 / hookSpecificOutput.permissionDecision deny, not top-level decision:block (fetched hooks-guide.md; evidence/ packet); §3 row rewritten with fetched schema"
+        },
+        {
+          "defect_id": "F4",
+          "action": "fixed",
+          "note": "gitignored run-dir pointer replaced by convergence-record pointer (§7) + status line aligned"
+        },
+        {
+          "defect_id": "diff-r2-hetero-leg-substrate",
+          "action": "fixed",
+          "note": "§3 model.* row re-derived: leg is a claude -p CC subprocess inheriting hooks (ADR #40(a)); boundary = injected provider + per-process scope; headless hook-loading marked unverified in §7"
+        },
+        {
+          "defect_id": "diff-r2-live-pane-reads-terminal-records",
+          "action": "fixed",
+          "note": "§5 read target split: live = loop-state events[] / ADR #61 progress sidecar; post-hoc = run-records (ADR #11 terminal aggregate)"
+        },
+        {
+          "defect_id": "diff-r2-watch-triggers-miss-one-precondition",
+          "action": "fixed",
+          "note": "§6 fifth trigger added (declarations header drops no-notice clause) — §5 preconditions now a subset of §6"
+        },
+        {
+          "defect_id": "diff-r2-classic-hooks-run-everywhere",
+          "action": "fixed",
+          "note": "§4 absolute scoped to version/flag axis; cross-referenced §2 enterprise shadowing"
+        },
+        {
+          "defect_id": "diff-r2-status-line-vs-record-pointer",
+          "action": "fixed",
+          "note": "status line reports CSR-CONVERGED with record path; §7 pointer matches"
+        },
+        {
+          "defect_id": "diff-r2-dollar-noun-surface-uncovered",
+          "action": "fixed",
+          "note": "§7 bullet added: $.store persistence semantics + $.process.run shape externally attested only"
+        }
+      ]
+    }
+  ],
+  "substantive_converged": true,
+  "coverage": [
+    "core-claims-coverage: 12/12",
+    "cap=7, rounds=2"
+  ],
+  "stalemate": false,
+  "rightness": "human_confirm_required",
+  "cap": 7,
+  "core_claims": [
+    "c1-mod-is-plugin: a mod is a CC plugin using function hooks; plugin form/marketplaces/install unchanged (issue #91870 Sep 9 community update)",
+    "c2-file-shape: plugin.json + hooks.json modules key + TS typed against claude-code declarations",
+    "c3-classic-coexist: classic command hooks surface as classic.* events in ONE unified pipeline; no deprecation timeline",
+    "c4-four-builtins: sec-default/diff/telemetry/agents-md ship in the CC binary; agents-md matches CHANGELOG 2.1.277",
+    "c5-five-tiers: prepend > user > append > builtin > core; solidforge seats user; sec-default outermost on managed machines",
+    "c6-early-access-triple: enable flag / docs-site absence / no-notice API changes",
+    "c7-runtime: in-process TS on Bun (staff claim p99 50us); no Node/DOM/require; side effects via $",
+    "c8-fail-open: unhandled function-hook errors make the engine route around the hook",
+    "c9-plugin-layout: plugin_layout.py:148 reads only data.get(\"hooks\",{}); sibling modules key ignored not rejected",
+    "c10-hot-loop-hooks: PreToolUse Edit|Write blueprint_guard+counters t=5; PostToolUse fast_gate t=20",
+    "c11-enhancement-verdicts: speed immaterial (est); agent.spawn enforcement not new (PreToolUse Task matcher, exit-2/permissionDecision deny); $.store negative for auditability; ui.* the one new capability",
+    "c12-verdict: no migration; modules land Python (ADR #1 authority); only adoption = read-only observability mod (live: loop-state events[]/ADR61 sidecar; post-hoc: run-records); gates excluded unless 4 preconditions"
+  ],
+  "authority_ref": "/Users/solosus/dev/ws-ai/solidforge/docs/claude-mods-impact-assessment.md",
+  "size_tier": "short"
+}

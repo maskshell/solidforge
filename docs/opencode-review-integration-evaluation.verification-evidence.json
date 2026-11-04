@@ -1,0 +1,71 @@
+{
+ "purpose": "on-disk evidence for the fourth-seat verifications cited by docs/opencode-review-integration-evaluation.md Section 3 (the round-1 passes' quotes previously lived only in session records; persisted 2026-09-19 per the round-7 hetero finding aacr-abstract-tier)",
+ "fetched_at": "2026-09-18",
+ "OCR_DEL": {
+  "claim": "(a) Apache-2.0; (b) delegate mode LLM-free, no API key/endpoint; (c) mandatory coverage accounting (total/reviewed/skipped/coverage_rate); (d) npm @alibaba-group/open-code-review",
+  "verdict": "verified",
+  "quotes": [
+   "Apache License / Version 2.0, January 2004 (LICENSE)",
+   "using OCR only for deterministic engineering: file selection and rule resolution. | delegation mode is LLM-free on the OCR side | delegation mode never calls an LLM. All intelligence comes from the host agent. | Does NOT require a configured LLM endpoint (delegate SKILL.md)",
+   "Delegation Mode — your coding agent runs the review using its own LLM; no OCR API key required (README)",
+   "Coverage is mandatory — every reviewable_files entry must end as reviewed or explicitly skipped; do not silently omit files. | Include total_files, reviewed_files, skipped_files, and coverage_rate in the summary. (delegate SKILL.md)",
+   "package.json: \"name\": \"@alibaba-group/open-code-review\"; \"bin\": \"ocr\": \"bin/ocr.js\"",
+   "npm install -g @alibaba-group/open-code-review | After installation, the `ocr` command is available globally. (README Install section — grounds the npm '+ README' leg, R8-1)"
+  ],
+  "sources_fetched": [
+   "raw .../master/LICENSE",
+   "raw .../master/skills/open-code-review-delegate/SKILL.md",
+   "raw .../master/package.json",
+   "raw .../master/README.md"
+  ]
+ },
+ "OCR_A1": {
+  "claim": "(a) AACR-Bench paper exists, AI-assisted Expert-verified pipeline, latent defects often overlooked, 285% increase; (b) repo+HF dataset public; (c) five scale numbers",
+  "verdict": "verified",
+  "quotes": [
+   "employs an \"AI-assisted, Expert-verified\" annotation pipeline, to uncover latent defects often overlooked in original PRs, resulting in a 285% increase in defect coverage (arXiv:2601.19494 abstract, fetched 2026-09-18)",
+   "A real-world code review benchmark built from 50 popular open-source repositories, 200 real Pull Requests, and 10 programming languages — cross-validated by 80+ senior engineers (1,505 annotated ground-truth issues). (OCR README)",
+   "The dataset contains 2,145 code review comments, consisting of 1,505 expert-verified correct comments and 640 incorrect comments (HF card) [annotation: verification qualifier attaches to the 1,505 only — ocr10-het-hf-640-drift]",
+   "paper exists: 'AACR-Bench: Evaluating Automatic Code Review with Holistic Repository-Level Context', v3, 14 authors",
+   "that repo is public (Apache-2.0, 225 stars) — aacr-bench repo visibility/license, from the OCR-A1 pass's adjudication record (R8-2)",
+   "RE-VERIFIED 2026-09-19 (ocr8-het-8 closure, fresh WebFetch of arxiv.org/abs/2601.19494): the abstract uses EXACTLY \"latent defects often overlooked in original PRs\" and \"resulting in a 285% increase in defect coverage\" — verbatim, not paraphrased; the 'often' hedge is the abstract's own",
+   "baseline qualifier provenance (R9-3): the abstract's limitation sentence names 'the reliance on noisy, incomplete ground truth derived from raw Pull Request (PR) comments' — snippet-tier (original search-result snippet of the abstract) + paraphrase-corroborated (the 2026-09-19 re-fetch returned the same limitation in paraphrase: 'the reliance on noisy, incomplete ground truth' from raw PR comments)"
+  ],
+  "sources_fetched": [
+   "arxiv.org/abs/2601.19494",
+   "github.com/alibaba/aacr-bench (public, Apache-2.0)",
+   "huggingface.co/datasets/Alibaba-Aone/aacr-bench (2,145 rows)",
+   "github.com/alibaba/open-code-review"
+  ],
+  "precision_notes": [
+   "'often' is the abstract's own hedge, carried in claims",
+   "1,505 = expert-verified-correct subset of 2,145; 640 incorrect double as negative controls [OUR inference from their labeled-incorrect status — the card assigns no verification role to them; per ocr10-het-hf-640-drift, marker per SF-R12-3]",
+   "attribution/authors from the arXiv page itself (R8-3: an earlier copy-paste note referencing an unrelated pass's attribution caveat was removed)"
+  ]
+ },
+ "round8_het_fetches": {
+  "note": "the round-8 hetero leg's live fetch of the OCR README found the only table carries metric DEFINITIONS not values — grounding ocr8-het-1's refutation of h6-1; numeric comparison values image-only (imgs/benchmark-en.png)"
+ },
+ "zread_tier_quotes": {
+  "provenance": "zread session read 2026-09-17 of raw skills/open-code-review-delegate/SKILL.md — the same file OCR-DEL fetched; NOT adjudicated by that pass; persisted per R10-4 (background_file, comment_schema) and per ocr10-het-quote-census (reviewable_and_getdiffs, version_drift_gotcha); attribution corrected at the 2026-09-20 close-out from the paused session's R11-2",
+  "background_file": "The raw file must not exceed 1 MiB, and the sanitized content must not exceed 8000 characters. Either condition aborts the command. ... Retry the affected command by passing the summary as one shell-safe argument ... Omit the original --background-file so the CLI does not reload the same oversized file and fail again.",
+  "comment_schema": "| path | string | yes | Relative file path | content | string | yes | Review comment describing the issue | start_line | integer | no | ... | end_line | integer | no | ... | category | enum | no | bug, security, performance, maintainability, test, style, documentation, other | severity | enum | no | critical, high, medium, low",
+  "reviewable_and_getdiffs": "Step 1 output: 'Reviewable file list — paths, status, insertions/deletions' + mode/from/to/commit/merge_base metadata; Step 4: 'Create a checklist containing every reviewable_files entry'; Get Diffs step: 'git diff <merge_base>..<to> -- <path>' / 'git show <commit> -- <path>' / 'git diff HEAD -- <path>' (range/commit/workspace)",
+  "version_drift_gotcha": "If a requested preview or rule command with --format json fails specifically with unknown flag: --format, rerun it without the flag and use text output for the rest of the delegation run. ... Do not retry without the flag for any other error; report it and stop the affected workflow."
+ },
+ "round10_het_fetches": {
+  "note": "round-10 hetero leg live-fetched README.md, ASSURANCE_CASE.md, delegate SKILL.md, and arXiv:2601.19494 fresh — all doc claims on those surfaces confirmed verbatim"
+ },
+ "aacr_fulltext_fetch": {
+  "provenance": "orchestrator full-text fetch 2026-09-20 via kindly-papers: arxiv.org/html/2601.19494v3 (~50KB markdown) + export.arxiv.org API XML same-day adjudication, at operator request",
+  "abstract_wording_drift": "the abs-page/API abstract and the HTML-source abstract differ on the authors' side in two wordings: 'AI-assisted, Expert-verified' + '285% increase in defect coverage' (abs/API — the surface all previously recorded quotes used, re-confirmed verbatim by the API summary) vs 'AI-assisted, Human expert-verified' + '285% increase in issue coverage' (HTML v3). Same claims; metadata/LaTeX drift, not contradiction.",
+  "composition": "Beyond collecting 391 real-world review comments from GitHub PRs, we incorporated extensive manual issue annotation: 80 senior software engineers ... | This step yielded a total of 1,505 review comments, including 391 augmented from original reviews and 1,114 augmented ...",
+  "verification_protocol": "Every comment was annotated by at least two annotators independently, with any discrepancies resolved through discussion by a six-member core team. Annotators validated the correctness of the comments and categorized the issue types ... annotated the context level required to formulate each comment",
+  "reviewed_2145": "80 senior software engineers (each with 2+ years of industry experience) meticulously reviewed 2,145 comments generated by two ACR systems across six LLMs",
+  "g640_absent": "the number 640 occurs nowhere in the paper's FETCHED SPAN (HTML capture truncates at Appendix B's Table 6 header — main text, references, Appendix A, and Appendix B through Table 6 covered; the appendix tail was not fetched — psv P23 coverage note); the 2,145 = 1,505 + 640 split exists only on the HF card — further grounding ocr10-het-hf-640-drift",
+  "baselines": "GENERATION vs EVALUATION, corrected per psv P22: review comments were generated 'through two heterogeneous frameworks: an internal review system and the open-source agent, Claude Code' across a six-LLM generation matrix (Claude-4.5-Sonnet, Qwen3-Coder-480B-A35B-Instruct, GPT-5.2, Deepseek-V3.2, GLM-4.7, Gemini-3-Pro); the paper's EVALUATIONS cover five LLMs (the same set minus Gemini-3-Pro) over four retrieval methods (Agent/Embedding/No-context/BM25), with Claude Code as the Agent method — the internal system is never an evaluation subject. Codex occurs nowhere in the fetched span — the Codex pairing exists only in the README benchmark image",
+  "paper_limitation": "constructing a fully comprehensive Ground Truth remains a formidable challenge due to the inherent complexity and subjectivity of real-world software systems. Future w[ork]...",
+  "token_claim_absent": "no 1/9-token claim in the paper's fetched span (same P23 span qualifier); aggregate tables use e.g. 'Avg. Comments per patch' — token/time comparison values remain README-image-only (the ~1/9 ratio itself is README PROSE, per psv P17)",
+  "psv_run_crossref": "full per-claim adjudication of the doc's 48 atomic claims: docs/opencode-review-integration-evaluation.psv-record.json + .psv-packet.json (2026-09-20); sources under workspace/primary-source-verification/runs/20260920-ocr-eval/sources/"
+ }
+}

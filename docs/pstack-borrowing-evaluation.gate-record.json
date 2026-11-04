@@ -1,0 +1,50 @@
+{
+  "mode": "psv-gate",
+  "gate_record_authoritative": false,
+  "note_on_authority": "NON-AUTHORITATIVE gate record (rule 13 / PSVGM-09): a PREMISE signal on the load-bearing claims only. The authoritative full-M oracle_verified_under_known_coverage record, if produced, follows csr on the stabilized doc.",
+  "date": "2026-09-22",
+  "artifact": "docs/pstack-borrowing-evaluation.md",
+  "subject_pipeline": "gate -> csr (cross-source-review) on the same artifact",
+  "extraction": {
+    "m_gate": 53,
+    "scope": "gate-scope areas A-H: claims backing C12-C15 adoptions and the six non-adopt entries",
+    "excluded_with_rationale": [
+      "repo metadata snapshots (stars, created date, 41/19 counts) — time-sensitive, not adoption-load-bearing",
+      "the '33 files fetched' session counter — session-internal fact, not independently adjudicable",
+      "interpretive judgments (value forms, cost estimates, severity of risk) — psv-inadmissible by definition",
+      "workspace-side claims inside section 4 (platforms.json + disconnect_check already exist; rule-5 advisory rationale) — local common knowledge, verified by csr legs instead"
+    ],
+    "grouping": "grouped-by-source verification (9 verifier groups over 53 claims) — the gate-mode cost optimization"
+  },
+  "counts": { "N_verified": 52, "R_refuted": 0, "W_narrowed": 1, "K_unverifiable": 0, "M": 53 },
+  "batch_signal": "GO",
+  "batch_rule": "PSVGM-02: NO-GO iff any load-bearing claim refuted OR unverifiable, OR >=2 narrowed; GO otherwise. 1 narrowed < 2 threshold.",
+  "findings": [
+    {
+      "claim_id": "G35",
+      "verdict": "narrowed",
+      "severity": "warning",
+      "claim": "session-pickup.md prescribes calibrating a stale resume note against repo state instead of obeying or discarding it",
+      "evidence_quote": "session-pickup.md step 5: \"Verify the inherited claims against the original goal on the real artifact (the principle-prove-it-works skill). A passing prior self-report is not the proof.\" — no calibrate/stale/resume-note wording exists in the fetched text",
+      "disposition": "author rework APPLIED pre-csr (N05): evaluation doc section 3.3 and backlog row C14 (en + zh-CN) now attribute only the verify-inherited-claims duty to pstack and mark the calibrate-a-stale-note framing as this workspace's synthesis"
+    }
+  ],
+  "secondary_fixes_applied_pre_csr": [
+    "G23 location: TDD-default + AC-seam citation moved to skills/parallel-development/SKILL.md:11-18 (the :26 citation retained only for the convergence-gate + AC-to-test-name claims)",
+    "G43 phrasing: hermeticity claim restated as behavioral demonstration (green on tracked-only export) with the static negative disclosed as inferred"
+  ],
+  "volatile_authority_registry": {
+    "G39-G40": "memory file ~/.claude/projects/-Users-solosus-dev-ws-ai-solidforge/memory/ocr-eval-loop-in-flight.md (repo-external, unversioned)",
+    "G41-G43": "/tmp/pstack-pin/EXPERIMENT-RERUN.txt (deterministic re-execution capture, 2026-09-22T11:17:54Z, private HEAD 7af8e06; re-fetchable by re-running the documented method)",
+    "G44-G45": "workspace/publish-public.sh (gitignored operator script) + .gitignore workspace/ rule",
+    "all_pstack_claims": "/tmp/pstack-pin/ mirror of painhardcore/pstack @ 04830a98367e41c79d1565e0c4903cc6ddedce1b (ephemeral /tmp; re-fetchable from the pinned SHA)"
+  },
+  "coverage_notes": [
+    "extractor blind spot: claims neither author nor extractor can see are absent from M",
+    "comparison blind spot: verified means no contradiction found in fetched text, not proof of none",
+    "skill-creator sources are on-disk marketplace checkouts not pinned by the artifact (mutable on plugin update) — G7-G9 verified against the anthropic-agent-skills copy present at run time",
+    "verifier G47 caveat retained inside its verified verdict: pstack's skip lists are imported constants shared between adapter and validator (a shared module, not a data registry of gate decision points); the no-registry/checker-split claim stands in the house sense"
+  ],
+  "rework_re_gate": "re-gate count 0 of max 2 — the narrowed claim was reworked inline pre-csr; no re-gate needed (GO stands)",
+  "postscript_2026_09_22_round1": "ORACLE SUPERSESSION NOTE (csr round-1 same-family finding F1-gate-record-oracle-timestamp): the volatile_authority_registry's G41-G43 entry names the 2026-09-22T11:17:54Z capture; the file at that path was superseded at 11:49:25Z by the corrected full-denominator re-run (24/24; the 20-file hand-list's 4-file omission was the round-1 different-family blocker pstack-1). The gate's G41-G43 verified verdicts were rendered against the superseded 20/20 capture and stand as historical record only; the live oracle is the corrected capture, whose content the artifact §3.4 and backlog C15 now cite."
+}

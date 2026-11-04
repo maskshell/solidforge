@@ -1,0 +1,260 @@
+{
+  "artifact": "/Users/solosus/dev/ws-ai/solidforge/docs/gate-dispatcher-proposal.md",
+  "rounds": [
+    {
+      "round": 1,
+      "same_source_findings": 4,
+      "hetero_findings": 7,
+      "hetero_degraded": false,
+      "blockers": 0,
+      "verdict": "pass",
+      "findings": [
+        {
+          "defect_id": "RF1-claim-b-locus-misattribution",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "review-premise locus",
+          "evidence": "Task's old-claim locus wrong twice; substance held (verbatim old claim lives in the assessment's own record :24/:251)."
+        },
+        {
+          "defect_id": "RF2-r2-adr-obligation-absent-from-s4-enumeration",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§7 R2 vs §4",
+          "evidence": "Definite ADR obligation absent from §4's enumeration."
+        },
+        {
+          "defect_id": "RF3-git-diff-unverifiable-this-leg",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "claim (e)",
+          "evidence": "Byte-level diff not runnable read-only."
+        },
+        {
+          "defect_id": "RF4-frozen-records-still-defer-adjudication",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "frozen oq record",
+          "evidence": "Append-only sidecar still records the deferral — by design."
+        },
+        {
+          "defect_id": "r1-sibling-classification-not-agreement",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "§7 R2",
+          "evidence": "Agreement overclaimed across axes; holds only for the three named files."
+        },
+        {
+          "defect_id": "r1-requiredfiles-reduction-vs-check8-pin",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§3.1 vs §4",
+          "evidence": "Two end-states for one map; pins are substring assertions."
+        },
+        {
+          "defect_id": "r1-claudemd-s1-collapse-form-conflict",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§3.3",
+          "evidence": "Two mutually exclusive collapse prescriptions for CLAUDE.md §1."
+        },
+        {
+          "defect_id": "r1-pd-skillmd-invocation-line-claim",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§4/§3.3/R1",
+          "evidence": "'No battery invocation line' false as written (:439 invokes a battery member)."
+        },
+        {
+          "defect_id": "r1-sibling-assessment-absent-from-sources",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§9",
+          "evidence": "Authority gating a landing obligation missing from Sources."
+        },
+        {
+          "defect_id": "r1-same-family-leg-verification-unrecorded",
+          "severity": "coverage",
+          "kind": "citation-error",
+          "location": "psv header",
+          "evidence": "'Every same-family leg' unverifiable from records."
+        },
+        {
+          "defect_id": "r1-prose-pin-sweep-not-exhaustive",
+          "severity": "coverage",
+          "kind": "citation-error",
+          "location": "§4",
+          "evidence": "'Only pin' unprovable by source grep."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "RF1-claim-b-locus-misattribution",
+          "action": "rejected",
+          "note": "Audit-trail correction only; no artifact change."
+        },
+        {
+          "defect_id": "RF2-r2-adr-obligation-absent-from-s4-enumeration",
+          "action": "fixed",
+          "note": "§4 ADR bullet gains the resolution-recording item."
+        },
+        {
+          "defect_id": "RF3-git-diff-unverifiable-this-leg",
+          "action": "fixed",
+          "note": "Orchestrator closed via git diff: exactly 1 line per file changed."
+        },
+        {
+          "defect_id": "RF4-frozen-records-still-defer-adjudication",
+          "action": "rejected",
+          "note": "By-design append-only; supersession noted at ADR time."
+        },
+        {
+          "defect_id": "r1-sibling-classification-not-agreement",
+          "action": "fixed",
+          "note": "Agreement scoped to three files + axis gloss + file-prefixed anchor."
+        },
+        {
+          "defect_id": "r1-requiredfiles-reduction-vs-check8-pin",
+          "action": "fixed",
+          "note": "One rule: entries stay, purpose duplication drops."
+        },
+        {
+          "defect_id": "r1-claudemd-s1-collapse-form-conflict",
+          "action": "fixed",
+          "note": "CLAUDE.md §1 named the exception (single bare line); within-skill sites keep names."
+        },
+        {
+          "defect_id": "r1-pd-skillmd-invocation-line-claim",
+          "action": "fixed",
+          "note": "'Battery-enumeration line' wording; :439 accepted direct-invocation exception."
+        },
+        {
+          "defect_id": "r1-sibling-assessment-absent-from-sources",
+          "action": "fixed",
+          "note": "Assessment + sidecar added to §9."
+        },
+        {
+          "defect_id": "r1-same-family-leg-verification-unrecorded",
+          "action": "fixed",
+          "note": "Verifiable-fact form adopted."
+        },
+        {
+          "defect_id": "r1-prose-pin-sweep-not-exhaustive",
+          "action": "fixed",
+          "note": "Best-effort rule-4 marker."
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "same_source_findings": 2,
+      "hetero_findings": 5,
+      "hetero_degraded": false,
+      "blockers": 0,
+      "verdict": "pass",
+      "findings": [
+        {
+          "defect_id": "COV-pas-map-tail",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "§3.1 pas counts",
+          "evidence": "pas map truncated at entry 12 for the read-only leg."
+        },
+        {
+          "defect_id": "COV-execution-dependent-values",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "§3.1 timing / R2 pytest",
+          "evidence": "Session-carried measurements."
+        },
+        {
+          "defect_id": "census-119-delta-wrong",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§2 honesty note",
+          "evidence": "'+1' attribution wrong; 122 today (+4 named)."
+        },
+        {
+          "defect_id": "c1-label-collides-with-ledger",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§8",
+          "evidence": "C1 collides with the external-reference-candidates ledger."
+        },
+        {
+          "defect_id": "bare-run-exit-contract-undefined",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§3.1",
+          "evidence": "Aggregate exit contract unstated."
+        },
+        {
+          "defect_id": "workspace-dod-stays-1-of-5",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "§3.3 vs cited authority",
+          "evidence": "Scope of the collapsed line unstated where the authority flags pd-scoping."
+        },
+        {
+          "defect_id": "csr-88-copy-not-share-overclaim",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "§4",
+          "evidence": "Precedent cited as settling copy-vs-share which it explicitly leaves gated."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "COV-pas-map-tail",
+          "action": "fixed",
+          "note": "Orchestrator closed: pas = 14/7, matches §3.1."
+        },
+        {
+          "defect_id": "COV-execution-dependent-values",
+          "action": "rejected",
+          "note": "In-doc honesty markers; implementation re-measures."
+        },
+        {
+          "defect_id": "census-119-delta-wrong",
+          "action": "fixed",
+          "note": "Moving-target restatement + four files named."
+        },
+        {
+          "defect_id": "c1-label-collides-with-ledger",
+          "action": "fixed",
+          "note": "Session-local label disclosure appended."
+        },
+        {
+          "defect_id": "bare-run-exit-contract-undefined",
+          "action": "fixed",
+          "note": "No-short-circuit / non-zero-iff-any-failed / streamed contract stated."
+        },
+        {
+          "defect_id": "workspace-dod-stays-1-of-5",
+          "action": "fixed",
+          "note": "Stays pd-scoped; widening named a separate later decision."
+        },
+        {
+          "defect_id": "csr-88-copy-not-share-overclaim",
+          "action": "fixed",
+          "note": "Cited for rollout shape only; copy choice re-grounded."
+        }
+      ]
+    }
+  ],
+  "substantive_converged": true,
+  "coverage": [
+    "core-claims-coverage: 3/3",
+    "cap=2, rounds=2"
+  ],
+  "stalemate": false,
+  "rightness": "human_confirm_required",
+  "cap": 2,
+  "core_claims": [
+    "c1-refresh-fidelity: the refreshed citations faithfully characterize the cited doc's pre- and post-convergence claims (quotes verbatim, loci correct)",
+    "c2-internal-consistency: no residual open-disagreement wording; both refreshed docs agree; refinements introduce no new contradictions",
+    "c3-baseline-coherence: baseline tensions surfaced by the pass (reduction end-state, collapse forms, pd-SKILL.md wording, §9 sources, exit contract, ledger labels, census deltas) resolved consistently"
+  ],
+  "authority_ref": "/Users/solosus/dev/ws-ai/solidforge/docs/self-evolution-rule-system-assessment.md",
+  "size_tier": "short"
+}

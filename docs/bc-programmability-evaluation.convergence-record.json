@@ -1,0 +1,1023 @@
+{
+ "artifact": "/Users/solosus/dev/ws-ai/solidforge/docs/bc-programmability-evaluation.md",
+ "rounds": [
+  {
+   "round": 1,
+   "same_source_findings": 5,
+   "hetero_findings": 6,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "F1-queue-md-reader-contradiction",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "doc SS3.8 + SS1 + SS6",
+     "evidence": "The O-module negative grep ('none reads/diffs queue.md') is false: plan_model.parse_queue_items (:50-51) reads the fenced item list with five live callers; only the DIFF half is absent.",
+     "suggestion": "Rescope O; correct the SS6 negative-grep record."
+    },
+    {
+     "defect_id": "F2-research-constraints-read-omitted",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "doc SS6 vs SS3.4",
+     "evidence": "SS3.4's 'research_constraints does not read ref' is TRUE (verified) but absent from SS6's read-list.",
+     "suggestion": "Add to the read-list."
+    },
+    {
+     "defect_id": "F3-adr-quote-wording-attribution",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "doc SS3.1",
+     "evidence": "The 'csr' qualifier is SKILL.md:53's, not the ADR's (:147 says 'the dominant late-round defect class is cross-section desync').",
+     "suggestion": "Attribute correctly."
+    },
+    {
+     "defect_id": "F4-normalizer-hand-capture-uncited",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "doc SS3.7",
+     "evidence": "The hand-capture narration is unsourced; the verifiable core: nothing persists the normalized model or coverage half.",
+     "suggestion": "Ground in the verified fact."
+    },
+    {
+     "defect_id": "F5-citation-range-imprecision",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "doc SS1/SS3.2/SS3.6/SS6",
+     "evidence": "verdict.py's counter lives at :28-33 (cited :36-75); freeze.py's third artifact is conditional (cited 'exactly three').",
+     "suggestion": "Widen ranges; state conditionality."
+    },
+    {
+     "defect_id": "novel-1-M-failure-semantics-undefined",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "doc §3.3 (M) + §5 severity bullet + header line 5",
+     "evidence": "Header (line 5) grounds M in the headline: \"(b) two input-validation holes that let malformed input reach `process_converged=true` silently\", and §3.3 defines M only as \"One import + call in produce.py. Cheap, and it is the visibility precondition for R\". §5's severity rule covers three of the eight registered modules and skips M: \"Severity: S is advisory-output (rule 4 — heuristic detection of desync); V and L gate on deterministic facts (malformed schema; missing file) and may Block.\" Yet the hole M is credited with closing (a plan-model with no `artifact_type` → constraints_check returns passed=True → process_converged=true) only closes if M REFUSES on a schema-invalid plan-model — the fail-loud behaviour §3.2 spells out for its sibling V (\"A schema-invalid findings file must fail loud (refuse, exit non-zero), not converge\"). M's failure semantics (Block/refuse vs advisory warning) are never stated, so the doc's own premise (two holes closed) is uninstantiated for hole M. Source side: constraints_check.py:52-57 confirms the silent pass (`if not profile: result[\"coverage\"].append(...); return result`) — with `passed` left True. Fix direction: state M's failure semantics explicitly (validate → refuse) or downgrade line 5's \"two holes\" to one.",
+     "suggestion": "Give M the same fail-loud sentence V has, and add M to §5's severity bullet."
+    },
+    {
+     "defect_id": "novel-2-R-prereq-column-contradicts-prose",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "doc §2 table (R row) vs §3.3 and §6",
+     "evidence": "§2's table declares R's prereq as none: \"| R — researcher placement adapter (§3.4) | register | closes a LIVE agent-output/schema drift | none |\" (every module's Prereq cell reads \"none\"). §3.3 says the opposite of independence: M \"is the visibility precondition for R (the drift below is invisible today precisely because nothing validates at runtime)\", and §6 closes the doc with \"Module independence: only M→(R visibility) ordering matters; everything else lands alone.\" The family idiom treats Prereq as the inter-module dependency column — the same table shape in the sibling frame doc (`docs/psv-programmability-evaluation.md:26-31`) encodes real edges (E's prereq = D, A's prereq = D, F's prereq = C) — so \"none\" for R is inconsistent with the doc's own M→R edge.",
+     "suggestion": "Set R's Prereq cell to \"M (visibility)\" (or state that the column means build-order only)."
+    },
+    {
+     "defect_id": "novel-3-R-fix-drops-title-yet-research-payload-emitted",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "doc §3.4 fix options",
+     "evidence": "§3.4 proposes \"Fix options (decision needed): a ~20-line placement adapter (url→ref, drop title), or fixing the agent's output contract to emit `ref`\" — and stops there. But the plan-model's research sources are not only an inner-ring input: they are re-emitted downstream. freeze.py:129-141: \"# research->inform (charter R5): emit the research payload (claims + sources) # as a sibling <name>.research.json so parallel-development can surface the # rationale to the Coder\" → `json.dump({\"claims\": ..., \"sources\": research.get(\"sources\", [])})`. Both fix options land sources that carry no `title` (the schema's `research_source` is `additionalProperties: false` with only source_id/ref/provenance/fetched — plan-model.schema.json:140-149), so the fix silently strips source titles from the payload the doc's own pipeline hands to pd's Coder. The doc never mentions the `.research.json` artifact or this cost.",
+     "suggestion": "Note the downstream title loss in §3.4 (or add the emitted-payload shape to the fix's scope)."
+    },
+    {
+     "defect_id": "novel-4-read-list-omits-review-findings-schema",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "doc §3.2 vs §6 read-list",
+     "evidence": "§3.2's fix makes a field-level claim about a file that §6's disclosure never lists: \"validate `findings.json` against the committed review-findings schema and gate on `outcome_axis_respected` BEFORE verdict computation\". §6 enumerates the session's reads — \"design-decisions.md §20 + the landing-debt vicinity, verdict.py:28-75, produce.py:75-95, researcher.agent.md:36-52, plan-model.schema.json:135-152, SKILL.md:51-60/71-75/124-129, normalizer.py:12-20, freeze.py:102-147, constraints_check.py:60-108, research_constraints.py in full ..., plan_model.py:35-74\" — and `infra/schemas/review-findings.schema.json` (nor run-record.schema.json) is absent, though §3.2 rests on its required field. I verified the field does exist (review-findings.schema.json:7 `\"required\": [\"outcome_axis_respected\", \"findings\"]`, :10-13 the boolean property), so this is a disclosure gap, not a false claim — but the doc asserts the validation target without disclosing a read of it.",
+     "suggestion": "Add the review-findings schema (and run-record schema) to §6's read-list."
+    },
+    {
+     "defect_id": "novel-5-L-negative-ungrounded-vs-own-grep-idiom",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "doc §3.5 (L) vs §6 read boundary and §3.8's grep discipline",
+     "evidence": "§3.5 asserts a whole-file/whole-pipeline negative with no grep: \"`constraints_check.py:95-108` verifies each `dod_ref` doc-prefix is DECLARED in `authority_chain` — membership only. Nothing checks the declared doc EXISTS on disk (a dead `docs/spec.md` passes the inner ring).\" The doc marks its other two negatives as grep-verified (\"the `spec-version:` line (grep-verified this session: no bc infra script parses it)\", \"the DIFF half is grep-verified absent\"), so the idiom exists and was not applied here — and §6 discloses only a partial window for the file, \"constraints_check.py:60-108\", while the file runs to :148 (the ODP branch at :110-128 and the whole head :1-59 fall outside the disclosed read). I read the full file: no os.path.exists/stat check anywhere, so the claim is true — the defect is that its evidence base is neither grep-cited nor covered by the disclosed read window.",
+     "suggestion": "Cite the grep (or the full-file read) for the L negative, or extend §6's window to the whole file."
+    },
+    {
+     "defect_id": "novel-6-coverage-unreverified-exploration-surface",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "doc §6 second bullet",
+     "evidence": "The doc discloses: \"Exploration-pass-sourced (an Explore agent's map, anchors NOT re-read by the orchestrator): the trigger_check/activation.json surface, plan_model.py round-trip internals, plan_reviewer_precision fixture-only wiring, the case-ios-reader run artifacts, ADR #13's shape-list omission. Treat those as leads, not verified claims.\" My leg also did not re-read those anchors (I verified SKILL.md, both schemas, verdict/produce/freeze/plan_model/constraints_check/research_constraints, the ADR log, and the parse_queue_items call-sites instead), so this class of claim remains unverified across BOTH legs and should not be treated as converged on this pass.",
+     "suggestion": "No fix to the artifact; recorded so the uncovered surface is not mistaken for verified."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-queue-md-reader-contradiction",
+     "action": "fixed",
+     "note": "O rescoped to the missing halves (spec-version helper + structural diff reusing parse_queue_items); SS1/SS3.8/SS6 corrected; the reader + five call sites named."
+    },
+    {
+     "defect_id": "F2-research-constraints-read-omitted",
+     "action": "fixed",
+     "note": "Read-list extended in full."
+    },
+    {
+     "defect_id": "F3-adr-quote-wording-attribution",
+     "action": "fixed",
+     "note": "ADR's own wording quoted; SKILL.md:53 attribution noted."
+    },
+    {
+     "defect_id": "F4-normalizer-hand-capture-uncited",
+     "action": "fixed",
+     "note": "Grounded in the persisted-nowhere fact."
+    },
+    {
+     "defect_id": "F5-citation-range-imprecision",
+     "action": "fixed",
+     "note": "Ranges widened; conditional artifact stated."
+    },
+    {
+     "defect_id": "novel-1-M-failure-semantics-undefined",
+     "action": "escalated",
+     "note": "Adopted under standing delegation 2026-09-24 + operator batch ratification. M given V's fail-loud sentence; SS5's severity bullet extended to M; constraints_check.py:52-57's silent pass cited."
+    },
+    {
+     "defect_id": "novel-2-R-prereq-column-contradicts-prose",
+     "action": "escalated",
+     "note": "Adopted: R's Prereq cell -> M, consistent with SS3.3."
+    },
+    {
+     "defect_id": "novel-3-R-fix-drops-title-yet-research-payload-emitted",
+     "action": "escalated",
+     "note": "Adopted: downstream title-loss cost stated (freeze.py:129-141 re-emits sources to pd's Coder; closed schema carries no title)."
+    },
+    {
+     "defect_id": "novel-4-read-list-omits-review-findings-schema",
+     "action": "escalated",
+     "note": "Adopted: findings.schema.json added to SS6's read-list."
+    },
+    {
+     "defect_id": "novel-5-L-negative-ungrounded-vs-own-grep-idiom",
+     "action": "escalated",
+     "note": "Adopted: SS6 window extended to the full file with the no-existence-check grounding."
+    },
+    {
+     "defect_id": "novel-6-coverage-unreverified-exploration-surface",
+     "action": "rejected",
+     "note": "Coverage disclosure (exploration-sourced leads as leads)."
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "same_source_findings": 5,
+   "hetero_findings": 5,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "BC-R2-01",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "SS3.6",
+     "evidence": "':100-125 / exactly three' — a stale third copy of the range F5 fixed elsewhere; conditional framing lost.",
+     "suggestion": ":122-146 + conditional."
+    },
+    {
+     "defect_id": "BC-R2-02",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "SS3.2/SS6",
+     "evidence": "verdict.py spans inconsistent (:36-75 vs :28-75; file to :101).",
+     "suggestion": "Full-file disclosure."
+    },
+    {
+     "defect_id": "BC-R2-03",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "header/SS3.2",
+     "evidence": "'malformed' overreach — unparseable crashes loudly; the silent path is parseable-but-shape-invalid.",
+     "suggestion": "Scope the adjective."
+    },
+    {
+     "defect_id": "BC-R2-04",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "SS6",
+     "evidence": "findings.schema.json does not exist; the committed file is review-findings.schema.json.",
+     "suggestion": "Fix the filename."
+    },
+    {
+     "defect_id": "BC-R2-COV-1",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "leg bounds",
+     "evidence": "trigger_check behavior; pd-side research.json consumption; unmeasured items stay disclosed.",
+     "suggestion": "None."
+    },
+    {
+     "defect_id": "BC-D2-01",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "§2 Verdict table, row M (line 29) vs §3.3 (line 54) and §6 (line 101); same table's row V Prereq cell",
+     "evidence": "Doc §2: \"| M — runtime plan-model schema validation (§3.3) | register | cheap enabler; makes V and R's drift visible | none |\" — but §3.3 scopes M's role to R alone: \"Cheap, and it is the visibility precondition for R (the drift below is invisible today precisely because nothing validates at runtime).\" and §6 repeats: \"Module independence: only M→(R visibility) ordering matters; everything else lands alone.\" The same table then lists V's Prereq as \"none\". M validates the PLAN-MODEL (produce.py:81-82 loads it; produce.py:84-86 loads findings.json separately, and V's target is review-findings.schema.json against findings.json — a different file and a different schema), so M cannot make V's findings-schema drift visible. Two statements vs one: §2's M-row is inconsistent with §3.3, §6, and its own Prereq column — the §2 table is the doc's headline registry and the builder's intake, so a false visibility coupling is load-bearing.",
+     "suggestion": "Drop V from §2's M row — \"makes R's drift visible\" — matching §3.3/§6, or state the mechanism if M really does surface V."
+    },
+    {
+     "defect_id": "BC-D2-02",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§1 row \"Inner ring → verdict → freeze\" (line 15) and the §3.2/§3.3 input-validation analysis; absent from §3 and §6",
+     "evidence": "Doc: \"Inner ring → verdict → freeze | DETERMINISTIC — `produce.py` (chains constraints_check / research_constraints → verdict.emit → freeze as library calls)\" with the rule-3 framing \"Two of these are silent-green-class holes (rule 3), which is why they outrank convenience modules here.\" The doc registers only the INPUT side (V, M). The OUTPUT side of that same seam loses data silently: research_constraints.py:32 declares `\"warnings\": []` and :119-127 appends the provenance-tag advisory; verdict.py:50-58 builds coverage from `inner.get(\"coverage\", [])` only and never reads `inner[\"warnings\"]` (grep: zero `warnings` occurrences in verdict.py / freeze.py / produce.py / run-record.schema.json), and run-record.schema.json is `\"additionalProperties\": false` with no warnings field — so the advisory is unrepresentable in the frozen record. Reproduced: `produce.py infra/test/golden/research/provenance-unknown-warning.json --out-dir <tmp>` emits `\"inner_ring\": {\"passed\": true, \"blockers\": 0, \"findings\": 0, \"profile\": \"research-v1\"}` with coverage holding only the outer-not-run note; the unknown-provenance warning leaves no trace. This is the same silent-loss class the doc's own premise turns on, at the one deterministic seam it declares clean.",
+     "suggestion": "Register the inner-checker→verdict return-contract slice as a module (sibling to V/M) or disclose the dropped-warnings seam in §6."
+    },
+    {
+     "defect_id": "BC-D2-03",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§5 Landing constraints, severity line (line 93) vs the header (line 5) and §3.2/§3.3 (lines 47, 54)",
+     "evidence": "§5: \"M, V and L gate on deterministic facts (malformed plan-model; malformed findings; missing file) and may Block.\" The header establishes the opposite characterization as load-bearing: \"two input-validation holes that let PARSEABLE-BUT-SCHEMA-INVALID input reach `process_converged=true` silently (a syntactically unparseable file crashes loudly at json.load — the silent path is shape-invalid: non-dict findings count as zero blockers)\", and §3.3: \"a schema-INVALID plan-model must refuse (exit non-zero)\". \"malformed\" appears exactly once in the doc (line 93) and names precisely the condition that is NOT the gates' target (a parseability check is the no-op the silent hole survives — a builder implementing §5 literally leaves the hole open).",
+     "suggestion": "Render §5 as \"schema-invalid plan-model; shape-invalid findings; missing file.\""
+    },
+    {
+     "defect_id": "BC-D2-04",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§6 Coverage notes, \"Read directly this session\" (line 98)",
+     "evidence": "Doc: \"constraints_check.py in FULL (runs to :148; no os.path.exists/stat anywhere — grounding SS3.5's negative)\". The file's last line is 147 (`awk 'END{print NR}'` = 147; the file terminates with `    main()\\n`). The negative itself holds (no `os.path.exists`/`stat` in the file) — only the disclosed range is off by one.",
+     "suggestion": "\":147\"."
+    },
+    {
+     "defect_id": "BC-D2-COV-1",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§3.1 S value basis (line 42) — the top-ranked module's justification",
+     "evidence": "Verified only second-hand: §3.1 says \"Value basis (the ADR's own Context at design-decisions.md:147): 'the dominant late-round defect class is cross-section desync'\" — I confirmed that string verbatim at design-decisions.md:147, but the statistic behind it (\"4 of 5 findings in the corpus sample\", design-decisions.md:147 restating csr ADR #6 / `docs/csr-target-granularity-proposal.md`) was NOT re-derived from csr's 26-run corpus record this session, and §6's disclosure list does not name it. S is registered \"register, highest value\" on this basis, so the chain authorizes the rank but the statistic remains adopter-restated.",
+     "suggestion": "None required beyond an §6 line naming the statistic as second-hand (ADR-restated, not re-derived)."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "BC-R2-01",
+     "action": "fixed",
+     "note": ":122-146 + conditional framing."
+    },
+    {
+     "defect_id": "BC-R2-02",
+     "action": "fixed",
+     "note": "Full-file span disclosed (to :101)."
+    },
+    {
+     "defect_id": "BC-R2-03",
+     "action": "fixed",
+     "note": "Parseable-but-schema-invalid scoping at both sites."
+    },
+    {
+     "defect_id": "BC-R2-04",
+     "action": "fixed",
+     "note": "review-findings.schema.json + the outcome_axis_respected anchor."
+    },
+    {
+     "defect_id": "BC-R2-COV-1",
+     "action": "rejected",
+     "note": "Coverage."
+    },
+    {
+     "defect_id": "BC-D2-01",
+     "action": "escalated",
+     "note": "BLOCKER. M's value cell scoped to R (SS3.3/SS6 consistent). Standing delegation."
+    },
+    {
+     "defect_id": "BC-D2-02",
+     "action": "escalated",
+     "note": "Output-side dropped-warnings seam DISCLOSED in SS6 as identified-but-unregistered (a fresh registration decision, not folded mid-run."
+    },
+    {
+     "defect_id": "BC-D2-03",
+     "action": "escalated",
+     "note": "SS5 severity rendered schema-invalid/shape-invalid per the header's corrected scoping."
+    },
+    {
+     "defect_id": "BC-D2-04",
+     "action": "escalated",
+     "note": ":148 -> :147."
+    },
+    {
+     "defect_id": "BC-D2-COV-1",
+     "action": "rejected",
+     "note": "Coverage (ADR statistic second-hand)."
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "same_source_findings": 4,
+   "hetero_findings": 5,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "BC-R3-01",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "SS6 vs SS2",
+     "evidence": "'this doc's seven' vs the 8-row table — the restated-enumeration drift S exists to prevent.",
+     "suggestion": "Eight."
+    },
+    {
+     "defect_id": "BC-R3-02",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "SS3.4",
+     "evidence": "Schema anchors disagreeing (:141-149 vs :140-149; verified :140-150); freeze re-emit :129-146.",
+     "suggestion": "Unify."
+    },
+    {
+     "defect_id": "BC-R3-COV-01",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "SS6/SS1",
+     "evidence": "trigger_check row exploration-sourced; annotate.",
+     "suggestion": "Annotate the row."
+    },
+    {
+     "defect_id": "BC-R3-COV-02",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "header",
+     "evidence": "Family superlative not cross-audited.",
+     "suggestion": "Soften."
+    },
+    {
+     "defect_id": "het-r3-1",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "§1 table, last row (\"Spec re-open (pd wrong-seam escalation)\") vs §3.8 (lines 79-80)",
+     "evidence": "§1 row: \"mixed; the mechanical halves are uncarried by code\". §3.8 states the opposite and says it was already corrected once: \"the DIFF half is grep-verified absent; the fenced-block READ half exists as plan_model.parse_queue_items with five live call sites — an earlier draft's blanket \\\"none reads it\\\" was false, corrected in review\" and \"so O's diff reuses it; the read side is NOT uncarried.\" Verified against source: skills/blueprint-crafting/infra/scripts/plan_model.py:50 (def parse_queue_items), :153, plus infra/test/round_trip.py:58/137/157 and infra/test/freeze_goldens.py:53 = exactly the five live call sites §3.8 claims. So §1's blanket 'uncarried' is false, and it is the ONE restatement §3.8's own correction did not propagate to — the precise desync class this doc's module S exists to check and ADR #20 cites as the dominant late-round defect class.",
+     "suggestion": "Rewrite the §1 cell to match §3.8 (e.g. \"mechanical halves partly carried — parse half exists (plan_model.parse_queue_items); the DIFF half and spec-version parse/bump are absent\")."
+    },
+    {
+     "defect_id": "het-r3-2",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "header line 3 + §2 table A′ row (line 32) + §3.6 heading (line 68)",
+     "evidence": "Header: \"Companion to `docs/psv-programmability-evaluation.md` (the frame; read it first) and `docs/prior-art-search-programmability-evaluation.md` (module-letter convention: shared letter = shared concept).\" The doc then uses exactly one primed id, `A′` (§2 row 6, §3.6), and §3.6 defines it as \"The psv A/D analog\" — i.e. NOT psv-A. Neither the prime's meaning nor the reused-letter rule is stated anywhere in this doc (grep of 'prime'/'A′' returns only those two lines). The sibling docs document the rule the header silently drops: docs/csr-programmability-evaluation.md:3 — \"Letter-namespace rule: psv's letters A-G key FRAME concepts; this doc's C, B, K, J, W′, D′, R′ REUSE psv letters with csr-specific senses ... collisions accepted within THIS doc's scope, resolved by citing this doc's own §3 for a module's definition\"; docs/prior-art-search-programmability-evaluation.md:3 takes the opposite remedy — \"Two concepts are RE-LETTERED rather than shared ... re-lettered because the shared letter would imply the shared output contract the convention promises.\" A reader following bc's header literally (shared letter = shared concept) resolves A′ to psv-A (runner/CLI composition), which §3.6 itself contradicts. This is the same conflation that cost pd a finding in its convergence record (hetero-1: the five unmarked collisions were graded against the rule bc's header states).",
+     "suggestion": "State the prime rule in bc's own header (as csr does) and note that A′ reuses psv-A's letter with a bc-specific sense, or re-letter it per prior-art-search's practice."
+    },
+    {
+     "defect_id": "het-r3-3",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§5 Landing constraints (line 92)",
+     "evidence": "§5 prescribes the rule-5 ripple as: \"Rule-5 enumeration audit per capability: SKILL.md Quick Start + Self-Checks, arch-design §3 where shapes change, iteration-plan; a battery line per new test.\" Workspace CLAUDE.md rule 5's own enumeration list ends with a bullet this list drops: \"project facade docs (README, USER_GUIDE, GitHub About) — capability descriptions that must reflect user-visible behavior changes\". Those sites exist and describe bc's convergence surface: README.md:13 (\"`blueprint-crafting` — produces convergence-checked upstream artifacts ... that parallel-development consumes as authoritative references\") and USER_GUIDE.md:26 (bc row: \"specify — converged specs, arch-designs, iteration plans\" ... \"authored for the reviewer's streak math (bc ADR #20)\") / USER_GUIDE.md:44 (bc's process-axis/constraints-profile description, where V's change to process_converged refusal semantics lands). Verified: bc has no `references/` dir, so SKILL.md/docs are the only in-skill sites — making the dropped facade bullet the one omission in the audit list.",
+     "suggestion": "Add \"README / USER_GUIDE / GitHub About where a module changes the user-visible convergence surface (V's refusal semantics)\" to §5's audit list."
+    },
+    {
+     "defect_id": "het-r3-4",
+     "severity": "coverage",
+     "kind": "citation-error",
+     "location": "artifact §2 (line 23) / §6 (line 102) / §3.4 (line 59,61) vs the same-family round-3 findings BC-R3-01 / BC-R3-02",
+     "evidence": "I could not reproduce two of the four prior findings against this revision. BC-R3-01 quotes \"'this doc's seven' vs the 8-row table\"; the artifact says \"Eight programmable modules, ranked by value\" (§2) and \"not folded into this doc's eight registered modules\" (§6), and a grep for \"seven\" in the artifact returns nothing. BC-R3-02 quotes \"Schema anchors disagreeing (:141-149 vs :140-149; verified :140-150)\"; the artifact cites \":140-150\" twice (§3.4, lines 59 and 61), and a grep for \":141-149\" / \":140-149\" returns nothing — matching the vendored authority (verification-snapshot.md §plan-model.schema.json:135-152, where `research_source` spans exactly :140-150). Either the artifact moved after the primary leg read it, or those two citations do not refer to this revision. Disclosed, not silenced: the round's disposition must not act on an unreproducible quote (the S-class failure mode — acting on a drifted restatement).",
+     "suggestion": "Re-derive BC-R3-01/BC-R3-02 against the artifact hash the same-family leg read; if they are stale, drop them rather than 'fixing' §2/§6/§3.4 toward non-existent text."
+    },
+    {
+     "defect_id": "het-r3-5",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§6 read-directly list (line 98) vs the vendored authority/verification-snapshot.md windows",
+     "evidence": "§6 grounds load-bearing negatives on whole-file reads: \"constraints_check.py in FULL (runs to :147; no os.path.exists/stat anywhere — grounding SS3.5's negative)\", \"verdict.py in full (to :101)\", \"freeze.py:102-147\", \"research_constraints.py in full\", \"plan_model.py:35-74\". The vendored snapshot's windows do not reach those ranges (constraints_check.py:55-112; verdict.py:30-80; freeze.py:95-130; produce.py:60-100; research_constraints.py and plan_model.py absent), so the documented negatives are unverifiable from the authority alone. I resolved them against the live working tree and they all hold: constraints_check.py is 147 lines with zero os.path.exists/os.stat/isfile/isdir in infra/scripts/; no difflib/unified_diff/deepdiff anywhere in the skill (§3.8's DIFF-half negative); freeze.py def at :102 and return at :147; research_constraints.py:32 literally `\"warnings\": [],` (§6's unregistered-seam citation) and verdict.emit carries no warnings field; plan_model.py:50/153 as cited. Disclosure: the confirmations are live-tree, not authority-vendored — the Frame step under-covers the ranges the doc's negatives rest on.",
+     "suggestion": "Extend the Frame's vendored windows (or the read-directly list) to the ranges the doc's negative claims cite, so a reader can re-derive the negatives from the authority."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "BC-R3-01",
+     "action": "fixed",
+     "note": "Eight."
+    },
+    {
+     "defect_id": "BC-R3-02",
+     "action": "fixed",
+     "note": ":140-150 + :129-146 unified."
+    },
+    {
+     "defect_id": "BC-R3-COV-01",
+     "action": "fixed",
+     "note": "SS1 row annotated exploration-sourced."
+    },
+    {
+     "defect_id": "BC-R3-COV-02",
+     "action": "fixed",
+     "note": "Superlative softened with verified/not-cross-audited split."
+    },
+    {
+     "defect_id": "het-r3-1",
+     "action": "escalated",
+     "note": "BLOCKER — the r1 fix corrected SS3.8 but not SS1's restatement (the desync class S exists to prevent). SS1 cell rewritten to 'partly carried'. Standing delegation."
+    },
+    {
+     "defect_id": "het-r3-2",
+     "action": "escalated",
+     "note": "Prime rule stated in header; A-prime's analog relation explicit."
+    },
+    {
+     "defect_id": "het-r3-3",
+     "action": "escalated",
+     "note": "Facade docs added to SS5's audit with V's example."
+    },
+    {
+     "defect_id": "het-r3-4",
+     "action": "rejected",
+     "note": "Coverage — prior-findings carried pre-fix quotes; revision drift is by design."
+    },
+    {
+     "defect_id": "het-r3-5",
+     "action": "rejected",
+     "note": "Coverage — whole-file reads self-reported in SS6."
+    }
+   ]
+  },
+  {
+   "round": 4,
+   "same_source_findings": 2,
+   "hetero_findings": 5,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "COV-1",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "SS6 exploration list",
+     "evidence": "Five exploration-sourced leads remain unverified by either reviewer; the SS1 activation row inherits the label (attached in-table).",
+     "suggestion": "Re-read before build promotion."
+    },
+    {
+     "defect_id": "COV-2",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "SS3.8/SS6 negatives",
+     "evidence": "Three grep-verified negatives re-derived with equivalent checks — all held; grep-shaped, not proof of absence.",
+     "suggestion": "None."
+    },
+    {
+     "defect_id": "het-1",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "§3.8 O — re-open mechanics; versus §6 exploration-pass bullet",
+     "evidence": "§3.8 states the caller evidence as verified and lands a conclusion on it: \"the fenced-block READ half exists as plan_model.parse_queue_items with five live call sites — an earlier draft's blanket \\\"none reads it\\\" was false, corrected in review\" plus \"with live callers in plan_model.py:153, round_trip.py:58/137/157, freeze_goldens.py:53 — so O's diff reuses it; the read side is NOT uncarried\". §6 assigns that same evidence to the unverified pass: \"Exploration-pass-sourced (an Explore agent's map, anchors NOT re-read by the orchestrator): ... plan_model.py round-trip internals ... Treat those as leads, not verified claims\", and §6's own read list names only \"plan_model.py:35-74 (the parse_queue_items reader)\" — not round_trip.py, freeze_goldens.py, or plan_model.py:153 (the range :35-74 cannot reach :153). The fact itself is true (grep: parse_queue_items defined at plan_model.py:50, called at plan_model.py:153, round_trip.py:58/137/157, freeze_goldens.py:53), so the defect is the two sections disagreeing about the claim's evidentiary status — in a doc whose §6 exists to keep exactly that accounting honest, and on the one claim §3.8 marks 'corrected in review'.",
+     "suggestion": "Reconcile: add the caller files (plan_model.py:153, round_trip.py, freeze_goldens.py) to the §6 'read directly' list, or qualify §3.8's caller list as this-session grep evidence distinct from the Explore-agent map."
+    },
+    {
+     "defect_id": "het-2",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§3.2 V — the fix; and §5 Landing constraints",
+     "evidence": "§3.2 prescribes \"A schema-invalid findings file must fail loud (refuse, exit non-zero), not converge\", but the skill's own battery feeds such a file down the converge path and asserts the opposite outcome: produce_goldens.py:170-173 writes the outer file as `{\"findings\": [{\"severity\": \"warning\", \"kind\": \"over-engineering\"}]}` and then asserts \"clean-outer produce must exit 0 (converged)\" with `process_converged` True (produce_goldens.py:175-183); produce_goldens.py:203-205 writes `{\"findings\": []}`. Both violate the committed review-findings.schema.json — root `\"required\": [\"outcome_axis_respected\", \"findings\"]` (:7) and per-finding `\"required\": [\"defect_id\", \"severity\", \"kind\", \"location\", \"evidence\"]` (:23). So V's fail-loud gate flips an asserted exit-0/process_converged=true case to a refusal, and §5's rule-5 audit (\"SKILL.md Quick Start + Self-Checks, arch-design §3 where shapes change, iteration-plan, plus README / USER_GUIDE / GitHub About ...; a battery line per new test\") never names repairing the existing inline fixtures. The corpus is itself evidence the silent-green hole is real-world, which strengthens V rather than weakening it — it just isn't in scope as stated.",
+     "suggestion": "Add the existing-corpus repair (produce_goldens.py's inline outer-findings fixtures) to V's landing scope, or state that the gate must reject only non-conformant *producer* output while the legacy fixtures are repaired in the same change."
+    },
+    {
+     "defect_id": "het-3",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§6 final bullet — IDENTIFIED-BUT-UNREGISTERED output-side seam",
+     "evidence": "The bullet discloses one shape and mis-states its extent: \"the inner checkers' warnings are declared (`\\\"warnings\\\": []`, research_constraints.py:32) but not carried into the verdict — a dropped-warnings shape distinct from V/M's input side.\" The plural is unsupported: research_constraints.py:32 does declare `\"warnings\": []` and verdict.emit never reads it, but constraints_check.py contains no `warnings` token at all, and run-record.schema.json is `\"additionalProperties\": false` (:8) with a fixed ring_result (`passed/blockers/findings/profile`, :38-48) and no warnings field — so carrying them is a closed-schema change, the same ADR-class emit-contract cost §5 names for V, stated nowhere here. The same output side also carries an unnamed, verifiable sibling defect: run-record.schema.json:45 describes `findings` as \"Total findings (all severities) in this ring\" while verdict.py:67 writes `len(inner_failures)` (blocker-severity failures only) next to verdict.py:73 `len(outer_findings)` (all severities) — inner and outer disagree under one schema description. And run_record_schema.py is a Self-Checks battery entry only (SKILL.md:113), i.e. the output side has the identical 'validator runs only in tests' hole that is M's whole premise on the input side.",
+     "suggestion": "Extend the disclosed output-side seam: correct 'the inner checkers'' to research_constraints only, name the closed run-record schema as the landing cost, and add the ring_result.findings semantics plus the absent runtime run-record validation as candidates."
+    },
+    {
+     "defect_id": "het-4",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§4 Non-adopt — the out-of-repo bullet",
+     "evidence": "\"Out-of-repo standalone application: breaks the disconnect_check loading-chain convention every skill here carries; the deterministic ring is already one command (`produce.py`) — there is nothing to extract that is not already extracted.\" The trailing clause conflicts with the doc's own header — \"The programmable residue is NOT composition — it is (a) the pre-freeze self-check that exists only as prose, (b) two input-validation holes ... (c) a live agent-output/schema drift\" — and with §3.8's \"Codable halves that are ACTUALLY missing: a `spec-version` read/bump helper and a structural-identity JSON-diff\". Read as written, the clause rejects the eight modules §2 registers (and §5's in-skill landing plan), not merely the out-of-repo form it sits under; the sibling evaluation keeps the same non-adopt slot narrowly scoped to the extraction target (\"The deterministic ring belongs in `skills/primary-art.../infra/scripts/`\").",
+     "suggestion": "Scope the clause to the out-of-repo form (\"nothing further to extract *out of the skill*\") or delete it; the three actual rejection grounds should stand on the loading-chain/self-gate/distribution argument."
+    },
+    {
+     "defect_id": "het-5",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§3.1 — value-basis bullet (design-decisions.md:147 attribution)",
+     "evidence": "The bullet rewrites the quote's provenance: `Value basis (the ADR's own Context at design-decisions.md:147): \"the dominant late-round defect class is cross-section desync\" (the \"csr\" qualifier is SKILL.md:53's phrasing of the same fact)`. The cited line already carries the qualifier's attribution itself: \"Context: csr's 26-run corpus study (csr ADR #6; `docs/csr-target-granularity-proposal.md`) shows review rounds follow scope span × cut quality, not doc size, and the dominant late-round defect class is cross-section desync (restated enumerations drifting, term variants, cross-file contradictions — 4 of 5 findings in the corpus sample).\" The parenthetical relocates the csr attribution onto SKILL.md:53 against the source it cites in the same sentence.",
+     "suggestion": "Drop the parenthetical, or reword to say the ADR's Context attributes the class to csr's corpus study and SKILL.md:53 restates it with the qualifier inline."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "COV-1",
+     "action": "rejected",
+     "note": "Coverage disclosure."
+    },
+    {
+     "defect_id": "COV-2",
+     "action": "rejected",
+     "note": "Coverage disclosure; method-bound residual named."
+    },
+    {
+     "defect_id": "het-1",
+     "action": "escalated",
+     "note": "BLOCKER — SS6 reconciled: caller files named in the read list, grep-evidence distinguished from the Explore map. Standing delegation."
+    },
+    {
+     "defect_id": "het-2",
+     "action": "escalated",
+     "note": "V's landing scope carries the produce_goldens fixture repair (rule-1 consequence)."
+    },
+    {
+     "defect_id": "het-3",
+     "action": "escalated",
+     "note": "Single checker named; closed-schema carrier noted."
+    },
+    {
+     "defect_id": "het-4",
+     "action": "escalated",
+     "note": "Trailing clause scoped to out-of-skill extraction."
+    },
+    {
+     "defect_id": "het-5",
+     "action": "escalated",
+     "note": "Provenance per the ADR Context's own attribution."
+    }
+   ]
+  },
+  {
+   "round": 5,
+   "same_source_findings": 4,
+   "hetero_findings": 4,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "F1",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "SS3.2 landing scope",
+     "evidence": "Second same-seam V-rejecting fixture (:203-208) unnamed.",
+     "suggestion": "Both sites."
+    },
+    {
+     "defect_id": "F2",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "SS3.2 vs SS5 vs SS2",
+     "evidence": "Enforcement locus (CLI vs in-chain) never stated; either reading leaves value or scope incomplete.",
+     "suggestion": "In-chain + library fixtures enumerated."
+    },
+    {
+     "defect_id": "F3",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "SS6",
+     "evidence": "'three test callers' lists four.",
+     "suggestion": "Four."
+    },
+    {
+     "defect_id": "C1",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "leg bounds",
+     "evidence": "normalizer via snapshot only; exploration leads unconfirmed by this leg too.",
+     "suggestion": "None."
+    },
+    {
+     "defect_id": "hetero-1",
+     "severity": "blocker",
+     "kind": "structural-gap",
+     "location": "§3.2 V — LANDING SCOPE (doc line 48)",
+     "evidence": "Doc: \"V's landing must fix BOTH same-seam fixtures — produce_goldens.py:170-173 AND :203-208's check_defect_fails (feeds {\\\"findings\\\": []}, also schema-invalid\" and \"end_to_end.py:51-55 and run_record.py:42-44/:87-88 feed severity+kind-only shapes straight to emit; those fixtures join the landing scope.\" The enumeration covers two fixture SHAPE classes (severity+kind-only; `{\"findings\": []}`) but applies the second class only to produce_goldens.py. Three more fixtures of exactly that class are unlisted in run_record.py: `outer = {\"findings\": [], \"coverage\": []}` (:66, in check_red_record_inner_fails), `outer_ok = {\"findings\": []}` (:108, the fixture check_field_isolation's green/red DoD assertion at :109-110 depends on), and `outer = {\"findings\": [], \"coverage\": []}` (:144, check_research_dispatch). All three violate review-findings.schema.json, which requires the key the doc calls the rejection criterion — \"required\": [\"outcome_axis_respected\", \"findings\"] (:7) — and :66/:144 additionally carry a `coverage` key under \"additionalProperties\": false (:8). A V landing scoped as written refuses these three and breaks run_record.py (including field-isolation, the I6 DoD test on the emit contract V touches), which is the precise battery-time surprise the doc says the enumeration exists to prevent.",
+     "suggestion": "Extend the landing-scope list with run_record.py:66, :108, :144 (and note that check_field_isolation's green/red assertion rides the :108 fixture), or state the sweep rule (\"every emit caller's outer fixture must gain outcome_axis_respected\") instead of enumerating instances."
+    },
+    {
+     "defect_id": "hetero-2",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§3.8 O — re-open mechanics (and §2's O row: \"`spec-version` parse/bump + structural-identity diff\")",
+     "evidence": "Doc: \"Codable halves that are ACTUALLY missing: a `spec-version` read/bump helper and a structural-identity JSON-diff of the two fenced ```json blocks in old/new queue.md\", premised on \"the `spec-version:` line (grep-verified this session: no bc infra script parses it)\". The authority the doc cites for that line assigns its CONSUMER elsewhere: SKILL.md:127 — \"the spec version bump rides a `spec-version:` line at the spec top (the convention this clause introduces — bc's docs carry no frontmatter today; the CONSUMER is the pd re-latch agent reading the spec text).\" So the read half's consumer is a pd-side LLM agent reading spec text, not a bc script; O registers a read helper whose caller is never named, and no landing decision to re-attribute the consumer (or to have the orchestrating session call the helper) is stated. The diff half does not have this problem (its consumer is the re-open check).",
+     "suggestion": "State who consumes O's spec-version parse (session-driven bump helper vs a re-attributed pd-side reader), or scope O to the bump half plus the queue diff."
+    },
+    {
+     "defect_id": "hetero-3",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§3.6 A′ — run-input staging",
+     "evidence": "Doc: \"Copying inputs (+ the discarded coverage half) into `--out-dir` makes runs re-auditable: a repo reader can re-derive the verdict from staged inputs.\" The verdict is not a function of the staged set alone: the inner ring's outcome depends on the registry the checker reads at run time — constraints_check.py:18 `REGISTRY = os.path.join(HERE, \"constraints.json\")`, :40 `reg = registry or load_registry()`, :51-52 `profile = profiles.get(artifact_type)`. `constraints.json` is mutable in-repo, and the run-record persists only the profile NAME (`\"profile\": \"iteration-plan\"`, run-record.schema.json \"inner_ring\" -> ring_result.profile), with the record schema closed (\"additionalProperties\": false, no version/registry-hash field). A reader replaying staged plan-model.json + findings.json against a later registry gets a different verdict, so the stated re-auditability value over-reaches unless the profile content is staged or pinned.",
+     "suggestion": "Add the profile/registry snapshot (or a hash recorded in the run-record) to A′'s staged set, or narrow the claim to \"the inputs are staged\" rather than \"the verdict is re-derivable\"."
+    },
+    {
+     "defect_id": "hetero-4",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "doc line 5 (Short answer)",
+     "evidence": "Doc: \"bc's single-command core is strong (`produce.py` chains inner ring → verdict → freeze; exit code = process_converged — verified against source; the family-comparative half is evaluation-flavored, not cross-audited)\". \"family-comparative\" occurs exactly once in the doc — no section performs or identifies that half, and §6's coverage notes do not cover it. Each sibling doc's short answer carries an explicit family-comparative statement that bc's does not: csr — \"metric-internal — no family-common stage enumeration exists to adjudicate the superlative; by raw gate COUNT pd is larger\"; prior-art-search — \"the psv analysis transfers nearly verbatim (this skill is psv's structural mirror — extract → search → collision verdict → coverage)\". The headline's qualifier therefore limits the strength claim by reference to a component the document never defines, while the rest of the headline is anchored to verified source.",
+     "suggestion": "Name the family-comparative element the qualifier refers to (e.g. the §1 stage decomposition vs the psv/pas frames), or drop the clause."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1",
+     "action": "fixed",
+     "note": "Both fixtures in the landing scope."
+    },
+    {
+     "defect_id": "F2",
+     "action": "fixed",
+     "note": "In-chain locus stated; CLI+library value claim; end_to_end/run_record fixtures enumerated."
+    },
+    {
+     "defect_id": "F3",
+     "action": "fixed",
+     "note": "Four test-side call sites."
+    },
+    {
+     "defect_id": "C1",
+     "action": "rejected",
+     "note": "Coverage."
+    },
+    {
+     "defect_id": "hetero-1",
+     "action": "escalated",
+     "note": "BLOCKER — sweep rule replaces the two-fixture enumeration; run_record :66/:108/:144 named. Standing delegation."
+    },
+    {
+     "defect_id": "hetero-2",
+     "action": "escalated",
+     "note": "Consumer attributed to the pd re-latch agent (SKILL.md:127); O scoped to the bump helper."
+    },
+    {
+     "defect_id": "hetero-3",
+     "action": "escalated",
+     "note": "Registry snapshot joins A-prime's staged set."
+    },
+    {
+     "defect_id": "hetero-4",
+     "action": "escalated",
+     "note": "Comparative named (stage decomposition vs sibling frames)."
+    }
+   ]
+  },
+  {
+   "round": 6,
+   "same_source_findings": 3,
+   "hetero_findings": 4,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "COV-1",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "SS6 leads",
+     "evidence": "Leads stay leads; plan_reviewer_precision checked — NO emit/outer site, independently STRENGTHENING the sweep rule.",
+     "suggestion": "None."
+    },
+    {
+     "defect_id": "COV-2",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "SS3.1 attribution",
+     "evidence": "One hop short of the corpus study's own text — the doc claims the attribution, not the study; verified to the ADR text.",
+     "suggestion": "None."
+    },
+    {
+     "defect_id": "COV-3",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "SS2/header",
+     "evidence": "Ledger negative surface-level; companion frames at module-table level; A-prime priming accurate; no unprimed collisions.",
+     "suggestion": "None."
+    },
+    {
+     "defect_id": "het6-1",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "§3.2 V — 'ENFORCEMENT LOCUS' + §2 module row V",
+     "evidence": "Doc: \"ENFORCEMENT LOCUS: IN-CHAIN (inside the produce pipeline, ahead of verdict.emit), not CLI-only — a CLI-only gate would leave library-path callers holding the exact silent-converge hole (end_to_end.py:51-55 and run_record.py:42-44/:87-88 feed severity+kind-only shapes straight to emit); those fixtures join the landing scope\"; and §2: V \"closes a silent `process_converged=true` hole on BOTH the CLI and library paths (rule 3)\". Source: the named library callers never enter the produce pipeline — end_to_end.py:76 `rec = verdict.emit(\"iteration-plan\", inner, _outer_clean())` and run_record.py:91 `rec = verdict.emit(\"iteration-plan\", inner, outer)` call `verdict.emit` directly, whereas produce.py:87-89 is the only path through the pipeline (`queue_path, run_record_path, research_path = produce(`). A validation sitting \"inside the produce pipeline\" is therefore NOT on those callers' path: either the named fixtures are unaffected (contradicting \"those fixtures join the landing scope\") or the stated locus is wrong. The section heading has the same drift — \"### 3.2 V — outer-findings validation at `produce.py --outer`\" (the CLI seam) while the body's own decision is \"not CLI-only\"; the fix sentence states yet a third locus, \"BEFORE verdict computation\" (inside emit). Only verdict.py's findings intake (a validator invoked by emit) delivers the both-paths coverage the module's value claim rests on.",
+     "suggestion": "State the locus as verdict.py's findings intake — a shared validator called by `emit` (so direct-emit callers are covered) — and re-title §3.2 accordingly; keep produce.py as the CLI entry, not the gate's home."
+    },
+    {
+     "defect_id": "het6-2",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§3.2 V — LANDING SCOPE sweep rule",
+     "evidence": "Doc: \"V's landing scope follows a SWEEP RULE: every emit caller's outer fixture must gain the schema-required keys — the affected set spans both shape classes (severity+kind-only: produce_goldens.py:170-173, end_to_end.py:51-55, run_record.py:42-44/:87-88; findings-empty: produce_goldens.py:203-208, run_record.py:66/:108/:144…)\". Source: gaining keys is not sufficient — review-findings.schema.json:7-8 is `\"required\": [\"outcome_axis_respected\", \"findings\"], \"additionalProperties\": false`, while the named fixtures carry a root `coverage` key the schema forbids: end_to_end.py:51-55 `return {` / `\"findings\": [{\"severity\": \"warning\", \"kind\": \"over-engineering\"}],` / `\"coverage\": [],` (root coverage at :54), and run_record.py:44/:66/:89/:144 likewise. The repo's own conformant exemplars confirm the closed shape (infra/test/golden/plan_reviewer/*/expected_findings.json carry exactly outcome_axis_respected + findings, no coverage). Nor does the doc decide the fate of the outer-coverage propagation it depends on: verdict.py:53-54 reads `if isinstance(outer, dict): coverage.extend(outer.get(\"coverage\", []))`. So a maintainer applying the sweep rule as written still hits schema refusals at battery time — the exact outcome the paragraph says it names fixtures to prevent.",
+     "suggestion": "Add the third repair to the landing scope: the named fixtures must also drop the root `coverage` key (or the schema must be extended to allow it), and state what happens to verdict.py:53-54's outer-coverage read."
+    },
+    {
+     "defect_id": "het6-3",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§1 decomposition table, 'Spec re-open (pd wrong-seam escalation)' row",
+     "evidence": "Doc §1: \"| Spec re-open (pd wrong-seam escalation) | orchestrator-judged trigger; re-open mechanics = prose conventions (SKILL.md:125-128) | mixed; …\". The row's own cited source says the opposite actor: SKILL.md:126 \"1. **TRIGGER**: a pd-side wrong-seam escalation naming the spec AC.\" — and the doc's own §3.8 agrees: \"The TRIGGER (pd wrong-seam escalation) stays semantic.\" So §1 attributes the trigger to a bc-side judgment while the cited carrier (SKILL.md:125-128) and §3.8 attribute it to the pd-side escalation event.",
+     "suggestion": "Reword §1 to 'pd wrong-seam escalation (its blueprint-defect flag or pre-freeze refusal report)' to match SKILL.md:126 and §3.8."
+    },
+    {
+     "defect_id": "het6-4",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§3.4 R — fix option (b) 'fixing the agent's output contract'",
+     "evidence": "Doc §3.4: \"Fix options (decision needed): a ~20-line placement adapter (url→ref, drop title), or fixing the agent's output contract to emit `ref`.\" and §5: \"R needs the side-decision (adapter vs agent-contract fix) recorded.\" The artifact under option (b) is the plugin-level agent def, not a bc file: `agents/researcher.agent.md` resolves at the repo root (verified by find; no copy under skills/blueprint-crafting/), and bc's own SKILL.md:131 declares the tree boundary — \"**files_touched boundary**: this skill owns `blueprint-crafting/`; it does not write into `parallel-development/`.\" Nothing in the doc (nor §5's rule-5 enumeration audit: SKILL.md Quick Start + Self-Checks / arch-design §3 / iteration-plan / facade docs) names the agent def as an edit point or says which boundary authorizes editing it — I could not verify from the artifact whether option (b) is inside bc's landing scope or a separate cross-tree edit.",
+     "suggestion": "Name the agent-def path and the boundary it edits when the option (b) decision is recorded, so the landing's audit list covers it."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "COV-1",
+     "action": "rejected",
+     "note": "Coverage."
+    },
+    {
+     "defect_id": "COV-2",
+     "action": "rejected",
+     "note": "Coverage."
+    },
+    {
+     "defect_id": "COV-3",
+     "action": "rejected",
+     "note": "Coverage."
+    },
+    {
+     "defect_id": "het6-1",
+     "action": "escalated",
+     "note": "BLOCKER — locus moved to verdict.py's findings intake (emit-called validator); produce.py named CLI entry. Standing delegation."
+    },
+    {
+     "defect_id": "het6-2",
+     "action": "escalated",
+     "note": "Third repair (root coverage key) added to the sweep rule."
+    },
+    {
+     "defect_id": "het6-3",
+     "action": "escalated",
+     "note": "SS1 trigger actor corrected to pd-side escalation per SKILL.md:126."
+    },
+    {
+     "defect_id": "het6-4",
+     "action": "rejected",
+     "note": "Coverage."
+    }
+   ]
+  },
+  {
+   "round": 7,
+   "same_source_findings": 4,
+   "hetero_findings": 5,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "R7-W1",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "SS3.2 heading",
+     "evidence": "Heading names the pre-revision locus the body rejects — internal desync.",
+     "suggestion": "Retitle."
+    },
+    {
+     "defect_id": "R7-W2",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "SS3.2 sweep rule",
+     "evidence": "The outer-not-run shape (run_record :130; freeze :121) breaks under the literal sweep; exemption missing.",
+     "suggestion": "Exempt the not-run shape."
+    },
+    {
+     "defect_id": "R7-W3",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "SS1 spec re-open row",
+     "evidence": "Flag/refusal elaboration is :125's phrase cited to :126.",
+     "suggestion": ":125-126."
+    },
+    {
+     "defect_id": "R7-C1",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "leg bounds",
+     "evidence": "Leads/ledger/disconnect/family-comparative/normalizer-live unchecked.",
+     "suggestion": "None."
+    },
+    {
+     "defect_id": "het-r7-1",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§3.6 A′ — run-input staging (doc line 71), conflicting with §6 line 102 and skills/blueprint-crafting/infra/schemas/run-record.schema.json:7-8",
+     "evidence": "Doc §3.6: \"A-prime stages the registry snapshot (or its hash into the run-record) alongside the inputs, making the derivation complete.\" The doc is rigorous about the closed-schema constraint everywhere else — §6: \"the run-record schema is closed and carries no warnings field\"; SKILL.md:127 (its own cited source): \"the schema is closed; no schema change\" — but here it proposes a new carrier inside the record without stating that cost. The committed schema forecloses it: run-record.schema.json:7 \"required\": [\"artifact_type\", \"process_converged\", \"rightness\", \"inner_ring\", \"outer_ring\", \"coverage\", \"caveats\"] with :8 \"additionalProperties\": false, and no hash/staged-input property. So the \"hash into the run-record\" half of A′'s scope can only land via a run-record schema change the doc does not name (unlike V, whose §5 explicitly calls itself \"an ADR-class change to the emit contract\").",
+     "suggestion": "Either state the schema-change cost for the hash carrier in §3.6/§5, or route it through an existing string array (coverage/caveats)."
+    },
+    {
+     "defect_id": "het-r7-2",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§3.2 V (doc line 48) — outer findings intake; parallel to §6's disclosed inner-side seam (doc line 102)",
+     "evidence": "Doc §3.2's only treatment of the coverage channel is deletion: \"the root `coverage` key those fixtures carry must go (or the schema gains it)\", and §6 registers the dropped-channel seam only for the inner side (\"research_constraints' warnings are declared ... but not carried into the verdict\"). The outer-side equivalent is unaddressed and real: review-findings.schema.json:33 makes severity \"coverage — honest disclosure: 'I did not check X' ... Emit a coverage finding rather than staying silent\" a legal finding, and plan-reviewer.agent.md:70 instructs \"Emit coverage findings for anything you could not verify\" — yet verdict.py:70-74 records only counts (\"blockers\": outer_blockers, \"findings\": len(outer_findings)), so a coverage-severity finding's text never reaches the run-record, and the aggregation that could have carried it reads a key the reviewer's contract never emits (verdict.py:53-54 coverage.extend(outer.get(\"coverage\", [])) vs plan-reviewer.agent.md:96 \"emit {\\\"outcome_axis_respected\\\": true, \\\"findings\\\": []}\"). V's fix removes that last carrier option without naming a replacement, so the outer ring's rule-3 disclosure path is closed silently — the exact failure mode the section exists to close.",
+     "suggestion": "Add the outer-side dropped-disclosure channel to §3.2/§6 (carry severity=coverage findings into the record, or register the gap as a second unregistered seam beside the warnings seam)."
+    },
+    {
+     "defect_id": "het-r7-3",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§3.3 M (doc line 54) — stated enforcement locus vs §3.2's own locus doctrine (doc line 48)",
+     "evidence": "§3.3 fixes M's locus as \"One import + call in produce.py\" with the hole pinned to the CLI body (\"`produce.py:81-88` `json.load`s the plan-model without validation\"), while the same doc's V section argues a gate must sit at the shared intake precisely because the CLI is not it: \"a shared validator called by `emit` itself, so DIRECT-emit callers (end_to_end.py:76, run_record.py:91 — they call verdict.emit directly and never enter the produce pipeline) are covered; produce.py remains the CLI entry, not the gate's home.\" Under the M locus as stated, the library entries the doc itself relies on stay unvalidated: produce.py:54-56 (\"kept as a named entry so callers (tests, a future GUI) need not know the freeze kwarg\" → return freeze.freeze(plan_model, out_dir, name=name, outer=outer)) and freeze.freeze itself, which picks and runs the inner ring with no schema check (freeze.py:119-121). The silent pass M claims to close (\"a schema-INVALID plan-model must refuse (exit non-zero), never reach process_converged\") therefore remains open for library callers — the caller class §3.2 says must be covered for V.",
+     "suggestion": "State M's intake explicitly (schema validation inside produce.produce()/freeze.freeze, mirroring V's emit-intake wording), or record why a CLI-only locus suffices for M but not for V."
+    },
+    {
+     "defect_id": "het-r7-4",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§1 \"Existing ring (verified this session)\" (doc line 19)",
+     "evidence": "The inventory of constraints_check.py enumerates two of its three checks and stops: \"anchor completeness with the provenance branch — heuristic miss → coverage note, author-supplied gap → Blocker, `:62-92`; authority-chain membership, `:95-108`\". The same file, which §6 says was read \"in FULL (runs to :147)\", continues with the third: constraints_check.py:110-128 \"# 3. resolve-now ODPs must be resolved\" emitting {\"check\": \"odp\", \"severity\": \"blocker\"}. That member is also named by the doc's own cited source for the same flow — SKILL.md:57 \"Fix any named inner Blocker (anchor / authority / ODP)\". A reader inventorying the deterministic ring from the section that grounds \"already local deterministic code\" therefore under-counts its Blocker classes, and §3.5's new existence check is proposed with no reference to the check set it joins.",
+     "suggestion": "Add the resolve-now ODP check (constraints_check.py:110-128) to the §1 existing-ring inventory."
+    },
+    {
+     "defect_id": "het-r7-c1",
+     "severity": "coverage",
+     "kind": "citation-error",
+     "location": "authority snapshot (verification-snapshot.md) vs working tree — produce.py block",
+     "evidence": "I could not verify produce.py line numbers against the vendored authority: its block is not line-faithful to the tree. The snapshot renders `p.add_argument(` / `\"--out-dir\", default=\".\", help=\"output directory (default: cwd)\"` / `)` as three lines, while the working tree has that statement on one line (produce.py:71), shifting every subsequent line by +2. The doc's produce.py citations (:81-88 span, :84-86 bare findings json.load) match the WORKING TREE (findings load at :85-86, plan-model load at :81-82) and cannot be reconciled with the snapshot's count. Every other cited file's snapshot block did match the tree line-for-line where I could check it: verdict.py 30-80 (incl. :44 \"outer_ran\"), freeze.py 95-130 (incl. \"outer or {}\" at :121), SKILL.md 122-132, design-decisions.md 145-152, plan_model.py, constraints_check.py, run_record.py / produce_goldens.py / end_to_end.py fixtures, both schemas, agents/researcher.agent.md — so the drift appears confined to produce.py, but I could not confirm which copy is authoritative for this leg.",
+     "suggestion": "Regenerate the snapshot (gen_snapshot.py) and record the produce.py line offset in the run, so the next leg can re-check citations against the same text."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "R7-W1",
+     "action": "fixed",
+     "note": "Heading retitled to the verdict.py intake locus."
+    },
+    {
+     "defect_id": "R7-W2",
+     "action": "fixed",
+     "note": "Not-run exemption stated with its semantic anchor (verdict.py:44) and both sites."
+    },
+    {
+     "defect_id": "R7-W3",
+     "action": "fixed",
+     "note": ":125-126."
+    },
+    {
+     "defect_id": "R7-C1",
+     "action": "rejected",
+     "note": "Coverage."
+    },
+    {
+     "defect_id": "het-r7-1",
+     "action": "escalated",
+     "note": "Hash variant's closed-schema route stated (staged file has no cost). Standing delegation."
+    },
+    {
+     "defect_id": "het-r7-2",
+     "action": "escalated",
+     "note": "Outer-side dropped-disclosure channel named with its inner analogue."
+    },
+    {
+     "defect_id": "het-r7-3",
+     "action": "escalated",
+     "note": "M's locus mirrored to V's intake reasoning."
+    },
+    {
+     "defect_id": "het-r7-4",
+     "action": "escalated",
+     "note": "Third check (:110-128) added to the inventory."
+    },
+    {
+     "defect_id": "het-r7-c1",
+     "action": "rejected",
+     "note": "Coverage (snapshot produce.py block not line-faithful)."
+    }
+   ]
+  },
+  {
+   "round": 8,
+   "same_source_findings": 3,
+   "hetero_findings": 5,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "F1-m-locus-mechanics",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "SS3.3",
+     "evidence": "produce() receives the loaded dict (no json.load); freeze's own CLI bypasses produce(); the V-mirror imperfect at the stated locus.",
+     "suggestion": "freeze.freeze() seam + named residual."
+    },
+    {
+     "defect_id": "F2-coverage-key-presupposition",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "SS3.2",
+     "evidence": "3 of 8 fixtures carry no root coverage key.",
+     "suggestion": "Restrict."
+    },
+    {
+     "defect_id": "COV1-unchecked-areas",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "leg bounds",
+     "evidence": "Companion bodies/landing pointers/precision wiring/seam provenance.",
+     "suggestion": "None."
+    },
+    {
+     "defect_id": "M-corpus-repair-unnamed",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§3.3 (M) — line 54; §2 M row — line 29",
+     "evidence": "Doc (§3.3): \"Failure semantics, same fail-loud rule as V's: a schema-INVALID plan-model must refuse (exit non-zero), never reach process_converged\"; §2 rates M a \"cheap enabler\" with \"Prereq: none\". The doc names the existing-corpus repair consequence ONLY for V (§3.2: \"LANDING SCOPE carries the existing-corpus repair ... Named here so the rule-1 consequence is not discovered at battery time\") and assigns M none — yet the repo already holds a plan-model that M would refuse: running the skill's own validator (infra/test/plan_model_schema.py validate) over the 13 in-repo plan-model artifacts yields FAIL for docs/case-ios-reader/plan-model.json — \"$.items[0].risk: expected string, got NoneType\", \"$.items[2].odp_status[0].resolution: expected string, got NoneType\" — against schema \"risk\": {\"type\": \"string\"} (the null-tolerant field, parallel_group, is declared [\"string\",\"null\"], so risk/null is a real violation). That file's own README says it is \"喂给 produce.py 的 plan-model（anchors 为 author-supplied）\" and its sibling product-spec.run-record.json records \"process_converged\": true — i.e. the documented worked case is a live instance of the exact silent-pass M closes, AND the artifact M's fail-loud rule must newly refuse. §6 files \"the case-ios-reader run artifacts\" as un-re-read exploration leads, so the pointer was in hand.",
+     "suggestion": "Give M the same corpus sweep V gets: enumerate the in-repo plan-model artifacts (one fails today), and either carry the repair or state M's Blocker posture requires repairing frozen artifacts before re-freeze."
+    },
+    {
+     "defect_id": "V-coverage-carrier-mismatch",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§3.2 (V) — line 48",
+     "evidence": "Doc: \"the root `coverage` key ... must go (or the schema gains it) ... NOTE the outer-side dropped-disclosure channel this deletion opens: severity=coverage findings would lose their only record carrier\". The named carrier is wrong. In every cited fixture that key is the empty literal — run_record.py:44 `\"coverage\": [],` (likewise :66, :89, :144, end_to_end.py:54) — and real findings files carry no such key at all (docs/case-ios-reader/findings.json, the plan-reviewer output for the documented run, validates clean against the closed review-findings.schema.json). Coverage-severity items are FINDINGS inside `findings[]`; verdict.py never carries findings text into the record — it only counts them (`\"findings\": len(outer_findings)`, verdict.py:73) and merges root-coverage STRINGS (`coverage.extend(outer.get(\"coverage\", []))`, verdict.py:53-54). So the deletion closes (or rather empties) the root-coverage STRING array channel; a severity=coverage finding loses nothing it had, since it was never carried — that is a pre-existing gap independent of the key, as the doc's own §6 dropped-warnings seam correctly describes for the inner side.",
+     "suggestion": "Restate the closing channel as the root-`coverage` string array; state separately that severity=coverage findings are already uncarried today (count-only), which is the actual pre-existing disclosure gap."
+    },
+    {
+     "defect_id": "MV-validator-locus-import",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§3.3 (M) \"One import + call at the seam\" — line 54; §5 Location — line 90",
+     "evidence": "Doc §3.3 acknowledges the location then prescribes a call: \"the stdlib validator (`infra/test/plan_model_schema.py`) runs only in tests ... One import + call at the seam\"; §5 fixes the landing location: \"Location: extend `skills/blueprint-crafting/infra/scripts/`; stdlib-only\". No validator exists in the deployable script layer: disconnect_check.py:37 maps \"infra/test/plan_model_schema.py\": \"the stdlib plan-model schema validator (+ self-tests)\", the run-record validator reuses it from the test tree (run_record_schema.py:19 \"from plan_model_schema import _validate\"; plan_reviewer_precision.py:29 likewise), and no infra/scripts/*.py imports it — freeze.py's imports are stdlib + sibling scripts only (:31-33). So the doc's \"one import\" silently means a production script importing the test tree (a layer inversion the doc's own §4 invokes the loading-chain convention against), or writing/duplicating a validator that §5's location line does not budget for. V's validator has the same problem: the only stdlib validate-against-schema helper is that same test-tree module.",
+     "suggestion": "Name the move/duplication explicitly (validator into infra/scripts/ with the schema as its input) or disclose the scripts→test import as the accepted pattern."
+    },
+    {
+     "defect_id": "L-path-base-undefined",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§3.5 (L) — line 66",
+     "evidence": "Doc: \"A stat/existence pre-check (plus anchor-section reachability where the ref names a section) is codable pre-freeze. Advisory or Blocker is a severity decision: existence is deterministic (not a heuristic), so Blocker is defensible\". Existence is only deterministic once the resolution base and path-form handling are fixed, and neither is stated — while the in-repo corpus already contains refs that a repo-relative stat resolves as dead: docs/prompt-content-spec.plan-model.json carries authority_chain entry `~/.claude/CLAUDE.md` (a legitimate, home-relative ref; a plain os.path.exists on the raw string returns False), and docs/case-ios-reader/plan-model.json carries `docs/product-spec.md` whose README states the file's relative paths \"指向原仓库的目录布局，在本案例目录下不对应实际文件\". A naive determinant therefore emits a false dead-ref Blocker on legitimate artifacts — the exact failure mode the doc's own rule 4 forbids (a Blocker that is not a real violation).",
+     "suggestion": "Define the resolution base (plan-model dir vs repo root) and `~`/absolute/URL handling before defending Blocker severity at landing."
+    },
+    {
+     "defect_id": "COV2-leg-bounds",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "leg bounds (different-family round 8)",
+     "evidence": "Verified against tree/snapshot this leg: SKILL.md:53/55/59/73/125-128 (all doc line cites exact), verdict.py (101 lines; counter :28-33, emit :36-77, json.load :83-84), produce.py (exit code = process_converged, :112), freeze.py:102-147/:163-165, constraints_check.py:18/:40/:52-57/:95-108, research_constraints.py:32 warnings, plan_model.py:50-51 + its five parse_queue_items call sites, review-findings.schema.json:7/:10-13, the eight outer fixtures (and the 5-vs-3 root-`coverage` split), both agents' contracts, and both artifact corpora (13 plan-models; 4 findings files). NOT verified here: the psv-A/psv-D implementations behind the A′ letter claim (doc-level table only), plan_model.py round-trip internals, the trigger_check/activation.json surface, and S's unmeasured heuristic robustness (the doc discloses the last two as exploration-sourced/unmeasured).",
+     "suggestion": "None — honest bound; the doc's §6 discloses most of these itself."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-m-locus-mechanics",
+     "action": "fixed",
+     "note": "Seam moved to freeze.freeze(); freeze-CLI residual named with its outer=None bound."
+    },
+    {
+     "defect_id": "F2-coverage-key-presupposition",
+     "action": "fixed",
+     "note": "5-of-8 restriction with the carriers listed."
+    },
+    {
+     "defect_id": "COV1-unchecked-areas",
+     "action": "rejected",
+     "note": "Coverage."
+    },
+    {
+     "defect_id": "M-corpus-repair-unnamed",
+     "action": "escalated",
+     "note": "M gets V's corpus-repair duty mirrored. Standing delegation."
+    },
+    {
+     "defect_id": "V-coverage-carrier-mismatch",
+     "action": "escalated",
+     "note": "Empty-literal fact stated; the durable carrier = the schema-gains string array; already-uncarried named."
+    },
+    {
+     "defect_id": "MV-validator-locus-import",
+     "action": "escalated",
+     "note": "Validator home must move/rule-7 duplicate into scripts/ — the import is impossible today."
+    },
+    {
+     "defect_id": "L-path-base-undefined",
+     "action": "escalated",
+     "note": "Resolution base + path-form policy as load-bearing landing decisions; corpus miss named."
+    },
+    {
+     "defect_id": "COV2-leg-bounds",
+     "action": "rejected",
+     "note": "Coverage."
+    }
+   ]
+  }
+ ],
+ "substantive_converged": true,
+ "coverage": [
+  "core-claims-coverage: 10/10",
+  "cap=6, rounds=8",
+  "Record emitted 2026-09-24; notes appended post-build by the orchestrator and re-validated against the schema.",
+  "Post-convergence polish (r8 hetero, standing delegation): M's corpus-repair duty mirrored; the coverage-key empty-literal fact + the string-array durable carrier; the validator's home-move requirement (no deployable-layer validator exists today); L's resolution-base and path-form policy as load-bearing landing decisions.",
+  "Eight-round ledger: every round 1-6 carried exactly one blocker — all fix-wording or census residues of prior rounds' own repairs, each caught by the next round's legs and corrected in-round; the loop's designed behavior, at material cost (the series' longest run)."
+ ],
+ "stalemate": false,
+ "rightness": "human_confirm_required",
+ "cap": 6,
+ "core_claims": [
+  "C1 — produce.py chains inner ring → verdict → freeze as library calls; exit code = process_converged (the family's strongest single-command core).",
+  "C2 — the programmable residue is NOT composition: (a) the pre-freeze cross-section self-check exists only as prose (SKILL.md:53), (b) two input-validation holes — verdict.py counts blocker-dicts only (:36-75) and produce.py bare json.loads the findings file (:81-88) — letting malformed input reach process_converged=true silently, (c) a live agent-output/schema drift (C6).",
+  "C3 — S (cross-section desync checker) is ADR #20's reserved FUTURE inner-ring (Rejected (a) at design-decisions.md §20); landing = checker+test pair; heuristic output advisory (rule 4).",
+  "C4 — V closes the silent hole: validate findings.json against the committed schema and gate outcome_axis_respected BEFORE verdict computation; schema-invalid must refuse (exit non-zero), not converge.",
+  "C5 — M is runtime plan-model validation (the stdlib validator exists but runs only in tests; SKILL.md:55 enforces by prose).",
+  "C6 — R: the researcher agent's output contract emits url+title (agents/researcher.agent.md:38-44) while plan-model.schema.json's research_source REQUIRES ref and is closed (additionalProperties:false, :141-149) — verbatim placement (the prescribed manual act, SKILL.md:73) is schema-INVALID today and invisible (nothing validates at runtime); fix = adapter OR agent-contract fix, decision needed.",
+  "C7 — L: constraints_check verifies authority-chain MEMBERSHIP (:95-108) but not EXISTENCE — a declared-but-dead doc passes the inner ring.",
+  "C8 — A′ (stage run inputs + the discarded coverage half into --out-dir), N (normalize materialization subcommand — the CLI is inspection-only today, normalizer.py:15-17), O (re-open mechanics: spec-version parse/bump + structural-identity JSON diff; grep-verified no bc script does either).",
+  "C9 — non-adopt trio: researcher/plan-reviewer are intrinsically semantic; local-LLM legs smoke-only (recorded observation); out-of-repo standalone has nothing to extract — the ring is already one command.",
+  "C10 — landing constraints: infra/scripts + stdlib + registry-driven (rule 2); S fulfills ADR #20's reservation (severity ADR at landing); V tightens the process_converged emit contract (ADR-class); R's side-decision recorded; rule-5 enumeration audit (SKILL.md Quick Start + Self-Checks, arch-design §3, iteration-plan) + battery line per test; S advisory vs V/L may-Block."
+ ],
+ "authority_ref": "/Users/solosus/dev/ws-ai/solidforge/workspace/cross-source-review/runs/20260924-bc-programmability/authority/verification-snapshot.md",
+ "size_tier": "long"
+}

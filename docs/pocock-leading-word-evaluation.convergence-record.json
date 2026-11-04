@@ -1,0 +1,439 @@
+{
+  "artifact": "/Users/solosus/dev/ws-ai/solidforge/docs/pocock-leading-word-evaluation.md",
+  "rounds": [
+    {
+      "round": 1,
+      "same_source_findings": 4,
+      "hetero_findings": 5,
+      "hetero_degraded": false,
+      "blockers": 1,
+      "verdict": "rewrite",
+      "findings": [
+        {
+          "defect_id": "F1-cc5-self-hit",
+          "severity": "blocker",
+          "kind": "contradiction",
+          "location": "§3 CC5 row + CC5 command/result block (doc lines 76, 81-87)",
+          "evidence": "Doc records: \"Result: 0 hits. Coverage note: absence under these globs is the claim\" and the CC5 Check column instructs \"re-run the recorded command\". Re-running that exact command today (scope docs/ skills/ agents/ commands/ + root *.md, evidence-corpus filtered) returns ~20 hits — all in the artifact itself, which sits in the swept docs/ scope: docs/pocock-leading-word-evaluation.md lines 1, 13-18, 22-23, 25, 30, 46, 54-55, 61, 72-76, 84 (the command line itself contains \"deep module\" etc.), 89, 101 — e.g. line 54 \"deep-module vocabulary (Ousterhout...\", line 55 \"anti-corruption layer\", line 55 \"ubiquitous language\". Every other in-scope file is clean (skills/, agents/, commands/, README.md, USER_GUIDE.md: 0 hits; sole other hit is the evidence-corpus file the recorded grep -v filters). So the doc's own stated check contradicts its recorded result, with no self-exclusion or as-of-time qualifier; any reviewer or future run following the Check column gets a nonzero result. Note also that adoption of D3 (anti-corruption naming in docs/opencode-review-integration-evaluation.md) permanently invalidates the census as recorded.",
+          "suggestion": "Add a self-exclusion to the CC5 record: state that this doc (and, post-D3, the opencode evaluation doc) sits inside the swept globs and post-dates/alters the census; scope the claim to \"repo content exclusive of this evaluation doc\"."
+        },
+        {
+          "defect_id": "F2-pd-anchor-precision",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§2.1 anchors table + §3 CC4 (doc lines 39-43, 75)",
+          "evidence": "Two precision defects, both resolvable but ambiguous as written. (a) Row 3 cites \"per-item shape rules + wide-refactor exception\" to \"plan-driven-mode.md:64-65 and :70\", but the named per-item rules sit at :66 (\"each item is demoable/verifiable on its own\") and :67 (\"Size bound: each item fits ONE Coder fresh context\") — the cited range covers only the capability-8 preamble and wave-1 composition. (b) \"design-decisions.md:410\" is cited bare; three files of that name exist in-repo (skills/parallel-development/references/, skills/blueprint-crafting/docs/, skills/prior-art-search/docs/), and the cited line 410 (ADR #56, verified verbatim) resolves only under skills/parallel-development/references/ — a fresh reader can open the wrong file (the same table names bc ADR #19, whose home is a different design-decisions.md).",
+          "suggestion": "Carry the directory for the pd anchors (references/design-decisions.md etc.) per workspace rule 10, and extend the row-3 range to plan-driven-mode.md:64-67,70."
+        },
+        {
+          "defect_id": "F3-bounded-context-attribution",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "§1.3 domain-modeling bullet (doc line 31)",
+          "evidence": "Doc says: \"CONTEXT-MAP.md when multiple bounded contexts exist\". The vendored source (authority/mattpocock-domain-modeling.md:26) says: \"If a `CONTEXT-MAP.md` exists at the root, the repo has multiple contexts.\" — no \"bounded\" qualifier, and an existence-detects statement rather than a use-when rule. The DDD term insertion also sits awkwardly against the corpus itself: mattpocock-codebase-design.md:111 explicitly avoids it (\"Boundary: overloaded with DDD's bounded context. Say seam or interface.\") — the very curate-not-import stance §2.4 leans on.",
+          "suggestion": "Reword to \"CONTEXT-MAP.md iff the repo has multiple contexts (the skill's word; it avoids the DDD term)\" — the DDD reading is Vein B's contribution, not the source's text."
+        },
+        {
+          "defect_id": "F4-remote-fidelity-uncheckable",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "Header provenance + §3 F-tier claims (CC1-CC3); authority/index.md",
+          "evidence": "Could not verify from this leg: live-remote fidelity of the vendored snapshots (no re-fetch performed; per the skill's model the vendored copies are the evidence substrate, and I verified them internally instead). What was verified: CC2 absence re-run on the RAW HTML (deep module/deep modules/ubiquitous/bounded context: 0 case-insensitive hits); title/host (\"AI Skills with Matt Pocock - by Gergely Orosz\"), datePublished 2026-09-17T11:29, and \"50:54</a><span> “Leading words”</span>\" in the raw HTML; takeaway 5/6/8 distinctive phrases (tactical/strategic programming, golden path, wakes up every morning) present in the raw HTML; all CC3/§1.3/§2.4 quotes verbatim in the snapshots. Unchecked residue: (a) whether the snapshots byte-match today's live URLs — the index also mixes branch spellings (raw.githubusercontent .../main/.agents/writing-docs.md vs github .../blob/master/skills/...); (b) the episode AUDIO may contain terms absent from the fetched page — CC2 is correctly scoped to \"the fetched episode HTML\", but downstream readers should not over-read it as absence from the episode.",
+          "suggestion": "No doc change required for (a) beyond noting fetch-fidelity is as-of 2026-09-19 (the index already dates it); consider one clause in CC2 restating the page-vs-audio scope."
+        },
+        {
+          "defect_id": "het-1-bilingual-rule-uncarried",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "§2.2 bullet 2 (doc line 49) + §3 CC6 row (doc line 77)",
+          "evidence": "Doc: \"Present rules cover consistency only: one term per concept (prompt-content-spec L1, `:96`), canonical clause wording (L3, `:127`), the NOT-for marker discipline (Terms, `:18`), bilingual trigger terms on skill routing surfaces.\" Three items carry a path:line anchor; the fourth carries none, and CC6's evidence row enumerates only \"Terms `:8`, L1 `:96`, L3 `:127`, L4 `:131-136`, L6 `:152`\" — skipping L2, the Routing-Surface Layer (docs/prompt-content-spec.md:100-111), which is the layer that governs description wording. I could not find a carrier for item 4: a case-insensitive grep for \"bilingual\" across docs/ skills/ agents/ commands/ *.md returns this doc's own line 49 plus bc's anchor-detection rule (skills/blueprint-crafting/docs/design-decisions.md:112 — \"make `anchor_detection` **bilingual** — every one of the 27 profile anchors carries English + Chinese aliases\", a different sense); L2's bullets are the three-part description contract, the NOT-for MUST, the order SHOULD and an evidence note — no terminology bullet. 同源/异源 exists as two description strings (skills/cross-source-review/SKILL.md:3, agents/doc-reviewer.agent.md:3), i.e. a de-facto practice, not a written rule. Why a defect: §2.2 is the section carrying the doc's absent-vs-present claim, and it counts an uncarried practice among the workspace's \"present rules\" while the negative claim's own evidence sweep omits the layer where such a rule would live.",
+          "suggestion": "Anchor item 4 to a written carrier or mark it de-facto/uncarried, and add L2 (prompt-content-spec.md:100-111) to CC6's sweep so the negative claim's scope is complete."
+        },
+        {
+          "defect_id": "het-2-d2-l1-second-truth-source",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§5 Dispositions, D2 row (doc line 100)",
+          "evidence": "Doc D2: \"Spec advisory: L1 gains a SHOULD term-provenance bullet (prefer a canonical or house term; coin only when absent; per-term Avoid-list format) | `docs/prompt-content-spec.md` | the spec's own governance pass (bc/csr); no CLAUDE.md rule planned | ADR only if later promoted to a workspace rule\". The cited spec declares L1 to be the opposite of a rule-origination site: \"Where a layer restates an existing written rule (L1 restates workspace rule 10 + the global Agent-Oriented Writing rule; L5 restates workspace rule 8), the CLAUDE.md rule wins on conflict — the restatement here is a convenience index, not a second truth source\" (docs/prompt-content-spec.md:5), under the heading \"### L1 — Parse-Reliability Layer (restates workspace rule 10 + global Agent-Oriented Writing)\" (:89). With \"no CLAUDE.md rule planned\" and §2.2's own premise that \"No rule governs provenance\" (doc line 49), the new SHOULD would have nothing upstream to restate — L1 would become the sole truth source for a term-provenance rule, the relation the spec's Authority line forbids; and L1's declared job (parse reliability) is not prior-activation.",
+          "suggestion": "Land the bullet in CLAUDE.md (or a new layer) first, or state in D2 that placing it in L1 requires amending L1's restatement-only status in the same governance pass."
+        },
+        {
+          "defect_id": "het-3-disclaimer-cites-missing-mapping",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§3 closing line (doc line 89)",
+          "evidence": "Doc: \"Interpretive mappings in §2.3 (L4 ≈ DRY, L6 ≈ anti-corruption layer, tactical/strategic ≈ inner/outer ring) are rationale, not claims; process review may contest them as overreach.\" §2.3 (doc lines 52-57) does contain the first two — \"an \\\"L4 is DRY applied to prompt-vs-gate truth sources\\\" anchor line\" (line 56) and \"anti-corruption layer as the name for L6's different-family-consumer stance (`prompt-content-spec.md:152`)\" (line 55) — but contains no tactical/strategic mapping. A grep for \"inner\" over the whole doc returns exactly one hit: line 89 itself; the tactical/strategic pair appears only at line 15 (\"Ousterhout's \\\"tactical programming\\\" vs \\\"strategic programming\\\" — agents are more than capable of tactical\"), with no mapping to inner/outer ring. So the disclaimer attributes to §2.3 a mapping §2.3 does not make, and \"inner/outer ring\" is used without ever being defined or linked to tactical/strategic.",
+          "suggestion": "Either restore the tactical/strategic ↔ inner/outer-ring mapping into §2.3 or drop it from the disclaimer's parenthetical."
+        },
+        {
+          "defect_id": "het-4-c3b-not-a-measurement-home",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "§2.3 Gating bullet (doc line 57)",
+          "evidence": "Doc: \"leading-word effects are model-internal and not deterministically checkable. Every candidate above lands as outer-ring prose with an honest coverage note; the measurement home is C3b (behavioral trigger suite, `external-reference-candidates.md:27`), itself not yet built.\" The cited row says: \"| C3b | Behavioral trigger suite | E3 | registration | should_trigger CSV + negative controls, run as real agent probes; probes the bc ADR #8 seam (skills/blueprint-crafting/docs/design-decisions.md — ADR numbers are per-skill and collide across logs; this one is the activation-surface-not-deterministic-router decision), which is deliberately outer-ring | recurring evidence of trigger regressions reaching the outer ring |\" (docs/external-reference-candidates.md:27, verified). C3b's declared observable is activation (whether a skill/agent is reached for) and its declared trigger is trigger regressions; it carries no output-quality or prior-activation measurement, so naming it the measurement home for a term-choice effect asserts a capability the carrier does not declare.",
+          "suggestion": "Say C3b is the nearest existing behavioral-probe harness while stating that a leading-word output A/B is outside its contract, or register that measurement as its own C-item."
+        },
+        {
+          "defect_id": "het-5-writing-docs-audience-label",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "§1.2 heading and first bullet (doc lines 20-22)",
+          "evidence": "Doc: \"### 1.2 The repo-level doc doctrine (`mattpocock-writing-docs.md`, verbatim snapshot)\" … \"Single non-negotiable of skill-doc writing: \\\"surface the skill's leading word / defining idea (`tight` feedback loop, `deep module`, throwaway-code-answers-a-question, red-green)…\\\"\". The snapshot's scope is human-facing published pages, explicitly not skill/SKILL.md authoring: \"Every skill in `engineering/` and `productivity/` has a human-facing **docs page** at `docs/<bucket>/<skill-name>.md`\" and \"The page is not the skill and not a copy of `SKILL.md`\" (authority/mattpocock-writing-docs.md:3); the leading-word bullet sits under that page's \"## Conventions\", and its stated payoff is reader recall. The doc's own §2.4 concedes the split only 40 lines later: \"mattpocock's docs pages serve HUMAN recall … this workspace's tier-1 artifacts serve consuming MODELS at decision points\" (doc line 63). So the decomposition section that a reader mines for what the material is presents a docs-page convention as a general \"doc doctrine\"/\"skill-doc writing\" with no audience qualifier, while §2.2's \"new delta\" and §5 D2 build on it as a model-facing artifact rule.",
+          "suggestion": "Label §1.2 as the human-facing docs-page doctrine (not SKILL.md) and cross-reference §2.4's channel difference at that point."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "F1-cc5-self-hit",
+          "action": "fixed",
+          "note": "fixed — CC5 record gained the self-exclusion clause (census precedes the artifact; scope = repo content exclusive of this doc; opencode-eval exclusion corrected further in r2)"
+        },
+        {
+          "defect_id": "F2-pd-anchor-precision",
+          "action": "fixed",
+          "note": "fixed — pd anchors now carry full paths; per-item range extended to :64-67,70"
+        },
+        {
+          "defect_id": "F3-bounded-context-attribution",
+          "action": "fixed",
+          "note": "fixed — section 1.3 reworded to the skill's own 'contexts' wording; the concrete Avoid-instance added to section 2.4"
+        },
+        {
+          "defect_id": "F4-remote-fidelity-uncheckable",
+          "action": "fixed",
+          "note": "fixed — CC2 scope clause added (page text, not audio); live-fidelity residual carried as coverage note"
+        },
+        {
+          "defect_id": "het-1-bilingual-rule-uncarried",
+          "action": "fixed",
+          "note": "fixed after orchestrator grep verification — item 4 marked de-facto with carriers SKILL.md:3 / doc-reviewer.agent.md:3; L2 added to CC6 sweep"
+        },
+        {
+          "defect_id": "het-2-d2-l1-second-truth-source",
+          "action": "fixed",
+          "note": "fixed — D2 rewritten: rule lands in CLAUDE.md rule 10 first; L1 restates; placement constraint recorded"
+        },
+        {
+          "defect_id": "het-3-disclaimer-cites-missing-mapping",
+          "action": "fixed",
+          "note": "fixed — phantom tactical/strategic mapping dropped from the disclaimer"
+        },
+        {
+          "defect_id": "het-4-c3b-not-a-measurement-home",
+          "action": "fixed",
+          "note": "fixed — C3b restated as nearest activation-side probe harness; leading-word output A/B registered under D1, not by re-labeling C3b"
+        },
+        {
+          "defect_id": "het-5-writing-docs-audience-label",
+          "action": "fixed",
+          "note": "fixed — section 1.2 relabeled human-facing docs-page doctrine + scope line; model-facing transfer marked as this doc's re-derivation"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "same_source_findings": 5,
+      "hetero_findings": 6,
+      "hetero_degraded": false,
+      "blockers": 0,
+      "verdict": "pass",
+      "findings": [
+        {
+          "defect_id": "F1",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "docs/pocock-leading-word-evaluation.md §2.2, line 51 (CC-adjacent de-facto evidence bullet)",
+          "evidence": "Doc claims: 'bilingual trigger terms on routing surfaces (`skills/cross-source-review/SKILL.md:3`, `agents/doc-reviewer.agent.md:3` carry English + 同源/异源 pairs)'. Verified against sources: skills/cross-source-review/SKILL.md:3 does carry the full pair ('a same-family (同源, fresh-context) + different-family (异源) cross multi-round review engine'), but agents/doc-reviewer.agent.md:3 carries only the 同源 pair — 'Same-family (同源) adversarial doc reviewer...' and 'the same-family (同源) leg' — and the string 异源 appears nowhere in that file (its only different-family mentions, :25/:35/:61, are English-only body text, not the :3 routing surface). The claim as written over-states the second citation.",
+          "suggestion": "Narrow to: SKILL.md:3 carries both 同源/异源 pairs; doc-reviewer.agent.md:3 carries the 同源 pair only. The §2.2 de-facto-pattern argument survives the correction (SKILL.md:3 + bc ADR #15 still evidence it)."
+        },
+        {
+          "defect_id": "F2",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "authority index fidelity attestations (CC1/CC3 and §1.3 snapshot-based claims)",
+          "evidence": "All external quotes were verified quote-against-vendored-snapshot; snapshot-against-live fidelity was NOT re-fetched — it rests on authority/index.md's attestations ('zread read_file | verbatim' for the three mattpocock SKILL.md snapshots; curl for the HTML and writing-docs.md). No live fetch was performed or possible in this leg's toolset.",
+          "suggestion": "If live drift matters, one curl each of the three raw GitHub snapshot sources closes this; otherwise the index attestation stands as the vendoring design intends."
+        },
+        {
+          "defect_id": "F3",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "artifact header, line 3 ('page published 2026-09-17')",
+          "evidence": "The publish date was verified only as date strings present in the vendored HTML ('2026-09-17' at multiple positions, 'Sep 17' once), not tied to a specific rendered metadata element (the verbatim extraction stripped tags). Low risk; disclosed.",
+          "suggestion": "Optionally cite the specific HTML element carrying the date in the index or artifact header."
+        },
+        {
+          "defect_id": "F4",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "artifact §2.3 gating bullet ('C3b ... itself not yet built')",
+          "evidence": "Verified by absence only: a repo-wide glob for trigger-probe artifacts returns exactly one hit, skills/blueprint-crafting/infra/test/trigger_check.py — the description-surface checker pattern the C3a row references — and no C3b should_trigger CSV or real-agent probe harness under the default tool sweep (gitignored dirs may be excluded by the tool's gitignore handling, so the sweep is the working tree's visible surface). Consistent with C3b's declared value form 'registration' at docs/external-reference-candidates.md:27.",
+          "suggestion": "None required; the negative claim is consistent with repo state. If C3b later lands, this line dates and should be re-verified at adoption time."
+        },
+        {
+          "defect_id": "F5",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "artifact §3 CC5 scope exclusions ('repo-root `hooks/`-class dirs ... are outside the swept globs — stated')",
+          "evidence": "The declared-out-of-scope exclusion was independently probed rather than trusted: a root hooks/ dir exists (hooks/hooks.json) and a census-term grep over it returns 0 hits — the exclusion hides nothing today. Stated here so the disclosure is known-checked, not just known-declared.",
+          "suggestion": "None; optionally note in the artifact that the excluded dirs were spot-checked clean at review time."
+        },
+        {
+          "defect_id": "het-r2-c8-carrier-overclaim",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "§2.3 Vein A bullet (doc line 56) + §3 CC7 row (doc line 80), vs §5 D1 (doc line 101)",
+          "evidence": "Doc: \"Vein A — deep-module vocabulary (Ousterhout, as curated by mattpocock): reviewer-facing criteria for pd outer-ring / bc plan-reviewer prompts — deep vs shallow modules, the deletion test, depth-as-leverage (NOT the lines-ratio original). Carrier: C8 (`external-reference-candidates.md:32`) — its trigger is exactly \\\"next prompt-content-spec / reviewer-prompt touch\\\".\" CC7 reinforces it: \"Carriers exist: C8 row `:32`, C3b row `:27`\". The cited row does not carry that content: \"| C8 | Reviewer-prompt micro-adoptions | E4 (its thermo-nuclear review skill) | gap-fill | presumptive-blocker middle tier; output priority ordering + anti-nit-flooding rule; findings→remedy-direction pairing; \\\"delete complexity, don't rearrange it\\\" criterion (batch of four independent adoptions) | next prompt-content-spec / reviewer-prompt touch ...\". C8's declared one-line contract is a batch of four unrelated reviewer-prompt micro-adoptions; it declares no deep-module / Ousterhout / deletion-test content, so \"Carrier: C8\" asserts a content relationship the carrier does not declare. This is the same defect shape het-4 found at C3b (r1-hetero), which the doc fixed by adding the hedge \"outside C3b's declared contract\" — no equivalent hedge was applied at C8, and §5 D1 contradicts §2.3 by instead registering \"new C-item(s) — ... deep-module reviewer vocabulary under C8's trigger\".",
+          "suggestion": "Say C8 is the natural TOUCHPOINT (its trigger) and register Vein A as its own new C-item — matching D1 — instead of naming C8 the carrier."
+        },
+        {
+          "defect_id": "het-r2-decomposition-omits-named-segment",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "§1.1 episode decomposition (doc line 13), vs authority/episode-verbatim.md timestamp span (line 19)",
+          "evidence": "Doc line 13: \"The timestamps list a 50:54 segment named \\\"Leading words\\\".\" It mines the timestamp index for the one entry that supports its thesis while dropping the rest of the same span — the authority file it cites lists \"... 40:46 The “smart zone” vs the “dumb zone” 45:02 The wayfinder skill 47:52 Why agents excel at software engineering 50:54 “Leading words” 1:01:10 Learning the fundamentals ... 1:18:13 TDD and agents ...\". The page blurb names those skills explicitly: \"how he uses skills like “grill me” and “wayfinder” to plan, delegate, and course-correct with AI agents\". A segment titled with a coined navigation metaphor (\"wayfinder\") is squarely inside a doc whose §2.2 thesis is that named words steer the consuming model, and §2.1's claim that the interview merely refills the mattpocock TDD/seam well sits beside an uncited \"1:18:13 TDD and agents\" segment; \"wayfinder\" appears nowhere in the doc (grep: 0) nor anywhere in the repo's docs/skills/agents/commands corpus.",
+          "suggestion": "Add a §1.1 bullet naming the other index entries the decomposition skipped (at minimum \"45:02 The wayfinder skill\", \"1:18:13 TDD and agents\") and state why they are out of scope, or fetch the wayfinder skill and assess it like §1.3's three skills."
+        },
+        {
+          "defect_id": "het-r2-inventory-missing-1-3-rows",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§3 Claims inventory (doc lines 68-81); §1.3 (doc lines 29-33)",
+          "evidence": "§3's tier legend defines \"F = fetched external, vendored verbatim under the run's `authority/` dir\" and the table runs CC1–CC8. §1.3 quotes three externally fetched, vendored snapshots — `mattpocock-to-tickets.md`, `mattpocock-codebase-design.md`, `mattpocock-domain-modeling.md` — e.g. \"one adapter means a hypothetical seam, two adapters means a real one\" (codebase-design:67) and \"It is a glossary and nothing else\" (domain-modeling:66). No CC row covers them: CC3 is explicitly scoped \"writing-docs.md leading-word doctrine: the quotes in §1.2\", and CC1/CC2 cover only the episode page. §1.3's material is load-bearing — it is the sole source for §2.3's Vein A substance (deep vs shallow, deletion test, depth-as-leverage) and the curate-not-import evidence in §2.4 — so the inventory that exists to tier and check the doc's sources silently omits one entire fetched-source layer.",
+          "suggestion": "Add a CC row (tier F) for the three operational-skill snapshots, or state in §3 that §1.3's quotes are covered under a single named row."
+        },
+        {
+          "defect_id": "het-r2-excluded-corpus-hit-unacknowledged",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "§3 CC5 coverage note (doc line 89) + recorded command block (doc lines 86-87)",
+          "evidence": "Doc: \"Coverage note: absence under these globs is the claim; narrower scope than the whole repo is deliberate (evidence-corpus holds external texts that use these terms natively)\". Running the recorded command without its trailing `| grep -v evidence-corpus` pipe yields exactly ONE extra line, not a haystack: `docs/papers/evidence-corpus/raw/solidforge-runs/csr-seam-tracer-proposal/authority/mattpocock-changelog-tdd-entry.md:9:` — \"**Reference-only.** The red → green → refactor loop is anchored by leading words the model already holds, so the step-by-step Workflow was largely restating the loop.\" That is a mattpocock primary text already archived in-repo that uses the doc's own central term (\"leading words\"), and it bears directly on §2.1's \"refill of the same well\" narrative and §2.2's \"new delta\"; the doc neither cites it nor notes that its declared exclusion removes exactly one, on-thesis line.",
+          "suggestion": "Restate the exclusion basis factually (one archived mattpocock text uses \"leading words\") and mention the hit in §2.1/§2.2 rather than leaving it behind the pipe."
+        },
+        {
+          "defect_id": "het-r2-postdate-census-claim-wrong",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§3 CC5 self-exclusion paragraph (doc line 89)",
+          "evidence": "Doc: \"if D3 is adopted, `docs/opencode-review-integration-evaluation.md` post-dates the census in the same way and is excluded on the same ground.\" The file does not post-date the census — it pre-dates it (`stat`: mtime 2026-09-18 13:14:24, versus the census run and this doc on 2026-09-19; the doc itself is 18:20:05). Because it pre-existed inside the swept `docs/` glob, it was already covered by the census and yields zero census hits today (re-running the recorded command attributes 19 of 19 hits to this evaluation doc), so no exclusion of it is owed at all.",
+          "suggestion": "Drop the \"post-dates the census\" clause and state instead that the file pre-dates the census and returned 0 hits, gaining census terms only if D3 lands."
+        },
+        {
+          "defect_id": "het-r2-cc6-six-layers-five-listed",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§3 CC6 row (doc line 79)",
+          "evidence": "Doc: \"| CC6 | Spec governs terminology consistency, not provenance: Terms `:8`, L1 `:96`, L2 `:100-111`, L3 `:127`, L4 `:131-136`, L6 `:152` carry no provenance dimension | R | read `docs/prompt-content-spec.md` §Terms + §5 (all six layers swept) |\". The spec's §5 is titled \"Constraints: The Six Principle Layers\" and its headings are L1 :89, L2 :100, L3 :112, L4 :131, L5 :138, L6 :144 — the enumeration names five L-layers (L1, L2, L3, L4, L6) and omits L5 (\"### L5 — Placement Layer (restates workspace rule 8)\", :138-143). Under the reading \"six = L1–L6\" the claim is false (L5 never swept/listed); under the reading \"six = the six listed items\" the label \"layers\" is miscounting, since one listed item is the `Terms` section, not a layer.",
+          "suggestion": "Either add L5 `:138-143` to the enumeration or relabel the check to the sites actually swept, so the sweep's scope matches its list."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "F1",
+          "action": "fixed",
+          "note": "fixed — citation narrowed: SKILL.md:3 both pairs, doc-reviewer.agent.md:3 同源-only"
+        },
+        {
+          "defect_id": "F2",
+          "action": "rejected",
+          "note": "coverage disclosure — snapshot-vs-live fidelity rests on the vendored index attestation by design; no re-fetch"
+        },
+        {
+          "defect_id": "F3",
+          "action": "rejected",
+          "note": "coverage disclosure — date strings verified in HTML; r1 same-leg additionally grepped datePublished 2026-09-17T11:29 from the raw HTML (trace)"
+        },
+        {
+          "defect_id": "F4",
+          "action": "rejected",
+          "note": "coverage disclosure — 'C3b not yet built' verified by absence; re-verify at adoption time"
+        },
+        {
+          "defect_id": "F5",
+          "action": "fixed",
+          "note": "fixed — hooks/ spot-check-clean note added to CC5 coverage note"
+        },
+        {
+          "defect_id": "het-r2-c8-carrier-overclaim",
+          "action": "fixed",
+          "note": "fixed — C8 restated as touchpoint not carrier; Vein A registers as its own C-item, matching D1"
+        },
+        {
+          "defect_id": "het-r2-decomposition-omits-named-segment",
+          "action": "fixed",
+          "note": "fixed — wayfinder/TDD-entries named with out-of-scope rationale + unfetched residual (scope further precisioned in r3)"
+        },
+        {
+          "defect_id": "het-r2-inventory-missing-1-3-rows",
+          "action": "fixed",
+          "note": "fixed — CC9 row added (tier F)"
+        },
+        {
+          "defect_id": "het-r2-excluded-corpus-hit-unacknowledged",
+          "action": "fixed",
+          "note": "fixed after orchestrator grep verification — the single excluded line (mattpocock changelog 'leading words') now cited in section 2.1; sharpens the section-2.2 gap claim (idea passed through repo hands 2026-08-24, doctrine never carried)"
+        },
+        {
+          "defect_id": "het-r2-postdate-census-claim-wrong",
+          "action": "fixed",
+          "note": "fixed after stat verification (mtime 2026-09-18 13:14:24) — pre-dates correction recorded"
+        },
+        {
+          "defect_id": "het-r2-cc6-six-layers-five-listed",
+          "action": "fixed",
+          "note": "fixed — L5 :138-143 added; check label corrected"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "same_source_findings": 4,
+      "hetero_findings": 5,
+      "hetero_degraded": false,
+      "blockers": 0,
+      "verdict": "pass",
+      "findings": [
+        {
+          "defect_id": "F1",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§1.2 second bullet (artifact line 26), quoting authority/mattpocock-writing-docs.md:76",
+          "evidence": "Artifact: \"Use the skill's leading words (*seam*, *deep module*, *tracer bullet*) so the page and the skill speak one language.\" Source snapshot line 76: \"Use the skill's **leading words** (_seam_, _deep module_, _tracer bullet_) so the page and the skill speak one language.\" Word-for-word identical; the emphasis delimiters differ (artifact renders underscores as asterisks, drops the bold on \"leading words\") in a doc that elsewhere enforces verbatim-quote discipline (§3 F-tier, fetched-QUOTE norm).",
+          "suggestion": "Normalize to the source's delimiter spelling inside quotes, or add a one-line note that emphasis markers are normalized in quoted material."
+        },
+        {
+          "defect_id": "F2",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "ADJACENT — in the cited SOURCE (skills/parallel-development/references/design-decisions.md:412, ADR #56), not in the artifact's own text",
+          "evidence": "ADR #56 line 412 cites its record as \"record at `docs/tdd-seam-tracer-bullet.convergence-record.json`\". Glob `**/tdd-seam-tracer-bullet*` returns exactly two files, both under `skills/parallel-development/docs/` — the repo-root `docs/` path in the ADR is stale. The artifact under review never cites the record path (§2.1 cites only ADR #56 at :410 and the proposal doc header, both correct), so the artifact's chain is intact; the stale path is in the ADR it cites and surfaced during this verification. The artifact's figures drawn from that chain reproduce exactly: the record at its real location contains 65 \"severity\" fields and exactly 6 \"severity\": \"blocker\" — matching \"65 findings, 6 blockers\".",
+          "suggestion": "Route to a parallel-development maintenance pass: correct the record path in ADR #56 (and check sibling ADRs for the same relative-path idiom)."
+        },
+        {
+          "defect_id": "F3",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "§3 CC5 note (artifact line 91): \"docs/opencode-review-integration-evaluation.md PRE-dates the census (mtime 2026-09-18)\"",
+          "evidence": "I could not verify the mtime figure — my read-only kit (Read/Grep/Glob) has no stat capability. The load-bearing substitute IS verified directly: a census-pattern sweep over docs/ today returns zero hits inside that file, so the census's validity does not depend on the mtime claim; only the date itself is unchecked.",
+          "suggestion": "If the mtime matters for the record, have the orchestrator (with shell access) run `stat -f %Sm docs/opencode-review-integration-evaluation.md` and pin the output in the run record."
+        },
+        {
+          "defect_id": "F4",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "§1.1 / CC1 / CC2 grounding generally (authority/episode-verbatim.md is script-derived from the HTML)",
+          "evidence": "The verbatim extracts are a python extraction of the raw HTML (declared in authority/index.md:8). I verified the load-bearing subset directly against `pragmatic-engineer-episode.html`: absence terms deep-module/ubiquitous/bounded-context → 0 hits; the 50:54 \"Leading words\" / tracer-bullet / golden-path spans present; `datePublished\":\"2026-09-17T11:29:00+00:00\"` matches the header's \"published 2026-09-17\"; \"Orosz\" present (host claim) — but I did not byte-compare every verbatim span (takeaways 5/8 full text, references list) against the HTML. That residual rests on the run's extraction tooling per the authority-index contract.",
+          "suggestion": "Acceptable as-is under the declared trust boundary; if byte-fidelity is ever contested, diff the verbatim file against a fresh tag-stripped extraction of the vendored HTML."
+        },
+        {
+          "defect_id": "het-r3-1",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "§1.1 The interview (episode page) — the \"Timestamp-index entries NOT decomposed here\" bullet (doc line 19)",
+          "evidence": "Doc: \"Timestamp-index entries NOT decomposed here (csr r2 coverage fix): “45:02 The wayfinder skill”, “1:18:13 TDD and agents” (full index in `authority/episode-verbatim.md`). Out of scope because their content was not fetched and the thesis does not rest on them\". The authority it points at (`authority/episode-verbatim.md:19`) lists 20 timestamp entries: \"00:00 Intro 05:48 How Matt got into tech … 30:32 Building reusable skills for AI coding agents 40:46 The “smart zone” vs the “dumb zone” … 47:52 Why agents excel at software engineering … 1:12:36 Planning vs. course-correcting … 1:34:01 Book recommendation\". The doc decomposes only takeaways 5/6/8 plus the 50:54 segment, so roughly 17 further entries are equally unfetched and equally undecomposed, yet only two are named. The bullet's ground (\"their content was not fetched and the thesis does not rest on them\") applies to all of them, so the enumeration reads as the complete residue when it is a sample — and it omits entries at least as thesis-adjacent as the two listed (e.g. \"Building reusable skills for AI coding agents\").",
+          "suggestion": "Scope the bullet to the two r2-raised entries (\"entries raised at csr r2 …; the remaining index entries outside the 50:54 segment are likewise undecomposed\") rather than presenting two as the residue of twenty."
+        },
+        {
+          "defect_id": "het-r3-2",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§2.1 anchor table (doc lines 42, 44) and §3 CC4 row (doc line 79)",
+          "evidence": "Doc line 42: \"| tracer bullet | wave-1 = thin vertical slice through ALL layers, normalization doctrine | `references/plan-driven-mode.md:64-65` (capability 8); `references/feature-dev.md:33`; ADR #56 (`skills/parallel-development/references/design-decisions.md:410`) |\" — a single cell mixes one fully-qualified, resolvable path with two bare `references/…` paths. No `references/` exists at the repo root (ls: \"references: No such file or directory\"); the resolvable form is `skills/parallel-development/references/plan-driven-mode.md`. The same anchor is additionally cited two different ways inside one document: §2.1 says `:64-65` while CC4 (line 79) says `:64-67,70` — both verified against the file (capability 8 heading at 64, Per-item shape rules 66, Size bound 67, Wide-refactor exception 70).",
+          "suggestion": "Write the path in its repo-root-resolvable form everywhere (`skills/parallel-development/references/…`) and use one line range for capability 8 across §2.1 and CC4."
+        },
+        {
+          "defect_id": "het-r3-3",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "§1.1 The interview (episode page) — the \"References list\" bullet (doc line 17)",
+          "evidence": "Doc: \"References list: The Pragmatic Programmer; A Philosophy of Software Design (book, plus a separate Pragmatic Engineer interview with Ousterhout); Domain-Driven Design (Evans).\" The authority span (`authority/episode-verbatim.md:23`) lists six entries: \"The Pragmatic Programmer … • A Philosophy of Software Design … • The Philosophy of Software Design – with John Ousterhout … • Domain-Driven Design … • TDD, AI agents and coding with Kent Beck: https://newsletter.pragmaticengineer.com/p/tdd-ai-agents-and-coding-with-kent • Uncle Bob Martin on X: https://x.com/unclebobmartin\". Two entries are dropped with no \"incl.\"/\"e.g.\" hedge, so the bullet reads as the list. The omission is material: the dropped Kent Beck TDD reference bears directly on §2.1's ADR #56 TDD chain and §2.4's red→green→refactor discussion, and CC1 hedges the same fact (\"references list incl. all three books\") while §1.1 does not.",
+          "suggestion": "Add the hedge (\"incl. …\") or name the remaining references, at minimum the Kent Beck TDD interview, which the doc's own ADR #56 material touches."
+        },
+        {
+          "defect_id": "het-r3-4",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§3 Claims inventory — CC5 row (doc line 80) and the CC5 command (doc line 88)",
+          "evidence": "Doc: \"| CC5 | Absence in repo content: `leading word`, `Ousterhout`, `deep module`, `shallow module`, `ubiquitous`, `anti-corruption`, `Chesterton` — zero hits (command below; scope stated) | R | re-run the recorded command |\". \"Chesterton\" occurs exactly twice in the document — this row and the grep alternation in the command block — and in no vein, candidate (D1–D3), or §1.x decomposition. Every other census term maps to a concept the doc introduces and discusses: Ousterhout (§1.1 takeaways 5/6, §2.3 Vein A), deep/shallow module (§1.3, §2.3 Vein A), ubiquitous + anti-corruption (§2.3 Vein B), leading word (the thesis). A reader-model executing the census cannot determine what the Chesterton probe is for, whether it is a leading-word candidate that was considered and dropped, or a stray term.",
+          "suggestion": "State in one clause what the Chesterton probe covers (e.g. \"Chesterton('s fence) — candidate leading word, no repo usage\"), or drop it from the census alternation."
+        },
+        {
+          "defect_id": "het-r3-5",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "§3 Claims inventory — closing disclaimer (doc line 93)",
+          "evidence": "Doc: \"Interpretive mappings in §2.3 (L4 ≈ DRY, L6 ≈ anti-corruption layer) are rationale, not claims; process review may contest them as overreach.\" The parenthetical covers only two of the four interpretive mappings §2.3 actually asserts. Vein B carries two more: \"ubiquitous language as the name for the existing terminology discipline; bounded context for per-skill self-containment (workspace rule 7)\" — both DDD-name-to-existing-practice mappings of the same kind, both equally contestable as overreach, and both un-disclosed by the disclaimer that announces it covers \"the interpretive mappings in §2.3\".",
+          "suggestion": "Include the two Vein B DDD mappings in the disclaimer's enumeration (or phrase it as \"including, but not limited to\" instead of an enumerated list)."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "F1",
+          "action": "fixed",
+          "note": "fixed — emphasis-marker normalization note added to section 3"
+        },
+        {
+          "defect_id": "F2",
+          "action": "rejected",
+          "note": "out-of-artifact — the stale record path lives in ADR #56 itself (design-decisions.md:412 cites docs/tdd-seam-tracer-bullet.convergence-record.json; actual location skills/parallel-development/docs/); artifact's own chain intact; ROUTED to a pd maintenance pass via the orchestrator's report to the user (csr files_touched boundary)"
+        },
+        {
+          "defect_id": "F3",
+          "action": "rejected",
+          "note": "resolved by orchestrator evidence — stat pinned in the run record: docs/opencode-review-integration-evaluation.md mtime 2026-09-18 13:14:24"
+        },
+        {
+          "defect_id": "F4",
+          "action": "rejected",
+          "note": "coverage residual under the declared trust boundary (extraction tooling per authority index)"
+        },
+        {
+          "defect_id": "het-r3-1",
+          "action": "fixed",
+          "note": "fixed — timestamp bullet scoped as the two r2-raised entries + remaining-entries clause"
+        },
+        {
+          "defect_id": "het-r3-2",
+          "action": "fixed",
+          "note": "fixed — full repo-root-resolvable paths + one range :64-67,70 everywhere"
+        },
+        {
+          "defect_id": "het-r3-3",
+          "action": "fixed",
+          "note": "fixed — 'incl., not exhaustive' hedge + Kent Beck + Uncle Bob named"
+        },
+        {
+          "defect_id": "het-r3-4",
+          "action": "fixed",
+          "note": "fixed — Chesterton probe annotated as considered-and-dropped candidate"
+        },
+        {
+          "defect_id": "het-r3-5",
+          "action": "fixed",
+          "note": "fixed — disclaimer enumerates all four interpretive mappings"
+        }
+      ]
+    }
+  ],
+  "substantive_converged": true,
+  "coverage": [
+    "core-claims-coverage: 9/9",
+    "cap=6, rounds=3"
+  ],
+  "stalemate": false,
+  "rightness": "human_confirm_required",
+  "cap": 6,
+  "core_claims": [
+    "CC1 episode-page facts: show/host/title, 50:54 'Leading words' segment, takeaways 5/6/8 as quoted, references list",
+    "CC2 'deep modules' / 'ubiquitous language' / 'bounded context' absent from the fetched episode HTML (page text, not audio)",
+    "CC3 writing-docs.md leading-word doctrine quotes (human-facing docs-page scope)",
+    "CC4 ADR #56 chain anchors incl. the archived changelog line using 'leading words' in-repo",
+    "CC5 repo-content absence census (recorded command + self-exclusion + one-line evidence-corpus exclusion)",
+    "CC6 prompt-content-spec governs terminology consistency, not provenance (Terms + L1-L6 swept)",
+    "CC7 touchpoint rows C8/C3b in external-reference-candidates.md (trigger-only relation)",
+    "CC8 anti-DRY deliberate-trade-off line in design-pattern-review-value.md:85",
+    "CC9 the three operational-skill snapshots' quoted material in section 1.3"
+  ],
+  "authority_ref": "/Users/solosus/dev/ws-ai/solidforge/workspace/cross-source-review/runs/20260919-174837-pocock-leading-word/authority/ (index.md maps each vendored snapshot to source URL + fetch fidelity; episode raw HTML + writing-docs + three SKILL.md snapshots, fetched 2026-09-19) + in-repo anchors (skills/parallel-development/references/design-decisions.md ADR #56, plan-driven-mode.md, feature-dev.md, docs/prompt-content-spec.md, docs/external-reference-candidates.md, docs/design-pattern-review-value.md, docs/papers/evidence-corpus archived mattpocock changelog)",
+  "size_tier": "short"
+}

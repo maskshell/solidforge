@@ -8,6 +8,7 @@ The plugin model (see references/install.md, references/design-decisions.md ADR 
       * copy per-language arch-configs to the project root (only for detected languages; never clobbers an existing edited file)
       * append the L1 Constitution + (with --with-tools) Gate-Toolchain note to the project CLAUDE.md
       * copy the intent-blueprint template + cold-start patterns
+      * provision the `.env.solidforge.example` contract doc — REFRESHED in place when stale, unlike the never-clobbered project-owned configs (ADR #71)
       * add .gitignore entries for the loop's runtime state
       * --with-tools: add version-matched gate tools to the project's OWN dev deps (uv/poetry/pipenv/pip/npm/pnpm/yarn); system-only tools print install commands. Append `--lang <python|web|rust|swift|java|go>` to arm ONE ecosystem only (default: all detected) — for polyglot repos that want just one language's gate tools.
       * print a gate-status report + an LSP/code-intelligence advisory
@@ -401,6 +402,9 @@ GITIGNORE_ENTRIES = [
     ".env.solidforge",
     "!.env.example",
     "!.env.solidforge.example",
+    # project-root provider profile (.llm-provider.<name>.json): hetero-wrapper LLM routing —
+    # personal local config like .env.solidforge; routing only, the token itself stays there.
+    ".llm-provider.*.json",
 ]
 
 
@@ -409,16 +413,29 @@ def copy_env_example(project_dir):
     the project root (always-on — harmless documentation, never carries real tokens).
     The namespaced filename avoids collision with the user's own `.env.example` + makes
     ownership clear. The user copies it to `.env.solidforge` (or puts the vars in their
-    shell / `.env`) + fills tokens to opt into different-family. Idempotent + never clobbers (mirrors
-    copy_blueprint_templates). `.env.solidforge` is gitignored; the `.example` is
-    committed."""
+    shell / `.env`) + fills tokens to opt into different-family. `.env.solidforge` is gitignored;
+    the `.example` is committed.
+
+    Unlike the arch-configs / blueprint templates, this file is a CONTRACT DOC (the token-var
+    convention + provider examples; real tokens live in `.env.solidforge`), so a stale copy is
+    REFRESHED from the template — the never-clobber idiom protects files the project OWNS, not a
+    doc whose upstream is the template (ADR #71). A byte-identical copy still reports the
+    idempotent skip; a differing copy is overwritten with an explicit announcement (never
+    silently — it is git-tracked, so the diff is reviewable)."""
     name = ".env.solidforge.example"
     src = os.path.join(TEMPLATES_SRC, name)
     dst = os.path.join(project_dir, name)
     if not os.path.exists(src):
         return
     if os.path.exists(dst):
-        print(f"  = {name} already present in project root (skipped)")
+        if _same_content(dst, src):
+            print(f"  = {name} already present in project root (skipped)")
+            return
+        shutil.copy2(src, dst)
+        print(
+            f"  ~ refreshed {name} from the template (the existing copy differed — it is a "
+            "contract doc, not project config; `git diff` shows what changed)"
+        )
         return
     shutil.copy2(src, dst)
     print(

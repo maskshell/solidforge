@@ -1,0 +1,77 @@
+{
+  "artifact": "/Users/solosus/dev/ws-ai/solidforge/docs/external-reference-candidates.zh-CN.md",
+  "scope": "zh translation-fidelity review (fidelity to the authoritative English + docs/terminology.zh-CN.md compliance + zh internal consistency), delta-focused with whole-file scope",
+  "authority_ref": "/Users/solosus/dev/ws-ai/solidforge/docs/external-reference-candidates.md (E5-delta converged 2026-09-23) + /Users/solosus/dev/ws-ai/solidforge/docs/terminology.zh-CN.md",
+  "substantive_converged": true,
+  "stalemate": false,
+  "rightness": "human_confirm_required",
+  "cap": 7,
+  "size_tier": "short",
+  "psv": "SKIPPED per rule 13 — a translation's adjudicating sources are the EN authority and the terminology table, both local; no external fetch surface beyond what the EN run already verified.",
+  "core_claims": [
+    "zh delta rows faithfully render the converged EN rows (no semantic drift, no dropped clauses)",
+    "terminology compliance per the table (glossing, one-term-per-concept, no banned calques)",
+    "zh header/status consistent with EN state and the full record set",
+    "zh internal consistency (carrier statements, referent glosses, table structure)",
+    "no meaning-changing translation residue"
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "same_family_findings": [
+        {"id": "F1", "sev": "blocker", "disposition": "fixed", "what": "double negative 也无不值得 inverted EN's no-rejection-worthy-conflict (translation polarity error)"},
+        {"id": "F2-F13", "sev": "warning", "disposition": "fixed", "what": "batch of 12: battery=整套自检 unification (C15 title/E5/non-adopt); C6 自门→自检门; C9 first-occurrence gloss; C10 Avoid-list wording + 具名表面 + 咨询级; 批次四源; zh stale csr_progress anchors synced; mutable-checkout nuance; not-self-report residue; C13 五步/有事实依据; C1 侧车→伴生 (banned calque, pre-existing); C14 人类会话侧"},
+        {"id": "F14", "sev": "warning", "disposition": "rejected", "what": "E1 zh explicitation — intended, accurate, reader-helpful"},
+        {"id": "F15", "sev": "coverage", "disposition": "rejected", "what": "leg bounds"}
+      ],
+      "different_family_findings": [
+        {"id": "df-1", "sev": "blocker", "disposition": "fixed", "what": "24/24 denominator gloss dropped the skills/parallel-development/ scope — repo-wide the set is 60 files; scope restored en+zh (orchestrator-verified: 24 in pd's dir; hetero-measured 60 repo-wide)"},
+        {"id": "df-2", "sev": "blocker", "disposition": "fixed", "what": "zh header's authority clause named only the 2026-09-14 record; the E5-delta record was referenced nowhere in-repo — both records now named en+zh"},
+        {"id": "df-3", "sev": "warning", "disposition": "fixed", "what": "EN C1 had accidentally dropped the fingerprint-fields clause; restored (zh was correct)"},
+        {"id": "df-4", "sev": "warning", "disposition": "fixed", "what": "verified-claims net line still one-carrier after the two-carrier C1 rewrite; fixed en+zh"},
+        {"id": "df-5", "sev": "coverage", "disposition": "rejected", "what": "leg bounds"}
+      ],
+      "new_blockers": 3
+    },
+    {
+      "round": 2,
+      "same_family_findings": [
+        {"id": "F1-F6", "sev": "warning", "disposition": "fixed", "what": "热环→热循环; zh explicitation parity (EN appositive added); EN helper-drift→boilerplate drift (aligned to the gate's CLAUDE.md name); E1 编排者/评估会话; 整套自检跑红; EN stray close-paren (doc-2 round-3 edit) dropped en+zh; /playbook-index restored (EN)"},
+        {"id": "COV1+COV2", "sev": "coverage", "disposition": "rejected", "what": "external claims EN-owned; COV2 fixed en passim"}
+      ],
+      "different_family_findings": [
+        {"id": "zh-c1-sidecar-as-process", "sev": "warning", "disposition": "fixed", "what": "sidecar rendering made instance-appropriate (伴生文件/事件 sidecar per the table's center-noun rule)"},
+        {"id": "zh-decision-rule-c3-undefined", "sev": "warning", "disposition": "fixed", "what": "C3 original-form referent glossed inline en+zh (pre-split form narrowed into C3a/C3b)"},
+        {"id": "zh-frame-heading-crossref", "sev": "warning", "disposition": "fixed", "what": "section heading 框架（Frame） so the body's Frame-rule reference resolves"},
+        {"id": "cov-c15", "sev": "coverage", "disposition": "fixed", "what": "timings marked session-measured en+zh"},
+        {"id": "cov-origin-tier", "sev": "coverage", "disposition": "rejected", "what": "leg bounds (E1 partial web corroboration noted)"}
+      ],
+      "new_blockers": 0
+    },
+    {
+      "round": 3,
+      "same_family_findings": [
+        {"id": "ZH-C14/C12/header/C1-crossmap/title/house/selfgate", "sev": "warning", "disposition": "fixed", "what": "explicit-only trigger exclusivity; chain-eliciting cues (not just questions); header run-record path named; 事件 sidecar/事件面 mapped to EN usage; 外部收敛记录; 本 workspace 术语表 (房内 calque); 自检门 rendering unified (3 sites)"},
+        {"id": "COV-x2", "sev": "coverage", "disposition": "rejected", "what": "leg bounds"}
+      ],
+      "different_family_findings": [
+        {"id": "zh-e1-reference-md", "sev": "warning", "disposition": "fixed", "what": "E1 fetch enumeration restored reference.md (the record lists five artifacts) — pre-existing en+zh"},
+        {"id": "zh-header-sync-provenance", "sev": "warning", "disposition": "fixed", "what": "header sync line now rule-form with landing SHAs + per-row authority pointer"},
+        {"id": "zh-rendering-drift-residue", "sev": "warning", "disposition": "fixed", "what": "C2 咨询级门; playbook=剧本 glossed; depth-as-leverage glossed"},
+        {"id": "zh-c12-external-ref-no-base", "sev": "warning", "disposition": "fixed", "what": "skill-creator refs bound to concrete paths en+zh"},
+        {"id": "leg-bound", "sev": "coverage", "disposition": "rejected", "what": "leg bounds"}
+      ],
+      "new_blockers": 0
+    }
+  ],
+  "coverage": [
+    "convergence: clean rounds 2+3 (streak 2) after round-1's three blockers (zh polarity inversion; denominator scope; unindexed record)",
+    "the fidelity axis repeatedly surfaced EN-side defects (df-3, df-4, F2/F3/F6-en, /playbook-index, reference.md, comparator path base) — the derived translation's review tightened the authoritative source; all such fixes carry EN provenance in the round entries",
+    "terminology compliance: banned calques (电池/侧车/边车/在飞/热环/房内) all eliminated; battery=整套自检, self-gate=自检门, advisory=咨询级, hot loop=热循环 unified; same-family/different-family glossed at first occurrence (C9)",
+    "cross-language asymmetry after this run: EN remains authoritative; zh now converges under its own fidelity record (this file) while the zh header names both EN records + this one",
+    "residual: external-source attributions remain E1-tier (session-fetch, not web-seat-verified) — the zh inherits the EN's disclosed limit; a web seat closes them if a row approaches adoption"
+  ],
+  "run_dir": "workspace/cross-source-review/runs/20260923-zh-backlog-fidelity/",
+  "providers": ["deepseek (deepseek-flash, 3 legs ok, 0 degraded)"],
+  "date": "2026-09-23"
+}

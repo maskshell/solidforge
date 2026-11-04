@@ -32,6 +32,12 @@ POLICY (proposal §3, implemented EXACTLY):
       — when different-family DEGRADED, the leg contributed nothing; the same-family primary stands
       (degraded flag persisted for the coverage trail).
     - a finding is a BLOCKER iff severity == "blocker".
+    - evidence gate: a Blocker whose evidence carries NO verbatim quote (a
+      >=30-char whitespace-normalized window of the artifact/authority text)
+      and no http(s) URL marker is downgraded to warning (evidence suffix +
+      coverage note) BEFORE blocker-counting — a gated finding never counts as
+      a Blocker. Inoperative (no downgrade, disclosed in coverage) when neither
+      text is readable (docs/context-governance-adr.md).
     - new_blockers = blockers whose defect_id did NOT appear in any PRIOR round's blocker
       set (de-dup by defect_id across the whole run).
     - round.blockers = count of new_blockers this round.
@@ -73,6 +79,7 @@ import argparse
 import importlib.util
 import json
 import os
+import re
 import sys
 
 SCHEMAS_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "schemas")
@@ -99,6 +106,23 @@ SKIP_FINDINGS_VALIDATION_NOTE = (
     "(rule 1 — install jsonschema for full pluggable-seam validation)"
 )
 
+# Evidence gate (docs/context-governance-adr.md): makes the schema's "A Blocker
+# with no quote is downgraded" promise real. A Blocker passes when its evidence
+# contains a whitespace-normalized >=_MIN_QUOTE_SPAN-char window of the artifact
+# or authority text, OR an http(s) URL marker; otherwise severity -> warning
+# with an evidence suffix + a coverage note. The downgrade direction is
+# CONSERVATIVE — a gated finding can never block. When NEITHER text is readable
+# the gate is INOPERATIVE: it downgrades nothing and discloses that in the
+# coverage notes (rule 3 — a downgrade without the ability to verify quotes
+# would itself be a guess, rule 4).
+_MIN_QUOTE_SPAN = 30  # normalized chars; shorter spans match trivially (ids)
+_URL_RE = re.compile(r"https?://\S+")
+_EVIDENCE_GATE_SUFFIX = (
+    " [evidence-gate: blocker->warning — evidence carries no verbatim quote "
+    "(>=30-char normalized window) matching artifact/authority, and no URL "
+    "marker]"
+)
+
 
 class ConvergeError(Exception):
     """Raised when the engine cannot produce an honest record (malformed finding,
@@ -108,6 +132,26 @@ class ConvergeError(Exception):
 def _load_json(path):
     with open(path, encoding="utf-8") as fh:
         return json.load(fh)
+
+
+def _read_gate_text(raw, base_dir):
+    """Read + normalize one evidence-gate text (artifact or authority).
+
+    Paths resolve ABSOLUTE or relative to base_dir (the run.json's directory —
+    deterministic regardless of the invoker's cwd; no cwd fallback). Returns
+    the whitespace-normalized text, or None when absent/unreadable/empty (the
+    gate then degrades honestly — see _evidence_gate).
+    """
+    if not raw or not isinstance(raw, str):
+        return None
+    path = raw if os.path.isabs(raw) else os.path.join(base_dir, raw)
+    try:
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read()
+    except (OSError, UnicodeDecodeError):
+        return None
+    normalized = _normalize_ws(text)
+    return normalized if normalized else None
 
 
 def _resolve_finding_schema(schema_obj):
@@ -157,10 +201,60 @@ def _blocker_ids(findings):
     return {f.get("defect_id") for f in findings if f.get("severity") == "blocker"}
 
 
+def _normalize_ws(text):
+    """Collapse all whitespace runs to single spaces (quote-matching basis)."""
+    return " ".join(text.split())
+
+
+def _has_window_match(evidence_norm, body_norm):
+    """True when any _MIN_QUOTE_SPAN-char window of evidence appears in body."""
+    if len(evidence_norm) < _MIN_QUOTE_SPAN:
+        return False
+    for i in range(len(evidence_norm) - _MIN_QUOTE_SPAN + 1):
+        if evidence_norm[i : i + _MIN_QUOTE_SPAN] in body_norm:
+            return True
+    return False
+
+
+def _evidence_gate(findings, artifact_norm, authority_norm):
+    """Downgrade Blockers whose evidence carries no verifiable quote. MUTATES.
+
+    A Blocker passes when its evidence contains a whitespace-normalized
+    >=_MIN_QUOTE_SPAN-char window of the artifact or authority text, OR an
+    http(s) URL marker; otherwise severity -> warning + the gate suffix on the
+    evidence (auditable in the record's embedded findings).
+
+    Returns (downgraded_ids, operative). operative=False when NEITHER text is
+    readable — the gate then downgrades NOTHING (it cannot verify quotes;
+    rule 4: that downgrade would itself be a guess).
+    """
+    if artifact_norm is None and authority_norm is None:
+        return [], False
+    downgraded = []
+    for f in findings:
+        if not isinstance(f, dict) or f.get("severity") != "blocker":
+            continue
+        ev = _normalize_ws(str(f.get("evidence", "")))
+        passes = (
+            _URL_RE.search(ev) is not None
+            or (artifact_norm is not None and _has_window_match(ev, artifact_norm))
+            or (authority_norm is not None and _has_window_match(ev, authority_norm))
+        )
+        if not passes:
+            f["severity"] = "warning"
+            f["evidence"] = str(f.get("evidence", "")) + _EVIDENCE_GATE_SUFFIX
+            downgraded.append(f.get("defect_id"))
+    return downgraded, True
+
+
 def _resolve_cap(run):
-    """Resolve the cap: explicit run.cap override > tier default (short=2, long=7)."""
+    """Resolve the cap: explicit run.cap override > tier default (short=2, long=7).
+
+    Guard is TIGHTENED to `type(cap) is int` — bools join the fail set
+    (isinstance(True, int) inherits; cap: true must derive, not resolve True).
+    """
     cap = run.get("cap")
-    if isinstance(cap, int) and cap >= 0:
+    if type(cap) is int and cap >= 0:
         return cap
     tier = run.get("size_tier", "short")
     return CAP_DEFAULT_LONG if tier == "long" else CAP_DEFAULT_SHORT
@@ -274,16 +368,22 @@ def _build_coverage_notes(degraded_rounds, core_claims, covered_union, cap, n_ro
     return notes
 
 
-def _reconcile_run(run, finding_schema, validator_cls):
+def _reconcile_run(run, finding_schema, validator_cls, evidence_texts=None):
     """Reconcile each round + judge substantive-convergence. Returns the record dict.
 
-    Pure: no IO, no LLM. Throws ConvergeError on a contract violation (malformed finding,
-    invalid run shape) so the caller surfaces it clearly (rule 3).
+    Pure: no IO, no LLM (the gate TEXTS are read by the caller and passed in as
+    evidence_texts=(artifact_norm, authority_norm) — normalized or None). Throws
+    ConvergeError on a contract violation (malformed finding, invalid run shape)
+    so the caller surfaces it clearly (rule 3).
 
     validator_cls is None when jsonschema is absent — in that case the per-finding
     schema-validation is GRACEFUL-SKIPPED (rule 1 + rule 3) and an honest coverage
     note is appended to the record; the CORE reconciliation + substantive-convergence
     judgment still run (they do not need jsonschema).
+
+    evidence_texts=None disarms the evidence gate entirely (internal escape for
+    direct callers); build_record ALWAYS passes a 2-tuple — when both entries
+    are None the gate is INOPERATIVE and discloses that in the coverage notes.
     """
     if not isinstance(run, dict):
         raise ConvergeError("run must be a JSON object")
@@ -294,6 +394,18 @@ def _reconcile_run(run, finding_schema, validator_cls):
     prior_blocker_ids = set()  # accumulates blocker defect_ids across the run (de-dup)
     reconciled_rounds = []
     degraded_rounds = []  # (round_no, subtype_or_None) for the coverage notes
+    gate_downgrades = []  # "round_no:defect_id" per evidence-gated Blocker
+    # The gate runs on these texts — the caller's tuple narrowed to "at least
+    # one entry readable". None = DISARMED (no texts passed) or INOPERATIVE
+    # (both entries unreadable — disclosed in the coverage notes below).
+    gate_texts = (
+        evidence_texts
+        if (
+            evidence_texts is not None
+            and (evidence_texts[0] is not None or evidence_texts[1] is not None)
+        )
+        else None
+    )
 
     for idx, r in enumerate(rounds_in):
         round_no = idx + 1
@@ -314,6 +426,13 @@ def _reconcile_run(run, finding_schema, validator_cls):
                     f"round {round_no}: malformed finding(s) rejected:\n  - "
                     + "\n  - ".join(errors)
                 )
+
+        # Evidence gate: downgrade quote-less Blockers BEFORE dedup/blocker-count
+        # so the policy prongs see POST-gate severities — a gated finding must
+        # not count as a new Blocker (docs/context-governance-adr.md).
+        if gate_texts is not None:
+            d_ids, _ = _evidence_gate(all_input, gate_texts[0], gate_texts[1])
+            gate_downgrades.extend(f"round {round_no}:{d}" for d in d_ids)
 
         combined = _combined_findings(r)
         # RETENTION FIX (record-auditability): the record now embeds the reconciled
@@ -372,6 +491,61 @@ def _reconcile_run(run, finding_schema, validator_cls):
     coverage = _build_coverage_notes(
         degraded_rounds, core_claims, covered_union, cap, len(reconciled_rounds)
     )
+    # Cap truth hygiene (csr ADR #9) + the intake era-marker (csr ADR #10):
+    # the provenance notes are disclosure-only for the LEGACY path (rule 3 —
+    # semantics unchanged; the stalemate math above used the resolved cap);
+    # a POST-ADR-#6 run.json (the producer contract writes `intake`) whose cap
+    # fails the guard is an assembly error, not a legacy convention — REJECT
+    # (rule 4: the codable rule becomes a gate; the disclosure floor serves
+    # legacy records only).
+    raw_cap = run.get("cap")
+    cap_derived = type(raw_cap) is not int or raw_cap < 0
+    if cap_derived and "intake" in run:
+        raise ConvergeError(
+            "post-ADR-#6 run.json (intake declared) with absent/invalid cap — "
+            "the Frame intake diagnosis declares the cap; fix the assembly"
+        )
+    if cap_derived:
+        coverage.append(
+            "cap derived from the legacy size-tier default (value "
+            f"{cap}) — run.cap absent, non-int, boolean, or negative "
+            "(the TIGHTENED guard's fail set); ADR #6: the Frame "
+            "intake diagnosis declares the cap; for post-ADR-#6 runs "
+            "an assembly omission is likely, for pre-ADR-#6 records "
+            "this was the convention (stalemate math used the derived value)"
+        )
+    intake = run.get("intake")
+    if intake:
+        # (module K) the DERIVED branch is unreachable: an intake-declared run
+        # whose cap fails the guard exits above — the cap segment is always declared.
+        cap_segment = f"declared {raw_cap}"
+        span = run.get("span")
+        if type(span) is int:
+            coverage.append(
+                f"intake: {intake}, span {span} claim domains, cap {cap_segment}"
+            )
+        else:
+            # span absent: the note never renders a span it does not have;
+            # the identical defect class (provenance) gets its own loud note.
+            coverage.append(f"intake: {intake}, cap {cap_segment}")
+            coverage.append("span not declared")
+    # Evidence-gate coverage notes (rule 3 — action or degradation disclosed,
+    # never silent; a healthy operative gate with zero downgrades stays quiet,
+    # mirroring the silent-when-passing schema validation).
+    if evidence_texts is not None:
+        if gate_texts is None:
+            coverage.append(
+                "evidence gate: inoperative — artifact/authority text "
+                "unreadable; Blocker quote-checking skipped (rule 3 "
+                "disclosure; write run.json artifact/authority_ref as "
+                "resolvable paths to arm it)"
+            )
+        elif gate_downgrades:
+            coverage.append(
+                "evidence gate: downgraded "
+                f"{len(gate_downgrades)} blocker finding(s): "
+                + ", ".join(gate_downgrades)
+            )
     # Honest coverage note when the pluggable-seam schema-validation was skipped
     # because jsonschema was absent (rule 1 + rule 3 — declared, never faked).
     if validator_cls is None:
@@ -460,8 +634,19 @@ def build_record(args):
             file=sys.stderr,
         )
 
+    # Evidence-gate texts: read what the run points at so the gate can verify
+    # Blocker quotes (docs/context-governance-adr.md). Paths resolve ABSOLUTE or
+    # relative to the run.json's own directory (no cwd fallback — deterministic
+    # regardless of invoker). Unreadable/empty -> None -> the gate degrades
+    # honestly (inoperative note, no downgrades).
+    run_dir = os.path.dirname(os.path.abspath(args.input))
+    evidence_texts = (
+        _read_gate_text(run.get("artifact"), run_dir),
+        _read_gate_text(run.get("authority_ref"), run_dir),
+    )
+
     try:
-        record = _reconcile_run(run, finding_schema, validator_cls)
+        record = _reconcile_run(run, finding_schema, validator_cls, evidence_texts)
     except ConvergeError as e:
         print(f"error: {e}", file=sys.stderr)
         return 1

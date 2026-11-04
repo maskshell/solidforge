@@ -13,7 +13,7 @@
 ## ADR #2 — the fetched-quote invariant is a STRUCTURAL-PROXY gate, not a semantic proof
 
 - **Context:** the load-bearing honesty rule is "a refuted/narrowed finding MUST cite a fetched-source quote; a quote-less one is downgraded to `claim-unverifiable`."
-- **Decision:** `fetched_quote_gate.py` / `enforce_fetched_quote` check a structural proxy (evidence non-empty AND contains a quote marker — a `"`, a `'` of sufficient length, or `fetched`/`source:`). A model could fabricate a quote that passes the proxy.
+- **Decision:** `fetched_quote_gate.py` / `enforce_fetched_quote` check a structural proxy (evidence non-empty AND contains a quote marker — a `"`, a `'` of sufficient length, or `fetched`/`source:`). [ANNOTATED 2026-09-24: the apostrophe branch was removed by an outer-ring fix (W1) — the shipped check passes any `"` or a `fetched`/`source:` marker; see coverage_driver.py:49-52.] A model could fabricate a quote that passes the proxy.
 - **Why:** JSON/python cannot semantically prove a quote is genuine. The proxy catches the "no quote at all" case (the common failure), and its limit is DISCLOSED in the coverage-record's `coverage` notes (rule 3: never silently green). This matches csr's gate honesty posture.
 - **Rejected:** (a) no check (silent green — violates rule 3); (b) require a verifiable byte-range into the fetched blob — out of Phase-A scope, fragile across source formats.
 

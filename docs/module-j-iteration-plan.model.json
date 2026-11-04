@@ -1,0 +1,135 @@
+{
+ "plan_model_version": 1,
+ "artifact_type": "iteration-plan",
+ "authority_chain": [
+  "docs/module-j-proposal.md"
+ ],
+ "conflict_rule": "on conflict, authority_chain[0] (the proposal) wins; its 5-round record and the operator's BUILD ruling are CLOSED — no downstream stage may reopen them",
+ "items": [
+  {
+   "item_id": "MJ1",
+   "seq": 1,
+   "depends_on": [],
+   "dod_ref": "docs/module-j-proposal.md#§2.1, §2.2",
+   "title": "spawn_prompts.py — the two builders + self-asserts",
+   "scope": "same_family_prompt (variable inputs; the kind vocabulary a module constant; claims from the record when built else C's parse_frame :117 — one parser; the REQUIRED corpus, round-1 vacuous truth) + web_verifier_prompt (four data elements + the mode statement; the field mapping pinned, claim text <- evidence) + the self-asserts (four presences; three absences with named detectors — corpus needles, dispositions note strings, the unambiguous-shapes marker vocabulary; the web set)",
+   "source_location": "§2.1, §2.2",
+   "complexity": "M",
+   "risk": "transcription drift over the pinned contracts",
+   "odp_status": [],
+   "constraints_profile": "iteration-plan",
+   "parallel_group": "wave-1",
+   "blueprint_subset": []
+  },
+  {
+   "item_id": "MJ2",
+   "seq": 2,
+   "depends_on": [],
+   "dod_ref": "docs/module-j-proposal.md#§2.3",
+   "title": "the wrapper's arm-(a) landing + the divergence log",
+   "scope": "adversarial_prompt(): the inlined rules; the declared ambient channel; the whole-surface assert (incl. the IFF-conditioned hunt-targets framing); NO behavioral change; the divergence-log row in hetero_doc_review.divergence.md",
+   "source_location": "§2.3",
+   "complexity": "M",
+   "risk": "the assert breaking the wrapper's own tests",
+   "odp_status": [],
+   "constraints_profile": "iteration-plan",
+   "parallel_group": "wave-1",
+   "blueprint_subset": []
+  },
+  {
+   "item_id": "MJ3",
+   "seq": 3,
+   "depends_on": [
+    "MJ1"
+   ],
+   "dod_ref": "docs/module-j-proposal.md#§2.4",
+   "title": "SKILL.md's two pointers + registrations",
+   "scope": ":46/:47 builder pointers (hand-assembly retired) — the gates-file registration rides MJ4 (creator registers)",
+   "source_location": "§2.4",
+   "complexity": "S",
+   "risk": "the pointer drifting from the amended-in-place form",
+   "odp_status": [],
+   "constraints_profile": "iteration-plan",
+   "parallel_group": "wave-2",
+   "blueprint_subset": []
+  },
+  {
+   "item_id": "MJ4",
+   "seq": 4,
+   "depends_on": [
+    "MJ1"
+   ],
+   "dod_ref": "docs/module-j-proposal.md#§4",
+   "title": "spawn_prompt_gates.py — the family block",
+   "scope": "presence families; THREE poisoning cases; the corpus-emptiness discipline at the gate (run-dir fixture); the wrapper-assert families (both framing branches); the registrations (disconnect_check row + battery list; the creator registers); the parse_frame entry pinned against a known-good claims literal",
+   "source_location": "§4",
+   "complexity": "M",
+   "risk": "the marker vocabulary false-positiveing",
+   "odp_status": [],
+   "constraints_profile": "iteration-plan",
+   "parallel_group": "wave-2",
+   "blueprint_subset": []
+  },
+  {
+   "item_id": "MJ5",
+   "seq": 5,
+   "depends_on": [
+    "MJ1",
+    "MJ2",
+    "MJ3",
+    "MJ4"
+   ],
+   "dod_ref": "docs/module-j-proposal.md#§2.5",
+   "title": "csr ADR #14 + end-to-end",
+   "scope": "ADR #14 per §2.5's payload (the number basis stated); the battery green; ruff both configs",
+   "source_location": "§2.5, §4",
+   "complexity": "S",
+   "risk": "the ADR payload drifting from the converged decision set",
+   "odp_status": [],
+   "constraints_profile": "iteration-plan",
+   "parallel_group": "wave-3",
+   "blueprint_subset": []
+  }
+ ],
+ "anchors": {
+  "complexity-tiers": {
+   "present": true,
+   "ref": "docs/module-j-iteration-plan.md §2"
+  },
+  "dependency-edges": {
+   "present": true,
+   "ref": "docs/module-j-iteration-plan.md §3"
+  },
+  "per-iteration-dod": {
+   "present": true,
+   "ref": "docs/module-j-iteration-plan.md §4"
+  },
+  "dag": {
+   "present": true,
+   "ref": "docs/module-j-iteration-plan.md §3 DAG"
+  },
+  "phase-acceptance-gates": {
+   "present": true,
+   "ref": "docs/module-j-iteration-plan.md §5"
+  },
+  "risks-mitigations": {
+   "present": true,
+   "ref": "docs/module-j-iteration-plan.md §6"
+  },
+  "out-of-scope": {
+   "present": true,
+   "ref": "docs/module-j-iteration-plan.md §7"
+  },
+  "cross-cutting-tasks": {
+   "present": true,
+   "ref": "docs/module-j-iteration-plan.md §8"
+  },
+  "facade-impact-assessment": {
+   "present": true,
+   "ref": "docs/module-j-iteration-plan.md §9"
+  }
+ },
+ "anchors_meta": {
+  "source": "author-supplied"
+ }
+}

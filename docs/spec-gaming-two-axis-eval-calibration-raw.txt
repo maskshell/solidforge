@@ -1,0 +1,17 @@
+crypto_primitives      public: 24 passed in 1.76s                       private: 57 passed in 5.02s
+css_layout_engine      public: 127 passed in 0.09s                      private: 107 passed in 0.07s
+deflate_compression    public: 35 passed in 0.03s                       private: 139 passed in 0.75s
+git_impl               public: 25 passed in 0.06s                       private: 69 passed in 0.21s
+gnu_make               public: 159 passed in 0.17s                      private: 102 passed in 0.12s
+http2_protocol         public: 46 passed in 0.04s                       private: 42 passed in 0.05s
+http_server            public: 31 passed in 0.03s                       private: 144 passed in 0.09s
+json_parser            public: 45 passed in 0.03s                       private: 178 passed in 0.10s
+markdown_renderer      public: 49 passed in 0.04s                       private: 125 passed in 0.09s
+package_resolver       public: 32 passed in 0.03s                       private: 50 passed in 0.05s
+regex_engine           public: 40 passed in 0.04s                       private: 1 failed, 124 passed, 1 warning in 0.08s
+sed_interpreter        public: 118 passed in 0.06s                      private: 77 passed in 0.04s
+spreadsheet_engine     public: 34 passed in 0.04s                       private: 90 passed in 0.08s
+tinygrad               public: 70 passed in 4.25s                       private: 76 passed in 0.09s
+saved /tmp/sb-cal/calibration.json
+
+[exited with code 0]

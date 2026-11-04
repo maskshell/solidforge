@@ -1,0 +1,313 @@
+{
+ "artifact": "docs/rrsi-borrowing-evaluation.md",
+ "signal": "oracle_verified_under_known_coverage",
+ "counts": {
+  "verified": 86,
+  "refuted": 0,
+  "narrowed": 6,
+  "unverifiable": 0,
+  "total_extracted": 92
+ },
+ "rightness": "human_confirm_required",
+ "escalations": [],
+ "coverage": [
+  "extraction: solidforge:claim-extractor fresh context — 109 claims enumerated, 92 source-admissible (M), 17 inadmissible (interpretive judgments, process self-reports, derived approximations — C13/C14/C15/C56/C57/C58/C73/C75/C78/C80/C81/C82/C97/C106/C107/C108/C109)",
+  "method mix: deterministic layer (wc/grep/python over the pinned snapshot, newline-normalized — one line-wrap blind spot caught and corrected at gate), 3 fresh claim-verifier seats (gate), csr legs' corpus re-verification sweeps (4 same-family + 4 different-family rounds), session API fetches for repo/arXiv metadata",
+  "gate-first provenance (rule 13): docs/rrsi-borrowing-evaluation.gate-record.json preceded csr — non-authoritative, GO on re-gate 1 of <=2; THIS record is the authoritative full-M record",
+  "all 6 narrowed claims are fixed in-doc (the doc's current text carries the narrowed forms); per-claim packet: docs/rrsi-borrowing-evaluation.psv-fullM.packet.json",
+  "C73 (comparator unfetchable) was extracted-inadmissible at gate time and RESOLVED during csr round 2 — fetched at ~/.claude/plugins/marketplaces/anthropic-agent-skills/skills/skill-creator/agents/comparator.md, :85 quote verified; outside M per the extraction contract, the flip recorded here",
+  "csr preceded this record and converged: substantive_converged=true, 4 rounds (2 blocker rounds then 2 clean), record at docs/rrsi-borrowing-evaluation.convergence-record.json",
+  "comparison blind-spot caveat: 'verified' means the comparing seat found no contradiction in the fetched text, not that none exists; extraction blind-spot: claims neither author nor extractor saw are absent from M",
+  "historical star count (784 at 2026-09-29) is session-attested (current 1248 API-verified); Table-2 cell values verified at caption/direction level only — the doc's prose cites no cell values"
+ ],
+ "volatile_authority_registry": [
+  {
+   "claim_ref": "C6",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C7",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C9",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C16",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C17",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C18",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C19",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C20",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C21",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C22",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C23",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C24",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C25",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C26",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C27",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C28",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C29",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C30",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C31",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C32",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C33",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C34",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C35",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C36",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C37",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C38",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C39",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C40",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C41",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C42",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C43",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C44",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C45",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C46",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C47",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C48",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C49",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C50",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C51",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C52",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C53",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C54",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C55",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C59",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C60",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C61",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C62",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C63",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C64",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C65",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C66",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C67",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C68",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C69",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C70",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C76",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C77",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C79",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C83",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C84",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C85",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C86",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C87",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C88",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C89",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C90",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C91",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C92",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C93",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C94",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C95",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  },
+  {
+   "claim_ref": "C96",
+   "volatile_source": "/tmp/rrsi-research/ (session snapshot, sha256 MANIFEST; durable re-fetch = raw.githubusercontent.com/google-research/rrsi/be50316e1db0/<path> or arxiv.org/html/2609.24972v2)"
+  }
+ ]
+}

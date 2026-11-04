@@ -19,12 +19,12 @@
     "size_tier": {
       "type": "string",
       "enum": ["short", "long"],
-      "description": "Artifact size tier; selects the cap (short=2, long=5–7)."
+      "description": "Artifact size tier. Cap source per ADR #6: declared at Frame from the intake diagnosis (narrow -> 7; wide -> plateau budget 5-7); pre-ADR-#6 runs declared from this tier (short=2, long=5-7). New records (2026-09-24 convention, amended 2026-09-30 and 2026-10-06) OMIT this field — the intake class AND span count ride in a coverage note whose cap segment is always 'declared <M>' (an intake-declared run.json with a failing cap is REJECTED at build-record, csr ADR #10; the DERIVED form is unreachable) and whose span segment is conditional — omitted when span is absent or non-integer; the enum serves pre-ADR-#6 records whose cap derived from the tier."
     },
     "cap": {
       "type": "integer",
       "minimum": 0,
-      "description": "The max-rounds cap applied to this run (short artifact=2; long doc=5–7)."
+      "description": "The max-rounds cap applied to this run. Source per ADR #6: the Frame intake diagnosis; historical pre-ADR-#6 runs used the size tier (short=2; long=5-7)."
     },
     "rounds": {
       "type": "array",
@@ -43,7 +43,7 @@
     },
     "stalemate": {
       "type": "boolean",
-      "description": "True iff the cap was hit without reaching substantive convergence (NOT substantive_converged AND len(rounds) >= cap) — matches converge.py + pd ADR #40 (e). cap-hit escalates to the human, never silent-pick."
+      "description": "True iff the cap was hit without reaching substantive convergence (NOT substantive_converged AND len(rounds) >= cap) — matches converge.py. Cap-hit routing per csr ADR #6/#7 (an explicit amendment of the inherited pd ADR #40 (e) prescription, for csr): routes to the same split-or-escalate decision as the p0-hat prompt; adversarial-stalemate applies only when the human declines the split; never silent-pick."
     },
     "coverage": {
       "type": "array",

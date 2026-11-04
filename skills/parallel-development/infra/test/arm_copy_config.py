@@ -9,7 +9,9 @@ Run:
     python3 infra/test/arm_copy_config.py
 """
 
+import contextlib
 import importlib.util
+import io
 import os
 import shutil
 import subprocess
@@ -131,6 +133,13 @@ def t_arm_idempotent():
             "arm adds !.env.solidforge.example negation (placeholder committable even with .env.*)",
             "!.env.solidforge.example" in open(os.path.join(tmp, ".gitignore")).read(),
         )
+        with open(os.path.join(tmp, ".gitignore")) as gi_fh:
+            gi_text = gi_fh.read()
+        check(
+            "arm adds .llm-provider.*.json to .gitignore (project-root provider profile is"
+            " machine-local, like .env.solidforge)",
+            ".llm-provider.*.json" in gi_text,
+        )
         # second arm — idempotent (constitution not duplicated)
         proc2 = subprocess.run(
             [sys.executable, ARM_PY, tmp], capture_output=True, text=True
@@ -144,6 +153,34 @@ def t_arm_idempotent():
         check(
             "arm idempotent: reports already-present/skipped",
             "already present" in proc2.stdout or "skipped" in proc2.stdout,
+        )
+        # ADR #71: the placeholder is a CONTRACT DOC — a stale copy is refreshed in place
+        # (never-clobber remains the rule for project-owned configs).
+        placeholder = os.path.join(tmp, ".env.solidforge.example")
+        template_placeholder = os.path.join(
+            arm.TEMPLATES_SRC, ".env.solidforge.example"
+        )
+        with open(placeholder, "w") as fh:
+            fh.write(
+                "# stale copy (simulates a placeholder provisioned from an older template)\n"
+            )
+        refresh_out = io.StringIO()
+        with contextlib.redirect_stdout(refresh_out):
+            arm.copy_env_example(tmp)
+        check(
+            "ADR #71: re-arm refreshes a stale .env.solidforge.example back to the template",
+            open(placeholder).read() == open(template_placeholder).read(),
+        )
+        check(
+            "ADR #71: the refresh is ANNOUNCED, never silent",
+            "refreshed" in refresh_out.getvalue(),
+        )
+        skip_out = io.StringIO()
+        with contextlib.redirect_stdout(skip_out):
+            arm.copy_env_example(tmp)
+        check(
+            "ADR #71: an identical placeholder still reports the idempotent skip",
+            "already present" in skip_out.getvalue(),
         )
         # --scaffold-configs: provisions the 3 external configs; idempotent on re-run
         proc3 = subprocess.run(

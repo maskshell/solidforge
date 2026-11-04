@@ -1,0 +1,28 @@
+{
+  "artifact": "docs/jev-system-one-evaluation.md (draft-14, csr substantive_converged; post-full-M draft-15 with two narrowing fixes)",
+  "run": "psv FULL-M (the authoritative coverage record per CLAUDE.md rule 13; gate record remains non-authoritative)",
+  "date": "2026-09-18/19",
+  "doc_findings": [
+    {
+      "claim_ref": "M58",
+      "verdict": "narrowed",
+      "severity": "warning",
+      "source_ref": "https://docs.typesafe.ai/llms.txt (skill suggestion entry, fetched-raw)",
+      "quote": "Picks at most one skill for an agent turn out of the 182 in Nous Research's Hermes catalog: one TypeSafe request ranks every skill and asks whether the turn needs one at all, a second reads the top three properly and can reject all of them.",
+      "defect": "Doc's A5 said 'picks one skill' — the source guarantees only AT MOST one (reject-all path)",
+      "disposition": "FIXED in draft-15: 'picks AT MOST one skill' with the reject-all path stated"
+    },
+    {
+      "claim_ref": "M92",
+      "verdict": "narrowed",
+      "severity": "warning",
+      "source_ref": "skills/parallel-development/references/design-decisions.md ADR #52 (## 52.)",
+      "quote": "root-cause locus = provider×task (deepseek-v4-pro runaway output), NOT the wrapper chain ... message-level events alone would be blind to an endless single response, the exact incident shape",
+      "defect": "Doc's A3 called the driver 'tool-loop runaway' — the record's incident shape is an endless single response, not repeated tool invocations; 'tool-loop' was the doc's unsupported gloss",
+      "disposition": "FIXED in draft-15: driver restated as provider×task (endless single response), gloss-correction noted"
+    }
+  ],
+  "verified_claims_counted_not_listed": 105,
+  "unverifiable_claims": [],
+  "note": "Both narrowings are wording-level; neither restructures the doc — per rule 13's 'csr re-converge if restructured', no csr re-convergence is required; this judgment is itself recorded here."
+}

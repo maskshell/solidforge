@@ -1,0 +1,672 @@
+{
+  "artifact": "/Users/solosus/dev/ws-ai/solidforge/docs/gate-dispatcher-proposal.md",
+  "rounds": [
+    {
+      "round": 1,
+      "same_source_findings": 3,
+      "hetero_findings": 5,
+      "hetero_degraded": false,
+      "blockers": 0,
+      "verdict": "pass",
+      "findings": [
+        {
+          "defect_id": "OQ3-collapse-site-count-ambiguous",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§7 OQ3 vs §2/§3.3/R1",
+          "evidence": "'3 collapse sites' reconciled only under a within-skill reading; §2/R1/§3.3 commit to all four pd live sites."
+        },
+        {
+          "defect_id": "OQ1-timings-not-reexecuted",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "§7 OQ1 measured evidence",
+          "evidence": "Timing figures rest on the authoring session; enumeration + arithmetic verified statically."
+        },
+        {
+          "defect_id": "CV-delta-verification-scope",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "verification scope",
+          "evidence": "§8 untouchedness content-verified not diff-verified; converged baseline not re-reviewed per task scope; all static delta citations verified."
+        },
+        {
+          "defect_id": "oq-record-missing",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "Status line record link",
+          "evidence": "The delta record was cited as existing before the run converged; the file was absent (run in flight). Sequencing error. [evidence-gate: blocker->warning — evidence carries no verbatim quote (>=30-char normalized window) matching artifact/authority, and no URL marker]",
+          "suggestion": "Forward-declare, land on convergence."
+        },
+        {
+          "defect_id": "extending-ref-count-conflation",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§2/§3.3",
+          "evidence": "extending.md's 13 refs = 6 gate-invocation lines + 7 prose/registry refs; the doc applied the ref-vs-command distinction to CLAUDE.md but not extending.md."
+        },
+        {
+          "defect_id": "scope-check-exempt-rationale",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§2/R2 EXEMPT",
+          "evidence": "convergent-loop.md:51 invokes scope_check.py by bare name (census blind); rationale re-based (later refined again in r2: invocation-membership rule, not the admission criterion)."
+        },
+        {
+          "defect_id": "drift-check-directionality",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§3.2 vs §7 coverage note",
+          "evidence": "One-directional invariant vs 'registry-to-filesystem drift' promise; stale REGISTRY entries would pass vacuously."
+        },
+        {
+          "defect_id": "r1-vs-rollout-scope",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "R1 vs §4/§3.3",
+          "evidence": "R1's 'every live site in the same change' contradicted §4's pd-first mirror-later rollout."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "OQ3-collapse-site-count-ambiguous",
+          "action": "fixed",
+          "note": "Rescoped with explicit within-skill + workspace split."
+        },
+        {
+          "defect_id": "OQ1-timings-not-reexecuted",
+          "action": "rejected",
+          "note": "Coverage disclosure; carried to record notes."
+        },
+        {
+          "defect_id": "CV-delta-verification-scope",
+          "action": "rejected",
+          "note": "Coverage disclosure; carried to record notes."
+        },
+        {
+          "defect_id": "oq-record-missing",
+          "action": "fixed",
+          "note": "Header reworded to forward declaration; record lands at convergence (this record)."
+        },
+        {
+          "defect_id": "extending-ref-count-conflation",
+          "action": "fixed",
+          "note": "Dual counts stated (13 refs / invocation lines); refined across rounds to 7 invocation-bearing lines."
+        },
+        {
+          "defect_id": "scope-check-exempt-rationale",
+          "action": "fixed",
+          "note": "Census bare-name blindness documented; EXEMPT basis corrected (r2: invocation-membership rule)."
+        },
+        {
+          "defect_id": "drift-check-directionality",
+          "action": "fixed",
+          "note": "Invariant made bidirectional."
+        },
+        {
+          "defect_id": "r1-vs-rollout-scope",
+          "action": "fixed",
+          "note": "R1 scoped per-skill (each skill's own landing change)."
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "same_source_findings": 7,
+      "hetero_findings": 5,
+      "hetero_degraded": false,
+      "blockers": 0,
+      "verdict": "pass",
+      "findings": [
+        {
+          "defect_id": "GD-R2SF-01",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§2/R2 vs §3.1",
+          "evidence": "The r1 EXEMPT re-base on the admission criterion fails logically: the criterion is necessary-not-sufficient (infra/test/scope_check.py satisfies it; shape-identical files on both sides)."
+        },
+        {
+          "defect_id": "GD-R2SF-02",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§2 bare-name paragraph",
+          "evidence": "parallel-patterns.md:400 + convergent-loop.md:222 missed from the bare-name instance list."
+        },
+        {
+          "defect_id": "GD-R2SF-03",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§3.3 superlative",
+          "evidence": "'Second-largest within pd' false under the doc's own grouping (workspace CLAUDE.md larger)."
+        },
+        {
+          "defect_id": "GD-R2SF-04",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§7 coverage note vs §3.2",
+          "evidence": "One-directional note under-states the now-bidirectional invariant."
+        },
+        {
+          "defect_id": "GD-R2SF-C1",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "§3.1 timing",
+          "evidence": "Timing lacks the authoring-session caveat pattern."
+        },
+        {
+          "defect_id": "GD-R2SF-C2",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "header record path",
+          "evidence": "Forward-declared filename corroborated by nothing yet — by design until convergence."
+        },
+        {
+          "defect_id": "GD-R2SF-C3",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "verification scope",
+          "evidence": "118 decomposition beyond named anchors + 43 plain-grep + 39-md not re-derived; all deltas re-derived exact."
+        },
+        {
+          "defect_id": "csr-collapse-breaks-pinned-gate",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§3.3/§4 vs csr_progress_gates.py:590",
+          "evidence": "The collapse rewrites prose that a sibling battery gate pins: check 8 asserts csr_progress_gates.py in csr SKILL.md; the REGISTRY tuple's name need not carry .py, so the collapse could turn a DoD gate red. [evidence-gate: blocker->warning — evidence carries no verbatim quote (>=30-char normalized window) matching artifact/authority, and no URL marker]"
+        },
+        {
+          "defect_id": "battery-registry-already-exists",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "§1/§2/§3.1",
+          "evidence": "Four skills' disconnect_check.py carry REQUIRED_FILES presence registries (purpose-bearing); §1's 'no registry' premise and §2's 'own path constants' classification were contradicted; §3.1 would mint a second purpose-bearing copy."
+        },
+        {
+          "defect_id": "ext-md-invocation-line-undercount",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§2/§3.3",
+          "evidence": "7 invocation-bearing lines (not 6): :112 is a prose illustration outside the battery bullets."
+        },
+        {
+          "defect_id": "landed-registry-vs-pending-implementation",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§3.1 vs header/§4",
+          "evidence": "'pd's landed REGISTRY is 19 entries' present-tense vs PROPOSAL status."
+        },
+        {
+          "defect_id": "all-file-census-total-unreproduced",
+          "severity": "coverage",
+          "kind": "citation-error",
+          "location": "§2 honesty note",
+          "evidence": "Hetero could not reproduce 17-other/118: ignore-resolution divergence across agents + post-census artifacts."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "GD-R2SF-01",
+          "action": "fixed",
+          "note": "EXEMPT attribution moved to the invocation-membership rule; criterion restated necessary-not-sufficient with both-sides examples."
+        },
+        {
+          "defect_id": "GD-R2SF-02",
+          "action": "fixed",
+          "note": "All bare-name sites cited."
+        },
+        {
+          "defect_id": "GD-R2SF-03",
+          "action": "fixed",
+          "note": "Scope stated: within skills/parallel-development/, CLAUDE.md named as larger workspace-level site."
+        },
+        {
+          "defect_id": "GD-R2SF-04",
+          "action": "fixed",
+          "note": "Coverage note reworded 'in either direction'."
+        },
+        {
+          "defect_id": "GD-R2SF-C1",
+          "action": "fixed",
+          "note": "Authoring-session caveat appended to the timing."
+        },
+        {
+          "defect_id": "GD-R2SF-C2",
+          "action": "rejected",
+          "note": "By-design forward declaration; verified at landing (landed)."
+        },
+        {
+          "defect_id": "GD-R2SF-C3",
+          "action": "rejected",
+          "note": "Coverage disclosure; carried to record notes."
+        },
+        {
+          "defect_id": "csr-collapse-breaks-pinned-gate",
+          "action": "fixed",
+          "note": "REGISTRY names carry the .py suffix verbatim (pinned literals survive); §4 prose-pinning entry added; R1 hazard clause."
+        },
+        {
+          "defect_id": "battery-registry-already-exists",
+          "action": "fixed",
+          "note": "§1 re-scoped to 'no invocation registry' + REQUIRED_FILES named; §3.1 reconciliation (absorbs battery subset; reduces to presence subset)."
+        },
+        {
+          "defect_id": "ext-md-invocation-line-undercount",
+          "action": "fixed",
+          "note": "Dual disposition: 6 battery bullets collapse, :112 stays (direct invocation preserved)."
+        },
+        {
+          "defect_id": "landed-registry-vs-pending-implementation",
+          "action": "fixed",
+          "note": "Prospective tense adopted."
+        },
+        {
+          "defect_id": "all-file-census-total-unreproduced",
+          "action": "fixed",
+          "note": "Dual-timepoint + ignore-resolution-dependence caveat written."
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "same_source_findings": 3,
+      "hetero_findings": 4,
+      "hetero_degraded": false,
+      "blockers": 0,
+      "verdict": "pass",
+      "findings": [
+        {
+          "defect_id": "GD-R3D-1",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§3.3 bullet 2",
+          "evidence": "SKILL.md/install.md collapse directive unqualified while csr check 8 pins non-REGISTRY literals (csr_progress.py) surviving only under battery-lines-only scope."
+        },
+        {
+          "defect_id": "GD-R3D-C1",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "pytest collection",
+          "evidence": "Counts not re-observable by read-only leg."
+        },
+        {
+          "defect_id": "GD-R3D-C2",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "verification scope",
+          "evidence": "§5/§8/archive not re-verified (baseline authority); all delta territory verified exact."
+        },
+        {
+          "defect_id": "required-files-edit-missing",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§3.1 vs §4",
+          "evidence": "§3.1 commits to REQUIRED_FILES reductions in four disconnect_check.py files; §4's edit list named none — and csr check 8 pins the map content (:589), so the trim could flip a Blocker gate. [evidence-gate: blocker->warning — evidence carries no verbatim quote (>=30-char normalized window) matching artifact/authority, and no URL marker]"
+        },
+        {
+          "defect_id": "gate-count-two-vs-one",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§2 vs R2",
+          "evidence": "§2 said 'two battery gates' collected; R2's observation says one (arch_contract_java_test) — detect_toolchain_test has no pytest items."
+        },
+        {
+          "defect_id": "three-way-drift-overstated",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§1/§2/§6",
+          "evidence": "'Three-way disagreement' inflated: CLAUDE.md self-scopes 14 as the pre-commit set, extending.md self-scopes 6 as the deterministic-layer inner ring; only 14-vs-18 is a DoD mismatch."
+        },
+        {
+          "defect_id": "psv-skip-basis-not-rule13",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "header",
+          "evidence": "'Already fetched/archived' is not a rule-13 skip condition; and rule 13's LONG-tier default implies gate-first for multi-round docs."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "GD-R3D-1",
+          "action": "fixed",
+          "note": "§3.3 + §4 scoped to battery lines only; csr_progress.py pins carried explicitly."
+        },
+        {
+          "defect_id": "GD-R3D-C1",
+          "action": "rejected",
+          "note": "Coverage disclosure; carried to record notes."
+        },
+        {
+          "defect_id": "GD-R3D-C2",
+          "action": "rejected",
+          "note": "Coverage disclosure; carried to record notes."
+        },
+        {
+          "defect_id": "required-files-edit-missing",
+          "action": "fixed",
+          "note": "§4 gained the four disconnect_check.py entry (r4 refined: non-battery entries survive; both :588/:589 pins named)."
+        },
+        {
+          "defect_id": "gate-count-two-vs-one",
+          "action": "fixed",
+          "note": "§2 corrected to one battery gate."
+        },
+        {
+          "defect_id": "three-way-drift-overstated",
+          "action": "fixed",
+          "note": "Restated as DoD undercount + inner-ring subset (r4 further sharpened to 14 ⊂ 18 containment)."
+        },
+        {
+          "defect_id": "psv-skip-basis-not-rule13",
+          "action": "fixed",
+          "note": "Header restated on the 'already verified' clause (r4 removed the self-contradiction and unverifiable premise; r5 removed the tier confusion)."
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "same_source_findings": 5,
+      "hetero_findings": 6,
+      "hetero_degraded": false,
+      "blockers": 0,
+      "verdict": "pass",
+      "findings": [
+        {
+          "defect_id": "GD-R5-01",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "§3.1",
+          "evidence": "'(csr/psv/pas: the full battery; bc: 10 of 14)' conflates two accountings — the maps exceed the battery (csr 25-26 entries, 8 battery; psv/pas ~15)."
+        },
+        {
+          "defect_id": "GD-R5-02",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§4",
+          "evidence": "check 8 also pins infra/scripts/csr_progress.py at :588; survivor set of the reduction undefined."
+        },
+        {
+          "defect_id": "GD-R5-CV1",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "pytest collection",
+          "evidence": "Statically corroborated exact; not re-executed."
+        },
+        {
+          "defect_id": "GD-R5-CV2",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "census +1 attribution",
+          "evidence": "119 exact; +1 attribution not exclusive."
+        },
+        {
+          "defect_id": "GD-R5-CV3",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "prose-pin sweep",
+          "evidence": "Non-.py pins exist (:1158-1160) — consistent with the .py-scoped claim."
+        },
+        {
+          "defect_id": "r4-collapse-site-count",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§4 vs §3.3/§2",
+          "evidence": "pd SKILL.md carries NO battery invocation line (its 2 refs: :436 path constant, :439 recipe step) — '3 within-skill' overcounted."
+        },
+        {
+          "defect_id": "r4-single-site-mirror-scope",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§4",
+          "evidence": "'single-site skills' false for psv/pas (SKILL.md + install.md, identical 7 each)."
+        },
+        {
+          "defect_id": "r4-psv-skip-clause-selfcontradiction",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "header",
+          "evidence": "Bullet both cited rule-13's already-verified condition and denied invoking any rule-13 condition."
+        },
+        {
+          "defect_id": "r4-psv-unverifiable-premise",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "header",
+          "evidence": "'Re-fetch → unverifiable' contradicted by the archive's own fetch route."
+        },
+        {
+          "defect_id": "r4-two-way-mismatch-vs-superset",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§1/§2 vs §3.3/§6",
+          "evidence": "'Two-way mismatch' vs strict containment 14 ⊂ 18; losslessness depends on the one-directional reading."
+        },
+        {
+          "defect_id": "r4-battery-timing-unverifiable",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "§3.1",
+          "evidence": "Timing not re-executed by the leg; internally consistent."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "GD-R5-01",
+          "action": "fixed",
+          "note": "Single accounting stated (orchestrator-verified: csr 25/8, psv 14/7, pas 14/7, bc 20/10-of-14) with non-battery entries surviving."
+        },
+        {
+          "defect_id": "GD-R5-02",
+          "action": "fixed",
+          "note": "Non-battery survival + both pins (:588/:589) named with survival basis."
+        },
+        {
+          "defect_id": "GD-R5-CV1",
+          "action": "rejected",
+          "note": "Coverage disclosure; carried to record notes."
+        },
+        {
+          "defect_id": "GD-R5-CV2",
+          "action": "rejected",
+          "note": "Coverage disclosure; carried to record notes."
+        },
+        {
+          "defect_id": "GD-R5-CV3",
+          "action": "rejected",
+          "note": "Coverage disclosure; carried to record notes."
+        },
+        {
+          "defect_id": "r4-collapse-site-count",
+          "action": "fixed",
+          "note": "3 collapse sites (2 within-skill + CLAUDE.md block); pd SKILL.md named as carrying none."
+        },
+        {
+          "defect_id": "r4-single-site-mirror-scope",
+          "action": "fixed",
+          "note": "bc/csr single-site; psv/pas two sites each, both collapsed."
+        },
+        {
+          "defect_id": "r4-psv-skip-clause-selfcontradiction",
+          "action": "fixed",
+          "note": "Single framing adopted (r5 further cleaned)."
+        },
+        {
+          "defect_id": "r4-psv-unverifiable-premise",
+          "action": "fixed",
+          "note": "Dropped; skip rests on already-verified + zero marginal yield."
+        },
+        {
+          "defect_id": "r4-two-way-mismatch-vs-superset",
+          "action": "fixed",
+          "note": "Undercount (14 ⊂ 18) framing adopted everywhere."
+        },
+        {
+          "defect_id": "r4-battery-timing-unverifiable",
+          "action": "rejected",
+          "note": "Coverage disclosure; re-measure at implementation."
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "same_source_findings": 5,
+      "hetero_findings": 6,
+      "hetero_degraded": false,
+      "blockers": 0,
+      "verdict": "pass",
+      "findings": [
+        {
+          "defect_id": "GD-R5-01-r5",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§7 R1 vs §4",
+          "evidence": "R1 still said 'all four live sites' after §4's 3-collapsible-sites restatement."
+        },
+        {
+          "defect_id": "GD-R5-C1",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "header psv bullet",
+          "evidence": "'Every review leg' not confirmable for hetero legs."
+        },
+        {
+          "defect_id": "GD-R5-C2",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "§2 honesty note",
+          "evidence": "40-md + archive-zero re-derived exact; 119 not re-derived this leg."
+        },
+        {
+          "defect_id": "GD-R5-C3",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "pytest counts",
+          "evidence": "Accepted as recorded observation; static anchors exact."
+        },
+        {
+          "defect_id": "GD-R5-C4",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "§8/baseline untouchedness",
+          "evidence": "Git-untracked: consistency-level confirmation only."
+        },
+        {
+          "defect_id": "gd-r5-01-collapse-scope-overgeneral",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§3.3 vs §2/§4",
+          "evidence": "'Each skill's SKILL.md and references/install.md' distributively false: bc has no references/ dir; csr's install.md carries no battery line."
+        },
+        {
+          "defect_id": "gd-r5-02-unknown-subcommand-undefined",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§3.1 vs §3.2",
+          "evidence": "No failure mode defined for self_check.py <name> on a miss — load-bearing for the fails-loudly claim after ~33 lines collapse to name resolution."
+        },
+        {
+          "defect_id": "gd-r5-03-seven-rounds-stale",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "header",
+          "evidence": "'Seven review rounds' stale (4+5=9 at last write; number drifts every round)."
+        },
+        {
+          "defect_id": "gd-r5-04-psv-skip-tier-unstated",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "header",
+          "evidence": "Tier premise never stated; baseline record size_tier=short and rule 13 says the gate never pays on short docs."
+        },
+        {
+          "defect_id": "gd-r5-05-oq-record-absent",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "header/§3.1/§4",
+          "evidence": "Forward-declared record absent at review time (expected; lands on convergence)."
+        },
+        {
+          "defect_id": "gd-r5-06-exempt-inner-test-classification",
+          "severity": "coverage",
+          "kind": "contradiction",
+          "location": "§2/R2",
+          "evidence": "Sibling assessment (self-evolution-rule-system-assessment.md:47) argues the three are functional gates belonging IN the battery; docstrings read as tests; unresolved in-repo."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "GD-R5-01-r5",
+          "action": "fixed",
+          "note": "R1 restated to three collapsible sites, fourth named as carrying none."
+        },
+        {
+          "defect_id": "GD-R5-C1",
+          "action": "fixed",
+          "note": "Softened to 'every same-family leg' — the verifiable claim."
+        },
+        {
+          "defect_id": "GD-R5-C2",
+          "action": "rejected",
+          "note": "Coverage disclosure; carried to record notes."
+        },
+        {
+          "defect_id": "GD-R5-C3",
+          "action": "rejected",
+          "note": "Coverage disclosure; carried to record notes."
+        },
+        {
+          "defect_id": "GD-R5-C4",
+          "action": "rejected",
+          "note": "Coverage disclosure; carried to record notes."
+        },
+        {
+          "defect_id": "gd-r5-01-collapse-scope-overgeneral",
+          "action": "fixed",
+          "note": "§3.3 rescoped to §2's per-skill site enumeration."
+        },
+        {
+          "defect_id": "gd-r5-02-unknown-subcommand-undefined",
+          "action": "fixed",
+          "note": "Unknown <name> fails loudly (near-miss candidates + non-zero exit); registry_check asserts it."
+        },
+        {
+          "defect_id": "gd-r5-03-seven-rounds-stale",
+          "action": "fixed",
+          "note": "Number dropped: 'after every review round to date'."
+        },
+        {
+          "defect_id": "gd-r5-04-psv-skip-tier-unstated",
+          "action": "fixed",
+          "note": "Tier talk removed; skip rests on already-verified + zero marginal yield below the ≥3-round external-citation band."
+        },
+        {
+          "defect_id": "gd-r5-05-oq-record-absent",
+          "action": "fixed",
+          "note": "Record lands with this convergence (this file)."
+        },
+        {
+          "defect_id": "gd-r5-06-exempt-inner-test-classification",
+          "action": "fixed",
+          "note": "Sibling disagreement named in R2 with an explicit implementation-time adjudication point (add as entries or record the rejection in the ADR)."
+        }
+      ]
+    }
+  ],
+  "substantive_converged": true,
+  "coverage": [
+    "core-claims-coverage: 5/5",
+    "cap=5, rounds=5",
+    "evidence gate: downgraded 3 blocker finding(s): round 1:oq-record-missing, round 2:csr-collapse-breaks-pinned-gate, round 3:required-files-edit-missing"
+  ],
+  "stalemate": false,
+  "rightness": "human_confirm_required",
+  "cap": 5,
+  "core_claims": [
+    "c1-rename: self_check.py/registry_check.py rename complete, no stale names, subcommand semantics consistent",
+    "c2-evidence: distributed decisions carry verified inline evidence (timing, five-skill census, YAGNI, hook-shell facts, copy-pattern precedent)",
+    "c3-design: admission criterion necessary-not-sufficient + invocation-membership rule; REQUIRED_FILES reconciliation; check-8 pin protection end-to-end; bidirectional invariant; unknown-name fail-loud",
+    "c4-impact: §4 complete bidirectionally (disconnect_check reductions, prose pins, mirror scope split bc/csr single-site vs psv/pas two-site)",
+    "c5-coherence: undercount framing 14⊂18 everywhere; census dual-timepoint + ignore caveat; psv-skip single framing; §8/baseline untouched"
+  ],
+  "authority_ref": "/Users/solosus/dev/ws-ai/solidforge/docs/papers/tison-code-soundness-2026.md",
+  "size_tier": "short"
+}

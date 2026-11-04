@@ -31,7 +31,9 @@ claude -p --settings profiles/deepseek.json --model flash \
 
 Notes:
 
-- This is NOT a new engine — it reuses the profiles/deepseek.json provider config + the `claude -p` spawning pattern. The orchestrator spawns it directly for research fan-out (analogous to how it spawns `hetero_review.py` for the different-family review).
+- This is NOT a new engine — it reuses the deepseek provider profile (resolved the SAME
+  two-layer way as the reviewer: a project-root `.llm-provider.deepseek.json` override
+  wins, else the bundled `profiles/deepseek.json`) + the `claude -p` spawning pattern. The orchestrator spawns it directly for research fan-out (analogous to how it spawns `hetero_review.py` for the different-family review).
 - The research prompt is NOT adversarial (unlike the reviewer) — it gathers + cites. Trust/provenance on research findings stays the blueprint-crafting `research_constraints.py` oracle (sources-cited / staging / cost-bounded), NOT the cheap backend's judgment.
 - The per-item binding (WHICH plan-queue items route research to the cheap backend) is the Phase 3 P3-2 `hetero` hint on plan-queue items.
 - Reliability caveat: the cheap-backend tool-call reliability on research tools (WebSearch/WebFetch) is a measured-by-dogfood property, not assumed (the Morph caveat, generalized from the reviewer tier).
@@ -51,7 +53,7 @@ This trigger list is the ADR #40 (b) prose — a **human-judged classifier, NOT 
 different-family runs as a non-interactive Claude Code subprocess spawned by `infra/scripts/hetero_review.py`:
 
 ```bash
-claude -p --settings profiles/<backend>.json --model <alias> \
+claude -p --settings <temp-materialized-profile> --model <alias> \
   --output-format stream-json --verbose --include-partial-messages \
   --json-schema <violation-log.schema.json> \
   --permission-mode bypassPermissions --no-session-persistence \
@@ -59,8 +61,13 @@ claude -p --settings profiles/<backend>.json --model <alias> \
 ```
 
 (The argv is built by `_claude_argv` — the wrapper's FLAG-SURFACE MANIFEST is the
-authority. The stream mode emits a progress heartbeat to STDERR every 30s and the
-result carries `provider_runs[]` telemetry; stdout stays the single result JSON.
+authority; `--settings` receives a THROWAWAY temp file materialized from the resolved
+profile — a project-root `.llm-provider.<backend>.json` OVERRIDES, else the bundled
+`profiles/<backend>.json`. The stream mode emits a progress heartbeat to STDERR every 30s and the
+result carries `provider_runs[]` telemetry (per provider: resolved model / events /
+bytes / elapsed + `profile_source` — `project` or `bundled`, the profile layer that
+won; a project override is also announced on stderr at resolution — path + endpoint
+host); stdout stays the single result JSON.
 `--no-stream` restores the legacy json envelope. ADR #52.)
 
 The subprocess inherits SKILL.md / hooks / Skills / MCP — the skill substrate is NOT stranded. Provider config is process-level (`--settings`), so the different-family backend crosses providers without an aggregator proxy. The wrapper drives `loop_state` truthfully around the subprocess (ADR #39, ADR #40 (g)). See [convergent-loop.md](convergent-loop.md) § different-family adversarial review for the multi-round debate loop + cap + termination semantics.
@@ -77,12 +84,12 @@ The subprocess inherits SKILL.md / hooks / Skills / MCP — the skill substrate 
 
 Relations: one family rides MANY routes (`qwen`: the token-plan subscription channel + the Bailian pay-per-use channel; `glm`: BigModel's CC endpoint — zai/bigmodel/zhipu are brands of ONE lineage); one route may serve MANY families (the token-plan channel serves qwen/glm/deepseek/kimi — `_family` names the PINNED MODEL's lineage, not the route's); profile names are version-free (the generation lives in `model`). The same-family/different-family judgment reads `_family` — never the route name ("BigModel is same-family" means `_family: glm`).
 
-- `profiles/<route>.json` (committed templates — `deepseek`, `bigmodel` (`_family: glm`), `minimax-cn`, `qwen-token-plan-cn`, `qwen-bailian`, ...). Each carries ROUTING ONLY (`ANTHROPIC_BASE_URL` + model aliases) + `_family` — NO `ANTHROPIC_AUTH_TOKEN` field, NO `${...}` ceremony.
-- **Token var = convention**: `<UPPERCASE-FILENAME>_ANTHROPIC_AUTH_TOKEN` — `deepseek` → `DEEPSEEK_ANTHROPIC_AUTH_TOKEN`, `qwen-token-plan-cn` → `QWEN_TOKEN_PLAN_CN_ANTHROPIC_AUTH_TOKEN`, `openai-compat` → `OPENAI_COMPAT_ANTHROPIC_AUTH_TOKEN`. Override the name via the template's optional `_token_env` (rarely needed).
+- `profiles/<route>.json` (committed templates — `deepseek`, `bigmodel` (`_family: glm`), `minimax-cn`, `qwen-token-plan-cn`, `qwen-bailian`, ...). Each carries ROUTING ONLY (`ANTHROPIC_BASE_URL` + model aliases) + `_family` — NO `ANTHROPIC_AUTH_TOKEN` field, NO `${...}` ceremony. This is the BUNDLED layer: a project-root `.llm-provider.<route>.json` OVERRIDES it (arm gitignores the project-root copies — routing only, machine-local).
+- **Token var = convention**: `<UPPERCASE-NAME>_ANTHROPIC_AUTH_TOKEN` (derived from the profile NAME, not any filename) — `deepseek` → `DEEPSEEK_ANTHROPIC_AUTH_TOKEN`, `qwen-token-plan-cn` → `QWEN_TOKEN_PLAN_CN_ANTHROPIC_AUTH_TOKEN`, `openai-compat` → `OPENAI_COMPAT_ANTHROPIC_AUTH_TOKEN`. Override the name via the template's optional `_token_env` (rarely needed).
 - The token is NOT in the profile. Set it in your shell (`export DEEPSEEK_ANTHROPIC_AUTH_TOKEN=...`), in the arm-provisioned `.env.solidforge` (shell wins), or in your app `.env`. The wrapper reads all three (`shell > .env.solidforge > .env`), INJECTS the token as `ANTHROPIC_AUTH_TOKEN` into a throwaway chmod-600 temp settings file, passes it to `claude -p`, and unlinks it (Claude Code does NOT expand `${VAR}` itself — verified CC v2.1.201). `cp .env.solidforge.example .env.solidforge` to start (the `.example` is committed; `.env.solidforge` is gitignored).
 - **Namespace isolation (sole source)**: the `_ANTHROPIC_AUTH_TOKEN` suffix is the ONLY var the wrapper reads for a provider's token. The provider's native `<FILENAME>_API_KEY` (e.g. `DEEPSEEK_API_KEY`) is NEVER read — it may be set in the same env for a different tool/SDK (possibly a different key/quota), so reading it would risk a credential meant for another use. A project may carry both `DEEPSEEK_API_KEY` (its own native-SDK use) and `DEEPSEEK_ANTHROPIC_AUTH_TOKEN` (this substrate) without collision — by design. See the namespace-isolation ADR.
 - **Provider selection**: `--profile deepseek` (a NAME, not a path) or `export HETERO_PROFILE=deepseek`. Default `deepseek`.
-- **Add a provider** (zero code change): drop `profiles/<name>.json` with routing only + `export <UPPERCASE_NAME>_ANTHROPIC_AUTH_TOKEN=...` → `hetero_review.py --profile <name>` works. See `profiles/qwen-token-plan-cn.json` for a worked example.
+- **Add a provider** (zero code change): drop `.llm-provider.<name>.json` at the PROJECT ROOT (no plugin-dir copy) with routing only + `export <UPPERCASE_NAME>_ANTHROPIC_AUTH_TOKEN=...` → `hetero_review.py --profile <name>` works. The project file OVERRIDES the bundled template and resolves for BOTH wrappers (shared catalog; each skill still selects via its own `HETERO_PROFILE` / csr's `HETERO_DOC_PROFILE`). The name must match `[A-Za-z0-9][A-Za-z0-9._-]*` (enforced before any path join). See `profiles/qwen-token-plan-cn.json` for a worked example.
 - **Dual-/multi-different-family** (extensibility): `--profile deepseek,qwen-token-plan-cn` runs each backend independently and merges findings (omit `--profile` to fall back to `HETERO_PROFILE` from `<project>/.env.solidforge` / env, default `deepseek` — a hardcoded `--profile` silently drops other configured providers, ADR #48/#5) (each finding tagged with its `provider` for N-way reconciliation). Pick routes whose `_family` differs from the orchestrator's — e.g. in a GLM-orchestrated project (`_family: glm`), `deepseek` + `qwen-token-plan-cn`; the `bigmodel` route is same-FAMILY there (glm), so it is not a true different-family in that project. Two routes of ONE family (e.g. `qwen-token-plan-cn` + `qwen-bailian`) are redundant for blind-spot crossing — pick across families, not across routes.
 - Set `--budget-usd` as a COARSE breaker (default 12.0) — NOT real cost: for non-Anthropic backends the API returns tokens only (no price field), so CC's USD is structurally disconnected from provider spend (ADR #42; and CC v2.1.238 prices unrecognized models at premium fallback rates — measured $0.24 for ONE tiny turn — so the old default 4.0 held only ~16 tiny turns of headroom; ADR #42 amendment). If a review still trips the cap it DEGRADES (verdict stays pass/rewrite from the other providers; ADR #41), not rewrites — except the stream-byte cap, which MALFORMS loudly (a runaway stream is the 2026-08-21 incident class; ADR #52).
 - The reliable provider-independent bounds, in firing order (ADR #52):

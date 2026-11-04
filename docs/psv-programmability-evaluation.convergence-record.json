@@ -1,0 +1,873 @@
+{
+ "artifact": "/Users/solosus/dev/ws-ai/solidforge/docs/psv-programmability-evaluation.md",
+ "rounds": [
+  {
+   "round": 1,
+   "same_source_findings": 7,
+   "hetero_findings": 6,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "F1-camel-origin-misattribution",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "doc §3.4 (line 63)",
+     "evidence": "The doc claimed F 'happens to cover psv's origin case — the CaMeL misattribution is a title-level mismatch'; proposal.md:5/:38 record CaMeL as a LINEAGE (propositional) misattribution in a draft citing the correct arXiv id — F's string comparison passes correctly-titled citations and cannot surface it; the sentence also self-contradicted (lineage = propositional = claim-verifier's slice). [evidence-gate: blocker->warning — evidence carries no verbatim quote (>=30-char normalized window) matching artifact/authority, and no URL marker]",
+     "suggestion": "Re-scope: assign CaMeL to claim-verifier; claim only genuine title/author/year drift for F."
+    },
+    {
+     "defect_id": "F2-adr2-exactly-this-check",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "doc §3.1 + §5 echo",
+     "evidence": "'exactly this check' overstates: ADR #2 (b) is byte-range exactness; E is fuzzy-window — same goal, weakened mechanism; the stance-revision prescription survives.",
+     "suggestion": "Name the relation as variant-weakening."
+    },
+    {
+     "defect_id": "F3-two-routes-vs-three",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "doc §2 vs §4",
+     "evidence": "§2 says 'two routes'; §4 rejects three items.",
+     "suggestion": "Count them."
+    },
+    {
+     "defect_id": "F4-dogfood-determinism-gloss",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "doc §1 table",
+     "evidence": "'deterministic' glosses dogfood's network-gated degrade-to-skip.",
+     "suggestion": "Parenthetical."
+    },
+    {
+     "defect_id": "F5-endpoint-claims-unmeasured-and-undisclosed",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "doc §3.3 vs §6 inventory",
+     "evidence": "The four structured-endpoint shapes are design knowledge, not fetch-tested, and §6 did not name the class.",
+     "suggestion": "Add a §6 line."
+    },
+    {
+     "defect_id": "F6-snapshot-fidelity-partial",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "leg's own bounds",
+     "evidence": "2 of 6 vendored anchors live-verified byte-for-byte; 4 rest on the snapshot.",
+     "suggestion": "None; regenerate at re-frame."
+    },
+    {
+     "defect_id": "F7-outcome-axis-not-judged",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "outcome-axis",
+     "evidence": "Build/no-build, ranking, decomposition rightness = human. C2/C4/C5/C7/C8/C9/C10 verified clean.",
+     "suggestion": "Route to human."
+    },
+    {
+     "defect_id": "novel-1-module-count-six-vs-seven",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "§2 Verdict, line 22 — vs the §2 table (lines 26-32) and §3.1-§3.7",
+     "evidence": "Doc: \"Six programmable modules, ranked by value; three routes evaluated and rejected\". The table directly below has SEVEN module rows — \"E — quote anchoring (§3.1)\", \"D — fetch cache + provenance ledger (§3.6)\", \"A — runner/CLI composition (§3.2)\", \"C — structured source fetchers (§3.3)\", \"F — metadata drift check (§3.4)\", \"B — citation-surface harvest (§3.5)\", \"G — report rendering (§3.7)\" (grep '^| [A-G] —' = 7) — and §3 has seven matching subsections 3.1-3.7 over the complete, gapless letter set A-G. Neither module can be excluded to make six: G is still given a Verdict cell (\"register, trivial\") and a full §3.7 subsection, and B is the other candidate but is a real advisory module. The count is stale from the same edit that corrected the routes count in this very sentence (working-tree diff of line 22), so the headline count of the doc's central verdict contradicts the doc's own enumeration one line below.",
+     "suggestion": "Change \"Six\" to \"Seven\", or state the exclusion rule in the same sentence."
+    },
+    {
+     "defect_id": "novel-2-run-not-reauditable-vs-fix-b-persistence",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§1 Load-bearing observation (line 18), repeated at §3.2 line 46",
+     "evidence": "Doc: \"the intermediate products (claims, fetched texts, verdicts) are not persisted as fixed run artifacts. A run is therefore not reproducible and not re-auditable after the session ends.\" The pipeline authority this doc points at (SKILL.md Quick Start step 4, the same flow install.md's \"Running the pipeline\" cites) states the opposite for the audit path: \"**Persistence + volatile authorities** (fix B): the doc-findings packet is PERSISTED as a file beside the coverage-record (claim_ref / verdict / source_ref / fetched quote per finding — the audit found counts-only records with no per-claim packet; that hole is closed here). ... A repo reader can re-fetch every non-verified finding's source, or the record tells them the source was volatile and where it lived at run time.\" The persisted packet carries per-finding verdicts and the fetched quote — two of the three items the doc says are not persisted — and its stated purpose is exactly the re-auditability the doc's absolute denies. Nuance that makes this a warning rather than a falsehood: coverage_driver.py itself writes only to stdout (no file I/O), so the persistence is a SKILL.md-declared orchestrator convention, not code-enforced; the point is that the doc asserts the absolute without that qualification or any §6 note.",
+     "suggestion": "Scope it to the genuinely unpersisted set (the fetched blob and the full claim/verdict list) and drop \"not re-auditable\", or disclose the fix-B packet's existing coverage."
+    },
+    {
+     "defect_id": "novel-3-bare-adr-refs-ambiguous-log",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§2 table (line 26), §3.1 (line 41), §3.2 (line 50), §3.3 (line 55), §4 (line 84), §5 (line 90)",
+     "evidence": "Eight bare references to four numbers — \"closes the ADR #2 disclosed fabrication gap\", \"GATE MODE synergy (ADR #8)\", \"ADR #1 (single pipeline, no heterogeneous substrate ...) and ADR #4 (no LLM-token surface)\", \"ADR #4 surface unchanged\" — and no log path anywhere in the doc (grep 'design-decisions' = 0 hits). Every one of those numbers names a DIFFERENT decision in csr's log, which is the more prominent of the repo's two design-decision logs (workspace rule 6): skills/cross-source-review/docs/design-decisions.md carries \"## ADR #1 — Convergence-record embeds per-round findings + dispositions\", \"## ADR #2 — Volatile authority sources: flag, not forbid\", \"## ADR #4 — Escalate target under-defined in the reconciliation table\", \"## ADR #8 — The project-root provider-profile layer, csr-side\". The intended referent is psv's own log (skills/primary-source-verification/docs/design-decisions.md: ADR #1 single pipeline, #2 fetched-quote proxy, #4 credential surface, #8 gate mode). The ADR references are the only unverifiable citations in the doc — every other anchor is path-qualified (coverage_driver.py:17-19, converge.py:118, coverage-record.schema.json:56-68, proposal.md:38) — and rule 10 requires an inline gloss for a cross-reference not loaded in the same context.",
+     "suggestion": "Qualify them (e.g. \"psv design-decisions.md ADR #2\") or add one pointer line at first use."
+    },
+    {
+     "defect_id": "novel-4-A-D-fetch-cache-double-ownership",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§2 Prereq column (lines 27-28) vs §3.2 (line 47) vs §3.6 (line 73)",
+     "evidence": "§2 declares both modules independent: \"D — fetch cache + provenance ledger (§3.6) | register | reproducibility + token economics | none\" and \"A — runner/CLI composition (§3.2) | register | one-command reproducible runs, persisted artifacts | none\", under the sentence \"Each module lands independently except where a prerequisite is stated.\" §3.2 then gives A an output directory containing D's artifact: \"emitting a four-artifact run directory (claims / fetch-cache / verdicts / coverage-record + findings packet)\", while §3.6 defines D as the \"fetch cache + provenance ledger\". The only stated edges are D→E (\"E — quote anchoring (§3.1) ... | D\" and \"Prerequisite for E (anchoring needs the fetched blob to check against)\") and C→F; no A↔D edge exists in either direction, so two modules own the same artifact while the doc asserts independence. §6's \"Module independence is stated only at the granularity above (E needs D; F needs C); no deeper dependency analysis was performed\" discloses the analysis limit but not this conflict.",
+     "suggestion": "State the A/D relation (A subsumes D's cache, or A depends on D) and correct the Prereq column."
+    },
+    {
+     "defect_id": "novel-5-rule5-audit-omits-facade-docs",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§5 Landing constraints, line 90",
+     "evidence": "Doc: \"Per capability: rule-5 enumeration audit (SKILL.md Quick Start + Self-Checks, install.md \\\"Running the pipeline\\\" + self-gates block, iteration-plan) plus ADRs\". The rule it names requires one more enumeration class the list drops: workspace rule 5 enumerates \"project facade docs (README, USER_GUIDE, GitHub About) — capability descriptions that must reflect user-visible behavior changes\" (severity: advisory, sync decision human). psv has live facade entries whose wording module A would change — README.md:15 (\"**GATE MODE** (2026-08): for rule-13 docs ... a load-bearing-claims subset runs BEFORE csr\") and USER_GUIDE.md:57 (\"**`/primary-source-verification`** — outcome-axis admissible surface: each citation claim verified against its **fetched** source\") — and A's stated gain is replacing the four-step orchestrator flow with one command. The doc names no facade file and no coverage note explains the omission.",
+     "suggestion": "Add README/USER_GUIDE to the §5 audit list and carry rule 5's advisory severity for the facade pass."
+    },
+    {
+     "defect_id": "novel-6-camel-id-premise-unverifiable",
+     "severity": "coverage",
+     "kind": "citation-error",
+     "location": "§3.4 (line 63)",
+     "evidence": "Doc: \"It does NOT cover psv's origin case: CaMeL (proposal.md:38's canonical `refuted` example) is a LINEAGE misattribution in a draft that cited the correct arXiv id\". I could not verify the load-bearing premise (that the draft's citation carried the correct id): proposal.md:38 records only the refuted example — \"`refuted` — fetched source contradicts the claim (e.g., CaMeL arXiv:2503.18813 is prompt-injection defense, not a \\\"specification gaming lineage\\\")\" — and proposal.md:3/:5 record only the misattribution class (\"citation misattributions (CaMeL lineage, Pan 2022 attribution, Loki specifics)\" / \"CaMeL spec-gaming-lineage misattribution dropped\"). The vendored draft docs/papers/spec-gaming-orthogonal-axis.md is the post-fix text (its bibliography at :229 already reads \"Defeating Prompt Injections by Design (CaMeL). arXiv:2503.18813\"), so it cannot attest to the pre-fix citation's state. The premise decides F's coverage boundary — had the draft's id been wrong, F's title/id drift check would have caught it, inverting §3.4's conclusion — so it should be grounded, not recalled, and §6 carries no note for it.",
+     "suggestion": "Cite the record that documents the draft's citation state, or list the premise as unverified in §6."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-camel-origin-misattribution",
+     "action": "fixed",
+     "note": "Verified by execution (sed proposal.md:5/:38 — 'specification gaming lineage' refuted example with correct arXiv id). Sentence re-scoped: F claims genuine title/author/year drift only; CaMeL explicitly assigned to claim-verifier."
+    },
+    {
+     "defect_id": "F2-adr2-exactly-this-check",
+     "action": "fixed",
+     "note": "Rephrased as variant-weakening; stance-revision prescription kept."
+    },
+    {
+     "defect_id": "F3-two-routes-vs-three",
+     "action": "fixed",
+     "note": "'three routes (two LLM-substrate + one placement)'."
+    },
+    {
+     "defect_id": "F4-dogfood-determinism-gloss",
+     "action": "fixed",
+     "note": "Parenthetical added."
+    },
+    {
+     "defect_id": "F5-endpoint-claims-unmeasured-and-undisclosed",
+     "action": "fixed",
+     "note": "§6 line added — the class joins the disclosure inventory."
+    },
+    {
+     "defect_id": "F6-snapshot-fidelity-partial",
+     "action": "rejected",
+     "note": "Leg coverage disclosure, not a defect."
+    },
+    {
+     "defect_id": "F7-outcome-axis-not-judged",
+     "action": "rejected",
+     "note": "Outcome-axis note; also carries the leg's positive verification ledger (C2/C4/C5/C7/C8/C9 clean)."
+    },
+    {
+     "defect_id": "novel-1-module-count-six-vs-seven",
+     "action": "escalated",
+     "note": "BLOCKER, different-family-only, verified by grep (7 gapless A-G rows + 7 subsections vs 'Six'). Human adjudicated 2026-09-24 adopt: 'Seven'."
+    },
+    {
+     "defect_id": "novel-2-run-not-reauditable-vs-fix-b-persistence",
+     "action": "escalated",
+     "note": "Verified against SKILL.md Quick Start step 4 (fix-B packet persisted). Adopt: observation narrowed to partial persistence; re-audit scoped to the packet's slice."
+    },
+    {
+     "defect_id": "novel-3-bare-adr-refs-ambiguous-log",
+     "action": "escalated",
+     "note": "Dual-log workspace ambiguity (rule 6). Adopt: first-use qualifier naming psv's log + blanket note."
+    },
+    {
+     "defect_id": "novel-4-A-D-fetch-cache-double-ownership",
+     "action": "escalated",
+     "note": "Adopt: A's directory persists D's cache — A depends on D; Prereq column corrected."
+    },
+    {
+     "defect_id": "novel-5-rule5-audit-omits-facade-docs",
+     "action": "escalated",
+     "note": "Adopt: facade docs (README/USER_GUIDE, advisory, README:15 GATE MODE named) added to the SS5 audit list."
+    },
+    {
+     "defect_id": "novel-6-camel-id-premise-unverifiable",
+     "action": "escalated",
+     "note": "Adopt: premise listed as unverified in SS6 (no in-repo record of the draft's citation state)."
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "same_source_findings": 5,
+   "hetero_findings": 5,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "r2-sf-1",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "doc §6 vs §2/§3.2",
+     "evidence": "§6 restated only E←D/F←C, dropping the A←D pair the table and §3.2 state.",
+     "suggestion": "Amend §6."
+    },
+    {
+     "defect_id": "r2-sf-2",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "doc §3.2",
+     "evidence": "'four-artifact' parenthetical enumerated five items with mixed joiners; bundling record+packet would deviate from SKILL.md step 4.",
+     "suggestion": "Five artifacts, explicit layout."
+    },
+    {
+     "defect_id": "r2-sf-3",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "doc header line 3",
+     "evidence": "'M=0 class' misapplies the term — code symbols are admissible sources (SKILL.md:48), this doc is M>0; accurate basis is ADR #8's ODP-5 local-citation discriminator.",
+     "suggestion": "ODP-5 basis."
+    },
+    {
+     "defect_id": "r2-sf-4",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "doc §3.4 vs §6",
+     "evidence": "F's comparison-efficacy claim unmeasured and absent from §6's inventory.",
+     "suggestion": "§6 bullet."
+    },
+    {
+     "defect_id": "r2-sf-5",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "leg's own bounds",
+     "evidence": "Endpoint-shape concurrence is model-recall only; shares the disclosed blind spot.",
+     "suggestion": "None; fetch smoke-test would close."
+    },
+    {
+     "defect_id": "het3-1-no-in-repo-record-is-false",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "doc §6, final bullet (line 104) — the bullet adopted by round-1 disposition novel-6",
+     "evidence": "Doc: \"The §3.4 premise that the misattributing draft cited the correct arXiv id is adopted from a reviewer's reading of the origin records; no in-repo record documents that draft's citation state — treat the premise as unverified.\" The repo contradicts the existence claim. psv's master authority (SKILL.md Authority Chain: `docs/proposal.md` = master) records at proposal.md:5: \"This repo vendors a verbatim, sync-managed snapshot of it at `docs/papers/`\" and \"the origin-story claim (CaMeL spec-gaming-lineage misattribution dropped; Pan 2022 'irreducible' narrowed; Loki specifics corrected) matches the paper's own review record\". That vendored record carries the adjudication directly — docs/papers/spec-gaming-orthogonal-axis.convergence.json `independent_citation_spotchecks`: {\"claim\": \"CaMeL — arXiv:2503.18813 (dual-LLM prompt-injection defense; no 'specification gaming')\", \"verdict\": \"VERIFIED — correct ID; dual-LLM (trusted+untrusted/privileged+quarantined) confirmed; full-text search RECONFIRMS 'specification gaming' does not appear (2026-07-08 purge upheld)\"} — and the vendored draft itself cites CaMeL with arXiv:2503.18813 as prompt-injection defense (docs/papers/spec-gaming-orthogonal-axis.md:19/:38, reference at :229). So an in-repo record documents exactly the state the bullet declares undocumented, and it SUPPORTS the premise rather than leaving it unverified; the bullet is also self-undermining given the header's \"Every in-repo anchor below was read directly this session\".",
+     "suggestion": "Replace the \"no in-repo record\" clause with the actual evidence base (proposal.md:5 + docs/papers/spec-gaming-orthogonal-axis.convergence.json's CaMeL row + the vendored draft); if the residual uncertainty is narrowly the PRE-purge id, say that instead of asserting a repo-wide vacuum."
+    },
+    {
+     "defect_id": "het3-2-gate-count-conflicts-with-cited-authority",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "doc §1 table row 6 (line 16) vs SKILL.md maturity note (SKILL.md:79)",
+     "evidence": "Doc: \"| 7 self-gates | `infra/test/*.py` | deterministic (dogfood degrades to a documented skip without network) |\". The cited authority's own summary line says otherwise — SKILL.md:79: \"**Maturity note (Phase A built):** all six self-gates below ship and pass green (PSV-I0–PSV-I6 converged; `iteration-plan.run-record.json` carries the verdict)\" — while the block it introduces lists seven scripts, install.md's self-gates block lists the same seven, and infra/test/ contains exactly 7 .py files (coverage_policy_check, disconnect_check, dogfood, fetched_quote_gate, findings_shape_check, lint_self, plugin_layout). The doc silently picks 7 without noting that its cited authority says six, and §5 makes auditing that very file a landing requirement.",
+     "suggestion": "Cite the enumerated gate list (or disclose the six-vs-seven discrepancy inside SKILL.md) rather than a bare count that its own authority contradicts."
+    },
+    {
+     "defect_id": "het3-3-raw-github-in-structured-set",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "doc §3.3 (line 55) and §2 module-C row",
+     "evidence": "Doc: \"Structured endpoints, all open and credential-free (ADR #4 surface unchanged): arXiv API (`export.arxiv.org/api/query`, Atom), Crossref (`api.crossref.org/works/<doi>`, JSON), doi.org content negotiation (citeproc-json), `raw.githubusercontent.com`.\" then \"Effect: title/authors/date arrive as structured metadata, which makes §3.4 possible.\" raw.githubusercontent.com serves raw file bytes with no title/author/date metadata, so the stated effect does not hold for that member and §2's C value form (\"metadata claims become string comparison\") cannot follow from it; it is also already reachable through the existing generic fetch path (fetch_source.py, bare urllib, cap 200 KB), so it adds nothing module C does not already have. Note the doc's §6 already discloses the endpoint shapes are untested design knowledge — this is a classification conflict, not a re-raise of that measurement gap.",
+     "suggestion": "Drop raw.githubusercontent.com from the metadata-endpoint class (or split it out as a raw-body fetcher with no metadata contribution)."
+    },
+    {
+     "defect_id": "het3-4-artifact-revision-drift",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "artifact revision under review (frame.md vs the working tree)",
+     "evidence": "I could not verify that the revision I reviewed is the frame-frozen one. frame.md records \"Artifact: `/Users/solosus/dev/ws-ai/solidforge/docs/psv-programmability-evaluation.md` (102 lines)\"; on disk the file is 104 lines with uncommitted edits (`git diff --stat` = 13 insertions / 10 deletions) and mtime 2026-09-24 08:15:41, i.e. the post-round-2-fix text: round2-dispositions marks r2-sf-1/2/3/4 as \"fixed\" and their target sentences are already amended on disk (§2 \"Seven programmable modules\", §3.2 \"five-artifact run directory\", §6 \"A needs D\"). Consequently the r2 same-family findings handed to me describe text no longer present (r2-sf-1 and r2-sf-4 are already satisfied on disk), and the round record carries no revision hash binding a finding set to a revision.",
+     "suggestion": "Re-freeze before the next leg (regenerate the snapshot and the frame line count) and record the reviewed revision's hash alongside each round's findings."
+    },
+    {
+     "defect_id": "het3-5-anchors-outside-vendored-snapshot",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "authority coverage vs my verification basis",
+     "evidence": "The vendored snapshot holds 6 excerpt blocks (coverage_driver.py, converge.py, fetch_source.py, coverage-record.schema.json, install.md, SKILL.md:1-40), but the doc also anchors on artifacts it does not vend: psv's ADR log (ADR #1/#2/#4/#8), SKILL.md Quick Start step 4, proposal.md:38, README:15, and — load-bearing for het3-1 — docs/papers/*. I verified those against the live working tree, and every line anchor I could check is exact (coverage_driver.py:17-19 = the STRUCTURAL PROXY disclosure and :38-52 = _has_fetched_quote; fetch_source.py:29 = `_MAX_BYTES = 200_000`; converge.py:118 = `_MIN_QUOTE_SPAN = 30`; coverage-record.schema.json:56-68 = volatile_authority_registry; README.md:15 = the psv GATE MODE bullet; proposal.md:38 = the CaMeL refuted example), but that concurrence is live-tree-grounded, not authority-grounded, and het3-1's evidence lives entirely outside the snapshot.",
+     "suggestion": "Add the psv ADR log and the origin records (docs/papers/spec-gaming-orthogonal-axis.md + .convergence.json) to gen_snapshot.py so these anchors and het3-1 are adjudicable against the frozen authority."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "r2-sf-1",
+     "action": "fixed",
+     "note": "§6 prereq list completed."
+    },
+    {
+     "defect_id": "r2-sf-2",
+     "action": "fixed",
+     "note": "Five artifacts named explicitly; two-file record+packet layout per SKILL.md step 4."
+    },
+    {
+     "defect_id": "r2-sf-3",
+     "action": "fixed",
+     "note": "Header restated on the ODP-5 local-citation discriminator; verified against SKILL.md:48 (code symbols admissible) and design-decisions.md:60 (ODP-5). The terminology row's 'M=0' label records the TABLE's own prior run under the then-available vocabulary — not edited (landed-record discipline); noted for a future terminology touch."
+    },
+    {
+     "defect_id": "r2-sf-4",
+     "action": "fixed",
+     "note": "§6 bullet added."
+    },
+    {
+     "defect_id": "r2-sf-5",
+     "action": "rejected",
+     "note": "Leg coverage disclosure, not a defect."
+    },
+    {
+     "defect_id": "het3-1-no-in-repo-record-is-false",
+     "action": "escalated",
+     "note": "BLOCKER verified by execution: docs/papers/spec-gaming-orthogonal-axis.convergence.json:55 adjudicates CaMeL 'correct ID' + phrase-purge reconfirmed — premise IN-REPO VERIFIED; the SS6 'no in-repo record' line was false (overcorrection from r1). Fix: SS3.4 cites the record; SS6 replaced."
+    },
+    {
+     "defect_id": "het3-2-gate-count-conflicts-with-cited-authority",
+     "action": "escalated",
+     "note": "Verified: SKILL.md:79 says 'six', its own list has seven. Doc keeps 7 (correct against the list) + parenthetical flags the authority's stale summary."
+    },
+    {
+     "defect_id": "het3-3-raw-github-in-structured-set",
+     "action": "escalated",
+     "note": "Verified by inspection. Fix: raw GH separated as content-only; SS3.4 effect claim scoped to the three metadata endpoints."
+    },
+    {
+     "defect_id": "het3-4-artifact-revision-drift",
+     "action": "rejected",
+     "note": "Coverage: mid-run revision is the design (each round reviews post-fix text); frame records 102 lines at Frame time."
+    },
+    {
+     "defect_id": "het3-5-anchors-outside-vendored-snapshot",
+     "action": "escalated",
+     "note": "Actionable part EXECUTED: snapshot extended to 11 regions (+ADRs, proposal:3-6, README:10-20, SKILL:42-85, papers convergence:50-60), regenerated, noted in snapshot-regen.json."
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "same_source_findings": 2,
+   "hetero_findings": 6,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "F1-register-undefined",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "doc SS2 Verdict column",
+     "evidence": "'register' bare across all five sibling docs, no definition, target unnamed.",
+     "suggestion": "One-line gloss."
+    },
+    {
+     "defect_id": "F2-csr-wrapper-claim-extent",
+     "severity": "coverage",
+     "kind": "authority-chain-break",
+     "location": "doc SS4 route 2",
+     "evidence": "'mechanically proven' only existence-checked; rejection itself grounded in verified ADR #1/#4.",
+     "suggestion": "Soften or cite a record."
+    },
+    {
+     "defect_id": "df-1-adr-range-log-mismatch",
+     "severity": "blocker",
+     "kind": "citation-error",
+     "location": "doc §4 'Non-adopt' bullet 2 (line 84), read with the doc's own ADR convention at §3.1 (line 41)",
+     "evidence": "Doc line 84: 'mechanically exercised in production by csr's different-family wrappers (ADR #40-#52 trail)'. The doc binds itself at line 41: 'ADR #2 (psv's `docs/design-decisions.md` — all bare ADR numbers in this doc name that log, not csr's)'. Verified: psv's log holds exactly #1-#8, and csr's log holds exactly #1-#8 (`## ADR #8 — The project-root provider-profile layer, csr-side: two-layer resolution in the csr wrapper; the profile-parity gate LIVES in csr's disconnect_check and checks BOTH skills symmetrically`). The #40-#52 range resolves in neither named log — it is parallel-development's hetero-substrate log, which csr's own log names with a prefix when citing it (`an EXPLICIT AMENDMENT of the inherited pd ADR #40 (e) cap-hit prescription, for csr only`). So the parenthetical is a cross-log citation whose owner is unmarked, and under the doc's own convention a reader resolves it in psv's log, where it does not exist.",
+     "suggestion": "Write `pd ADR #40-#52` (or name the hetero-wrapper log explicitly) so the parenthetical resolves under the doc's own convention."
+    },
+    {
+     "defect_id": "df-2-volatile-judgment-owner",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "doc §3.2 'A — runner/CLI composition', 'Side capability' bullet (line 49)",
+     "evidence": "Doc line 49: 'the runner can mechanically pre-populate the `volatile_authority_registry` (coverage-record.schema.json:56-68) by path pattern ... while the volatile-or-not JUDGMENT stays with the orchestrator.' The contract it defers to puts that judgment in the extraction leg, not the orchestrator — SKILL.md Quick Start step 2 (line 48), performed by 'a claim-extraction agent': 'A claim whose only adjudicating source is volatile (e.g. `~/.claude/projects/` memory, `/tmp` clones — repo-external, unversioned, deletable) is still admissible, but mark it `volatile` at extraction so the registry in the coverage-record captures it.' ADR #7 makes that extractor a separate fresh-context plugin agent, so 'extraction' is not the orchestrator. A reader taking A's design from this bullet would leave the marking where it is and get an empty registry.",
+     "suggestion": "Say the judgment stays with the extraction leg (or state that A relocates it) and add that SKILL.md step-2 contract to §5's rule-5 audit list."
+    },
+    {
+     "defect_id": "df-3-reaudit-reach-understated",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "doc §1 'Load-bearing observation' (line 18)",
+     "evidence": "Doc line 18: 'Persistence today is PARTIAL: the fix-B findings packet ... survives the session, but the fetched blobs and the full claims/verdicts lists are not fixed run artifacts. A run is therefore not reproducible, and post-session re-audit reaches only the packet's per-claim slice.' The same sentence cites 'SKILL.md Quick Start step 4' as its persistence contract, and that step says more than the packet: 'The coverage-record carries a volatile-authority registry — claim_ref → volatile source — covering ALL claims, verified ones included (their sources are counted-not-listed in the packet, so the registry is their only re-fetchability signal). A repo reader can re-fetch every non-verified finding's source, or the record tells them the source was volatile and where it lived at run time.' Verified ones are exactly the claims the packet omits (SKILL.md step 4: '`verified` claims are counted, not listed'), so re-audit reaches a per-claim surface the doc's 'only the packet's per-claim slice' denies.",
+     "suggestion": "Narrow to 'the packet's per-finding slice plus the registry's per-claim source pointers'; the actually-missing artifact is verdict bodies and fetched blobs, not all per-claim reach."
+    },
+    {
+     "defect_id": "df-4-readme15-affected-unsupported",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "doc §5 'Landing constraints', rule-5 audit bullet (line 90), read with §3.2's GATE MODE synergy (line 50)",
+     "evidence": "Doc line 90: 'README:15's GATE MODE wording is module-A-affected'. README:15 reads: '**GATE MODE** (2026-08): for rule-13 docs (load-bearing citations against fetchable sources), a load-bearing-claims subset runs BEFORE csr as a cheap GO/NO-GO premise check — gate record explicitly non-authoritative; the full-M run after csr is the ONLY authoritative coverage record' — no cost, wait, or runner claim for A to change; the 'runs BEFORE csr' ordering is untouched by a local pre-fetch pass. The only A-driven GATE MODE change the doc itself states is the cost one (§3.2 line 50: 'the gate's ≈1.5-round cost sheds its network-wait component'), and that figure lives in SKILL.md:75 ('gate ≈1.5 rounds vs ≤2 rounds max saved') and ADR #8 ('cost ≈1.5 csr rounds'), not at README:15. So the audit points at a text that does not carry what the doc says it carries, while the text that does is left unnamed.",
+     "suggestion": "Repoint to SKILL.md:75 + ADR #8 (the cost figure), or state which words at README:15 change."
+    },
+    {
+     "defect_id": "df-5-facade-enum-incomplete",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "doc §5 'Landing constraints', rule-5 audit bullet (line 90)",
+     "evidence": "Doc line 90 lists the enumeration-audit targets: 'plus the FACADE docs — README / USER_GUIDE, advisory severity, sync decision human'. The rule it implements enumerates three: CLAUDE.md rule 5 (line 59) — '**project facade docs (README, USER_GUIDE, GitHub About)** — capability descriptions that must reflect user-visible behavior changes'. Dropping GitHub About from the list means module A's user-visible contract change (install.md's 'The orchestrator drives it' → one-command runner) never gets a sync decision against the About text, which is precisely the 'forgotten table' failure mode rule 5 exists to prevent.",
+     "suggestion": "Add GitHub About to the facade list."
+    },
+    {
+     "defect_id": "df-6-M-undefined",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "doc header status block (line 3)",
+     "evidence": "Doc line 3: 'psv itself is not indicated for this doc: its load-bearing claims are predominantly LOCAL (in-repo file:line anchors — code-symbol-admissible, so this is not an M=0 doc)'. M is never defined in the artifact — it occurs exactly once in the whole doc (verified by grep: the only hit is this line) and its N/R/W/K decomposition never appears, so the reader cannot check the header's skip justification without loading psv's SKILL.md. The doc glosses nothing for the parallel 'ODP-5'/'ADR #8' reference either, but M carries the load: the reason psv is skipped is stated as a property of M.",
+     "suggestion": "Gloss inline: 'M (extracted source-admissible claims) = 0'."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-register-undefined",
+     "action": "fixed",
+     "note": "Gloss added in SS2; SAME gloss pre-seeded into the four sibling docs (family-wide gap — prevents four rounds re-finding it)."
+    },
+    {
+     "defect_id": "F2-csr-wrapper-claim-extent",
+     "action": "fixed",
+     "note": "Softened to 'mechanically exercised in production by csr's different-family wrappers (ADR #40-#52 trail)' — a checkable pointer."
+    },
+    {
+     "defect_id": "df-1-adr-range-log-mismatch",
+     "action": "escalated",
+     "note": "BLOCKER — my own r3-sf softening introduced it: bare 'ADR #40-#52' violated the doc's line-41 all-bare-ADRs-name-psv's-log binding. Fixed: qualified as csr's log + named the ONLY-csr-citation exception."
+    },
+    {
+     "defect_id": "df-2-volatile-judgment-owner",
+     "action": "escalated",
+     "note": "Verified against SKILL.md step 2 + ADR #7. Fixed: judgment owner = extraction leg; step-2 contract added to SS5's audit list."
+    },
+    {
+     "defect_id": "df-3-reaudit-reach-understated",
+     "action": "escalated",
+     "note": "Verified against step 4's registry-covers-ALL-claims text. Fixed: reach = packet per-finding slice + registry per-claim pointers; missing = verdict bodies + fetched blobs."
+    },
+    {
+     "defect_id": "df-4-readme15-affected-unsupported",
+     "action": "escalated",
+     "note": "Verified README:15 carries no cost/wait/runner claim. Fixed: repointed to SKILL.md:75 + ADR #8 (the cost figure's homes)."
+    },
+    {
+     "defect_id": "df-5-facade-enum-incomplete",
+     "action": "escalated",
+     "note": "Rule 5 names three facade docs. Fixed: GitHub About added."
+    },
+    {
+     "defect_id": "df-6-M-undefined",
+     "action": "escalated",
+     "note": "Fixed: M glossed at use with the N/R/W/K decomposition."
+    }
+   ]
+  },
+  {
+   "round": 4,
+   "same_source_findings": 5,
+   "hetero_findings": 5,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "F1-csr-adr-home",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "doc SS4 route 2",
+     "evidence": "The r3 df-1 fix named csr's log as the #40-#52 home; the trail lives in PD's log (verified: csr log = 8 ADRs; pd holds #40:296/#52:382). Range also over-scoped (#49-51 non-hetero). [evidence-gate: blocker->warning — evidence carries no verbatim quote (>=30-char normalized window) matching artifact/authority, and no URL marker]",
+     "suggestion": "Repoint to pd's log, narrow range, note csr's mirror-home."
+    },
+    {
+     "defect_id": "F2-register-ledger",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "doc SS2",
+     "evidence": "'build-candidate ledger' exists nowhere in the repo; all seven verdicts are register so the destination is load-bearing.",
+     "suggestion": "Name the real intake or state the doc IS the record."
+    },
+    {
+     "defect_id": "F3-claims-list-dropped",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "doc SS1",
+     "evidence": "Sentence 2 names three missing artifact classes; the final clause counts two.",
+     "suggestion": "Restore."
+    },
+    {
+     "defect_id": "F4-packet-per-claim",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "doc SS1 parenthetical",
+     "evidence": "Source says per-FINDING; doc said per-claim in one spot, per-finding in two others.",
+     "suggestion": "Unify."
+    },
+    {
+     "defect_id": "F5-unchecked-surfaces",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "leg bounds",
+     "evidence": "incoai memory-sourced; authoring-session process claim; endpoints unfetched; pd intake unaudited.",
+     "suggestion": "None."
+    },
+    {
+     "defect_id": "R4-1-registry-scope-contradiction",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "doc §1 line 18 (load-bearing observation, registry parenthetical) vs §3.2 line 49; verified against skills/primary-source-verification/infra/schemas/coverage-record.schema.json:56-68 (the same anchor §3.2 cites)",
+     "evidence": "Doc §1: \"post-session re-audit reaches the packet's per-finding slice PLUS the record's per-claim source pointers (the registry covers ALL claims — verified ones are counted-not-listed in the packet, so the registry is their only re-fetchability signal)\". Doc §3.2, two paragraphs later: \"the runner can mechanically pre-populate the `volatile_authority_registry` (coverage-record.schema.json:56-68) by path pattern — repo-external paths, `/tmp`, `~/`\". The cited schema field description says: \"Volatile-authority registry (fix B): one entry per claim adjudicated against a non-durably-re-fetchable source. Covers verified claims too — their sources are counted-not-listed in the packet, so this registry is their only re-fetchability signal. Absent/empty when no volatile sources were used.\" \"Covers verified claims too\" qualifies WHICH volatile-sourced claims are registered, not the registry's scope; the registry is volatile-only (\"Absent/empty when no volatile sources were used\"), which is also why §3.2's pre-population key is a path pattern. So §1's \"covers ALL claims\" is false for a verified claim adjudicated against a DURABLE source: no artifact then persists its claim_ref→source pointer, and §1's consequence list (\"what is actually missing is verdict bodies, the full claims list, and fetched blobs\") is incomplete by exactly the pointer class its own re-auditability argument depends on. The wording is inherited from SKILL.md step 4's ambiguous \"covering ALL claims, verified ones included\", so the fix is to state the volatile-only scope in both places, not just here.",
+     "suggestion": "Reword §1 to \"the registry covers every claim whose adjudicating source was volatile (verified ones included)\" and add the durable-sourced claim→source pointer to the missing-artifact list — or reconcile the wording with SKILL.md step 4 first, since the schema is the definitional source."
+    },
+    {
+     "defect_id": "R4-2-runner-llm-leg-provenance",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "doc §2 table module-A row (line 28) and §3.2 line 47; tension with doc §1 line 5 and §3.6 line 75",
+     "evidence": "Doc §2 module A: value form \"one-command reproducible runs, persisted artifacts\"; §3.2: \"With a runner: `claims.json` → per-claim fetch (cache) → `verdicts.json` → `coverage_driver` in one command, emitting a five-artifact run directory\". But both endpoints are LLM-agent outputs, not local code: `coverage_driver.py`'s own CLI docstring (the anchor the doc relies on throughout) states \"verdicts.json = list of {claim_id, verdict, finding?}  (claim-verifier outputs)\", and install.md step 3 says \"spawn `solidforge:claim-verifier` per claim (given the claim + fetched text) → verdict\" (step 1 likewise spawns claim-extractor for the claim list). The doc itself keeps that boundary: §1 \"The semantic core (extraction judgment + propositional verdict) stays with the LLM legs\", and §4 route 2 rejects an LLM-invocation substrate (\"contradicts psv's positioning — ADR #1 (single pipeline, no heterogeneous substrate)\"). Nowhere does the doc say how claims.json / verdicts.json enter the runner, so \"in one command\" (and the §2 value claim built on it) has an unstated dependency: a purely local program cannot produce either input, and a program that spawns the legs is the substrate route 2 rejects.",
+     "suggestion": "State the boundary explicitly: the runner composes the deterministic legs (fetch-cache → coverage_driver → artifacts) and CONSUMES claims.json / verdicts.json produced by the session's legs — and downgrade \"one command\" to \"one command for the deterministic legs\"."
+    },
+    {
+     "defect_id": "R4-3-fetch-impl-overstated",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "doc §1 decomposition table, PSV-I3 source-fetch row (line 13)",
+     "evidence": "Doc: \"| PSV-I3 source fetch | `fetch_source.py` (stdlib urllib, credential-free) | already local deterministic code |\". The cited authority makes that script optional, not the implementation: install.md step 2 says \"per admissible claim: fetch its cited source — the orchestrator's built-in fetch tool, OR `python3 infra/scripts/fetch_source.py <url>` (the testable stdlib primitive)\", and fetch_source.py's own docstring says \"A testable primitive the orchestrator MAY use (the orchestrator can also use its built-in fetch tool); the deterministic, gated core is coverage_driver.py.\" Presenting the optional primitive as \"Current implementation\" and \"already local deterministic code\" inflates the local-code footprint of PSV-I3 — the exact quantity §1's \"load-bearing observation\" (the deterministic ring already exists; only composition is missing) is built from.",
+     "suggestion": "Mark the row's Current-implementation cell as \"optional primitive — orchestrator's built-in fetch tool is the documented primary path\" so the existing-local-code inventory is not overstated by one stage."
+    },
+    {
+     "defect_id": "R4-4-volatile-two-producers",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "doc §3.2, side-capability bullet (line 49)",
+     "evidence": "Doc: \"the runner can mechanically pre-populate the `volatile_authority_registry` (coverage-record.schema.json:56-68) by path pattern — repo-external paths, `/tmp`, `~/` — while the volatile-or-not JUDGMENT stays where SKILL.md Quick Start step 2 puts it — the EXTRACTION leg marks a claim volatile at extraction (ADR #7's fresh-context extractor), not the orchestrator.\" Two producers are prescribed for the same field with no stated precedence, and path classification IS the judgment: the schema defines the field by exactly this rule — \"Where the source lived at run time (e.g. ~/.claude/projects/... memory files, /tmp clones, shell environment state). Volatile = repo-external / unversioned / deletable\" — and SKILL.md step 2 makes the extractor the marker (\"mark it `volatile` at extraction so the registry in the coverage-record captures it\"). A mechanically pre-populated entry for a claim the extractor judged durable (or a missed volatile entry) yields a persisted record whose two truth sources silently disagree — the drift risk workspace rule 14 names for duplicated constraints.",
+     "suggestion": "Say what the pre-population is FOR: seed candidates that the extraction leg's volatile marks confirm/override (state which side wins on disagreement), or drop the mechanical pre-population and let the extractor's marks be the sole producer."
+    },
+    {
+     "defect_id": "R4-5-unverified-surfaces",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "leg bounds (round 4)",
+     "evidence": "Surfaces I could not verify and did not silence: (1) psv's `docs/iteration-plan.md` / `iteration-plan.queue.md` — the §5 per-capability touch point named only as \"iteration-plan\" — were not read by this leg, so I cannot say whether §5's landing list accounts for that queue's freeze contract (its header records `status: frozen` with \"Read-only for the executor; revise only via the Revision Channel\"), nor whether §2's \"no such ledger exists today\" is meant to exclude the psv queue that does exist at `skills/primary-source-verification/docs/iteration-plan.queue.md`. (2) The header's process claim that \"csr alone suffices\" for this doc — I verified the quoted ADR #8 discriminator text, but not the premise that this doc's load-bearing claim set is genuinely local-only; that needs a claim enumeration (a psv run), not reading. (3) The §4 route-1 endpoint numbers are a past-session observation, not re-measurable here. (4) All seven doc-cited pd ADR numbers (#40/#41/#43/#45/#47/#48/#52) DO resolve in the pd log and all are hetero-related — this item is verified, recorded so the range is not re-litigated.",
+     "suggestion": "None — disclosure only."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-csr-adr-home",
+     "action": "fixed",
+     "note": "Repointed to pd's log with narrowed hetero range (#40/41/43/45/47/48/52) + csr mirror-home named; orchestrator re-verified homes by grep before editing."
+    },
+    {
+     "defect_id": "F2-register-ledger",
+     "action": "fixed",
+     "note": "Gloss restated: THIS doc is the record; intake = a bc iteration plan's frozen queue when a build is approved; registering creates no artifact outside this doc."
+    },
+    {
+     "defect_id": "F3-claims-list-dropped",
+     "action": "fixed",
+     "note": "Claims list restored to the missing-set."
+    },
+    {
+     "defect_id": "F4-packet-per-claim",
+     "action": "fixed",
+     "note": "per-FINDING unified."
+    },
+    {
+     "defect_id": "F5-unchecked-surfaces",
+     "action": "rejected",
+     "note": "Leg coverage disclosure."
+    },
+    {
+     "defect_id": "R4-1-registry-scope-contradiction",
+     "action": "escalated",
+     "note": "BLOCKER — the df-3 fix propagated SKILL.md step 4's loose 'covering ALL claims' phrasing, contradicting step 2's volatile-marking rule and the schema's {claim_ref, volatile_source} shape. Fixed: accurate scope stated (volatile-sourced claims, verified included; durable-sourced re-fetch via fix-B citations) + the authority-side wording bug flagged in-doc for an upstream touch."
+    },
+    {
+     "defect_id": "R4-2-runner-llm-leg-provenance",
+     "action": "escalated",
+     "note": "Fixed: the runner composes deterministic legs and CONSUMES the agent legs' outputs as files — boundary stated."
+    },
+    {
+     "defect_id": "R4-3-fetch-impl-overstated",
+     "action": "escalated",
+     "note": "Verified against install.md step 2. Fixed: fetch row marks the optional primitive vs the documented primary path."
+    },
+    {
+     "defect_id": "R4-4-volatile-two-producers",
+     "action": "escalated",
+     "note": "Fixed: pre-population = candidates; extraction leg's marks confirm-or-override; precedence stated."
+    },
+    {
+     "defect_id": "R4-5-unverified-surfaces",
+     "action": "rejected",
+     "note": "Coverage disclosure (iteration-plan queue freeze contract, endpoints, pd intake)."
+    }
+   ]
+  },
+  {
+   "round": 5,
+   "same_source_findings": 4,
+   "hetero_findings": 5,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "F1-broken-sentence-pd-log",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "doc SS4 line 84",
+     "evidence": "The r4 fix spliced mid-sentence ('., but contradicts' — subject-less); the bullet's rejection logic was severed.",
+     "suggestion": "Restore flow; move the insertion to a parenthetical."
+    },
+    {
+     "defect_id": "F2-frozen-queue-ledger-scope",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "doc SS2 line 22",
+     "evidence": "'no such ledger exists today' unscoped — three bc queue ledgers exist for other work.",
+     "suggestion": "Scope to these candidates."
+    },
+    {
+     "defect_id": "F3-landing-constraints-runon",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "doc SS5 line 90",
+     "evidence": "One sentence fused four constraints via nested parentheticals and em-dash chains — rule 10's named prohibition.",
+     "suggestion": "One bullet per constraint."
+    },
+    {
+     "defect_id": "F4-coverage-boundary",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "leg bounds",
+     "evidence": "Design-reasoning claims statically unverifiable (SS6 discloses); incoai figure memory-corroborated only; snapshot regions not byte-diffed live.",
+     "suggestion": "Regenerate-and-diff the snapshot before close."
+    },
+    {
+     "defect_id": "novel-1-sect5-a-touchpoints-exclusive-claim",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "doc §5 'Landing constraints (if built)' — line 95 vs lines 98-99",
+     "evidence": "doc line 95 (added in the r5 edit): \"Module A's real doc-touch points are the GATE-MODE cost figure's homes: SKILL.md:75 and ADR #8.\" — an exclusive claim that A's touch points are exactly those two sites. The same section, retained in the same edit, says otherwise: line 98 \"A changes the \\\"orchestrator drives it\\\" contract in install.md and likely earns its own ADR\" and line 99 \"Each new module ships with a test in `infra/test/` and a battery line in SKILL.md's Self-Checks list.\" install.md and SKILL.md Self-Checks are thus also A's touch points, and the doc's own §1 (line 18) says A removes the four-orchestrator-driven-steps contract that install.md states. An implementer taking line 95 as the audit scope lands A without revising install.md, breaking the loading-chain contract the doc itself calls out.",
+     "suggestion": "Drop the exclusivity ('real doc-touch points ARE') or extend the sentence: install.md contract + SKILL.md Self-Checks line + the infra/test addition."
+    },
+    {
+     "defect_id": "novel-2-adr2-decision-paragraph-stale-vs-code",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "doc §3.1 line 41 + §5 line 97 ('E requires the ADR #2 rejected-(b) revision')",
+     "evidence": "The doc's landing list names exactly one ADR #2 edit: line 97 \"E requires the ADR #2 rejected-(b) revision.\" But the stale region of ADR #2 is its DECISION paragraph, not just rejected-(b): skills/primary-source-verification/docs/design-decisions.md:16 — \"check a structural proxy (evidence non-empty AND contains a quote marker — a `\\\"`, a `'` of sufficient length, or `fetched`/`source:`)\" — which the shipped code contradicts at coverage_driver.py:49-51: \"# NB: a loose apostrophe branch was removed (outer-ring W1) -- fabricated prose with a contraction passed it, defeating the invariant. A fetched quote is now signaled by a double-quote char OR an explicit fetched:/source: marker.\" The doc is the one artifact reasoning about this very gate (§3.1) and it even flags a sibling stale authority count at §1 line 16, yet this contradiction between two authority texts it cites is unrecorded; a maintainer rebuilding the gate from ADR #2 restores the removed branch and re-opens the fabrication hole §3.1 exists to close.",
+     "suggestion": "Add 'ADR #2 Decision paragraph (apostrophe branch)' to §5's revision list alongside rejected-(b)."
+    },
+    {
+     "defect_id": "novel-3-three-bc-queue-ledgers-count",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "doc §2 line 22",
+     "evidence": "doc: \"its intake is a blueprint-crafting iteration plan's frozen queue (no such ledger exists today FOR THESE CANDIDATES — three bc queue ledgers exist for other work; ...)\". The count is unverifiable as written (no counting criterion is given) and is an undercount under the reading the same sentence uses ('a blueprint-crafting iteration plan's frozen queue'): repo commit bbe4b90's subject is \"docs: project-root-profile iteration plan — bc-converged, frozen queue for pd\", i.e. docs/project-root-profile-iteration-plan.queue.md is a bc-artifact queue, as are docs/psv-gate-mode-iteration-plan.queue.md, docs/record-auditability-iteration-plan.queue.md, docs/prompt-content-spec.queue.md, docs/case-ios-reader/product-spec.queue.md and skills/primary-source-verification/docs/iteration-plan.queue.md (all `queue_version: v1` ledgers for bc-produced artifact types). Only a 'path contains blueprint-crafting' reading yields exactly 3 (skills/blueprint-crafting/docs/plan-queues/blueprint-crafting.queue.md + workspace/blueprint-crafting/arm-tools-routing/executable-summary.queue.md + workspace/blueprint-crafting/csr-exec-observability/product-spec.queue.md).",
+     "suggestion": "State the counting criterion (or drop the number for 'several ledgers exist for other work')."
+    },
+    {
+     "defect_id": "novel-4-sect5-audit-omits-skillmd-stale-counts",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "doc §5 lines 91-94, with §1 line 16",
+     "evidence": "The doc establishes stale-authority-counts as in-scope: §1 line 16 records \"SKILL.md:79's maturity note says \\\"six\\\" — stale against its own seven-script list\" (verified: SKILL.md:79 \"all six self-gates below ship and pass green\" vs the seven-script block at SKILL.md:84-90). Yet §5's landing audit list — \"SKILL.md Quick Start + Self-Checks / install.md ... / iteration-plan / the facade docs\" — names no stale-count fix, and a second unreported stale count sits in the same file: SKILL.md:97 \"- [design-decisions.md](docs/design-decisions.md) — ADR log (the 7 non-obvious decisions)\" against 8 `## ADR #` headings in docs/design-decisions.md (#1–#8, including #6 and #8, both added after the note).",
+     "suggestion": "Add the SKILL.md stale counts (:79 six→seven, :97 7→8) to §5's audit list."
+    },
+    {
+     "defect_id": "novel-5-source-fetch-documented-primary-path",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "doc §1 table row 'PSV-I3 source fetch' (line 13)",
+     "evidence": "doc: \"orchestrator's built-in fetch tool (documented primary path), OR `fetch_source.py` (the optional stdlib testable primitive — install.md step 2)\" and the Nature cell \"the documented primary is the orchestrator's tool\". The cited authority states an unranked alternative, not a ranking: install.md \"Running the pipeline\" step 2 — \"per admissible claim: fetch its cited source — the orchestrator's built-in fetch tool, OR `python3 infra/scripts/fetch_source.py <url>` (the testable stdlib primitive)\"; and fetch_source.py's own docstring (fetch_source.py:18-20) — \"A testable primitive the orchestrator MAY use (the orchestrator can also use its built-in fetch tool); the deterministic, gated core is coverage_driver.py.\" No cited authority calls the built-in tool 'primary', and the 'primary' framing props up the §1 gap statement that the deterministic code exists only as 'the optional primitive'.",
+     "suggestion": "Write 'one of two documented fetch paths' or cite the line that ranks the built-in tool."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-broken-sentence-pd-log",
+     "action": "fixed",
+     "note": "Sentence restored; insertion parenthesized."
+    },
+    {
+     "defect_id": "F2-frozen-queue-ledger-scope",
+     "action": "fixed",
+     "note": "Scoped to these candidates; the three existing ledgers named."
+    },
+    {
+     "defect_id": "F3-landing-constraints-runon",
+     "action": "fixed",
+     "note": "Split into per-constraint bullets."
+    },
+    {
+     "defect_id": "F4-coverage-boundary",
+     "action": "rejected",
+     "note": "Leg coverage disclosure; the regenerate-and-diff suggestion adopted as a close-time step."
+    },
+    {
+     "defect_id": "novel-1-sect5-a-touchpoints-exclusive-claim",
+     "action": "escalated",
+     "note": "doc line 95 (added in the r5 edit): \"Module A's real doc-touch points are the GATE-MODE cost figure's homes: SKILL.md:75 and ADR #8.\" — an exclusive claim that A's touch points are"
+    },
+    {
+     "defect_id": "novel-2-adr2-decision-paragraph-stale-vs-code",
+     "action": "escalated",
+     "note": "The doc's landing list names exactly one ADR #2 edit: line 97 \"E requires the ADR #2 rejected-(b) revision.\" But the stale region of ADR #2 is its DECISION paragraph, not just reje"
+    },
+    {
+     "defect_id": "novel-3-three-bc-queue-ledgers-count",
+     "action": "escalated",
+     "note": "doc: \"its intake is a blueprint-crafting iteration plan's frozen queue (no such ledger exists today FOR THESE CANDIDATES — three bc queue ledgers exist for other work; ...)\". The c"
+    },
+    {
+     "defect_id": "novel-4-sect5-audit-omits-skillmd-stale-counts",
+     "action": "escalated",
+     "note": "The doc establishes stale-authority-counts as in-scope: §1 line 16 records \"SKILL.md:79's maturity note says \\\"six\\\" — stale against its own seven-script list\" (verified: SKILL.md:"
+    },
+    {
+     "defect_id": "novel-5-source-fetch-documented-primary-path",
+     "action": "escalated",
+     "note": "doc: \"orchestrator's built-in fetch tool (documented primary path), OR `fetch_source.py` (the optional stdlib testable primitive — install.md step 2)\" and the Nature cell \"the docu"
+    }
+   ]
+  },
+  {
+   "round": 6,
+   "same_source_findings": 4,
+   "hetero_findings": 5,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "F1-stale-bullet-ref",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "doc SS5 line 96",
+     "evidence": "'the last bullet's' deictic unresolvable — the install.md bullet is not last.",
+     "suggestion": "Named reference."
+    },
+    {
+     "defect_id": "F2-adr2-w1-drift-unflagged",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "doc SS5 + SS3.1",
+     "evidence": "ADR #2's Decision paragraph is stale vs its own code (apostrophe branch removed by W1, coverage_driver.py:49-52) — a second pre-existing drift unflagged.",
+     "suggestion": "Absorb into the drive-by/E-revision scope."
+    },
+    {
+     "defect_id": "COV-github-about-external",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "doc SS5",
+     "evidence": "GitHub About has no in-repo artifact; leg cannot verify.",
+     "suggestion": "None."
+    },
+    {
+     "defect_id": "COV-reviewer-limits",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "whole artifact",
+     "evidence": "All in-repo anchors verified exact; gates not executed; SS6-unmeasured items accepted as disclosed.",
+     "suggestion": "None."
+    },
+    {
+     "defect_id": "verdict-leg-mechanical-slice-count-conflict",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "doc §1 decomposition table, PSV-I3 per-claim verdict row (line 14) vs §3.4 \"Coverage honesty\" (line 63)",
+     "evidence": "§1 line 14 states the verdict leg is \"semantic judgment + one mechanical sub-slice (quote anchoring, §3.1)\" — exactly one. §3.4 line 63 states a second mechanical surface of the same leg: \"Coverage honesty: this is the MECHANICAL slice of the verdict leg only — genuine title/author/year drift\", i.e. module F (registered in §2 with prereq C). Verified against the authority snapshot: module F's claims are verdict-shaped (\"source S is titled T\", \"S is authored by A\", \"S appeared in year Y\", \"id X belongs to S\" — §3.4 lines 61-62), so both E (quote anchoring) and F (metadata drift) are mechanical slices of the verdict leg, and the §1 count of \"one\" under-enumerates it while §3.4's definite article asserts F is the one. A rule-5 enumeration audit keyed to §1's table would therefore miss F's stage assignment entirely.",
+     "suggestion": "Change §1's verdict-row cell to \"two mechanical sub-slices (quote anchoring §3.1; metadata drift §3.4)\", or state in §3.4 that F is a second mechanical slice rather than \"the MECHANICAL slice\"."
+    },
+    {
+     "defect_id": "landing-scope-omits-master-authority-doc",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "doc §5 \"Landing constraints (if built)\", rule-5 audit list lines 90-99",
+     "evidence": "§5 enumerates the doc-touch points a capability change must update: \"SKILL.md Quick Start + Self-Checks\" (91), \"install.md \\\"Running the pipeline\\\" + self-gates block\" (92), \"iteration-plan\" (93), \"the facade docs — README / USER_GUIDE / GitHub About\" (94), plus the ADR log via \"E requires revising ADR #2 in BOTH places the stance lives\" (98) and \"A ... likely earns its own ADR\" (99). proposal.md is never listed. But the authority chain places it above all of those: psv design-decisions.md:3 \"Master authority: `proposal.md`; execution blueprint: `iteration-plan.md`\", and SKILL.md Authority Chain \"`docs/proposal.md` = authoritative design (master; ...; on conflict, proposal.md wins)\". It is not a vestigial doc for these modules: proposal.md:30 declares \"Contract: a read-only, source-grounded, per-claim verifier ... its sole output is a findings packet plus a coverage disclosure\", and proposal.md:32-42 declares the one-step-at-a-time \"Pipeline:\" (extraction → fetch → verdict → coverage) that module A's runner recomposes and a five-artifact run directory extends. Under the stated chain an ADR or install.md edit cannot override proposal.md on conflict, so a landing list that names install.md, the ADR log and the iteration-plan but not the master authority is incomplete for exactly the modules the doc ranks highest (E, D, A).",
+     "suggestion": "Add proposal.md (the Contract + Pipeline sections) to the §5 rule-5 audit list as a required touch point for A/D/C, or state explicitly that a new bc iteration plan supersedes the Phase-A blueprint and proposal.md stays untouched."
+    },
+    {
+     "defect_id": "second-stale-authority-count-unflagged",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "doc §1 line 16 and §5 line 95, auditing skills/primary-source-verification/SKILL.md:97",
+     "evidence": "The doc's audit claims to have caught the stale counts: §1 line 16 \"SKILL.md:79's maturity note says \\\"six\\\" — stale against its own seven-script list\", repeated at §5 line 95 \"the stale-authority counts this doc already flagged (SKILL.md:79's \\\"six\\\" vs its own seven-script list) — a drive-by fix candidate in the same touch\". Eighteen lines below that anchor, SKILL.md:97 reads \"- [design-decisions.md](docs/design-decisions.md) — ADR log (the 7 non-obvious decisions)\", while the log it points at carries eight: I verified `grep -n \"^## ADR #\" skills/primary-source-verification/docs/design-decisions.md` → ADR #1 ... ADR #8 (ADR #8 at line 56), and the authority snapshot's own design-decisions.md block ends with ADR #8 (Gate mode). The doc leans on psv ADR #8 three times (lines 3, 50, 96), so the 7-vs-8 drift is inside the doc's own reference frame, and the drive-by scope as written (§5 lines 95/98) would leave it stale.",
+     "suggestion": "Extend the §5 drive-by candidate from SKILL.md:79 alone to the sibling stale count at SKILL.md:97 (\"the 7 non-obvious decisions\" → 8)."
+    },
+    {
+     "defect_id": "flagged-wording-fix-has-no-action-scope-home",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "doc §1 line 18 (flag) vs §5 drive-by scope lines 95 and 98 (no carrier)",
+     "evidence": "§1 line 18 raises a third upstream drift and calls for it to be recorded: \"NB: SKILL.md step 4's phrasing \\\"covering ALL claims\\\" is loose authority wording, inconsistent with step 2's volatile-marking rule and the schema's {claim_ref, volatile_source} shape — an upstream wording fix worth recording\". Verified against the snapshot: SKILL.md step 4 says the registry is \"claim_ref → volatile source — covering ALL claims, verified ones included\", while coverage-record.schema.json:161-173 describes one entry \"per claim adjudicated against a non-durably-re-fetchable source\" — so the flagged drift is real. But §5, the doc's action scope, carries the other two §1-flagged upstream drifts and not this one: line 95 (\"the stale-authority counts ... — a drive-by fix candidate in the same touch\") and line 98 (\"the drive-by scope absorbs that wording drift even if E never lands\"). A reader executing §5's drive-by scope fixes ADR #2's wording and SKILL.md:79's count and leaves the step-4 \\\"covering ALL claims\\\" wording in place.",
+     "suggestion": "Add the SKILL.md step-4 volatile-registry wording to §5's drive-by scope alongside the stale count and the ADR #2 drift it already carries."
+    },
+    {
+     "defect_id": "cov-incoai-observation-unverifiable-in-repo",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "doc §4 first bullet (line 83) / §6 line 109",
+     "evidence": "§4's local-LLM rejection rests on \"recorded observation is ~12 min for 4 assistant events, unfinished — smoke-only class\", and §6 line 109 discloses \"The incoai-endpoint slowness is a recorded past observation (memory), not re-measured this session.\" I could not independently verify the figure: no in-repo artifact carries it (I found no gate-record/run-record for the incoai probe). The only corroboration is an out-of-repo memory record with the same numbers (12 min / 4 assistant events / unfinished) — consistent, but memory is not a fetched primary source, so the rejection's quantitative premise stays unverifiable by this leg. Disclosed, not silent; named here per rule 3.",
+     "suggestion": "If this rejection is load-bearing for a future build decision, point it at a durable in-repo artifact (a dated probe log) or restate it as a qualitative smoke-only finding."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-stale-bullet-ref",
+     "action": "fixed",
+     "note": "Named reference replaces the deictic."
+    },
+    {
+     "defect_id": "F2-adr2-w1-drift-unflagged",
+     "action": "fixed",
+     "note": "W1 drift absorbed into the drive-by scope, E-independent."
+    },
+    {
+     "defect_id": "COV-github-about-external",
+     "action": "rejected",
+     "note": "Verification limit, not a defect."
+    },
+    {
+     "defect_id": "COV-reviewer-limits",
+     "action": "rejected",
+     "note": "Honest disclosure."
+    },
+    {
+     "defect_id": "verdict-leg-mechanical-slice-count-conflict",
+     "action": "escalated",
+     "note": "SS1 said ONE mechanical sub-slice; SS3.4's F is a second. Human adjudicated 2026-09-24 adopt: SS1 row now names two sub-slices with cross-refs."
+    },
+    {
+     "defect_id": "landing-scope-omits-master-authority-doc",
+     "action": "escalated",
+     "note": "proposal.md (master authority per psv design-decisions.md:3) absent from SS5's touch points. Adopt: added (Contract + Pipeline sections; A/D/C in particular)."
+    },
+    {
+     "defect_id": "second-stale-authority-count-unflagged",
+     "action": "escalated",
+     "note": "SKILL.md:97's '7 non-obvious decisions' vs the log's eight. Adopt: extended the SS5 drive-by scope (with step 4's registry phrasing)."
+    },
+    {
+     "defect_id": "flagged-wording-fix-has-no-action-scope-home",
+     "action": "escalated",
+     "note": "The step-4 'covering ALL claims' NB had no fix home. Adopt: folded into SS5's drive-by scope alongside :79/:97."
+    },
+    {
+     "defect_id": "cov-incoai-observation-unverifiable-in-repo",
+     "action": "rejected",
+     "note": "Coverage: memory-sourced figure, disclosed in SS6; kept as disclosure."
+    }
+   ]
+  }
+ ],
+ "substantive_converged": true,
+ "coverage": [
+  "core-claims-coverage: 10/10",
+  "cap=6, rounds=6",
+  "evidence gate: downgraded 2 blocker finding(s): round 1:F1-camel-origin-misattribution, round 4:F1-csr-adr-home",
+  "Run-specific ledger: rounds 1-6 with BOTH legs every round (no protocol deviation this run — contrast the 2026-09-22 project-root run's r2/r3 same-family-only scoping). deepseek-flash: 6/6 clean leg completions (192-329s each).",
+  "Sidecar vs record blocker counts: the run's sidecar recorded r1=2/r4=2 new blockers (round-end events); the record's r1=1/r4=1 reflect the evidence gate's mechanical downgrade of two quote-window-less same-family blockers (F1-camel-origin-misattribution, F1-csr-adr-home) — both findings' substance was real and was fixed in their rounds; the downgrade is a quote-window artifact, not a severity re-judgment.",
+  "Four of six blockers trace to orchestrator fix-wording propagating authority-side tensions (registry scope wording, ADR log homes, splice damage); every one was caught by the next round's legs — the loop's designed behavior.",
+  "Authority-side stale wording flagged in-doc for upstream touches: SKILL.md:79 'six', SKILL.md:97 '7 non-obvious decisions', SKILL.md step 4 'covering ALL claims', ADR #2 Decision vs the W1-removed apostrophe branch. None fixed in this artifact (outside its scope).",
+  "Artifact-status line updated from 'NOT csr-converged' to CSR-CONVERGED by this run; build/no-build for modules A-G remains outcome-axis, human (register = this doc is the record).",
+  "Record emitted 2026-09-24; these notes appended post-build by the orchestrator and re-validated against the schema."
+ ],
+ "stalemate": false,
+ "rightness": "human_confirm_required",
+ "cap": 6,
+ "core_claims": [
+  "C1 — the deterministic ring already exists locally: `fetch_source.py` + `coverage_driver.py` are stdlib-only standalone scripts; the 7 self-gates are deterministic.",
+  "C2 — the COMPOSITION gap is real: install.md \"Running the pipeline\" prescribes four orchestrator-driven steps; intermediate products (claims, fetched texts, verdicts) are not persisted as fixed run artifacts; runs are therefore not reproducible/re-auditable after the session.",
+  "C3 — E (quote anchoring) closes ADR #2's disclosed gap: `_has_fetched_quote` is a structural proxy (coverage_driver.py:17-19; check at :38-52); csr converge.py:118 `_MIN_QUOTE_SPAN = 30` is the in-workspace precedent.",
+  "C4 — the module set is A–G with exactly the stated prerequisites (E←D, F←C) and independence otherwise.",
+  "C5 — severity discipline: heuristic checks (B, E-failure) are advisory (warning/coverage), never Blocker (rule 4).",
+  "C6 — ADR #2's rejected alternative (b) is exactly the E check; landing E revises that stance with the stated fragility-absorption argument.",
+  "C7 — the non-adopt trio's rationale: local-LLM legs are smoke-only (recorded observation); external-LLM substrate contradicts psv ADR #1 + ADR #4 (oracle-neutral gain); out-of-repo standalone breaks rule-8 loading chain + rule-1 battery.",
+  "C8 — landing constraints: extend infra/scripts, mirror the stdlib self-contained convention (rule 7), per-capability rule-5 enumeration audit (SKILL.md Quick Start + Self-Checks, install.md, iteration-plan) + ADRs, per-module test + battery line.",
+  "C9 — A's volatile_authority_registry pre-population is mechanical (path patterns: repo-external, /tmp, ~/); the volatile-or-not judgment stays with the orchestrator (coverage-record.schema.json:56-68).",
+  "C10 — F covers psv's origin case (CaMeL title-level mismatch) but only the MECHANICAL slice of the verdict leg; propositional claims stay with claim-verifier."
+ ],
+ "authority_ref": "/Users/solosus/dev/ws-ai/solidforge/workspace/cross-source-review/runs/20260924-psv-programmability/authority/verification-snapshot.md",
+ "size_tier": "long"
+}

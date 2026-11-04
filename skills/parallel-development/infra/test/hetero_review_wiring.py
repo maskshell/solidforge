@@ -18,6 +18,13 @@ Cases:
      run-record.schema.json (P1-1 schema delta).
   4. --embedded → skips init/mark-converged/run-record (the orchestrator owns those
      when the wrapper runs as the convergence-loop outer ring).
+  5-11. project-root provider-profile resolution (P5; proposal §3.1-§3.6): the
+     project layer overrides the bundled template (shadow line + source=project),
+     an unknown name names BOTH searched paths, a missing-`env`/malformed-JSON
+     profile fails loudly under --dry-run, a '/'-bearing name is rejected, an
+     exists-but-not-a-file project path exits loudly, the bundled dry-run source
+     line prints with no shadow line, and the `_family` advisory emits EXACTLY
+     ONCE in non-dry-run. Every case pins CLAUDE_PROJECT_DIR (de-cwd-ing, §5.2).
 
 Run: python3 infra/test/hetero_review_wiring.py
 """
@@ -357,17 +364,38 @@ def check_provider_template_expansion():
 
     # materialize deepseek with the CONVENTION var → token injected, routing preserved
     os.environ["DEEPSEEK_ANTHROPIC_AUTH_TOKEN"] = "sk-conv-unit"
-    tmp = h._materialize_profile("deepseek")
+    # De-cwd-ing pin (project-root-profile proposal §5.2): this IN-PROCESS call
+    # inherits THIS process's env, so a developer-env CLAUDE_PROJECT_DIR carrying a
+    # project-layer .llm-provider.deepseek.json would override the bundled template
+    # and flip the BASE_URL assertion. Pin the resolution root to an EMPTY temp dir
+    # (save/restore — this file's os.environ idiom, as with the token var below).
+    _saved_cpd = os.environ.get("CLAUDE_PROJECT_DIR")
     try:
-        d = json.load(open(tmp))
-        assert d["env"]["ANTHROPIC_AUTH_TOKEN"] == "sk-conv-unit", d["env"]
-        assert d["env"]["ANTHROPIC_BASE_URL"] == "https://api.deepseek.com/anthropic"
+        with tempfile.TemporaryDirectory() as proot:
+            os.environ["CLAUDE_PROJECT_DIR"] = proot
+            tmp = h._materialize_profile("deepseek")
+            try:
+                with open(tmp) as settings_fh:
+                    d = json.load(settings_fh)
+                assert d["env"]["ANTHROPIC_AUTH_TOKEN"] == "sk-conv-unit", d["env"]
+                assert (
+                    d["env"]["ANTHROPIC_BASE_URL"]
+                    == "https://api.deepseek.com/anthropic"
+                )
+            finally:
+                os.unlink(tmp)
     finally:
-        os.unlink(tmp)
+        if _saved_cpd is None:
+            del os.environ["CLAUDE_PROJECT_DIR"]
+        else:
+            os.environ["CLAUDE_PROJECT_DIR"] = _saved_cpd
     del os.environ["DEEPSEEK_ANTHROPIC_AUTH_TOKEN"]
     print("  _materialize_profile (convention var injected + routing preserved): PASS")
 
     # missing token -> fail fast (non-zero), naming the CONVENTION var
+    # (de-cwd-ing pin as above: one root for cwd / --project-dir / CLAUDE_PROJECT_DIR,
+    # so a developer-env project-layer profile can never redirect this resolution).
+    tok_root = tempfile.mkdtemp()
     r = _run(
         HETERO,
         [
@@ -380,10 +408,10 @@ def check_provider_template_expansion():
             "--profile",
             "deepseek",
             "--project-dir",
-            tempfile.mkdtemp(),
+            tok_root,
         ],
-        tempfile.mkdtemp(),
-        {**os.environ, "DEEPSEEK_ANTHROPIC_AUTH_TOKEN": ""},
+        tok_root,
+        {**_env(tok_root), "DEEPSEEK_ANTHROPIC_AUTH_TOKEN": ""},
     )
     out = r.stdout + r.stderr
     assert r.returncode != 0 and "DEEPSEEK_ANTHROPIC_AUTH_TOKEN" in out, (
@@ -447,6 +475,314 @@ def check_unknown_provider_fail_fast():
     print("  unknown-provider fail-fast: PASS")
 
 
+# --- P5: project-root provider-profile resolution (proposal §3.1-§3.6) ----------
+#
+# Every case pins CLAUDE_PROJECT_DIR to its own scratch root via _env(td) — never
+# the cwd — so a developer-env project-layer .llm-provider.*.json can never flip
+# an assertion (proposal §5.2 de-cwd-ing).
+
+_P5_PROJECT_PROFILE = {
+    "_family": "deepseek",
+    "model": "p5-project-model[1m]",
+    "env": {"ANTHROPIC_BASE_URL": "https://p5-project.example/anthropic"},
+}
+
+
+def _project_profile(td, name, body):
+    """Drop a project-layer profile fixture into td (the pinned resolution root)."""
+    path = os.path.join(td, f".llm-provider.{name}.json")
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(body, fh)
+    return path
+
+
+def _bundled_profile_path(name):
+    """The plugin-bundled path _resolve_profile searches second — the SAME string
+    the wrapper prints (PROFILES_DIR is script-relative + abspath-normalized)."""
+    return os.path.normpath(os.path.join(SCRIPTS, "profiles", f"{name}.json"))
+
+
+def check_project_layer_overrides_bundled():
+    """P5 case 1: a project-layer .llm-provider.deepseek.json OVERRIDES the bundled
+    template — the shadow line names the resolved path AND the endpoint host (the
+    credential-redirect legibility, §3.6/§7), the dry-run source line names the
+    winning layer, and provider_runs[].profile_source == "project"."""
+    with tempfile.TemporaryDirectory() as td:
+        _project_profile(td, "deepseek", _P5_PROJECT_PROFILE)
+        r = _run(
+            HETERO,
+            [
+                "--diff",
+                "HEAD",
+                "--blueprint",
+                "t#b",
+                "--task-id",
+                "p5a",
+                "--profile",
+                "deepseek",
+                "--dry-run",
+                "--project-dir",
+                td,
+            ],
+            td,
+            _env(td),
+        )
+        assert r.returncode == 0, r.stderr or r.stdout
+        out = json.loads(r.stdout)
+        assert out["provider_runs"][0]["profile_source"] == "project", out[
+            "provider_runs"
+        ]
+        # Shadow line: path + host (the override reads as a credential REDIRECT).
+        assert "overridden by the project layer" in r.stderr, r.stderr
+        assert os.path.join(td, ".llm-provider.deepseek.json") in r.stderr, r.stderr
+        assert "p5-project.example" in r.stderr, r.stderr
+        # The dry-run source line is a SECOND, distinct line naming the layer.
+        assert "profile source: project" in r.stderr, r.stderr
+    print("  project layer overrides bundled (shadow line + source=project): PASS")
+
+
+def check_unknown_name_names_both_layers():
+    """P5 case 2: an unknown provider NAME fails fast naming BOTH searched paths —
+    the project-root path AND the plugin profiles path (proposal §3.1 row 3)."""
+    name = "nonexistent-p5"
+    with tempfile.TemporaryDirectory() as td:
+        r = _run(
+            HETERO,
+            [
+                "--diff",
+                "HEAD",
+                "--blueprint",
+                "t#b",
+                "--task-id",
+                "p5b",
+                "--profile",
+                name,
+                "--dry-run",
+                "--project-dir",
+                td,
+            ],
+            td,
+            _env(td),
+        )
+        out = r.stdout + r.stderr
+        assert r.returncode != 0 and "unknown provider profile" in out, (
+            r.returncode,
+            out,
+        )
+        assert os.path.join(td, f".llm-provider.{name}.json") in out, out
+        assert _bundled_profile_path(name) in out, out
+    print("  unknown name names BOTH searched paths (project + bundled): PASS")
+
+
+def check_bad_profile_shape_fails_loudly():
+    """P5 case 3: a project-layer profile without `env` and a truncated-JSON one
+    each fail loudly under --dry-run — file named, reason stated, NO traceback
+    (proposal §3.4; the malformed prong guards the bare-traceback class the
+    pre-P1 code left on the dry-run path)."""
+    with tempfile.TemporaryDirectory() as td:
+        _project_profile(td, "noenv", {"model": "x"})
+        r = _run(
+            HETERO,
+            [
+                "--diff",
+                "HEAD",
+                "--blueprint",
+                "t#b",
+                "--task-id",
+                "p5c",
+                "--profile",
+                "noenv",
+                "--dry-run",
+                "--project-dir",
+                td,
+            ],
+            td,
+            _env(td),
+        )
+        out = r.stdout + r.stderr
+        assert r.returncode != 0, out
+        assert "must carry an 'env' object" in out, out
+        assert os.path.join(td, ".llm-provider.noenv.json") in out, out
+        assert "Traceback" not in r.stderr, r.stderr
+
+        with open(
+            os.path.join(td, ".llm-provider.trunc.json"), "w", encoding="utf-8"
+        ) as fh:
+            fh.write('{"model": "x"')  # deliberately truncated
+        r2 = _run(
+            HETERO,
+            [
+                "--diff",
+                "HEAD",
+                "--blueprint",
+                "t#b",
+                "--task-id",
+                "p5d",
+                "--profile",
+                "trunc",
+                "--dry-run",
+                "--project-dir",
+                td,
+            ],
+            td,
+            _env(td),
+        )
+        out2 = r2.stdout + r2.stderr
+        assert r2.returncode != 0, out2
+        assert "is not valid JSON" in out2, out2
+        assert os.path.join(td, ".llm-provider.trunc.json") in out2, out2
+        assert "Traceback" not in r2.stderr, r2.stderr
+    print(
+        "  missing-env + malformed JSON fail loudly (file + reason, no traceback): PASS"
+    )
+
+
+def check_slash_name_rejected():
+    """P5 case 4: a name containing '/' never reaches the path join — validation
+    INSIDE _resolve_profile rejects it and states the legal form (proposal §3.3,
+    the traversal closure; structural, so --dry-run fires it)."""
+    with tempfile.TemporaryDirectory() as td:
+        r = _run(
+            HETERO,
+            [
+                "--diff",
+                "HEAD",
+                "--blueprint",
+                "t#b",
+                "--task-id",
+                "p5e",
+                "--profile",
+                "../x",
+                "--dry-run",
+                "--project-dir",
+                td,
+            ],
+            td,
+            _env(td),
+        )
+        out = r.stdout + r.stderr
+        assert r.returncode != 0 and "invalid provider name" in out, (
+            r.returncode,
+            out,
+        )
+        assert "[A-Za-z0-9][A-Za-z0-9._-]*" in out, out  # the legal form stated
+    print("  name containing '/' rejected (legal form stated): PASS")
+
+
+def check_project_dir_not_a_file_loud():
+    """P5 case 5: a DIRECTORY named .llm-provider.deepseek.json at the project
+    root exits loudly — never a silent fall-through to the bundled template
+    (proposal §3.1: existence is not enough at the project layer)."""
+    with tempfile.TemporaryDirectory() as td:
+        os.mkdir(os.path.join(td, ".llm-provider.deepseek.json"))
+        r = _run(
+            HETERO,
+            [
+                "--diff",
+                "HEAD",
+                "--blueprint",
+                "t#b",
+                "--task-id",
+                "p5f",
+                "--profile",
+                "deepseek",
+                "--dry-run",
+                "--project-dir",
+                td,
+            ],
+            td,
+            _env(td),
+        )
+        out = r.stdout + r.stderr
+        # Non-zero = the loud exit; a 0 here would mean the silent fall-through.
+        assert r.returncode != 0, out
+        assert "NOT a regular file" in out, out
+        assert os.path.join(td, ".llm-provider.deepseek.json") in out, out
+        assert "Traceback" not in r.stderr, r.stderr
+    print("  exists-but-not-a-file exits loudly (no fall-through): PASS")
+
+
+def check_bundled_dry_run_source_line():
+    """P5 case 6: with NO project-layer file, --dry-run prints the source line
+    naming the BUNDLED layer and NO shadow line (proposal §3.6 — the source line
+    is observability; the shadow line carries the redirect semantics and must
+    stay silent when nothing was overridden)."""
+    with tempfile.TemporaryDirectory() as td:
+        r = _run(
+            HETERO,
+            [
+                "--diff",
+                "HEAD",
+                "--blueprint",
+                "t#b",
+                "--task-id",
+                "p5g",
+                "--profile",
+                "deepseek",
+                "--dry-run",
+                "--project-dir",
+                td,
+            ],
+            td,
+            _env(td),
+        )
+        assert r.returncode == 0, r.stderr or r.stdout
+        out = json.loads(r.stdout)
+        assert out["provider_runs"][0]["profile_source"] == "bundled", out[
+            "provider_runs"
+        ]
+        assert "profile source: bundled" in r.stderr, r.stderr
+        assert "overridden by the project layer" not in r.stderr, r.stderr
+    print("  bundled dry-run source line, NO shadow line: PASS")
+
+
+def check_family_advisory_exactly_once():
+    """P5 case 7 (P1 review round 2): a `_family`-less PROJECT-layer profile in
+    NON-dry-run mode emits EXACTLY ONE "advisory only" stderr line before the
+    token-missing fail-fast (the advisory lives in the fail-fast LOOP step; the
+    shape helper is shared with _materialize_profile, so a second site would
+    double it). Runs offline — the run dies at the token check, no subprocess.
+    Plus the import-level prong: _base_url_host returns the RAW string for an
+    unbracketed-IPv6 BASE_URL (no exception — the shadow line must never crash
+    on a hostile value)."""
+    with tempfile.TemporaryDirectory() as td:
+        _project_profile(
+            td,
+            "deepseek",
+            {"env": {"ANTHROPIC_BASE_URL": "https://p5-advisory.example/anthropic"}},
+        )  # deliberately NO _family
+        env = {
+            k: v for k, v in os.environ.items() if k != "DEEPSEEK_ANTHROPIC_AUTH_TOKEN"
+        }
+        env["CLAUDE_PROJECT_DIR"] = td
+        r = _run(
+            HETERO,
+            [
+                "--diff",
+                "HEAD",
+                "--blueprint",
+                "t#b",
+                "--task-id",
+                "p5h",
+                "--profile",
+                "deepseek",
+                "--project-dir",
+                td,
+            ],
+            td,
+            env,
+        )
+        assert r.returncode != 0, r.stdout  # the token-missing fail-fast was reached
+        assert "DEEPSEEK_ANTHROPIC_AUTH_TOKEN" in r.stderr, r.stderr
+        n = r.stderr.count("advisory only")
+        assert n == 1, f"advisory must emit EXACTLY ONCE, got {n}: {r.stderr}"
+    assert (
+        h._base_url_host({"env": {"ANTHROPIC_BASE_URL": "http://[::1:8080"}})
+        == "http://[::1:8080"
+    )
+    print("  _family advisory exactly-once + _base_url_host raw-IPv6 fallback: PASS")
+
+
 def main():
     print("hetero_review.py ↔ loop_state wiring (ADR #40 Phase 1):")
     failures = []
@@ -460,6 +796,13 @@ def main():
         check_provider_template_expansion,
         check_dual_provider_dry_run,
         check_unknown_provider_fail_fast,
+        check_project_layer_overrides_bundled,
+        check_unknown_name_names_both_layers,
+        check_bad_profile_shape_fails_loudly,
+        check_slash_name_rejected,
+        check_project_dir_not_a_file_loud,
+        check_bundled_dry_run_source_line,
+        check_family_advisory_exactly_once,
     ):
         try:
             fn()

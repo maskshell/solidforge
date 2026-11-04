@@ -1,0 +1,559 @@
+{
+ "artifact": "/Users/solosus/dev/ws-ai/solidforge/docs/prior-art-search-programmability-evaluation.md",
+ "rounds": [
+  {
+   "round": 1,
+   "same_source_findings": 5,
+   "hetero_findings": 6,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "F1-specgaming-5-vs-4",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "doc SS3.1 (C2)",
+     "evidence": "'1 finding into 5' vs the dogfood's own table (findings=4; totals 8=4+3+1; four upgrade bullets) — the source record's prose (:111) counts clear-under-search as an outcome (C+N+U=5); the doc cited both sides. [evidence-gate: blocker->warning — evidence carries no verbatim quote (>=30-char normalized window) matching artifact/authority, and no URL marker]",
+     "suggestion": "Reconcile to the table; flag the source-side drift."
+    },
+    {
+     "defect_id": "F2-verifier-anchor-off-by-two",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "doc SS3.4",
+     "evidence": "uncited-relevant bullet is agent.md:15, not :17.",
+     "suggestion": "Fix anchor."
+    },
+    {
+     "defect_id": "F3-x-decisive-channel-attribution",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "doc SS2 X-row + SS3.6",
+     "evidence": "Full-text fetch supplied EVIDENCE for 2 upgrades; discovery was web search (W's). 'Decisive channel' overstates.",
+     "suggestion": "Scope X to evidence enrichment."
+    },
+    {
+     "defect_id": "F4-rule5-audit-list-omissions",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "doc SS5",
+     "evidence": "proposal.md (master) and the facade docs missing from the audit list; the psv mirror enumerates both.",
+     "suggestion": "Add both."
+    },
+    {
+     "defect_id": "F5-unchecked-areas",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "leg bounds",
+     "evidence": "External arXiv ids not fetch-verified (web-seat territory); provider-class reasoning disclosed untested; schemas not read (uncited).",
+     "suggestion": "Route (1) to the hetero/web leg."
+    },
+    {
+     "defect_id": "pas-r1-a-upgrade-bullet-count-false",
+     "severity": "blocker",
+     "kind": "citation-error",
+     "location": "doc §3.1 (doc line 42) — the reconciliation parenthetical",
+     "evidence": "Doc: 'totals `:80` \"findings 8 = 4+3+1\"; exactly four upgrade bullets at `:82-103`'. Verified against skills/prior-art-search/docs/dogfood-run-2026-08-01.md: lines 82-103 hold a header line plus FIVE '- **' bullets — 83 NC34→COLLISION (blocker), 87 NC7→uncited-relevant, 92 NC1, 95 NC14, 98 'csr-NC1, NC3, NC4 → uncited-relevant (resolved the two inconclusives)' (grep -c '^- **' over 82-104 = 5) — so the cited range contains five bullets, not four, and the fifth is another artifact's upgrade. Independently, the string 'findings 8 = 4+3+1' occurs nowhere in that file (grep: no match); :80 is the totals row '| **totals** | **2** | **1** | **7** | **0** | **10** | **8** | **1** |', so that phrase is the author's own arithmetic placed in quote marks as source text. The substantive count (findings 4 on the :77 row) is correct; the two witnesses offered for it are not — and the same-family leg cited 'four upgrade bullets' as corroboration for its F1, so this false witness survived round 1.",
+     "suggestion": "Cite `:83-97` for the four spec-gaming upgrades (or qualify 'four spec-gaming upgrade bullets'); drop the quote marks on 'findings 8 = 4+3+1' and present it as a decomposition of the :80 row."
+    },
+    {
+     "defect_id": "pas-r1-b-w-value-narrows-source-disjunction",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "doc §0 short answer (line 5), §2 W row (line 27), §3.1 (line 42), §4 non-adopt",
+     "evidence": "Doc: 'the skill's own dogfood already names the single highest-leverage improvement — wiring the web-search path — which is pure deterministic code'; W row 'gap-fill: the dogfood's own named highest-leverage improvement'; §3.1 'The dogfood's own words: setting the key / wiring the web path \"is the single highest-leverage improvement\" (`:111-115`)'. The cited source sentence is disjunctive: 'Setting `PRIOR_ART_SEARCH_API_KEY` (wiring `search_prior_art.py`'s web path) or routinely augmenting with the orchestrator's web search is the single highest-leverage improvement.' (dogfood :113-115). The dogfood's own tooling note identifies which arm delivered: 'the `kindly` / `kindly-papers` MCP **search** returned empty/errors in this environment (no working Serper/Tavily key; SearXNG 302), so search used the orchestrator's native WebSearch' (:105-107). The no-build arm — install.md step 2's already-documented built-in-search option, which the doc's own §1 table calls one half of the DUAL search stage — produced the improvements cited as W's evidence, yet §4 ('Non-adopt (evaluated and rejected — do not re-derive)') evaluates only local-LLM, external-LLM and out-of-repo-placement routes, leaving W registered 'highest value' against an unexamined alternative.",
+     "suggestion": "Quote the full disjunction and add the no-build route to §4, stating why wiring the stub still wins (credential-free default path, reproducibility, committed candidate sets)."
+    },
+    {
+     "defect_id": "pas-r1-c-e-corpus-omits-fulltext",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "doc §3.2 (line 51) vs §3.6 (line 74) and §2 E row (line 28)",
+     "evidence": "Doc §3.2: 'the anchor corpus is EASIER than psv's: the search primitive already returns each candidate WITH its abstract — the fetched prior-art text (`search_prior_art.py:97-99`) — so there is no separate fetch step to cache; persisting per-claim candidate sets IS the corpus', with E's §2 Prereq column set to 'D' only. But §3.6 states 'The dogfood's quoted EVIDENCE for two upgrades came through full-PDF fetch — \"richer than abstracts\" (`dogfood-run:105-108`; the ReConcile and Brilliant full texts supplied the quotes)' and that full text 'extends the anchor corpus'. An E landed exactly as specified (corpus = persisted candidate abstracts) would fail to anchor the full-text-sourced quotes the doc itself uses as X's value, downgrading them under E's own rule to warnings; §6 discloses only 'E's robustness across web-result text (once W lands) is unmeasured', not this corpus/evidence mismatch.",
+     "suggestion": "Define the anchor corpus as candidate abstracts ∪ X's fetched text (E prereq D + X), or scope E's 'closes the ADR #3 gap' claim to abstract-sourced quotes and disclose the residual in §6."
+    },
+    {
+     "defect_id": "pas-r1-d-exactly-this-check-vs-weakening",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "doc §3.2 (line 52)",
+     "evidence": "Doc: 'ADR #3's rejected alternative (b) is exactly this check — \"require a verifiable byte-range into the fetched blob — out of Phase-A scope, fragile across source formats\" (`docs/design-decisions.md:28`). Landing E requires the same rejected-(b) revision the psv eval requires for psv ADR #2: fragility absorbed by fuzzy matching plus advisory severity, not exact byte ranges.' One sentence both identifies E with the byte-range rejection and denies the identity. The frame doc the artifact tells the reader to read first ('Companion to `docs/psv-programmability-evaluation.md` (the frame; read it first)') fixes the convention for exactly this case: 'ADR #2 ... rejected alternative (b) targets the same anchoring goal via byte-range exactness ...; E is the fuzzy-window WEAKENING of it, not the same mechanism. Landing E still revises the ADR's stance ... but the record should name the relation as variant-weakening, not identity.' (docs/psv-programmability-evaluation.md line 41).",
+     "suggestion": "Replace 'is exactly this check' with the variant-weakening wording (same anchoring goal, fuzzy-window weakening), keeping the rejected-(b) revision note."
+    },
+    {
+     "defect_id": "pas-r1-e-psv-module-mapping-gap",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "doc header (line 3) + §2 note (line 35) vs §3.4 (line 61-64) and §3.6 (line 75)",
+     "evidence": "Doc header: 'Module-letter convention: a letter shared with the psv doc denotes the SAME module concept (A runner, D cache, E anchoring, G rendering); new letters denote prior-art-search-specific modules (W, H, Q, X)'; §2 note: 'No counterpart registered for psv-F (metadata drift): novelty claims do not adjudicate against source titles/metadata, so that slice has no surface here.' Yet §3.4 is titled 'H — cited-surface harvest → uncited membership check (new; no psv counterpart)' while its body sources H to psv's B ('harvest the doc's cited surface (URLs, arXiv ids, DOIs — the psv B-module technique)'), and §3.6 sources X to psv's C ('a deterministic arXiv-PDF / doi.org / raw.githubusercontent fetcher — the psv C-module shape'). psv's own module table registers both (C — structured source fetchers; B — citation-surface harvest, advisory-only), so the convention's enumeration plus the F-only note leaves psv's B and C unaccounted for although their techniques reappear re-lettered as H and X.",
+     "suggestion": "Add one line to the convention or the §2 note mapping psv-B → H and psv-C → X, and say why they are re-lettered rather than sharing the letter."
+    },
+    {
+     "defect_id": "pas-r1-f-leg-bounds",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "leg bounds (not a doc location)",
+     "evidence": "Disclosed per workspace rule 3, not verified by this leg: (1) the in-skill line-range citations (`search_prior_art.py:51/:95-99/:103-118/:121-131/:178-193`, `coverage_driver.py:18-21/:38-54`, `agents/collision-verifier.agent.md:15/:21`, `design-decisions.md:16-21/:28/:37-42`) were checked against the vendored verification-snapshot's section anchors and its own line mapping rather than by re-numbering every cited region in the working tree; I spot-read search_prior_art.py:1-12 and :136-150, SKILL.md:50-112, design-decisions.md:1-30 and the whole collision-verifier agent, all of which matched the snapshot exactly, so drift is unlikely but not excluded outside the spot-checked regions. (2) Gate bodies were read only for `fetched_quote_gate.py` and `coverage_policy_check.py` — both in-process self-tests calling `coverage_driver.enforce_fetched_quote` / `build_coverage` on constructed inputs, which is what §1's input/output asymmetry claim requires — the other five gates' bodies were not read, so that claim is verified only at the two-gate level.",
+     "suggestion": "No doc change implied; this is the leg's coverage bound (route the snapshot-vs-tree renumber check to a fresh leg if line-level certainty is required)."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-specgaming-5-vs-4",
+     "action": "fixed",
+     "note": "Reconciled to the tabulated 4 (findings = collision+uncited); the prose's 5 explained (C+N+U outcomes) and flagged as source-side drift for an upstream touch. Orchestrator re-read the table + upgrades + prose before editing."
+    },
+    {
+     "defect_id": "F2-verifier-anchor-off-by-two",
+     "action": "fixed",
+     "note": "Anchor :15; both sources' wordings attributed."
+    },
+    {
+     "defect_id": "F3-x-decisive-channel-attribution",
+     "action": "fixed",
+     "note": "X scoped to evidence enrichment; W named the discovery channel."
+    },
+    {
+     "defect_id": "F4-rule5-audit-list-omissions",
+     "action": "fixed",
+     "note": "proposal.md + facade docs added with anchors."
+    },
+    {
+     "defect_id": "F5-unchecked-areas",
+     "action": "rejected",
+     "note": "Leg coverage disclosure."
+    },
+    {
+     "defect_id": "pas-r1-a-upgrade-bullet-count-false",
+     "action": "escalated",
+     "note": "BLOCKER — my r1-sf F1 fix's own count was wrong (five bullets in range; the fifth is the csr-proposal artifact's). Fixed: :83-97 for the four spec-gaming bullets, the fifth attributed, the decomposition de-quoted. Standing delegation."
+    },
+    {
+     "defect_id": "pas-r1-b-w-value-narrows-source-disjunction",
+     "action": "escalated",
+     "note": "Full disjunction quoted; the no-build route named with why the build side wins."
+    },
+    {
+     "defect_id": "pas-r1-c-e-corpus-omits-fulltext",
+     "action": "escalated",
+     "note": "Corpus = abstracts UNION X's text; prereq stated per half."
+    },
+    {
+     "defect_id": "pas-r1-d-exactly-this-check-vs-weakening",
+     "action": "escalated",
+     "note": "Variant-weakening wording, mirroring psv."
+    },
+    {
+     "defect_id": "pas-r1-e-psv-module-mapping-gap",
+     "action": "escalated",
+     "note": "psv-B→H and psv-C→X re-lettering rationale recorded."
+    },
+    {
+     "defect_id": "pas-r1-f-leg-bounds",
+     "action": "rejected",
+     "note": "Coverage."
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "same_source_findings": 4,
+   "hetero_findings": 5,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "F1-e-dependency-elided",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "SS6 vs SS3.2/SS2/SS3.6",
+     "evidence": "'everything else independent' contradicts the E-full-text-half-needs-X statement.",
+     "suggestion": "Amend SS6 + Prereq cell."
+    },
+    {
+     "defect_id": "F2-w-credential-free-rationale",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "SS3.1",
+     "evidence": "Credential-free default is arXiv's today (stub docstring reserves the term); W's phrase misattributes.",
+     "suggestion": "Preserves-as-fallback wording."
+    },
+    {
+     "defect_id": "F3-inconclusive-branch-citation",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "SS3.1",
+     "evidence": ":178-193 undershoots — inconclusive at :197.",
+     "suggestion": "Widen."
+    },
+    {
+     "defect_id": "F4-coverage-disclosure",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "reviewer bounds",
+     "evidence": "Extractor agent text not read; psv record not corroborated; /tmp not re-inspected.",
+     "suggestion": "None."
+    },
+    {
+     "defect_id": "pas-1-diff-family-rejected-vs-deferred",
+     "severity": "blocker",
+     "kind": "authority-chain-break",
+     "location": "§4 Non-adopt, bullet 2 (line 84) — 'External-LLM substrate (deepseek-class different-family legs)'",
+     "evidence": "The doc rejects the route wholesale on an oracle-axis rationale attributed to ADR #2: 'contradicts ADR #2 (single pipeline, no heterogeneous substrate — the oracle is the searched corpus, a different model family adds cost without changing it ... Needs a new ADR overturning both; gain is oracle-neutral.' But the cited ADR #2 says only that a DEBATE LOOP is oracle-neutral: 'A debate loop would add cost without changing the oracle.' (skills/prior-art-search/docs/design-decisions.md:20), and the doc's own cited authority contradicts the blanket reading for the extraction leg: 'A web-search key (`PRIOR_ART_SEARCH_API_KEY`) or a different-family extraction leg would broaden recall.' (docs/dogfood-run-2026-08-01.md:53-54). The owning skill records that leg as a live deferral, not a rejection: 'A different-family extraction leg is a deferred mitigation (partial).' (SKILL.md:35); 'Remaining deferral: a different-family extraction leg (partial mitigation of the extractor blind-spot).' (SKILL.md:89); 'different-family extraction deferred (partial mitigation)' (docs/iteration-plan.md:119). The gain it mitigates is M-side recall (claims absent from M), not oracle-side, so 'oracle-neutral' does not dispose of it. Net effect: a §4 'do not re-derive' entry converts the skill's recorded deferral into a rejected route while conceding no overturning ADR exists ('Needs a new ADR overturning both'), leaving reject-vs-defer unreconciled. (The psv sibling scopes its equivalent bullet to 'different-family legs for extractor/verifier'; this doc dropped that scope.)",
+     "suggestion": "Scope the bullet to the comparator/verifier leg, cite ADR #2's debate-loop wording rather than a generalized 'different model family', and either reconcile the recorded extraction-leg deferral (SKILL.md:35/89, iteration-plan.md:119) or add a coverage line noting the deferral is untouched by this rejection."
+    },
+    {
+     "defect_id": "pas-2-agents-path-unresolvable",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§3.1 (line 45) `agents/collision-verifier.agent.md:21`; §3.4 (line 63) `agents/collision-verifier.agent.md:15`",
+     "evidence": "Both citations are written as bare repo-relative paths, but every other path in this doc resolves relative to the skill root: `docs/design-decisions.md:37-42`, `docs/dogfood-run-2026-08-01.md:119`, `infra/test/disconnect_check.py:39-60`, `references/install.md:3-6`, `search_prior_art.py:103-118` — all exist under skills/prior-art-search/, whereas `agents/collision-verifier.agent.md` does not exist there (skills/prior-art-search/ has no agents/ directory) and exists only at the plugin-level repo root. That layout is a recorded decision, not an accident: 'the same-family legs are plugin-level agents (repo-root `agents/`), not skill-internal' (skills/prior-art-search/docs/design-decisions.md:65-69, ADR #9, which explicitly rejects skill-local `skills/prior-art-search/agents/`); disconnect_check.py:62 repeats it. The doc's own SKILL.md:85 states the skill owns 'the repo-root `agents/novelty-claim-extractor.agent.md`'. So under the doc's dominant convention the citation is unresolvable, and no reader can tell it means the plugin-level file.",
+     "suggestion": "Write the plugin-level path explicitly (repo-root `agents/collision-verifier.agent.md:15/:21`), or adopt one path convention for the whole doc."
+    },
+    {
+     "defect_id": "pas-3-short-answer-vs-disjunction",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "Short answer (line 5) vs §3.1 (line 42)",
+     "evidence": "The Short answer attributes the dogfood's single improvement to the build arm alone: 'there the skill's own dogfood already names the single highest-leverage improvement — wiring the web-search path — which is pure deterministic code.' §3.1 states the opposite about the same source: 'The dogfood's own words are DISJUNCTIVE: ... — a no-build route (orchestrator augmentation) the dogfood names as co-equal; W registers the build side of the disjunction because ...'. The authority supports §3.1: 'Setting `PRIOR_ART_SEARCH_API_KEY` (wiring `search_prior_art.py`'s web path) or routinely augmenting with the orchestrator's web search is the single highest-leverage improvement.' (docs/dogfood-run-2026-08-01.md:113-115). The doc's headline thus omits the qualification its own body establishes, which is the load-bearing contrast for W's 'register, highest value' row.",
+     "suggestion": "Carry the disjunction into the Short answer (or state there that the build arm is registered because it preserves the credential-free default and enables reproducible runs, not because it is the only named route)."
+    },
+    {
+     "defect_id": "pas-4-frame-duplication-unresolved",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§1 table row 1 (Frame, line 11) vs §2 verdict table / §4 non-adopt",
+     "evidence": "§1 flags a defect in the Frame stage and then never adjudicates it: 'Frame (enumerate core novelty claims) | orchestrating session, prose only (SKILL.md:57) | semantic — NOTE: duplicates stage-2 extraction in-session'. Every other §1 stage receives a module in §2 or an explicit disposition; §2's trailing note explains exactly one omission ('No counterpart registered for psv-F (metadata drift) ...'), establishing the doc's convention that omissions are justified — yet the duplication gets no verdict, no §4 non-adopt entry, and no coverage note. It is squarely inside the doc's question (a redundant in-session step is precisely a slice a runner/§3.3 A could own, and the psv frame's §1 has no analogous duplication row to inherit the silence from), so the thread is left dangling.",
+     "suggestion": "Resolve it explicitly: fold the Frame enumeration into NC-I2 in the §2 table, register it as a candidate, or add a §4 line saying the duplication is deliberately out of scope."
+    },
+    {
+     "defect_id": "pas-5-reviewer-bounds",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§3.1 evidence base (lines 42-46); §6 coverage notes",
+     "evidence": "Reviewer disclosure, not an artifact defect: I could not independently corroborate the broader-oracle re-run that carries §3.1's entire W-value argument. The claims 'turned 1 finding into 4 on the spec-gaming paper alone, including 1 blocker (SpecBench collision)' and 'the same claims, same comparator, different (broader) oracle' rest on the in-repo dogfood record (docs/dogfood-run-2026-08-01.md:335-388) — a single self-reported run whose raw records are volatile ('Raw records: /tmp/nc-dogfood/records/... (run artifacts; not committed)', :119, which the doc itself discloses in §6). The external prior-art works that run cites (SpecBench arXiv:2605.21384, Brilliant, Snorkel, YAI HQ, Tsui arXiv:2507.02778) were not re-fetched this session, so the doc's §3.1 evidence chain is only as strong as that record, not independently re-verified. I did verify the doc's arithmetic against it — the tabulated spec-gaming row (N 1 + U 3 = findings 4), the totals row (4+3+1 = 8), the four spec-gaming upgrade bullets (:83-97) and the fifth csr bullet (:98) all check out.",
+     "suggestion": "None required of the artifact; if the W build is approved, re-running the broader-oracle pass with raw records committed under the skill's own run directory (rather than /tmp) would convert this from self-reported to reproducible evidence."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-e-dependency-elided",
+     "action": "fixed",
+     "note": "SS6 + Prereq cell amended."
+    },
+    {
+     "defect_id": "F2-w-credential-free-rationale",
+     "action": "fixed",
+     "note": "Preserves-fallback wording; the stub docstring's term reservation cited."
+    },
+    {
+     "defect_id": "F3-inconclusive-branch-citation",
+     "action": "fixed",
+     "note": "Range widened with the :197 note."
+    },
+    {
+     "defect_id": "F4-coverage-disclosure",
+     "action": "rejected",
+     "note": "Coverage."
+    },
+    {
+     "defect_id": "pas-1-diff-family-rejected-vs-deferred",
+     "action": "escalated",
+     "note": "BLOCKER — rejection scoped to comparator/verifier; ADR #2's debate-loop wording cited; the extraction-leg DEFERRAL reconciled as untouched. Standing delegation."
+    },
+    {
+     "defect_id": "pas-2-agents-path-unresolvable",
+     "action": "escalated",
+     "note": "Repo-root prefix + plugin-level note at both sites."
+    },
+    {
+     "defect_id": "pas-3-short-answer-vs-disjunction",
+     "action": "escalated",
+     "note": "Disjunction carried into the Short answer with the build-arm reasons."
+    },
+    {
+     "defect_id": "pas-4-frame-duplication-unresolved",
+     "action": "escalated",
+     "note": "Adjudicated as disclosed design debt, outcome-axis."
+    },
+    {
+     "defect_id": "pas-5-reviewer-bounds",
+     "action": "rejected",
+     "note": "Coverage."
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "same_source_findings": 5,
+   "hetero_findings": 4,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "F1-h-provenance-three-ways",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "header vs SS3.4 heading",
+     "evidence": "H classified three ways (new / re-lettered / new-no-counterpart).",
+     "suggestion": "One classification."
+    },
+    {
+     "defect_id": "F2-verdicts-hand-concat-cite",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "SS3.3",
+     "evidence": ":24-25 states the input contract, not the practice; the practice rests on unnamed combinators.",
+     "suggestion": "Cite the combinators."
+    },
+    {
+     "defect_id": "F3-h-value-form-overreach",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "SS2 H-row vs SS3.4",
+     "evidence": "'the verdict class that defines the skill' overstates — H underwrites only uncited-relevant; collision stays semantic.",
+     "suggestion": "Scope the row."
+    },
+    {
+     "defect_id": "F4-ssrf-posture-gap",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "SS5 vs install.md:48-57",
+     "evidence": "W/X extend the documented SSRF surface; SS5 silent (psv mirror handled it).",
+     "suggestion": "SSRF bullet."
+    },
+    {
+     "defect_id": "F5-unchecked-areas-disclosure",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "leg bounds",
+     "evidence": "proposal.md sensitivity unverified; C1 transfer interpretive; all checked cites accurate.",
+     "suggestion": "None."
+    },
+    {
+     "defect_id": "pas-r3-q-prefilter-accounting-undefined",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§3.5 'Q — search-result post-processing' (doc line 70) vs §3.1 clear-under-search/inconclusive constraint (doc line 46)",
+     "evidence": "Doc §3.5: 'Codable: URL/arXiv-id dedup, near-duplicate title collapse, keyword-overlap/category-filter advisory pre-filter feeding the verifier. The relevance CALL stays with the verifier.' A pre-filter that excludes candidates from the verifier's input cannot leave the relevance call with the verifier, and the doc never states how a dropped candidate is accounted in the C/I counts. The doc's own §3.1 declares that boundary load-bearing: 'The clear-under-search vs inconclusive disambiguation — a completed-but-empty search must stay exit-0 clear-under-search, never degrade to inconclusive (`search_prior_art.py:121-131`, `:178-200` — the inconclusive branch sits at :197)'; the verifier contract ties the same boundary to candidate arrival — '`inconclusive` — the search could not cover the claim (no candidates returned, ambiguous query, nothing findable)' (`agents/collision-verifier.agent.md:17`). Q's own motivating evidence is exactly such a case — 'off-domain keyword noise (geometry, endoscopy, financial-LLM) produced 2 inconclusives while an in-domain candidate produced clear-under-search (`docs/dogfood-run-2026-08-01.md:40-44`)' — so pre-verdict removal would move I→C/empty with no stated rule.",
+     "suggestion": "State whether the pre-filter annotates (candidates still reach the verifier) or removes; if it removes, state how a dropped candidate is counted (C vs I) under M=C+N+U+I."
+    },
+    {
+     "defect_id": "pas-r3-e-adr-revision-scope-narrowed",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§5 landing constraints, E bullet (doc line 91); §3.2 (doc line 52)",
+     "evidence": "Doc §5 scopes E's ADR revision to one locus: 'E requires revising ADR #3's rejected-(b) stance.' Its declared frame names two for the same module: 'E requires revising ADR #2 in BOTH places the stance lives: the DECISION paragraph's structural-proxy wording and rejected-(b)'s byte-range rejection. The DECISION paragraph is stale against the code TODAY independent of E — coverage_driver.py:49-52 removed the apostrophe branch (outer-ring W1) while ADR #2:16 still names it' (`docs/psv-programmability-evaluation.md:99`). The pas ADR #3 decision paragraph describes a check the code does not implement — 'a STRUCTURAL PROXY (evidence non-empty AND contains a quote marker — a `\"` of sufficient length, or `fetched`/`source:`/`quote:`)' (`skills/prior-art-search/docs/design-decisions.md:26`) vs `coverage_driver.py:49-54` `return (('\"' in evidence) or (\"fetched\" in low) or (\"source:\" in low) or (\"quote:\" in low))` — no length test exists. Yet §3.2 claims the relation mirrors that frame revision: 'with the relation named as variant-weakening, mirroring the psv eval's ADR #2 revision.' The second revision locus (and the unimplemented qualifier) is unflagged in §5's landing constraints.",
+     "suggestion": "Scope E's ADR revision to both loci (ADR #3 decision paragraph + rejected-(b)) and flag the decision paragraph's 'of sufficient length' qualifier as describing no implemented check."
+    },
+    {
+     "defect_id": "pas-r3-input-side-asymmetry-unregistered",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§1 enforcement-asymmetry paragraph (doc line 20) vs §2 verdict table and §2's psv-F no-counterpart note (doc line 35)",
+     "evidence": "Doc §1: 'Enforcement asymmetry worth naming: the deterministic ring polices the OUTPUT side (collision-record invariants, forbidden term, quote proxy, M=C+N+U+I — `coverage_driver.py`) and nothing on the INPUT side — no schema or gate touches the extractor's claim list, the search coverage, or the verdicts file the driver consumes.' No §2 row (W / E / D+A / H / Q / X / G) addresses it and §4's non-adopt list does not either, yet the frame doc covers the same blind-spot mechanically — 'Use 1: cross-check that the doc's actually-carried citations are covered by the extractor's listed adjudicating sources — a partial deterministic cover of the extractor blind-spot (the \"claims neither party can see\" caveat). Advisory only (rule 4)' (`docs/psv-programmability-evaluation.md` §3.5). The doc gives psv-F an explicit non-counterpart note — 'No counterpart registered for psv-F (metadata drift): novelty claims do not adjudicate against source titles/metadata, so that slice has no surface here' — but for psv-B's Use-1 coverage cross-check it only observes the difference without registering or rejecting it: 'psv's harvest cross-checks the EXTRACTOR's coverage of the doc's cited sources; this one adjudicates the UNCITED-ness that defines the verdict class' (§3.4).",
+     "suggestion": "Either register the extractor-coverage cross-check (stating its pas object, since the pas extractor carries locations/search targets rather than adjudicating sources) or add the §2-style 'no surface here' note that psv-F received, cross-referencing the extractor blind-spot deferral (SKILL.md:35)."
+    },
+    {
+     "defect_id": "pas-r3-review-note-f4-premise-absent",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§5 'SSRF posture' bullet (doc line 94) — review-level disclosure about same-family F4, not a defect restatement",
+     "evidence": "Honest disclosure of what I verified: I could not reproduce F4's premise in this revision. §5 carries an explicit SSRF bullet — 'SSRF posture: W and X inherit-and-extend the documented fetch surface (install.md:48-57's accepted Phase-A risk — no allowlist, no private-IP blocklist, redirect-following); the operator-supplied-artifact threat-model boundary still holds, and install.md's SSRF posture section is an explicit rule-5 audit target for both modules (the psv eval's §3.3 \"SSRF posture: unchanged\" is the mirror handling).' The cited source exists as quoted: '`search_prior_art.py` fetches the URLs a prior-art search returns to QUOTE the found text — no allowlist, no private-IP blocklist, and it follows redirects (urllib default)' (`install.md:50-51`). F4's evidence ('SS5 silent', 'SSRF bullet' suggestion) does not match this text.",
+     "suggestion": "Do not apply an SSRF-bullet fix on F4's basis; if a residual concern is intended it must be named as the bullet's characterization, not its absence."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-h-provenance-three-ways",
+     "action": "fixed",
+     "note": "Letter classes unified (W/Q new; psv-B→H, psv-C→X re-lettered); SS3.4 heading aligned."
+    },
+    {
+     "defect_id": "F2-verdicts-hand-concat-cite",
+     "action": "fixed",
+     "note": "Three combinators cited."
+    },
+    {
+     "defect_id": "F3-h-value-form-overreach",
+     "action": "fixed",
+     "note": "Row scoped to uncited-relevant."
+    },
+    {
+     "defect_id": "F4-ssrf-posture-gap",
+     "action": "fixed",
+     "note": "SSRF bullet added; install.md section an audit target."
+    },
+    {
+     "defect_id": "F5-unchecked-areas-disclosure",
+     "action": "rejected",
+     "note": "Coverage."
+    },
+    {
+     "defect_id": "pas-r3-q-prefilter-accounting-undefined",
+     "action": "escalated",
+     "note": "Annotate-not-remove rule stated; removal's disclosed-class accounting named. Standing delegation."
+    },
+    {
+     "defect_id": "pas-r3-e-adr-revision-scope-narrowed",
+     "action": "escalated",
+     "note": "Dual-locus revision mirroring the frame."
+    },
+    {
+     "defect_id": "pas-r3-input-side-asymmetry-unregistered",
+     "action": "escalated",
+     "note": "Partial coverage mapped to D+A/W; the residual disclosed unregistered with its pas-specific object."
+    },
+    {
+     "defect_id": "pas-r3-review-note-f4-premise-absent",
+     "action": "rejected",
+     "note": "Coverage — F4 already fixed in-revision."
+    }
+   ]
+  },
+  {
+   "round": 4,
+   "same_source_findings": 4,
+   "hetero_findings": 4,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "F1-quote-fidelity-range",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "SS3.1 vs SS3.6",
+     "evidence": "Uppercase OR unbracketed; range :111-115 vs the quote's :113-115.",
+     "suggestion": "Lowercase or + :113-115 both sites."
+    },
+    {
+     "defect_id": "F2-skill-relative-path-shorthand",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "multiple",
+     "evidence": "docs/... cites are skill-relative but the convention is never declared.",
+     "suggestion": "Header declaration."
+    },
+    {
+     "defect_id": "F3-external-ids-unverified",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "SS2/SS3.6 ids",
+     "evidence": "Relay faithful; external fetch is the psv seat's lane (ODP-5).",
+     "suggestion": "None."
+    },
+    {
+     "defect_id": "F4-static-read-only-scope",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "whole doc",
+     "evidence": "Gates read not run; session-history claims unverifiable by legs.",
+     "suggestion": "None."
+    },
+    {
+     "defect_id": "X1-psv-frame-cite-violates-own-convention",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "header line 3 (\"Companion to ...\") vs header line 4 (\"Path convention\")",
+     "evidence": "Line 4 declares: \"bare `docs/...` cites in this doc are SKILL-RELATIVE (skills/prior-art-search/docs/) ... repo-root files (the psv frame, agents/) are always written in full\". Line 3 then cites the repo-root frame as a bare cite: \"Companion to `docs/psv-programmability-evaluation.md` (the frame; read it first)\". Under the declared convention that resolves to `skills/prior-art-search/docs/psv-programmability-evaluation.md`, which does not exist (that dir holds only design-decisions.md, dogfood-run-2026-08-01.md, iteration-plan.md, iteration-plan.queue.md, iteration-plan.run-record.json, proposal.md, proposal.convergence.md); the frame exists at repo-root `docs/psv-programmability-evaluation.md`. The doc's own idiom for the repo-root class is the explicit prefix it uses at `:46` and `:58` — \"repo-root `agents/collision-verifier.agent.md`\" — so line 3 is the single cite that breaks the rule, and it is the one the doc tells the reader to load FIRST (a rule-8 reachability defect: the pointer does not resolve at the point of need).",
+     "suggestion": "Write it as repo-root `docs/psv-programmability-evaluation.md` (matching the `agents/` idiom), or add the frame to line 4's skill-relative enumeration."
+    },
+    {
+     "defect_id": "X2-enumeration-audit-omits-registry",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§5 Landing constraints, line 93 (the rule-5 enumeration-audit list)",
+     "evidence": "§5 enumerates: \"SKILL.md Quick Start + Self-Checks, install.md \"Running the pipeline\" + self-gates block, iteration-plan, proposal.md (the MASTER authority — SKILL.md:74 ...), plus the facade docs — README / USER_GUIDE / GitHub About ..., plus a battery line per new test\". It omits `infra/test/disconnect_check.py`'s REQUIRED_FILES — the registry the doc itself names one section earlier as the load-bearing chain: §4 \"breaks disconnect_check's hard-coded REQUIRED_FILES loading chain (`infra/test/disconnect_check.py:39-60`)\". Verified in source: `disconnect_check.py:39-60` lists every shipped script and test with a required-description, and `:231` `missing = [rel for rel in REQUIRED_FILES if not _exists(os.path.join(ROOT, rel))]` is the presence check a new W/E/H/X/Q script or test must be registered in (rule 2's registry-vs-checker split: the registry is updated, never the checker). The install.md credential-surface table (`:20-24`) is the second enumeration W specifically touches — W's whole value form is a new provider surface — and it is likewise unnamed in §5.",
+     "suggestion": "Add `infra/test/disconnect_check.py`'s REQUIRED_FILES and install.md's credential-surface table to §5's audit list."
+    },
+    {
+     "defect_id": "X3-adr3-stale-wording-not-flagged",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§5 line 92 (E's \"BOTH places the stance lives\" constraint) vs §3.2 line 51 and ADR #3:26",
+     "evidence": "§5 states: \"E requires revising ADR #3 in BOTH places the stance lives — the DECISION paragraph's structural-proxy wording and rejected-(b)'s byte-range rejection — mirroring the frame's dual-locus treatment\", and §3.2 correctly paraphrases the shipped check as one that \"passes any evidence containing `\"`, `fetched`, `source:`, or `quote:`\" (`coverage_driver.py:38-54`). But ADR #3's DECISION paragraph (design-decisions.md:26) states the proxy as \"a `\"` of sufficient length\" — a threshold the code does not implement: `coverage_driver.py:50` is `('\"' in evidence)`, and no length gate exists anywhere (grep for MIN_QUOTE / len(evidence) over coverage_driver.py and every infra/test/*.py returns nothing; fetched_quote_gate.py's case 3 keeps the short quote 'prior art says \"we introduce C\" -- collides' intact). The frame this §5 mirrors explicitly carries its own ADR-vs-code drift as a THIRD, module-independent item — psv §5: \"The DECISION paragraph is stale against the code TODAY independent of E ... so the drive-by scope absorbs that wording drift even if E never lands\" — so \"mirroring the frame's dual-locus treatment\" is incomplete on the frame's own terms.",
+     "suggestion": "Name the ADR #3 DECISION-wording vs code drift (\"of sufficient length\" vs any `\"`) as a drive-by fix candidate in §5."
+    },
+    {
+     "defect_id": "X4-truncated-dogfood-stem-cites",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§3.6 line 75 and §4 line 85",
+     "evidence": "§3.6 writes \"came through full-PDF fetch — \"richer than abstracts\" (`dogfood-run:105-108`; the ReConcile and Brilliant full texts supplied the quotes)\" and §4 writes \"(\"a different-family extraction leg would broaden recall\", dogfood `:53-54`; \"deferred mitigation (partial)\", SKILL.md:35)\" — both use a truncated stem, while the same file appears in full elsewhere in the doc (`docs/dogfood-run-2026-08-01.md:46-54`, `:21-26`, `:12-14`, `:40-44`, `:19-26`, `:75-80`, `:119`) and is enumerated by name in the doc's own line-4 convention (\"dogfood-run-2026-08-01.md\"). The referenced lines themselves are correct (verified: :105-108 is the tooling note's \"richer than abstracts\"; :53-54 is \"...or a different-family extraction leg would broaden recall\"), so only the cite form is defective — two distinct stems for one file in an agent-read doc.",
+     "suggestion": "Use the enumerable name `docs/dogfood-run-2026-08-01.md` at both sites."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-quote-fidelity-range",
+     "action": "fixed",
+     "note": "Lowercase or restored; :113-115."
+    },
+    {
+     "defect_id": "F2-skill-relative-path-shorthand",
+     "action": "fixed",
+     "note": "Header convention line added."
+    },
+    {
+     "defect_id": "F3-external-ids-unverified",
+     "action": "rejected",
+     "note": "Coverage; psv-gate trigger noted."
+    },
+    {
+     "defect_id": "F4-static-read-only-scope",
+     "action": "rejected",
+     "note": "Coverage."
+    },
+    {
+     "defect_id": "X1-psv-frame-cite-violates-own-convention",
+     "action": "escalated",
+     "note": "Repo-root prefix added. Standing delegation."
+    },
+    {
+     "defect_id": "X2-enumeration-audit-omits-registry",
+     "action": "escalated",
+     "note": "REQUIRED_FILES + credential-surface table added."
+    },
+    {
+     "defect_id": "X3-adr3-stale-wording-not-flagged",
+     "action": "escalated",
+     "note": "'of sufficient length' drift flagged as drive-by."
+    },
+    {
+     "defect_id": "X4-truncated-dogfood-stem-cites",
+     "action": "escalated",
+     "note": "Full enumerable name at both sites."
+    }
+   ]
+  }
+ ],
+ "substantive_converged": true,
+ "coverage": [
+  "core-claims-coverage: 10/10",
+  "cap=6, rounds=4",
+  "evidence gate: downgraded 1 blocker finding(s): round 1:F1-specgaming-5-vs-4",
+  "Record emitted 2026-09-24; notes appended post-build by the orchestrator and re-validated against the schema.",
+  "Post-convergence polish (r4 hetero, standing delegation): the frame cite prefixed repo-root per the doc's own path convention; the rule-5 audit gained the REQUIRED_FILES registry + credential-surface table; ADR #3's 'of sufficient length' drift flagged drive-by; two truncated dogfood stems made enumerable."
+ ],
+ "stalemate": false,
+ "rightness": "human_confirm_required",
+ "cap": 6,
+ "core_claims": [
+  "C1 — the psv analysis transfers nearly verbatim (structural mirror: extract → search → collision → coverage); the distinct surface is the SEARCH leg.",
+  "C2 — the skill's own dogfood names wiring the web-search path as the single highest-leverage improvement (the arXiv-only oracle left NC7 clear-under-search; the broader web channel turned 1 finding into 5 incl. 1 blocker).",
+  "C3 — W (web-search provider adapter): `_search_web` is a stub even with the key set (:103-118); contract constraints — ADR #5's separately-named key surface, the quotable-text requirement (snippet-only = inconclusive-feed marking), clear-vs-inconclusive disambiguation preserved.",
+  "C4 — E (quote anchoring vs persisted abstracts): ADR #3's disclosed structural proxy; EASIER corpus than psv's (candidates already return WITH abstracts — persisting per-claim sets IS the corpus); same rejected-(b) variant-weakening revision.",
+  "C5 — D+A (run-directory persistence + runner + verdicts assembly): the driver's input is hand-concatenated from N JSON-fenced replies; the dogfood's bookkeeping was hand-tallied markdown with /tmp raw records.",
+  "C6 — H (cited-surface harvest → uncited membership check): the `uncited` half of uncited-relevant becomes machine-checked set difference; the `relevant` half stays semantic; advisory-only.",
+  "C7 — Q/X/G: dedup + off-domain advisory pre-filter (dogfood's triage was wholly model-judged); full-text fetcher (the decisive channel); report rendering (trivial).",
+  "C8 — no psv-F counterpart (novelty claims don't adjudicate against titles/metadata) — stated.",
+  "C9 — non-adopt trio: local-LLM (smoke-only), external-LLM (contradicts ADR #2 + #5, oracle-neutral), out-of-repo (breaks the disconnect_check loading chain).",
+  "C10 — landing constraints: infra/scripts, stdlib rule-7 mirror, W earns its own ADR (provider choice), E revises ADR #3 rejected-(b), A changes install.md's contract, rule-5 audit, Q/H advisory, W's snippet-only must not silently weaken the quote standard."
+ ],
+ "authority_ref": "/Users/solosus/dev/ws-ai/solidforge/workspace/cross-source-review/runs/20260924-pas-programmability/authority/verification-snapshot.md",
+ "size_tier": "long"
+}

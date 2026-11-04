@@ -1,0 +1,73 @@
+{
+  "artifact": "docs/jev-system-one-evaluation.md (rule-13 archetype: load-bearing citations predominantly EXTERNAL — vendor blog/docs/HN; long-tier: expected csr investment >= 3 rounds)",
+  "run_type": "psv GATE (load-bearing-subset GO/NO-GO before csr; NOT a coverage record — the full-M psv run after csr is the only authoritative oracle_verified_under_known_coverage)",
+  "date": "2026-09-18",
+  "signal": "NO-GO (round 1) -> fixed in draft-2 -> GO (re-gate #1 of <=2: all five fixed claims verified)",
+  "counts": {
+    "verified": 15,
+    "refuted": 1,
+    "narrowed": 4,
+    "unverifiable": 0,
+    "total_extracted": 20
+  },
+  "cost_ledger": {
+    "extractor_tokens": 32857,
+    "verifier_tokens_approx": 618514,
+    "fetches": 8,
+    "total_tokens_approx": 651371,
+    "comparable_csr_rounds": "~4-6 same-family rounds (~100-140k each) — HEAVIER than the gate archetype's ~1.5-round estimate; main driver: blog.html is 252KB raw and 8 of 20 verifiers adjudicated against it. Honest note for future gates on vendor-blog-heavy docs: pre-strip HTML to text before handing to verifiers.",
+    "re_gate_budget": "1 of 2 used after this round (5 claims re-verified)"
+  },
+  "batch_signal": "NO-GO — G8 REFUTED (draft claimed input/context ceiling 'NOT documented anywhere'; models page documents 64k/request + 32k state+longest-question) plus 4 narrowed (G1 string-state admissibility; G10 quote on wrong page; G14 concession attribution split; G20 service terms exist). All five fixed in draft-2 before csr investment; the Models-page discovery also added load-bearing facts the draft lacked (rate limits, text-only input, English-primary/CJK-weaker, no customer-data fine-tuning, DPA/ZDR, versioned-ID pinning).",
+  "volatile_authority_registry": {
+    "note": "gate fetches were curl'd raw at run time to /tmp/jev-psv-gate/ (volatile, machine-local); URLs are the durable authorities",
+    "sources": [
+      { "file": "/tmp/jev-psv-gate/models.md", "url": "https://docs.typesafe.ai/models.md" },
+      { "file": "/tmp/jev-psv-gate/how-to-build.md", "url": "https://docs.typesafe.ai/concepts/how-to-build-with-system-one.md" },
+      { "file": "/tmp/jev-psv-gate/citation_check.md", "url": "https://docs.typesafe.ai/cookbooks/citation_check.md" },
+      { "file": "/tmp/jev-psv-gate/jaggedness.md", "url": "https://docs.typesafe.ai/model-jaggedness/jev-1.13.md" },
+      { "file": "/tmp/jev-psv-gate/entity_alignment.md", "url": "https://docs.typesafe.ai/cookbooks/entity_alignment.md" },
+      { "file": "/tmp/jev-psv-gate/llms.txt", "url": "https://docs.typesafe.ai/llms.txt" },
+      { "file": "/tmp/jev-psv-gate/blog.html", "url": "https://typesafe.ai/blog/introducing-system-one-models-and-jev" },
+      { "file": "/tmp/jev-psv-gate/choice.md", "url": "https://docs.typesafe.ai/primitives/choice.md", "note": "added csr round 3 (registry gap): fetched post-gate at csr round 1; among the round-2 hetero leg's md5-confirmed pages" },
+      { "file": "/tmp/jev-psv-gate/machine-learning-primer.md", "url": "https://docs.typesafe.ai/introduction/machine-learning-primer.md", "note": "added csr round 3 (registry gap): fetched post-gate at csr round 1; among the round-2 hetero leg's md5-confirmed pages" },
+      { "file": "/tmp/jev-psv-gate/hn-thread.json", "url": "https://news.ycombinator.com/item?id=49717558", "caveat": "fetched page_content is truncated mid-thread (491 comments total); speaker attribution inferred from in-text signals (usernames stripped)" }
+    ]
+  },
+  "claims": [
+    { "claim_id": "G1", "verdict": "narrowed", "note": "state accepts plain strings (docs' own example: state: 'How many disposable virtual cards...'); 'not free text' overreached. FIXED draft-2: JSON recommended, string admissible." },
+    { "claim_id": "G2", "verdict": "verified", "note": "exactly three primitives (llms.txt 'The three TypeSafe question types'); return shapes verbatim incl. per-option/per-level probabilities" },
+    { "claim_id": "G3", "verdict": "verified", "note": "jaggedness item 9: 'jev-1.13 is not trained to generate text'" },
+    { "claim_id": "G4", "verdict": "verified", "note": "how-to-build Fast card: 'Most queries complete in about 100 ms'" },
+    { "claim_id": "G5", "verdict": "verified", "note": "blog Speed row: 'End-to-end response time is 70ms-500ms for TypeSafe'" },
+    { "claim_id": "G6", "verdict": "verified", "note": "blog Cost row + models page cross-check: '$0.042 / MTok' input, 'Output tokens: FREE'" },
+    { "claim_id": "G7", "verdict": "verified", "note": "blog nuance verbatim: 'This is where the claims of 193.6x faster, 444.6x cheaper... comes from, and we expect that these are on the higher end of real world gains' — vendor-stated (truth of numbers remains vendor-tier)" },
+    { "claim_id": "G8", "verdict": "refuted", "note": "models page: 'Context length | 64k tokens per request; 32k tokens for state plus the longest question'; jaggedness Note: 'jev-1.13 has a bounded context window. See the Models page.' FIXED draft-2: table row + R2 re-grounded + Stage 1(b) satisfied" },
+    { "claim_id": "G9", "verdict": "verified", "note": "jaggedness item 5 + closing: 'Jev suffers from context rot'" },
+    { "claim_id": "G10", "verdict": "narrowed", "note": "quote 'only the context relevant to the current questions' is how-to-build's, not jaggedness's. FIXED draft-2: attribution corrected; jaggedness quoted in own wording" },
+    { "claim_id": "G11", "verdict": "verified", "note": "'Jev is not a calculator' + 'does not count reliably... error grows with the size of the thing being counted'" },
+    { "claim_id": "G12", "verdict": "verified", "note": "'reads dates as text, not as ordered quantities'" },
+    { "claim_id": "G13", "verdict": "verified", "note": "blog: 'can't hallucinate' + 'we can confidently add 0% into the plots' — no literal '0% hallucination' phrase; claim-about-the-claim verified" },
+    { "claim_id": "G14", "verdict": "narrowed", "note": "attribution split: blog nuance = 'not empirical. Schema matching is guaranteed'; HN founder concedes substance ('that is likely true of all ML', 'Type safety is not factual correctness. I very much agree'); schema-matching characterization on HN is critics'. FIXED draft-2: split attribution in R1" },
+    { "claim_id": "G15", "verdict": "verified", "note": "citation cookbook: string-match fabricated-no-model; one Choice supports/contradicts/says_nothing; whole-section reading ('that section is the text the model reads in the next step')" },
+    { "claim_id": "G16", "verdict": "verified", "note": "AUTO_ACCEPT = 0.8; 'below 0.8: a human confirms the verdict before anything acts on it'" },
+    { "claim_id": "G17", "verdict": "verified", "note": "entity_alignment: 450 pairs, one Score carries the decision, levels leave-unlinked/curator-queue/assert-sameAs (counts: leave-unlinked 360 / curator-queue 50 / assert-sameAs 40 — corrected csr round 2; this note's original 40/360/50 ordering was misordered vs entity_alignment.md:331-333)" },
+    { "claim_id": "G18", "verdict": "verified", "note": "how-to-build 'Route on uncertainty' step + confidence<0.8 route_to_human_review example" },
+    { "claim_id": "G19", "verdict": "verified", "note": "blog closing: 'we are opening early access and bringing developers off the waitlist'" },
+    { "claim_id": "G20", "verdict": "narrowed", "note": "service terms published (blog footer ToS/Privacy; models page DPA/ZDR); only self-host/open-weights license absent. FIXED draft-2: row split" }
+  ],
+  "interpretive_out_of_scope": "11 flags (X1-X11: three-tier framing, homology claims, third-family characterization, GCD framing, etc.) — human/outcome axis, listed in extractor report, not gate-adjudicated",
+  "re_gate": {
+    "round": 1,
+    "budget_rule": "bounded <= 2",
+    "verdicts": {
+      "G1_fixed": "verified — string-state admissibility resolved; 'autoregressive' noted as fair gloss, not verbatim term",
+      "G8_fixed": "verified — 64k/32k verbatim; 'adjusting dynamically' correctly confined to rate limits; quote attributions exact (one precision nit: 'context rot' phrase sits in jaggedness closing Info block, not item-5 body — same page/theme, not a misattribution)",
+      "G10_fixed": "verified — both quotes on correct pages; cross-contamination checked (near-miss phrasings enumerated)",
+      "G14_fixed": "verified — three attribution legs verbatim ('I very much agree' fair elision of 'I very much agree with this'); HN truncation caveat carried",
+      "G20_fixed": "verified — positive row supported (ToU/PP/DPA/ZDR + not-trained quote verbatim); negative row true and honestly scoped (directory-wide sweep: only HN commenter wishes, no vendor publication)"
+    },
+    "signal": "GO — proceed to csr; full-M psv record follows csr (gate record remains non-authoritative)",
+    "tokens_approx": 261574
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "artifact": "docs/cursor-seat-trigger-design.md",
+  "mode": "lightweight two-leg review (ADR #17 bootstrap practice: csr same-family doc-reviewer + bc outer-ring plan-reviewer), background subagents, fresh contexts per leg per round",
+  "rounds": [
+    {
+      "round": 1,
+      "date": "2026-11-02",
+      "legs": [
+        {
+          "agent": "solidforge:doc-reviewer",
+          "findings": [
+            {"defect_id": "cstd-1", "severity": "blocker", "kind": "contradiction", "summary": "Generation-condition exclusivity claim self-contradictory: citation-forensics is chain-generated (exists at convergence) per the doc's own generator list and the trial's inherited ADR #13 mis-cite; exclusivity was the load-bearing doc-axis rationale."},
+            {"defect_id": "cstd-2", "severity": "warning", "kind": "authority-chain-break", "summary": "Two-class enumeration unaccounted 1 of 8 (record self-contradiction class); subtype label drifted from the record's wording."},
+            {"defect_id": "cstd-3", "severity": "warning", "kind": "structural-gap", "summary": "C22's third trigger component (consuming-project review moments) silently dropped in the expansion."},
+            {"defect_id": "cstd-4", "severity": "warning", "kind": "contradiction", "summary": "Ladder hard-codes 'distinct artifacts' while ODP-2 presents the denominator as open."},
+            {"defect_id": "cstd-5", "severity": "warning", "kind": "structural-gap", "summary": "Anticipatory record entries ('appended below' with nothing below); n=2 stated as settled pre-run."},
+            {"defect_id": "cstd-6", "severity": "warning", "kind": "coverage-gap", "summary": "Trial overcall qualifier (2 of 4 blockers were severity overcalls) omitted from the evidence-base header."},
+            {"defect_id": "cstd-cov-1", "severity": "coverage", "kind": "coverage-gap", "summary": "CLI surface inherited E1-tier; revision-5 amendment provenance inferred not stated; psv precedent clause supported jointly not per-citation."}
+          ]
+        },
+        {
+          "agent": "solidforge:plan-reviewer",
+          "findings": [
+            {"defect_id": "novel-1", "severity": "warning", "kind": "blind-spot", "summary": "Ladder AND-gate can deadlock: code-axis experiment depends on a naturally pd-converged branch materializing; no timeout/fallback/split-decision."},
+            {"defect_id": "novel-2", "severity": "warning", "kind": "contradiction", "summary": "Third C22 trigger component dropped (cross-leg with cstd-3) — the facade-ripple gap class."},
+            {"defect_id": "novel-3", "severity": "warning", "kind": "gap", "summary": "'Converged' predicate undefined for doc-class artifacts; n=2 booking assumed the trigger condition."},
+            {"defect_id": "novel-4", "severity": "warning", "kind": "blind-spot", "summary": "No discipline for a seat finding contradicting a folded disposition (trial already had one instance)."},
+            {"defect_id": "novel-5", "severity": "warning", "kind": "blind-spot", "summary": "No bounded-observable binding for the dispatched cursor process; truncated-run counting undefined."},
+            {"defect_id": "novel-6", "severity": "warning", "kind": "contradiction", "summary": "Scope line fixed 'auto-mode' but the design governs pinned runs too."}
+          ]
+        }
+      ],
+      "dispositions": "13 findings — ALL FOLDED into revision 2 (per-finding dispositions in the artifact's §Review record round-1 entry)."
+    },
+    {
+      "round": 2,
+      "date": "2026-11-02",
+      "legs": [
+        {
+          "agent": "solidforge:doc-reviewer",
+          "findings": [
+            {"defect_id": "r2sf-01", "severity": "warning", "kind": "contradiction", "summary": "Revision 2's corrections diverge from the C22 row in two load-bearing places (yield-class exclusivity; ADR precondition) with no supersession note — cross-leg with novel-7."},
+            {"defect_id": "r2sf-02", "severity": "warning", "kind": "authority-chain-break", "summary": "The '(the same staleness class in a record file)' gloss over-claims — the record keeps the classes distinct; convergence-time origin at least as consistent."},
+            {"defect_id": "r2sf-03", "severity": "warning", "kind": "authority-chain-break", "summary": "'ADR #17 bootstrap standard' mis-attributed: ADR #17 records the practice, not a zero-blocker stopping standard — cross-leg with novel-9."},
+            {"defect_id": "r2sf-cov-01", "severity": "coverage", "kind": "coverage-gap", "summary": "Round-1 findings not persisted/auditable (the R2-04 class) — fixed by THIS record file."},
+            {"defect_id": "r2sf-cov-02", "severity": "coverage", "kind": "coverage-gap", "summary": "CLI-flags claim not attributed to E9's E1-tier basis."}
+          ]
+        },
+        {
+          "agent": "solidforge:plan-reviewer",
+          "findings": [
+            {"defect_id": "novel-7", "severity": "blocker", "kind": "contradiction", "summary": "The un-rippled C22 row still encodes the AND-gate deadlock round-1 novel-1 identified AND the falsified 'exists only there' rationale; the durable backlog index outlives the design note — a maintainer following the row alone waits forever."},
+            {"defect_id": "novel-8", "severity": "warning", "kind": "contradiction", "summary": "Unconditional n=2 booking vs the truncated-run-does-not-count rule."},
+            {"defect_id": "novel-9", "severity": "warning", "kind": "gap", "summary": "Predicate attribution: zero-new-blockers lives in csr's convergence-record verdict semantics ('pass = no new blocker'), not ADR #17's text."},
+            {"defect_id": "novel-10", "severity": "warning", "kind": "gap", "summary": "ADR #52 made to carry three ADRs' mechanisms (background dispatch = #62; wall-clock timeout = #43; byte breaker = #52)."},
+            {"defect_id": "novel-11", "severity": "warning", "kind": "blind-spot", "summary": "The 2-of-4-overcall calibration statistic not reproducible from the authoritative record — persist per-finding severities."},
+            {"defect_id": "novel-12", "severity": "warning", "kind": "gap", "summary": "Re-open rule lacks the provenance-marker requirement its own precedent satisfies and does not address never-rewrite record classes (C1 tension)."}
+          ]
+        }
+      ],
+      "dispositions": "11 findings — ALL FOLDED into revision 3 + the C22 row ripple (the novel-7 blocker's fix IS the ripple; two points rippled in the same change) + the trial record's severity-recalibration persistence (novel-11) + THIS record file (r2sf-cov-01). Round-1 fixes: all 9 verified holding by the doc leg; all 6 by the plan leg."
+    },
+    {
+      "round": 3,
+      "date": "2026-11-02",
+      "legs": [
+        {
+          "agent": "solidforge:doc-reviewer",
+          "findings": [
+            {"defect_id": "r3sf-01", "severity": "warning", "kind": "contradiction", "summary": "Status header still said 'confirm round 2 pending' after round 2 folded — a self-instance of the note's own lifecycle-staleness class; fixed in revision 4."},
+            {"defect_id": "r3sf-cov-01", "severity": "coverage", "kind": "coverage-gap", "summary": "CLI flag-surface negative claim remains E1-tier (not re-verified by this leg); next seat invocation captures --help once. Also records: DP-R5-01..08 persist as the triage summary + inline proposal references, the sufficient form for the novel-11 statistic."}
+          ]
+        }
+      ],
+      "dispositions": "CONVERGENCE ROUND: zero new blockers — the note's own predicate (one zero-blocker same-family round) met. 1 warning folded (rev 4), 1 coverage stands disclosed. All round-2 folds verified holding against source (row ripple, trio attribution, predicate re-attribution, overcall statistic reproducibility)."
+    }
+  ],
+  "cursor_pass": {
+    "run": "2026-11-02, invocation n=2 — user name-invocation on this note (converged rev 4 + the round-3 fold as its post-convergence amendment); auto model alias (family undisclosed); --trust added after a pre-flight workspace-trust failure (exit 1, no stream — a dispatch error, not a truncated run: not counted, not recorded as coverage)",
+    "findings": 9,
+    "triage": "9/9 real, 0 false positives, 9/9 incremental vs the note's 26 prior findings; severity recalibration: 0 of 5 blocker calls stood (all downgraded to warning on fold) — n=1 stood 2 of 4; blocker tier runs hot",
+    "event_profile": "60 tool calls, 1032 thinking events, 6 assistant messages",
+    "dispositions": "all 9 folded into revision 5 + the C22 contract-amendment ripple (--trust, bounded-observable, re-open rule); per-finding detail in the note's Review record cursor-auto entry",
+    "counting": "COUNTS toward the >=3 ladder: non-truncated, distinct artifact, per ODP-2's recommended denominator (final say: ODP-2)"
+  }
+}

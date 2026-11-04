@@ -1,0 +1,83 @@
+{
+  "record_class": "psv full-M doc-findings packet — non-verified findings with fetched quotes (verified claims are counted in the coverage record, not listed)",
+  "artifact": "/Users/solosus/dev/ws-ai/solidforge/docs/pstack-borrowing-evaluation.md",
+  "date": "2026-09-23",
+  "findings": [
+    {
+      "claim_ref": "M2",
+      "claim": "fetched 2026-09-22: README + repo metadata via web/gh api (single date covering both channels)",
+      "verdict": "narrowed",
+      "source_ref": "/tmp/pstack-pin/MANIFEST lines 5 + 37",
+      "fetched_quote": "MANIFEST line 5: 'fetched: 2026-09-22 (session csr run 20260922-pstack-borrowing-eval)'; line 37: 'upstream scripts/ tree @ 04830a98... (gh api git/trees, fetched 2026-09-23)'",
+      "resolution": "header provenance split into dated entries (rework applied)"
+    },
+    {
+      "claim_ref": "M3",
+      "claim": "snapshot inventory: 26 pstack files + 1 session evidence capture + a fetch MANIFEST",
+      "verdict": "narrowed",
+      "source_ref": "/tmp/pstack-pin/ directory (29 files) + MANIFEST",
+      "fetched_quote": "Glob count = 29; the 29th file REPO-META.txt header: 'REPO-META oracle for full-M psv — gh api snapshot 2026-09-23T06:16:35Z' — unhashed, un-inventoried",
+      "resolution": "REPO-META.txt added to the header inventory (rework applied)"
+    },
+    {
+      "claim_ref": "M8",
+      "claim": "Single maintainer",
+      "verdict": "narrowed",
+      "source_ref": "/tmp/pstack-pin/REPO-META.txt (M8 follow-up block, 2026-09-23T07:06:17Z)",
+      "fetched_quote": "GET /collaborators -> 403 'Must have push access to view repository collaborators.'; GET /contributors?per_page=100 -> 'painhardcore: 1 commits' (exactly one account, 100% of commits)",
+      "resolution": "REWORK APPLIED (2026-09-23 follow-up, human-requested): the contributors oracle supports the weaker single-AUTHOR form (one account, all commits, owner-type User); the push-access collaborators sense stays disclosed as 403-unobservable. Header + §5 rewritten to the narrowed form. K->0; escalation dissolved."
+    },
+    {
+      "claim_ref": "M11",
+      "claim": "1 star (header; repeated §5)",
+      "verdict": "narrowed",
+      "source_ref": "/tmp/pstack-pin/REPO-META.txt",
+      "fetched_quote": "'stargazers_count: 2' at snapshot 2026-09-23T06:16:35Z — the claim, written 2026-09-22 without an as-of qualifier, is supported only in the time-scoped form",
+      "resolution": "as-of qualifiers added in header and §5: '1 star at evaluation (2 by 2026-09-23)' (rework applied)"
+    },
+    {
+      "claim_ref": "M32",
+      "claim": "sync pipeline tail: full release gate via make check (unconditional)",
+      "verdict": "narrowed",
+      "source_ref": "/tmp/pstack-pin/scripts/sync-upstream.sh lines 90-92",
+      "fetched_quote": "'if [ \"${PSTACK_SKIP_FULL_CHECK:-0}\" != \"1\" ]; then make -C \"$ROOT\" check; fi' — default runs the gate; the env-var opt-out is unstated in the doc",
+      "resolution": "opt-out caveat added to the §1 arrow chain (rework applied)"
+    },
+    {
+      "claim_ref": "M55",
+      "claim": "eval_metadata.json sits in that per-run directory (antecedent: .../eval-<ID>/with_skill/outputs/)",
+      "verdict": "narrowed",
+      "source_ref": "skill-creator SKILL.md:167, :188, :209",
+      "fetched_quote": ":167 'each test case gets a directory (eval-0/, eval-1/, etc.)'; :188 'Write an eval_metadata.json for each test case ... create these files for each new eval directory' — per-eval-dir granularity, NOT inside with_skill/outputs/",
+      "resolution": "placement corrected in §3.1 with line anchors (rework applied)"
+    },
+    {
+      "claim_ref": "M69",
+      "claim": "maintain loop: source wave (one read-only subagent per feature) — unconditional gloss",
+      "verdict": "narrowed",
+      "source_ref": "/tmp/pstack-pin/skills/maintain-verification-skill/SKILL.md step 2",
+      "fetched_quote": "'When subagents are available and permitted, launch one read-only subagent per feature file. Otherwise inspect every feature inline.'",
+      "resolution": "conditional restored in §3.2 (rework applied)"
+    },
+    {
+      "claim_ref": "M79",
+      "claim": "this workspace holds no app to drive (repo = skills + infra)",
+      "verdict": "narrowed",
+      "source_ref": "repo-root tree enumeration",
+      "fetched_quote": "glob 'infra/**' at repo root returns no files — infra lives per-skill under skills/<skill>/infra/; top level also carries agents/, commands/, .claude-plugin/; the no-runnable-app substance HOLDS (only vendored .venv package.json)",
+      "resolution": "composition corrected in §3.2 (rework applied)"
+    }
+  ],
+  "oracle_correction_notes": [
+    "M30: pin-only verifier returned narrowed; re-adjudicated against /tmp/pstack/UPSTREAM_SYNC.md:9-11 ('sync copies...; adapt preserves...; skip removes...') -> VERIFIED; verifier-oracle mismatch, no doc defect",
+    "M35: narrowing attached to the wave-prompt's 'its phases' paraphrase (arena has six phases incl. Frame/Verify); the doc's actual compressed summary makes no exhaustive-phases claim -> VERIFIED with note"
+  ],
+  "volatile_authority_registry": {
+    "all_/tmp/pstack-pin_claims": "ephemeral mirror; re-fetch per MANIFEST sha256 recipe",
+    "M96-M104": "EXPERIMENT-RERUN.txt — deterministic re-execution capture (re-runnable)",
+    "M8-M11, M133": "REPO-META.txt — time-sensitive gh api snapshot 2026-09-23T06:16:35Z",
+    "M83": "memory file ocr-eval-loop-in-flight.md (repo-external, unversioned)",
+    "M106-M112, M121": "untracked profiles + gitignored .env.solidforge (var names only) + publish-public.sh",
+    "M13-M16, M95, M114-M115, M126-M128, M132": "this session's own gate/convergence records (run history)"
+  }
+}

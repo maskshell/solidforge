@@ -1,0 +1,571 @@
+{
+ "artifact": "/Users/solosus/dev/ws-ai/solidforge/docs/module-b-proposal.md",
+ "rounds": [
+  {
+   "round": 1,
+   "same_source_findings": 7,
+   "hetero_findings": 5,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "b-r1-1",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§1.2 vs §4",
+     "evidence": "Zero of ten copies fail loudly past EOF (all bare-slice clamp); both the loud branch and 'varies' misdescribe. [evidence-gate: blocker->warning — evidence carries no verbatim quote (>=30-char normalized window) matching artifact/authority, and no URL marker]",
+     "suggestion": "Clamps-silently stated; refuse pinned for the tool."
+    },
+    {
+     "defect_id": "b-r1-2",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§1.1",
+     "evidence": "The tenth copy is THIS run's own (behind the LATEST alias); the session authored THREE of ten, not two. [evidence-gate: blocker->warning — evidence carries no verbatim quote (>=30-char normalized window) matching artifact/authority, and no URL marker]",
+     "suggestion": "Named; count corrected."
+    },
+    {
+     "defect_id": "b-r1-3",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§1.1",
+     "evidence": "The eval trio uses list literals, not tuples.",
+     "suggestion": "Rows, tuple-or-list."
+    },
+    {
+     "defect_id": "b-r1-4",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§2.2",
+     "evidence": "No copy overlaps ranges; the justification overclaims the corpus.",
+     "suggestion": "Headroom framing; disjoint-repeat witness."
+    },
+    {
+     "defect_id": "b-r1-5",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§2.4 vs §2.1",
+     "evidence": "The header omits the required run-dir argument; the corpus's no-arg line cannot carry it.",
+     "suggestion": "Full invocation baked in; cwd stated."
+    },
+    {
+     "defect_id": "b-r1-6",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§1.2",
+     "evidence": "The move-count and growth figures unverified-in-leg (no git access); mechanism corroborated via the session's own snapshots.",
+     "suggestion": "Recorded as session-local."
+    },
+    {
+     "defect_id": "b-r1-7",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§4",
+     "evidence": "The witness is prospective (no anchors.json/committed tool yet) — consistent with PROPOSAL status.",
+     "suggestion": "Post-conversion proof named."
+    },
+    {
+     "defect_id": "het-mb-1",
+     "severity": "blocker",
+     "kind": "structural-gap",
+     "location": "docs/module-b-proposal.md §2.1 + §2.4 (the ratified output shape vs the declared input)",
+     "evidence": "The doc declares the tool's input as anchors.json ONLY — §2.1: \"`python3 infra/scripts/authority_snapshot.py <run-dir>` reads `<run-dir>/authority/anchors.json` and writes `<run-dir>/authority/verification-snapshot.md`\", and §2.2 pins the registry as \"A JSON array of `{label, file, start, end}` objects\" (with §4: \"unknown keys refuse — strict vocabulary\"). But the output shape §2.4 declares as ratified starts with \"a title line\", and the corpus's title embeds the ARTIFACT FILENAME, which no declared input supplies: every copy writes `\"# Verification snapshot — <artifact>.md\"` (20261005-module-k/authority/gen_snapshot.py line 26: `\"# Verification snapshot — module-k-proposal.md\"`; 20260924-cap-hygiene/authority/gen_snapshot.py: `\"# Verification snapshot — cap-truth-hygiene-proposal.md\"`; the run's own copy: `\"# Verification snapshot — module-b-proposal.md\"`, matching this doc's own authority file line 1). The artifact name is also NOT derivable from the run dir (run dir `20260924-cap-hygiene` → artifact `cap-truth-hygiene-proposal.md`), and the DoD's fixture (§4: \"the happy path (registry → snapshot, byte-deterministic across two runs)\") has no artifact input either. So the spec cannot produce the output shape it ratifies.",
+     "suggestion": "Name the artifact-name source explicitly (e.g. the tool also reads frame.md's grammared `- Artifact:` line — the ADR #11 input contract), or add an artifact field to the registry and say so in §2.2/§4."
+    },
+    {
+     "defect_id": "het-mb-2",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "docs/module-b-proposal.md §1.2 (the session-drift illustration, both clauses)",
+     "evidence": "Doc: \"(this session: `SKILL.md:43` moved three times through the K and C landings; `converge.py` grew ~150 lines)\". Committed history falsifies the magnitude: converge.py was 716 lines at ee379cb (the commit immediately preceding the K landing) and 728 at both the K landing (32b3d8a) and the C landing (bcc6252) — a session growth of 12 lines, not ~150. The only ~150-line jump in the file's whole history is 543→686 (+143) at 6c590b6, the context-governance ADR landing (a prior session, run dir 20260919-162547). The SKILL.md clause is likewise unsupported: line 43 is the Frame line identically at ee379cb, 32b3d8a and bcc6252 (`1. **Frame** — identify the artifact under review...`), while SKILL.md's total grew 111→111→113 — the C landing edited the text AT :43 (ADR #11's \":43 input-contract line\") but never moved the line. §1's header asserts all three problems are \"all live-verified 2026-10-07\"; this illustration is neither live-verifiable (uncommitted intra-session states) nor consistent with what is recorded.",
+     "suggestion": "Replace the figures with the verifiable ones (+12 for converge.py across this session), or drop the illustration and cite the anchors' actual near-stability."
+    },
+    {
+     "defect_id": "het-mb-3",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "docs/module-b-proposal.md §1.3 (the \"uncontracted\" premise)",
+     "evidence": "Doc: \"The `authority_ref` of every recent record points at a `verification-snapshot.md` — a gitignored, volatile, per-run hand-product.\" Falsified by recent run records (all under workspace/cross-source-review/runs/, i.e. inside the same window as the doc's own ten-run census): `20261005-165140-thinking-modes-research/run.json` → `\"authority_ref\": \"/Users/solosus/dev/ws-ai/solidforge/docs/thinking-modes-research.research.json\"` (the record immediately preceding this run, 2026-10-05); `20261005-001100-controlled-language/run.json`, `20261005-001100-term-governance/run.json` and `20261004-233435-thinking-vs-output/run.json` → `\"authority_ref\": \"\"`; `20260924-190140-claude-mods-impact/run.json` → `\"authority_ref\": \"/Users/solosus/dev/ws-ai/solidforge/docs/claude-mods-impact-assessment.md\"`. The seven programmability/cap-hygiene/module records do point at `.../authority/verification-snapshot.md` (verified), so the claim holds only for the subset, not \"every recent record\".",
+     "suggestion": "Qualify to the snapshot-based records (\"every record whose authority_ref is a vendored snapshot\") or state the exceptions, since §2.5 builds the \"producer-only\" argument on this premise."
+    },
+    {
+     "defect_id": "het-mb-4",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "docs/module-b-proposal.md §1.2 and §4 DoD (the EOF-clamp claim)",
+     "evidence": "Doc §1.2: \"a past-EOF range clamps SILENTLY in all ten copies (a bare Python slice — truncated or empty fenced block, no bounds check anywhere)\"; §4 repeats it: \"every copy clamps silently via a bare slice\". One of the doc's own ten copies is an exception: the tenth/ancestor, 20260922-152004-project-root-profile/authority/gen_snapshot.py line 86, does have an explicit bounds computation — `for n in range(start, min(end, len(lines)) + 1):` — i.e. it clamps via min(), not via a bare slice, so \"no bounds check anywhere\" is false for it (the clamp is still silent, so the substantive drift claim survives; only the mechanism description is wrong). §1.1 itself flags this copy as structurally distinct (\"the tenth ... is the one-off ancestor\"), which makes the \"all ten / every copy\" universal internally unqualified.",
+     "suggestion": "Scope the mechanism claim to the nine REGIONS copies and note the ancestor's min(end, len(lines)) clamp (which truncates silently rather than refusing)."
+    },
+    {
+     "defect_id": "het-mb-5",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "docs/module-b-proposal.md §2.5 / §3 vs the authority's csr-eval §3.3 sink clause",
+     "evidence": "The registration the doc cites for its scope — authority/verification-snapshot.md lines 12-13, the csr-eval §3.3 sink — says the primitive does two things: \"Sink: promote a snapshot/harvest primitive into `infra/scripts/`, registry-fed by the Frame's authority declaration. It also FEEDS the evidence gate (converge.py's artifact/authority normalization becomes snapshot-grounded instead of re-read ad hoc).\" The proposal answers only the first half (§2.1/§2.2) and freezes the second without naming it: §2.5 \"B changes the PRODUCER (committed tool + registry), not the consumer (the gate) and not the reference target. No engine change (§3)\", with §3 listing \"Any `converge.py` change (the gate's consumer contract is frozen)\". The registered clause about a normalization becoming snapshot-grounded is nowhere addressed — not cited as already-satisfied, not disclosed as a narrowing — even though the doc's §1.3 otherwise leans on the identical gate relationship.",
+     "suggestion": "Add one line to §2.5 citing the registration's gate clause and stating why it is already satisfied by `authority_ref`→snapshot (or disclose the narrowing explicitly, per the doc's own rule-3 disclosure convention)."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "b-r1-1",
+     "action": "fixed",
+     "note": "clamps-silently stated (all ten bare-slice); §4's refuse pinned with the corrected basis."
+    },
+    {
+     "defect_id": "b-r1-2",
+     "action": "fixed",
+     "note": "the census names this run's own copy; three-of-ten."
+    },
+    {
+     "defect_id": "b-r1-3",
+     "action": "fixed",
+     "note": "rows, tuple-or-list."
+    },
+    {
+     "defect_id": "b-r1-4",
+     "action": "fixed",
+     "note": "headroom framing; the disjoint-repeat witness named."
+    },
+    {
+     "defect_id": "b-r1-5",
+     "action": "fixed",
+     "note": "the full invocation baked into the header; absolute path; cwd-anywhere."
+    },
+    {
+     "defect_id": "b-r1-6",
+     "action": "rejected",
+     "note": "coverage record only."
+    },
+    {
+     "defect_id": "b-r1-7",
+     "action": "rejected",
+     "note": "coverage record; the post-conversion proof is in the DoD."
+    },
+    {
+     "defect_id": "het-mb-1",
+     "action": "fixed",
+     "note": "BLOCKER: the title's stem derived from frame.md's - Artifact: line (the ADR #11 grammar); no new input."
+    },
+    {
+     "defect_id": "het-mb-2",
+     "action": "fixed",
+     "note": "the figures replaced with the three-extent + committed-lines facts (git-checkable)."
+    },
+    {
+     "defect_id": "het-mb-3",
+     "action": "fixed",
+     "note": "scoped to the snapshot-based family; the early-records exception stated."
+    },
+    {
+     "defect_id": "het-mb-4",
+     "action": "fixed",
+     "note": "the nine bare-slice copies + the ancestor's min() clamp both named — equally silent."
+    },
+    {
+     "defect_id": "het-mb-5",
+     "action": "fixed",
+     "note": "the registration's gate clause addressed at §2.5 — satisfied via the existing authority_ref feeding, no new integration."
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "same_source_findings": 4,
+   "hetero_findings": 4,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "b-r2-1",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§1.2",
+     "evidence": "Two distinct extents across three citations — 'three different extents' contradicts its own 'again'.",
+     "suggestion": "Recount."
+    },
+    {
+     "defect_id": "b-r2-2",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "§2.1",
+     "evidence": "The ADR #11 PATH grammar carries no basename/extension-swap semantics — the stem derivation is B's own new transformation.",
+     "suggestion": "Split the citation."
+    },
+    {
+     "defect_id": "b-r2-3",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§2.2 vs §4",
+     "evidence": "The past-EOF refusal and unknown-keys refusal live only in the DoD parenthetical — §2's constraint list misses two refusal classes it tests.",
+     "suggestion": "Hoist into §2.2."
+    },
+    {
+     "defect_id": "b-r2-4",
+     "severity": "coverage",
+     "kind": "citation-error",
+     "location": "§1.2",
+     "evidence": "The +12 figure and 'the module-C notes block' referent unresolvable (no grep hit).",
+     "suggestion": "The +6 shift with the grep-able block label."
+    },
+    {
+     "defect_id": "het-het-r2-1",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "§1.2 (doc line 16), the converge.py drift example",
+     "evidence": "The doc claims: \"converge.py grew +12 committed lines with the module-C notes block; the committed figures are git-history-checkable\". The cited authority refutes the attribution — the vendored ADR #11 text (verification-snapshot.md, ADR #11 Why clause) reads: \"NO run.json JSON-schema file (deferred with its trigger — a second consumer); the engine keeps policy (zero converge.py changes)\". Git confirms: the module-C commit bcc6252's file list is docs/module-c-*, SKILL.md, docs/design-decisions.md, infra/scripts/assemble_run.py, infra/test/{assemble_run_dispositions_gates,assemble_run_gates,disconnect_check}.py — no converge.py; `git log 32b3d8a..HEAD -- skills/cross-source-review/infra/scripts/converge.py` is empty and `git diff --stat 32b3d8a HEAD -- .../converge.py` is empty. The +12 is real but belongs to the module-K commit 32b3d8a (\"csr: module K\"), whose numstat is `15 3 .../converge.py` (net +12) with hunks @@ -491,10 +491,20 @@ and @@ -506,7 +516,9 @@ — exactly the notes block the doc cites at :488-528, and whose in-file comments say \"(module K)\". The doc's own stated check (\"git-history-checkable\") falsifies it.",
+     "suggestion": "Re-attribute: \"converge.py grew +12 lines in the module-K commit (32b3d8a; zero converge.py changes in module C, per ADR #11)\" — or drop the example, since it evidences the module-K run's own landing, not cross-run drift."
+    },
+    {
+     "defect_id": "het-het-r2-2",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§2.1 + §2.2 (doc lines 28, 32) vs §4's Frame-guidance bullet (doc line 67)",
+     "evidence": "The design makes the registry mandatory and unqualified: \"reads `<run-dir>/authority/anchors.json` and writes `<run-dir>/authority/verification-snapshot.md`\" and \"Authored at Frame time alongside frame.md\"; §4 then instructs \"SKILL.md's Frame step gains one line (the authority declaration is `anchors.json`, generated by the committed tool — the hand-authored gen_snapshot.py route retired)\". But the authority's Frame step (vendored SKILL.md:43) defines the authority as optional-by-design: \"identify the artifact under review + its authoritative reference (a source doc, or \\\"self-contained / no external authority\\\")\". The design never states the tool's behaviour when a run has no external authority: zero anchors → empty registry? absent file → refuse? Neither §2.1/§2.2 nor §4's refusal enumeration (\"unresolvable file; start/end inversions; duplicate label; failed `expect`\") names the absent/empty-registry case, and §2.2's \"`start >= 1` … violations refuse\" is likewise absent from §4's list. The case is live, not hypothetical: 30 run dirs carry no `authority/verification-snapshot.md`, including post-2026-09-22 runs (20261005-165140-thinking-modes-research, authority_ref = docs/thinking-modes-research.research.json).",
+     "suggestion": "Add the authority-less branch explicitly (no anchors.json → refuse, or emit a declared empty snapshot) and add both it and the `start >= 1` refusal to §4's DoD refusal enumeration; scope the §4 Frame-guidance line to snapshot-based runs."
+    },
+    {
+     "defect_id": "het-het-r2-3",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§2.2 (doc line 32) vs §2.3 (doc line 40) and §4 (doc line 65)",
+     "evidence": "§2.2 pins the registry schema as four keys: \"A JSON array of `{label, file, start, end}` objects (the REGIONS tuples, one schema'd file)\". §2.3 then adds a fifth: \"UNLESS the anchor carries the optional `expect` field: a substring that MUST appear in the vendored range\". §4 makes the validator strict and the field mandatory-in-practice: \"`anchors.json` schema-checked (unknown keys refuse — strict vocabulary, the sidecar registry's philosophy)\" and \"The FIRST committed registry (this proposal's own run) uses `expect` on every anchor whose label names a mechanism\". An implementer reading §2.2 literally builds a four-key validator that rejects the very `expect` key §2.3 relies on and §4's live-witness fixture requires.",
+     "suggestion": "State the schema once, with `expect` marked optional (e.g. \"`{label, file, start, end, expect?}`\"), and have §2.2/§2.3/§4 cite that single declaration."
+    },
+    {
+     "defect_id": "het-het-r2-4",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§1.2 (doc line 16), the SKILL.md extent example",
+     "evidence": "The doc writes: \"this session's own snapshots cite the Frame step at three different extents — :43-43 (module-K), :43-49 (module-C), :43-43 again (module-B)\". The enumeration itself contains only two distinct extents (:43-43 appears twice, as the doc's own word \"again\" concedes), so \"three different extents\" contradicts the data given. Verified against the vendored copies: module-K's row is `(\"SKILL.md — step 1 Frame (run-start instruction)\", f\"{CSR}/SKILL.md\", 43, 43)` and module-C's is `(\"SKILL.md — step 1 Frame + step 2 legs (spawn guidance)\", f\"{CSR}/SKILL.md\", 43, 49)`; this run's snapshot header is `### skills/cross-source-review/SKILL.md:43-43`. The example is also narrower than the text implies: the module-C range spans Frame plus step 2 (spawn guidance), not the Frame step alone.",
+     "suggestion": "Write \"two distinct extents across three snapshots (:43-43 twice, :43-49 once)\", or pick a drift example whose bounding lines actually differ each run."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "b-r2-1",
+     "action": "fixed",
+     "note": "two extents across three citations."
+    },
+    {
+     "defect_id": "b-r2-2",
+     "action": "fixed",
+     "note": "citation split: the grammar reads the line; the stem derivation is B's own."
+    },
+    {
+     "defect_id": "b-r2-3",
+     "action": "fixed",
+     "note": "both refusal classes hoisted into §2.2's pinned list."
+    },
+    {
+     "defect_id": "b-r2-4",
+     "action": "fixed",
+     "note": "the +6 shift with the grep-able 'K reject + era-marker' label."
+    },
+    {
+     "defect_id": "het-het-r2-1",
+     "action": "fixed",
+     "note": "BLOCKER: re-attributed — +15/-3 in module-K's 32b3d8a; module C touched converge.py zero lines (both git-verified in-session before writing)."
+    },
+    {
+     "defect_id": "het-het-r2-2",
+     "action": "fixed",
+     "note": "the authority-less branch pinned (refuse with the self-contained pointer) + its DoD case."
+    },
+    {
+     "defect_id": "het-het-r2-3",
+     "action": "fixed",
+     "note": "the schema stated once with expect? as the optional fifth key."
+    },
+    {
+     "defect_id": "het-het-r2-4",
+     "action": "fixed",
+     "note": "two extents (43 twice, 43-49 once); the converge region shift named as the stronger witness."
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "same_source_findings": 4,
+   "hetero_findings": 4,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "b-r3-1",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§4 registry bullet",
+     "evidence": "The authority-less half of the pointer cites §2.2 but lives in §2.1.",
+     "suggestion": "Split the pointer."
+    },
+    {
+     "defect_id": "b-r3-2",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§1.2",
+     "evidence": "The ancestor emits (UNREADABLE) and continues — 'crashes only' false for 1-of-10.",
+     "suggestion": "Scoped to the nine + the ancestor's marker named."
+    },
+    {
+     "defect_id": "b-r3-3",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§2.1/§2.4",
+     "evidence": "The skill-relative path fails from the repo root (no root infra/); the header would bake a non-running command.",
+     "suggestion": "Skill-qualify both sites."
+    },
+    {
+     "defect_id": "b-r3-4",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§1.2",
+     "evidence": "The commit attribution unchecked in-leg; the extents + ADR #11 corroborate.",
+     "suggestion": "Scope 'git-verified' to what was checked."
+    },
+    {
+     "defect_id": "het-b-converge-shift6",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§1.2 (\"The anchor list is hand-transcribed per run — line numbers drift silently\"), the converge.py clause",
+     "evidence": "The doc claims: \"converge.py's cited region shifted +6 between the session's snapshots (:488-528 → :494-530; the shift landed in module-K's commit 32b3d8a, +15/−3 … session-side git-checked via numstat on both hashes)\". The doc's own authority contradicts the \"same region\" framing: the two vendored rows carry different labels — module-K's copy (authority `module-k/authority/gen_snapshot.py:1-20`) is `(\"converge.py — the three notes + carrier block\", f\"{CSR}/infra/scripts/converge.py\", 488, 528),` while module-C's is `(\"converge.py — the K reject + the era marker\", ..., 494, 530),`. Their heads differ accordingly: the module-K snapshot body at 488 starts `    cap = _resolve_cap(run)` (pre-32b3d8a text), the module-C body at 494 starts `    # Cap truth hygiene (csr ADR #9) + the intake era-marker (csr ADR #10):`. Live check of the current tree (post-32b3d8a, converge.py untouched since — `git log -- converge.py` ends at 32b3d8a): line 488 is STILL `cap = _resolve_cap(run)`, so the cited head never moved, while the cited in-range tail moved 528→540 (+12, matching the commit's net +15/−3). There is no +6 translation of one region; the two snapshots anchor two different blocks, and the verified numstat (+12 net) cannot yield a +6 start-shift. Prior round 3 left this as a coverage note (\"the commit attribution unchecked in-leg\") — checking it refutes the claim.",
+     "suggestion": "Say the two snapshots cite different converge.py blocks (and that the K commit's +12 net insertions landed inside the cited range, moving the tail 528→540), or drop the converge.py example and keep the SKILL.md:43 extent change as the drift witness."
+    },
+    {
+     "defect_id": "het-b-scope-ten-dirs",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§3 (\"Explicitly out of scope\", bullet 4) vs §1.1 and §4",
+     "evidence": "§3 declares out of scope: \"Retro-converting the ten existing run dirs' snapshots (volatile history; the committed tool serves FUTURE runs).\" But §1.1 defines that same ten as including this run: \"TEN copies under `workspace/cross-source-review/runs/*/authority/` (the five eval runs + project-root-profile + cap-hygiene + module-K + module-C + THIS RUN's own — the conversion target …)\", and §4's DoD requires exactly that conversion: \"THE LIVE WITNESS: this proposal's OWN run dir converts mid-run — the registry is authored, `authority_snapshot.py` regenerates `verification-snapshot.md` from it\". This run's snapshot is one of the ten, so §3's stated non-goal excludes the DoD's own centrepiece; a maintainer reading §3 would refuse the witness.",
+     "suggestion": "Scope §3's non-goal to \"the nine pre-existing run dirs\" (or \"all run dirs except this proposal's own, §4's witness\")."
+    },
+    {
+     "defect_id": "het-b-registry-committed",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§2.3 (\"The label-fidelity check\"), final sentence",
+     "evidence": "§2.3 states: \"The FIRST committed registry (this proposal's own run) uses `expect` on every anchor whose label names a mechanism\". The registry has no committed home: §2.1 places it at \"`<run-dir>/authority/anchors.json`\" and §4 says only \"the registry is authored\"; §1.3 and §5 call the run dirs \"a gitignored, volatile, per-run hand-product\" / \"gitignored run dirs\", and `.gitignore:7:workspace/` confirms (`git check-ignore` on the run's authority file returns `.gitignore:7:workspace/`). No `anchors.json` exists anywhere in the repo (`find . -name anchors.json` → zero hits), and none is proposed. So \"committed registry\" has no referent — \"committed\" is used for the tool everywhere else in the doc (\"a committed, generic snapshot tool\", \"the committed tool's required argument\").",
+     "suggestion": "Write \"the first registry authored under the committed tool\" (or state explicitly where a registry is committed), and make §2.5's \"(committed tool + registry)\" read \"the committed tool plus its per-run registry\"."
+    },
+    {
+     "defect_id": "het-b-authority-surface-truncation",
+     "severity": "coverage",
+     "kind": "citation-error",
+     "location": "§1.1 (the 9-of-10 structural fingerprint) vs the declared authority",
+     "evidence": "§1.1's load-bearing fingerprint claim — \"9-of-10 share the same structural fingerprint (a `REGIONS` list of 4-field `(label, path, start, end)` rows …; writes `verification-snapshot.md`; carries the `Regenerate: python3 gen_snapshot.py` line)\" — is NOT adjudicable inside the authority this review was given: the snapshot vendors only `module-k` and `module-c` `gen_snapshot.py:1-20`, while the `Regenerate:` line sits at line 29 of each copy, and neither the seven other copies nor their output filenames appear in the authority at all. I confirmed the claim only by an out-of-authority live grep of all ten copies (9 carry the line, the ancestor does not), which the doc's §5 coverage notes do not disclose as an authority-surface limit.",
+     "suggestion": "Either widen the authority's vendored ranges to cover the header line of each copy, or add a §5 coverage note that the nine-copy fingerprint is re-derivable only by live grep, not from the vendored snapshot."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "b-r3-1",
+     "action": "fixed",
+     "note": "pointer split: unknown keys → §2.2; authority-less → §2.1."
+    },
+    {
+     "defect_id": "b-r3-2",
+     "action": "fixed",
+     "note": "crash clause scoped to the nine; the ancestor's UNREADABLE marker named as its semi-loud form."
+    },
+    {
+     "defect_id": "b-r3-3",
+     "action": "fixed",
+     "note": "both invocation sites + the header skill-qualified (§2.1's heading keeps the short form; the two RUNNABLE sites carry the full path)."
+    },
+    {
+     "defect_id": "b-r3-4",
+     "action": "fixed",
+     "note": "'git-verified' scoped to session-side numstat + the on-tree extents."
+    },
+    {
+     "defect_id": "het-b-converge-shift6",
+     "action": "fixed",
+     "note": "reframed: the two snapshots cite DIFFERENT blocks — the boundary drift is the point, no single-line figure claimed."
+    },
+    {
+     "defect_id": "het-b-scope-ten-dirs",
+     "action": "fixed",
+     "note": "§3 scoped to the nine pre-existing; this run's own conversion named."
+    },
+    {
+     "defect_id": "het-b-registry-committed",
+     "action": "fixed",
+     "note": "'committed' re-scoped to the tool; the registry file rides the run dir like every artifact."
+    },
+    {
+     "defect_id": "het-b-authority-surface-truncation",
+     "action": "fixed",
+     "note": "AUTHORITY-SURFACE coverage note: the fingerprint rests on the direct ten-file read."
+    }
+   ]
+  },
+  {
+   "round": 4,
+   "same_source_findings": 5,
+   "hetero_findings": 5,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "b-r4-1",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "§5",
+     "evidence": "'Vendors each copy's FULL BODY' false — the snapshot carries two head regions; an amendment-compressed clause.",
+     "suggestion": "State what the snapshot actually contains."
+    },
+    {
+     "defect_id": "b-r4-2",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§1.1",
+     "evidence": "psv's Regenerate line carries a redirect suffix — eight of nine carry the bare form.",
+     "suggestion": "Narrow the claim."
+    },
+    {
+     "defect_id": "b-r4-3",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§4 vs §1.2",
+     "evidence": "§4's parenthetical says 'bare slice' for every copy; §1.2 correctly names the two mechanisms.",
+     "suggestion": "Align."
+    },
+    {
+     "defect_id": "b-r4-4",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§1.2",
+     "evidence": "The +15/−3 numstat single-source (operator-re-derivable); hashes + zero-lines corroborated.",
+     "suggestion": "Coverage note only."
+    },
+    {
+     "defect_id": "b-r4-5",
+     "severity": "coverage",
+     "kind": "contradiction",
+     "location": "frame C6 vs §3",
+     "evidence": "The frame says ten; the artifact correctly says nine (this run converts by design) — a frame-side slip of the proposal's own transcription class.",
+     "suggestion": "Frame corrected in place."
+    },
+    {
+     "defect_id": "het-mb-r4-1",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§4 Definition of done, line 67 (the Frame-guidance bullet)",
+     "evidence": "Doc §4: \"SKILL.md's Frame step gains one line (the authority declaration is `anchors.json`, generated by the committed tool — the hand-authored gen_snapshot.py route retired)\" — asserting the registry is produced BY the tool. That contradicts the doc's own design in the same document: §2.1 (line 28) says the tool \"reads `<run-dir>/authority/anchors.json` (ABSENT ⇒ REFUSE…)\" (it is the tool's INPUT), and §2.2 (line 32) says the registry is \"Authored at Frame time alongside frame.md\" with \"`assert`/`expect` … the schema is stated ONCE here\". Verified against the corpus copies: every gen_snapshot.py CONSUMES its hand-written REGIONS and GENERATES verification-snapshot.md (e.g. 20261005-module-k/authority/gen_snapshot.py:9 `REGIONS = [` … line 42 `lines[a - 1 : b]`). The one SKILL.md line §4 plans to add therefore mis-instructs its reader about which artifact is authored and which is generated.",
+     "suggestion": "Split the clause: \"the authority declaration is `anchors.json` (authored at Frame time); the snapshot is generated by the committed tool — the hand-authored gen_snapshot.py route retired\"."
+    },
+    {
+     "defect_id": "het-mb-r4-2",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§2.4 Determinism + the regeneration header, line 44",
+     "evidence": "Doc §2.4: \"the `Regenerate: python3 skills/cross-source-review/infra/scripts/authority_snapshot.py <run-dir-abs-path>` header — the run's OWN absolute path baked in (still byte-deterministic for a given run; the corpus's no-arg cwd-relative line cannot carry the committed tool's required argument, so the header states the full invocation; cwd = anywhere, the path is absolute)\". The doc's stated rationale for replacing the corpus line is that the corpus's line is \"cwd-relative\" — but the replacement it emits is still cwd-relative: the LAUNCHER path `skills/cross-source-review/infra/scripts/authority_snapshot.py` is resolved by python against the cwd, so the emitted command only runs from the repo root. Only the run-dir ARGUMENT is absolute. \"cwd = anywhere\" is therefore false for the header the tool writes, i.e. the fix does not achieve the cwd-independence it claims. (§2.1 reproduces the same launcher shape: `python3 skills/cross-source-review/infra/scripts/authority_snapshot.py <run-dir>`.)",
+     "suggestion": "Emit an absolute launcher path, or scope the claim: state that the run-dir argument is absolute and the command is expected to run from the repo root."
+    },
+    {
+     "defect_id": "het-mb-r4-3",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§1.1 line 12 (the census) and §1.3 line 20 (the authority_ref claim)",
+     "evidence": "Doc §1.3: \"The `authority_ref` of every record whose authority is a VENDORED SNAPSHOT points at a `verification-snapshot.md` (a handful of early records cite other refs — the claim scopes to the snapshot-based family) — a gitignored, volatile, per-run hand-product.\" Doc §1.1 scopes the corpus to \"TEN copies under `workspace/cross-source-review/runs/*/authority/` (the five eval runs + project-root-profile + cap-hygiene + module-K + module-C + THIS RUN's own…)\". The corpus contains an ELEVENTH same-named artifact outside that family: `workspace/cross-source-review/runs/20260920-152901-pocock-dispositions/authority/verification-snapshot.md`, headed \"# Verification snapshot — orchestrator-run, 2026-09-20\" (its body is a repo-wide citation sweep, not REGIONS-vendored line ranges; the directory contains no gen_snapshot.py — `grep -rn 'Regenerate\\|gen_snapshot'` over that run dir returns nothing). It IS cited as an authority: `docs/pocock-leading-word-dispositions.convergence-record.json` carries `\"authority_ref\": \"…/runs/20260920-152901-pocock-dispositions/authority/ (verification-snapshot.md, gitignored convenience copy — …)\"`. So the filename `verification-snapshot.md` is already overloaded in the corpus, and §1.1's \"the technique's first use\" date (project-root-profile, 2026-09-22) is later than this same-named file (2026-09-20, mtime Sep 20 16:13). §2.1 then ratifies that filename as the committed tool's fixed output contract without addressing the overload.",
+     "suggestion": "Add one census line naming the non-primitive same-named artifact (pocock-dispositions), or state the filename is not a unique identifier of the primitive."
+    },
+    {
+     "defect_id": "het-mb-r4-4",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§5 Coverage notes, line 74 vs §2.2 line 36",
+     "evidence": "Doc §5: \"…the snapshot's vendored ranges cover the regions the core claims cite, and the structural-fingerprint claim rests on the direct ten-file read, not on the vendored subset.\" The declared authority's own vendored block for the copy that §2.2 cites as a witness is `### workspace/cross-source-review/runs/20261005-module-k/authority/gen_snapshot.py:1-20`, and it ends at the file's line 20 — the ADR #7 row. §2.2's claim is \"module-K's design-decisions triptych is the witness\"; the third row is file line 21 (`    (\"design-decisions.md — ADR #9 (the deferred boundary)\", f\"{CSR}/docs/design-decisions.md\", 64, 70),`), outside :1-20. Likewise §1.1's \"eight of the nine carry the bare Regenerate line\" rests on lines (e.g. module-K's `Regenerate:` at line 29) that no vendored range contains, and on eight copies that \"appear nowhere in it\". The flat coverage assertion therefore conflicts with the regions the doc's own core claims cite.",
+     "suggestion": "Drop or qualify the coverage sentence: state that the vendored ranges cover only the two vendored copies' :1-20, and that all remaining census facts rest on the direct read."
+    },
+    {
+     "defect_id": "het-mb-r4-5",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§5 line 74 (\"all ten were read in full directly this session\") and §1.1 line 12 (\"The session that reviewed the evidence authored three of the ten\")",
+     "evidence": "Both are session-local process claims with no artifact-level witness. The designated authority (`20261007-module-b/authority/verification-snapshot.md`) vendors only two of the ten copies, :1-20 each, and the run dir holds no other census record; the doc itself concedes \"the census (10 copies, the structural fingerprint) is machine-local volatile evidence (gitignored run dirs)\". I re-derived the copy facts directly from the run dirs on this machine at review time and they matched (10 distinct gen_snapshot.py copies; 8 bare + psv's redirect variant; no overlapping ranges in any copy; all nine REGIONS copies write verification-snapshot.md), but a reader limited to the declared authority cannot reproduce §1.1's census, and the authorship claim is not checkable at all from artifacts.",
+     "suggestion": "No fix required if the disclosure is accepted; consider naming the concrete run-dir paths in the census so the claim is re-derivable without the snapshot."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "b-r4-1",
+     "action": "fixed",
+     "note": "the note states the snapshot's actual content (two head regions); the direct-read scoping kept."
+    },
+    {
+     "defect_id": "b-r4-2",
+     "action": "fixed",
+     "note": "eight of nine + psv's variant."
+    },
+    {
+     "defect_id": "b-r4-3",
+     "action": "fixed",
+     "note": "both clamp mechanisms named in the DoD parenthetical."
+    },
+    {
+     "defect_id": "b-r4-4",
+     "action": "rejected",
+     "note": "coverage record; single-source disclosed."
+    },
+    {
+     "defect_id": "b-r4-5",
+     "action": "fixed",
+     "note": "the frame's C6 corrected in place (nine; this run converts by design) — the reviewer's own catch of the transcription class the proposal warns about."
+    },
+    {
+     "defect_id": "het-mb-r4-1",
+     "action": "fixed",
+     "note": "authored vs generated split."
+    },
+    {
+     "defect_id": "het-mb-r4-2",
+     "action": "fixed",
+     "note": "cwd-independence scoped to the run-dir argument; the tool path repo-root-relative."
+    },
+    {
+     "defect_id": "het-mb-r4-3",
+     "action": "fixed",
+     "note": "the scoping keyed to gen_snapshot-produced artifacts; the same-named non-primitive (pocock-dispositions) named."
+    },
+    {
+     "defect_id": "het-mb-r4-4",
+     "action": "fixed",
+     "note": "the coverage sentence corrected — the vendored subset does NOT cover every cited region."
+    },
+    {
+     "defect_id": "het-mb-r4-5",
+     "action": "rejected",
+     "note": "coverage record; the census names the run dirs (glob-derivable)."
+    }
+   ]
+  }
+ ],
+ "substantive_converged": true,
+ "coverage": [
+  "core-claims-coverage: 6/6",
+  "cap=4, rounds=4",
+  "evidence gate: downgraded 2 blocker finding(s): round 1:b-r1-1, round 1:b-r1-2",
+  "intake: narrow, span 4 claim domains, cap declared 4 — the new-record conventions (OMIT size_tier; the Frame declared cap 7; the run converged at 4 rounds, well under)",
+  "Round 4 supplied the covered union (r3+r4 both clean — the streak landed; r4's same-family leg verified all six claims' anchors live incl. the commit attributions and the frame-side C6 slip it caught itself)",
+  "Every round ran BOTH legs; deepseek 4/4 clean completions; no operator interventions mid-run",
+  "Blocker sequence r1=1 r2=1 r3=0 r4=0 — the streak landed r3+r4; both blockers were precision-figure defects (the title-stem's artifact-name source undefined; the +12 convergence figure mis-attributed to module C when the shift landed in module-K's 32b3d8a — git numstat verified before the correction was written)",
+  "ONE fix-loss event, disclosed: the r2 same-family fix batch reported 'applied' but the tree carried the pre-fix text at three of four sites — caught by the pre-r3 probe set, re-applied in a single verified batch, the disposition corrected in place. The phantom-fix class's third instance this session (module-C r18, module-C r23, module-B r2) — the probe discipline caught all three",
+  "The frame's C6 slip (ten vs nine pre-existing dirs) — caught by the r4 same-family leg as a run-corpus drift, corrected in place; the transcription class the proposal itself warns about, occurring in the proposal's own run artifacts"
+ ],
+ "stalemate": false,
+ "rightness": "human_confirm_required",
+ "cap": 4,
+ "core_claims": [
+  "C1 — the reinvention signal: 10 live copies (2026-10-07), 9-of-10 structurally identical (REGIONS/verification-snapshot.md/Regenerate header), project-root-profile the one-off ancestor; the eval's clustering {csr,pd,pas}|{psv}|{bc} correctly attributed; this session authored two MORE through the eval that identified the pattern.",
+  "C2 — the anchor list is hand-transcribed and drifts: line ranges cite files that move (SKILL.md:43 moved thrice this session); a stale range either fails loudly or quietly vendors the wrong lines; nothing checks label fidelity.",
+  "C3 — the snapshot is load-bearing but uncontracted: the evidence gate's oracle (authority_ref → verification-snapshot.md) is a gitignored hand-product of uncommitted code from hand-transcribed anchors — two uncontracted layers under a contract-enforcing gate.",
+  "C4 — the committed design: `infra/scripts/authority_snapshot.py` + `anchors.json` (repo-relative files, 1-based inclusive, duplicate labels refuse, overlapping ranges legal); the OPT-IN `expect` substring check (label fidelity, the strongest silent-drift class made loud); byte-deterministic output ratifying the corpus shape; the consumer contract (authority_ref target, the gate) UNTOUCHED.",
+  "C5 — the live witness: THIS run converts mid-run — the registry authored, the committed tool regenerates the snapshot, subsequent rounds cite the tool's output (the first real use, disclosed as the plan's own fixture).",
+  "C6 — out of scope held: psv-side later-verification; the other modules; any engine change; retro-converting the NINE pre-existing dirs (this run's own converts by design — C5)."
+ ],
+ "authority_ref": "/Users/solosus/dev/ws-ai/solidforge/workspace/cross-source-review/runs/20261007-module-b/authority/verification-snapshot.md"
+}

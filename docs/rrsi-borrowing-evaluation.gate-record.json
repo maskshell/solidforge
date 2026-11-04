@@ -1,0 +1,70 @@
+{
+  "record_type": "psv_gate_record",
+  "authoritative": false,
+  "note": "Rule-13 gate-mode record: batch GO/NO-GO signal on the load-bearing subset ONLY. NOT a coverage record; the authoritative full-M oracle_verified_under_known_coverage record follows csr (psv full-M). Re-gate count: 1 of bounded ≤2.",
+  "artifact": "docs/rrsi-borrowing-evaluation.md",
+  "run_date": "2026-10-05",
+  "pipeline_position": "before csr",
+  "trigger": "rule 13: load-bearing citation claims against fetchable external sources (GitHub repo + arXiv), LONG-tier doc (expected csr investment >= 3 rounds); discriminator ODP-5 met (predominantly EXTERNAL citations)",
+  "sources": {
+    "durable": [
+      "github.com/google-research/rrsi @ be50316e1db0 (raw.githubusercontent.com per-file URLs)",
+      "arXiv:2609.24972 v2 (abs + html)"
+    ],
+    "volatile": [
+      "/tmp/rrsi-research/ (35-file pinned snapshot + paper.html; sha256 MANIFEST verified intact at run start; repo-external, deletable)"
+    ]
+  },
+  "load_bearing_subset": {
+    "size": 26,
+    "selection": "C17 prescription chain (calibrate + selection semantics + per-instance deltas), section-5 convergence claims (wash-out prior x3, hardened surface, missing-trial, quotes), headline evidence (abstract numbers, baselines, identity metadata), increment claims (C12-row scope, in-repo negative-existence)",
+    "extraction": "solidforge:claim-extractor fresh context, M=109 enumerated (85 admissible / 24 inadmissible self-reports and judgments); gate subset selected by orchestrator from the enumerated set"
+  },
+  "verdicts": {
+    "verified": [
+      "C1 (HEAD be50316e1db0, commits API fetch)",
+      "C2 (created 2026-09-16, API)",
+      "C8 (arXiv v1 2026-09-21 / v2 2026-09-23)",
+      "C10 (authors/affiliations, paper.html + abs)",
+      "C11 (Apache License, raw fetch at pinned SHA)",
+      "C39-C41 (constitution line counts 215/165/264, wc -l)",
+      "C43/C46-C50 (T/k/m/judge/guard JSON values)",
+      "C31-C35 (calibrate semantics: bootstrap over per-task trials; se = resampled sd; null sd = sqrt(2)*se; >=2 repeated evals preferred; delta = z*sd z=2.0 — claim-verifier, quoted)",
+      "C59-C62 (floor S'>=S*-delta vs best-ever ratchet; strict >delta gate to tokenbudget branch; within-band survival via token saving or novelty; coding w_s=0 instance-scoped — claim-verifier, quoted)",
+      "C65-C67 (delta 0.017/0.004/0.020 in paper hyperparameter table + rrsi.json concordance)",
+      "C70 (downhill sentence in all three constitutions — newline-normalized grep; single-line grep initially missed it, line-wrap blind spot)",
+      "C71 (C12 row covers bias axis only; no variance notion in row or Frame — claim-verifier, quoted)",
+      "C92 (evaluate.py docstring quote)",
+      "C94-C96 (nine grading exploits closed; trap-2 quote verbatim in eng constitution)",
+      "C103-C105 (abstract: +14.1 evolve / +4.7 OOD / 30% fewer policy tokens, paper.html)",
+      "C52/C54 (baselines Meta-Harness / AHE / TTHE / HarnessX in appendix B)"
+    ],
+    "narrowed_fixed_in_doc": [
+      {
+        "claim": "C76: calibrate.py described as '~40-line' reference",
+        "actual": "119 file lines; code-line count depends on convention — the gate's interim figure was 76 (eyeballed), the csr-round-2 recount is 65 non-blank lines excluding the 27-line dual license header and 14-line docstring (119-27-14=78, minus 13 blanks); no third-party imports (rrsi/evaluate is first-party)",
+        "fix": "doc states 119/65 with the convention named and the first-party dependency disclosed (csr round-2 finding RRSI-R2-3 superseded this entry's interim wording; recount confirmed by csr round-3 RRSI-R3-1)"
+      },
+      {
+        "claim": "C83-C85: wash-out prior full sentence attributed to all three constitutions",
+        "actual": "full sentence in coding + eng; workspace carries abbreviated form ('Purely textual reference skills tend to wash out; make it concrete/executable.')",
+        "fix": "doc quotes both forms with per-constitution attribution"
+      },
+      {
+        "claim": "C72: flat 'no in-repo doc carries a null-band notion'",
+        "actual": "holds for every ADOPTED surface (record schemas, skill schema surfaces, retrospective-eval design: zero in-sense hits); falsified in flat form by the proposal doc itself being an in-sense carrier",
+        "fix": "doc scopes to ADOPTED surfaces + names the proposal doc as the only carrier"
+      }
+    ],
+    "refuted": [],
+    "unverifiable_in_subset": []
+  },
+  "method_mix": {
+    "deterministic": "wc/grep/python over the pinned snapshot + newline normalization (line-wrap blind spot hit once, corrected)",
+    "claim_verifier_seats": 3,
+    "claim_verifier_note": "per-claim fresh-context contract honored at file granularity (one seat per adjudicating file-context: selection.py x4 claims, calibrate.py x5, in-repo increment x2); all verdicts quote fetched text"
+  },
+  "gate_decision": "GO",
+  "gate_rule": "Rule 13 literal text: NO-GO iff any refuted or unverifiable, or >=2 narrowed. The pre-fix state (3 narrowed) crosses that literal threshold; GO rests on the rule's separate bounded re-gate clause (re-gate 1 of <=2, not a debate loop), all three narrowed fixed in-doc before the re-gate. Post-fix subset: 0 refuted / 0 unverifiable / 0 remaining narrowed. (Wording corrected per csr round-1 finding RRSI-2: the earlier 'unresolved narrowed' phrasing silently relaxed the cited rule text.)",
+  "escalation": "none beyond the standing outcome-axis boundary: adoption of C18 / E7 row is human (ID renumbered from C17 post-gate per csr round-1 finding RRSI-1 — concurrent Jev-thread landing; the narrowed claims listed above predate the renumber and refer to the doc's original C17 label)"
+}

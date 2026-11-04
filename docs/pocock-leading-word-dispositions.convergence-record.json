@@ -1,0 +1,435 @@
+{
+  "artifact": "/Users/solosus/dev/ws-ai/solidforge/docs/pocock-leading-word-dispositions.md",
+  "rounds": [
+    {
+      "round": 1,
+      "same_source_findings": 5,
+      "hetero_findings": 5,
+      "hetero_degraded": false,
+      "blockers": 1,
+      "verdict": "rewrite",
+      "findings": [
+        {
+          "defect_id": "F1",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§2 line 17 ('exactly six occurrences') + §5 CC2 ('no seventh')",
+          "evidence": "Artifact: 'repo-wide, exactly six occurrences of `docs/<name>.convergence-record.json` pointing at paths that do not exist ... EDITABLE (4 sites) ... FROZEN, NOT EDITED (2 sites)'. My independent re-run of the sweep (identical output to the vendored snapshot) shows SEVEN bad-path line occurrences: pocock record :309 and :378; bc design-decisions.md:140; seam record :1562; pd design-decisions.md:408, :412, :415. The 'six' mixes counting units — 4 editable counted per line plus 2 frozen counted per FILE (the second frozen site holds two line refs, :309 and :378). Additionally the artifact's own lines 20-22 quote the same bad paths, so once committed the repo-wide count grows again; no counting unit or self-exclusion is stated, so 'exactly six / no seventh' is not stable under its own check ('re-run the snapshot's grep sweep'). Mitigating: the enumeration itself is complete (all 7 line refs are listed) and the fix set is unaffected — hence warning, not blocker.",
+          "suggestion": "State the count unit explicitly (e.g. '7 line occurrences in 4 files') and add a self-exclusion note for the artifact's own quotations of the bad paths."
+        },
+        {
+          "defect_id": "F2",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "§3 C12 row vs parent evaluation docs/pocock-leading-word-evaluation.md:60",
+          "evidence": "Artifact C12 registers the A/B measurement as its own new row: 'explicitly OUTSIDE C3b's declared contract (activation probes) — its own probe, not a re-labeled C3b'. The parent evaluation (:60) already dispositioned exactly this probe with a stated home: 'a leading-word OUTPUT A/B is outside C3b's declared contract (csr r1, het-4) — if that measurement is wanted, it registers inside D1's C-item, not by re-labeling C3b.' The artifact honors the not-C3b half but registers as a standalone P1 row instead of inside D1's C-item (C9), without acknowledging or overriding the parent's stated disposition — while its own header says the parent's csr record 'stands' and is not reopened.",
+          "suggestion": "Either fold C12 into C9/D1 per the parent's gating line, or add one line stating why the standalone-row registration supersedes the parent's 'registers inside D1's C-item' disposition."
+        },
+        {
+          "defect_id": "F3",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "§1 M2 ('the term-provenance rule has ZERO observed miss incidents (a structural gap only)')",
+          "evidence": "M2's Evidence class cites only 'checkable: the Frame line at `:16`' — that line (backlog :16, verified verbatim: 'the item waits for a natural touchpoint, not a dedicated session') supports the deferral philosophy but not the empirical zero-incidents claim. Grep of the parent evaluation for 'miss' returns zero hits; 'incident|observed miss|structural gap|no real-world' returns only an unrelated C3b hit at :60. The zero-incidents empirical claim therefore has no in-repo carrier and can only ride the 2026-09-19 conversational layer this same doc declares misdiagnosis-carrying and superseded (§ header: 'This doc supersedes that recommendation set').",
+          "suggestion": "Either cite an actual carrier for the zero-incidents datum (e.g. the parent evaluation's census of term-provenance misses) or downgrade M2's parenthetical to the verifiable half ('structural gap only; no incident census exists')."
+        },
+        {
+          "defect_id": "F4",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§5 CC1 Check column ('re-run the snapshot's git/grep commands') + header provenance line",
+          "evidence": "The vendored snapshot at workspace/cross-source-review/runs/20260920-152901-pocock-dispositions/authority/verification-snapshot.md (read in full, 37 lines) contains section headers and raw OUTPUTS only — no command lines anywhere. The artifact tells the auditor to 're-run the snapshot's git/grep commands', but no commands are vendored, so the re-derivation instruction is dangling as-is.",
+          "suggestion": "Vendor the exact grep/git invocations alongside the outputs (the snapshot already names scope: 'workspace/ + evidence-corpus excluded')."
+        },
+        {
+          "defect_id": "F5",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "CC1 git claims; §2 'Exists on this machine (mtime 2026-07-12)'",
+          "evidence": "Could not independently re-derive: birth commits 29c5e13/5d0b493/ca9edc5 (records 'NEVER at repo-root docs/'), the precedent absence claim ('127c039 ... f46a984 ... neither re-ran backlog csr'), and the mtime 2026-07-12 of workspace/cross-source-review/convergence-record.json — my toolset this run is Read/Grep/Glob only (no git/stat). Circumstantial corroboration found in-repo: ADR #55 Context dated 2026-08-24 matches snapshot 5d0b493 2026-08-24 (coder-dispatch-formula); bc ADR #19 landed 2026-08-25 and seam record :1562 self-states 'relocated 2026-08-25' matching ca9edc5 2026-08-25; parent commit b5af767 confirmed in environment git status; C9 / C1-retrofit / C6-note content in the committed backlog matches the snapshot's commit subjects. The absence claims rest solely on the vendored snapshot — named here, not silenced.",
+          "suggestion": "If the absence claims are load-bearing at merge time, have a git-capable seat re-run the pickaxe/log commands and append its output to the snapshot."
+        },
+        {
+          "defect_id": "het-a2-host-mismatch",
+          "severity": "blocker",
+          "kind": "authority-chain-break",
+          "location": "§3 Action B — C10 row, 'One-line contract' cell (the 'registers INSIDE this row' clause)",
+          "evidence": "Artifact: 'a leading-word OUTPUT A/B measurement, if ever wanted, registers INSIDE this row (outside C3b's activation-probe contract — the parent evaluation `:60` disposition, honored by folding, csr r1 F2), never a standalone row'. The cited authority says the opposite host: docs/pocock-leading-word-evaluation.md:60 — 'a leading-word OUTPUT A/B is outside C3b's declared contract (csr r1, het-4) — if that measurement is wanted, it registers inside D1's C-item, not by re-labeling C3b.' The authority's own convergence record states the disposition verbatim (docs/pocock-leading-word-evaluation.convergence-record.json, rounds[0].dispositions, het-4-c3b-not-a-measurement-home, action=fixed): 'fixed — C3b restated as nearest activation-side probe harness; leading-word output A/B registered under D1, not by re-labeling C3b'. D1's C-item is C9, not C10 — backlog Candidate row: '| C9 | Review-loop ladder discipline | D1 (internal dogfood) | gap-fill |' — while the artifact's C10 row is sourced '| P1 |'. So the artifact relocates the registration to a P1-sourced row and labels the source disposition 'honored by folding'; that is a claim about a source that does not say it. (This is the post-fix residue of r1 F2, whose suggestion was 'fold C12 into C9/D1 per the parent's gating line, or add one line stating why...'; the artifact took neither branch and instead asserts compliance.)",
+          "suggestion": "Move the A/B clause into C9/D1's contract per :60 + the record's r1 disposition — or add the single deviation line ('C10 supersedes the :60 host because ...') and drop 'honored by folding' until one of the two exists."
+        },
+        {
+          "defect_id": "het-a3-sibling-path-missed",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "§2 Action A′ — EDITABLE bullet 3 (`skills/blueprint-crafting/docs/design-decisions.md:140`), and §2's stated fix 'in-place directory completion on each citation'",
+          "evidence": "Artifact: '`skills/blueprint-crafting/docs/design-decisions.md:140` (ADR #19; its heading sits at `:138`) — cites `docs/seam-upstream-anchor.convergence-record.json`; actual home `skills/blueprint-crafting/docs/`' + 'Fix: in-place directory completion on each citation. No AMENDED clause'. The same physical line 140 carries a SECOND bare repo-root path of the same wrong-from-birth class, left unlisted: 'This ADR (Option A, proposed in `docs/seam-upstream-anchor.proposal.md`, cross-source-reviewed...'. Verified: `ls docs/seam-upstream-anchor.proposal.md` -> 'No such file or directory'; `git log --all --oneline -- docs/seam-upstream-anchor.proposal.md` -> empty (never existed at root, so 'wrong from birth' applies identically); the artifact lives at skills/blueprint-crafting/docs/seam-upstream-anchor.proposal.md. The class extends further than the sweep regex (`docs/[A-Za-z0-9-]+\\.convergence-record\\.json`) can see — a frozen member: skills/blueprint-crafting/docs/seam-upstream-anchor.convergence-record.json:259 'the only in-repo dod_ref exemplars (bc golden queue, `docs/plan-queues/blueprint-crafting.queue.md:45–129`)', where root docs/plan-queues/ holds only csr-exec-observability / node-bin-adoption / web-claim-verifier queues and the bc golden queue lives at skills/blueprint-crafting/docs/plan-queues/. Acting on A′ as written leaves a same-idiom broken citation on the very line being edited — the drip pattern the doc's own C9 ladder doctrine says to census at fix time.",
+          "suggestion": "Run the sweep on the general `docs/<name>` idiom (or at minimum on the nominated lines), fix the co-located proposal path in the same edit, and record the frozen-record member as an annotation-layer candidate."
+        },
+        {
+          "defect_id": "het-b1-e1-one-origin",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§3 Action B — the P1 origin entry's coverage parenthetical, vs the retained E1 origin line it is appended beneath",
+          "evidence": "Artifact (proposed append): '(Coverage: P1's external claims rest on the evaluation's vendored snapshots, fetched 2026-09-19, not re-verified by a web seat — the E1 tier.)'. The target file's E1 origin line, which Action B does not list as an edit, asserts uniqueness: docs/external-reference-candidates.md:6 'E1 — github.com/frontier-harness-eval/eval: ... (Coverage: the one origin whose attributions rest on the orchestrator's evaluation-time fetches — repo tree + SKILL.md + PROMPT.md + cli/index.mjs, 2026-09-14 — and were NOT re-verified by a web seat; E2/E3/E4 were web-seat-confirmed in round 3.)'. The zh twin (also a stated target) says the same in Chinese: docs/external-reference-candidates.zh-CN.md:8 '（覆盖披露：四个来源中唯一其归属主张依赖编排者评估期抓取的——…——**未**经 web 席位复核；E2/E3/E4 已在 round 3 经 web 席位确认。）'. Appending a second non-web-seat-verified origin falsifies 'the one origin' / '四个来源中唯一' in both files in the same commit; Action B's stated target list and CC3's check ('C9 is the last ID, the three value forms exist in the Frame section, the zh twin exists') do not cover the E1 sentence.",
+          "suggestion": "Add 'E1 wording: the one origin -> the origins whose …' (both twins) to Action B's edit list and to CC3's check column."
+        },
+        {
+          "defect_id": "het-b2-veinb-third-mapping-dropped",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "§3 Action B — C10 row, the 'vocabulary-level DDD names ride here (...)' parenthetical",
+          "evidence": "Artifact C10 enumerates two mappings: 'vocabulary-level DDD names ride here (anti-corruption layer = the L6 different-family-consumer stance, `prompt-content-spec.md:152`; ubiquitous language = the terminology discipline)'. The source it folds enumerates three plus a live touchpoint — docs/pocock-leading-word-evaluation.md:58 'Vein B — DDD names for existing practices (vocabulary-level, no mechanism): anti-corruption layer as the name for L6's different-family-consumer stance (`prompt-content-spec.md:152`) and the wrapper discipline; ubiquitous language as the name for the existing terminology discipline; bounded context for per-skill self-containment (workspace rule 7). Live touchpoint: `docs/opencode-review-integration-evaluation.md` (uncommitted at authoring time).' The third mapping and the parent's stated touchpoint are absent from C10 with no errata row (§1), no coverage note (§5), and no C10 clause recording a deliberate drop — even though the artifact's own discipline (M-errata table, C9 ladder 'recorded not silent') requires it. The drop may well be a correct curate-not-import call (parent §2.4: mattpocock rejects 'boundary' as overloaded with DDD's bounded context), but that rationale is exactly what is missing.",
+          "suggestion": "Either add the third mapping (bounded context ≈ per-skill self-containment, rule 7) to C10, or add one clause recording the deliberate drop and its §2.4 rationale."
+        },
+        {
+          "defect_id": "het-c1-tierR-volatile-carrier",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§5 header 'Tier R = repo-local/git ... raw outputs in the run's authority/verification-snapshot.md' + CC1 Check column, vs §2 'Out of scope, named' volatile-class paragraph",
+          "evidence": "Artifact §2: 'volatile-class citation (files exist machine-local, gitignored, absent on fresh checkouts; spec L6 `:150` names run-dir copies \"never the carrier\")'. Artifact §5: 'Tier R — repo-local/git, orchestrator-verified 2026-09-20 (raw outputs in the run's `authority/verification-snapshot.md`)'; CC1 Check: 're-run the snapshot's git/grep commands'. Verified: `git check-ignore -v workspace/cross-source-review/runs/20260920-152901-pocock-dispositions/authority/verification-snapshot.md` -> '.gitignore:7:workspace/' — so every Tier-R check instruction points at a carrier the artifact itself classifies as never-the-carrier, unreadable on a fresh checkout (the fix for r1 F4 vendored the commands into that same volatile file rather than into the committed artifact). The repo-side derivation is reproducible, but the artifact's stated check is not executable by a repo reader.",
+          "suggestion": "Inline the re-derivation commands into the committed doc's §5 (or state Tier R as repo-derivable with the snapshot as convenience only), so the check column does not depend on a gitignored path."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "F1",
+          "action": "fixed",
+          "note": "count unit + self-exclusion added"
+        },
+        {
+          "defect_id": "F2",
+          "action": "fixed",
+          "note": "folded into C10 per parent :60"
+        },
+        {
+          "defect_id": "F3",
+          "action": "fixed",
+          "note": "downgraded to the verifiable half (census's absence)"
+        },
+        {
+          "defect_id": "F4",
+          "action": "fixed",
+          "note": "commands vendored into the snapshot (later inlined into the doc by r1-hetero het-c1)"
+        },
+        {
+          "defect_id": "F5",
+          "action": "rejected",
+          "note": "coverage — read-only toolset; orchestrator (git-capable) re-ran and extended the snapshot (r2 cov-5)"
+        },
+        {
+          "defect_id": "het-a2-host-mismatch",
+          "action": "fixed",
+          "note": "orchestrator verification: the blocker's premise is HALF-FALSE — parent :60's 'D1' is the PARENT's section-5 disposition row (i.e. C10 itself), not the backlog origin D1/C9; the residual defect (dangling cross-namespace reference) real — disambiguated inline in C10"
+        },
+        {
+          "defect_id": "het-a3-sibling-path-missed",
+          "action": "fixed",
+          "note": "sweep widened to the general docs/ idiom; second same-line path + frozen queue member + judgment case enumerated"
+        },
+        {
+          "defect_id": "het-b1-e1-one-origin",
+          "action": "fixed",
+          "note": "E1 rewording added to the edit list (both twins)"
+        },
+        {
+          "defect_id": "het-b2-veinb-third-mapping-dropped",
+          "action": "fixed",
+          "note": "third mapping restored + touchpoint drop recorded as expired"
+        },
+        {
+          "defect_id": "het-c1-tierR-volatile-carrier",
+          "action": "fixed",
+          "note": "commands inlined into the committed doc; snapshot demoted to convenience copy"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "same_source_findings": 5,
+      "hetero_findings": 6,
+      "hetero_degraded": false,
+      "blockers": 0,
+      "verdict": "pass",
+      "findings": [
+        {
+          "defect_id": "census-1",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§2 EDITABLE-mechanical bullet + §5 CC2 row",
+          "evidence": "Doc counts 6 mechanical strings on 5 lines; source count is 7 distinct strings on 6 lines (coder 1/1, tdd 1/2, fast-gate 3/4, seam-rec+prop 2/1); the 8/8 total held only with mechanical=7; bc :136 is double-quoted so the §5 backtick regex cannot see it.",
+          "suggestion": "Correct to 7 strings/6 lines (recounted with per-line verification: 7/8 incl. bc:140 double-string line); note :136 census-command-invisible."
+        },
+        {
+          "defect_id": "idiom-2",
+          "severity": "warning",
+          "kind": "authority-chain-break",
+          "location": "§4 D3 + §5 CC5",
+          "evidence": "'recorded at' appears nowhere in the spec (only 'recorded as' :212); the real record-pointer idiom is :150 'carried in versioned form by'. 'Lesson source' is genuine (:150).",
+          "suggestion": "Reuse the :150 idiom or mark 'recorded at' as deliberate new wording."
+        },
+        {
+          "defect_id": "frozen-3",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§2 FROZEN bullet vs count-unit declaration",
+          "evidence": ":1562 match is a substring of a RESOLVED skills-rooted path (regex false positive); pocock :309/:378 carry the SAME distinct string on two lines; distinct frozen = 2 strings on 3 lines, not 4 strings.",
+          "suggestion": "Recount; reclassify :1562 as false positive."
+        },
+        {
+          "defect_id": "zh-4",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§3 zh-twin rewording instruction",
+          "evidence": "The quoted rewording pair exists only in the en file; zh :8 carries the Chinese equivalent — mechanical execution fails in the zh file.",
+          "suggestion": "Spell out the zh-side rewording explicitly."
+        },
+        {
+          "defect_id": "cov-5",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "§5 CC1 + §2 out-of-scope note",
+          "evidence": "Shell-less leg could not execute the inline git commands; snapshot births lacked the proposal path; 'neither re-ran backlog csr' was inferred from commit subjects.",
+          "suggestion": "Shell-capable seat re-runs end-to-end, extending births to the proposal path."
+        },
+        {
+          "defect_id": "stale-attribution-1",
+          "severity": "warning",
+          "kind": "contradiction",
+          "location": "§1 errata table, row M3 (line 13)",
+          "evidence": "The doc attributes the 'stale' wording to the superseded conversational layer: 'the bad record citations were called \"stale\" — git birth-paths show the records were NEVER at repo-root `docs/` (wrong from birth: added at their current homes by `29c5e13`, `5d0b493`, `ca9edc5`)'. But the parent evaluation's own durable convergence record — named by this doc as the authority for the rows ('the rows' authority is the parent evaluation's own csr record (b5af767)', §3) — carries the same characterization at its frozen line 309: '\"evidence\": \"ADR #56 line 412 cites its record as \\\"record at `docs/tdd-seam-tracer-bullet.convergence-record.json`\\\". Glob `**/tdd-seam-tracer-bullet*` returns exactly two files, both under `skills/parallel-development/docs/` — the repo-root `docs/` path in the ADR is stale.' A reader is told the misdiagnosis existed only in the uncommitted layer; the authority this doc defers to says it too, on a line the doc classifies as FROZEN ('records are never rewritten') and routes to 'annotation-layer candidates only' — so the attribution and the annotation-layer route are in tension as written.",
+          "suggestion": "Extend M3(a) one clause: the 'stale' wording also sits in the frozen parent record :309 (and its :378 disposition note), so it is an annotation-layer candidate under the §2 FROZEN rationale, not only a superseded conversational statement."
+        },
+        {
+          "defect_id": "volatile-second-member-2",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "§2 'Out of scope, named' paragraph (line 33), vs the §2 edit entry for pd `:412` + `:415` (line 21)",
+          "evidence": "The doc names the volatile class with a single member: 'Out of scope, named: ADR #44's Authority citation of `workspace/cross-source-review/convergence-record.json` (with `langgraph-adoption-analysis.md`) is a DIFFERENT defect class — volatile-class citation (files exist machine-local, gitignored, absent on fresh checkouts ...'. The class has a second, co-equal member on a line Action A′ itself edits — pd ADR #56 (skills/parallel-development/references/design-decisions.md:415): 'Authority: the csr convergence-record (`docs/tdd-seam-tracer-bullet.convergence-record.json`); the vendored authority snapshots at `workspace/csr-seam-tracer-proposal/authority/` (gitignored).' Verified as the same class: `git check-ignore -v workspace/csr-seam-tracer-proposal/authority/` -> '.gitignore:7:workspace/'; the dir exists machine-locally (Aug 25) and holds the run's findings/record files. A repo-wide grep of `workspace/`-rooted backticked citations in the two ADR logs returns exactly three hits — :330 (ADR #44, the one named) and :415 (ADR #56, unnamed) — so the class is enumerable at 2 members and the census names 1; the fix moment for :415 is inside this action set.",
+          "suggestion": "Add the :415 member to the out-of-scope note (or fold it into the A′ fix list as an annotation-layer candidate), so the volatile-class residue is enumerated rather than sampled."
+        },
+        {
+          "defect_id": "precedent-check-vacuous-3",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§5 CC1 row (line 105) Check column, with §1 M3(b) (line 13) and the vendored snapshot's precedent check",
+          "evidence": "CC1 asserts 'precedent commits `127c039`/`f46a984` touched the backlog without a backlog re-csr' and its Check column says only 're-run the inline commands above (git log + never-at-root proof)'. The inline command #4 is `git log --oneline --format='%h %ad %s' --date=short -- docs/external-reference-candidates.md`, which lists commits touching the backlog and cannot show whether a csr record was re-run. The only check that exists for this half is the snapshot's: 'Precedent csr-check EXECUTED (was inferred from subjects): `git show --stat 127c039 | grep -ci \"csr-record\"` -> 0; f46a984 -> 0. Neither commit touched any csr-record file'. That command is structurally incapable of returning non-zero: `--stat` prints no diff body, so the hit count depends on the commit message, not the file set. Measured today: `git show --stat 127c039 | grep -ci csr-record` -> 0 versus `git show 127c039 | grep -ci csr-record` -> 3 (the full diff mentions the term 3 times in prose). The conclusion is nonetheless true by the correct check — `git show --name-only --format='' 127c039` -> 'docs/external-reference-candidates.md docs/external-reference-candidates.zh-CN.md' (no csr-record file) — but the recorded verification is a guaranteed-green, which is the failure mode the workspace's rule 3 bans.",
+          "suggestion": "Replace the precedent check with a file-set test (`git show --name-only --format='' <c> | grep -c csr-record`) and inline it in §5 so CC1's Check column covers the half of CC1 it claims to cover."
+        },
+        {
+          "defect_id": "sweep-proof-scope-4",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§2 facts paragraph (line 17) vs §5 re-derivation command block (lines 92–101) and CC2 Check (line 106)",
+          "evidence": "§2 states the class-wide proof: 'ALL `docs/…`-rooted citations in the two ADR logs existence-checked. None of the unresolved targets ever existed at repo-root `docs/` in any commit (git full-history proof, extended to the proposal path; orchestrator re-run 2026-09-20, commands inline in §5). Four classes:' — but the four classes include the FROZEN members, which live in records, not the ADR logs: 'seam record `:259` — `docs/plan-queues/blueprint-crafting.queue.md`' and 'pocock record `:309`/`:378`'. Inline command #1 loops over exactly two files ('for f in skills/parallel-development/references/design-decisions.md skills/blueprint-crafting/docs/design-decisions.md'), so it cannot produce the frozen class; command #2's regex `docs/[A-Za-z0-9-]+\\.convergence-record\\.json` cannot match the `:259` queue path and, re-run today, returns 7 hits inside this artifact itself (lines 20, 21, 23, 31, 98); command #3's never-at-root proof enumerates 4 paths while §2's claim covers 10 distinct unresolved strings. I re-ran the missing half myself — `git log --all --oneline -- docs/fast-gate-format-advisory-design.md docs/fast-gate-format-advisory.plan.md docs/fast-gate-format-advisory.outer-findings.json docs/arch-design.md docs/plan-queues/blueprint-crafting.queue.md` is empty, so the claim is TRUE; the defect is that the cited inline proof under-covers the claim and CC2's Check ('re-run the general census command inline above') points at a command that cannot reproduce CC2's own frozen-class and false-positive entries.",
+          "suggestion": "Split the census sentence by source (ADR logs via command #1; records via command #2; the :259 queue path by the widened `docs/<name>` idiom), extend command #3 to the full unresolved set, and note the artifact's self-exclusion in command #2."
+        },
+        {
+          "defect_id": "authority-well-drop-5",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "§3 Action B (the C10–C11 rows, lines 37–52) vs the parent's D1 disposition row",
+          "evidence": "The parent's registration disposition carries three elements: docs/pocock-leading-word-evaluation.md:111 — '| D1 | Registration: new C-item(s) — terminology-provenance principle; deep-module reviewer vocabulary under C8's trigger; note the authority-well refill | `docs/external-reference-candidates.md` | one file + its csr record | none (backlog registration) |'. The dispositions doc registers two of the three (C10 = term-provenance, C11 = deep-module vocabulary) and says of the set 'C10–C11 + origin P1 registration in the backlog'. The third element appears nowhere in the artifact: grep for 'refill' / 'authority-well' over docs/pocock-leading-word-dispositions.md returns no hit, and there is no errata row (§1) or coverage note (§5) recording a drop — the same silent-drop pattern the r1 hetero leg caught for the third DDD mapping (het-b2, since restored and labeled) but in a different cell of the same disposition row. Honest limit: I could not resolve the element's referent — the parent uses the term exactly once and defines it nowhere, and grep over the parent run dir (workspace/cross-source-review/runs/20260919-174837-pocock-leading-word/) returns no occurrence — so whether it was satisfied elsewhere is unverified.",
+          "suggestion": "Either carry the third element into C10/C11 (or the origin entry), or add the one-clause recorded drop with its rationale, per the doc's own errata discipline."
+        },
+        {
+          "defect_id": "d1-placement-constraint-6",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "§4 Action C — deferred draft D2-b (line 68) and §5 CC5 (line 109)",
+          "evidence": "The parent records a load-bearing ordering constraint on exactly these drafts: docs/pocock-leading-word-evaluation.md:112 — 'placement constraint (csr r1, het-2): L1 is restatement-only — spec `:5` \"the CLAUDE.md rule wins on conflict … not a second truth source\" — so the rule must land in CLAUDE.md first, or the same pass must amend L1's declared scope; both files' governance passes apply (rule edit + spec bc/csr)'. §4 offers the corrected spec-side draft — 'Deferred draft D2-b (spec L1 restatement + lesson-source line, the spec's own idiom — L6 `:150` precedent for lesson-source lines)' — with no statement of that constraint anywhere in the artifact (grep for 'restatement' in the artifact returns only the §4 label and CC4/§1 lines; no occurrence of the constraint), and CC5 validates the draft only for idiom ('D2-b uses the spec's \"Lesson source\" idiom (:150)'). D2-b is a spec restatement of a rule-10 bullet the same doc says does not exist yet ('Lesson source (the rule-10 bullet, when it lands)'), so the ordering is exactly what protects the spec's restatement-only declaration at the future touchpoint where these drafts execute.",
+          "suggestion": "Carry the parent's placement constraint into §4 (or into CC5's check), stating that D2-a must land in CLAUDE.md first or the same pass must amend L1's declared scope."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "census-1",
+          "action": "fixed",
+          "note": "recounted 7/8 + :136 grep-invisibility noted"
+        },
+        {
+          "defect_id": "idiom-2",
+          "action": "fixed",
+          "note": "'recorded at' replaced with the spec's :150 idiom"
+        },
+        {
+          "defect_id": "frozen-3",
+          "action": "fixed",
+          "note": "frozen recounted 2/3; :1562 reclassified as regex false positive"
+        },
+        {
+          "defect_id": "zh-4",
+          "action": "fixed",
+          "note": "zh-side rewording spelled out"
+        },
+        {
+          "defect_id": "cov-5",
+          "action": "fixed",
+          "note": "orchestrator re-ran + extended snapshot (births incl. proposal; precedent csr-check executed)"
+        },
+        {
+          "defect_id": "stale-attribution-1",
+          "action": "fixed",
+          "note": "M3(a) extended — frozen-record wording is an annotation-layer candidate"
+        },
+        {
+          "defect_id": "volatile-second-member-2",
+          "action": "fixed",
+          "note": "ADR #56 :415 added as the volatile class's second member"
+        },
+        {
+          "defect_id": "precedent-check-vacuous-3",
+          "action": "fixed",
+          "note": "--stat grep (guaranteed-green) replaced by the --name-only file-set test"
+        },
+        {
+          "defect_id": "sweep-proof-scope-4",
+          "action": "fixed",
+          "note": "commands split by source; never-at-root extended to the full set; census-B self-exclusion"
+        },
+        {
+          "defect_id": "authority-well-drop-5",
+          "action": "fixed",
+          "note": "element map added — the parent D1's three elements each land (iii = the P1 origin's already-mined sentence)"
+        },
+        {
+          "defect_id": "d1-placement-constraint-6",
+          "action": "fixed",
+          "note": "parent's placement constraint carried into section 4"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "same_source_findings": 4,
+      "hetero_findings": 4,
+      "hetero_degraded": false,
+      "blockers": 0,
+      "verdict": "pass",
+      "findings": [
+        {
+          "defect_id": "F1",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "CC1 / §5 git commands",
+          "evidence": "Leg-surface limitation (no Bash): birth commits, precedent file-set test, never-at-root proof not executable here; present-day corroboration complete (targets absent at root, homes exist, b5af767 in session git status).",
+          "suggestion": "Shell-capable seat re-runs §5's commands before executing A'/B."
+        },
+        {
+          "defect_id": "F2",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "In-run disposition citations (csr r1/r2 finding IDs)",
+          "evidence": "They cite the current run's gitignored record; every load-bearing fact re-verified by other means.",
+          "suggestion": "None — §6's run-end summary closes the loop."
+        },
+        {
+          "defect_id": "F3",
+          "severity": "coverage",
+          "kind": "coverage-gap",
+          "location": "§2 volatile class mtimes",
+          "evidence": "Existence corroborated; mtime values unreadable without shell.",
+          "suggestion": "Trivial color; no action."
+        },
+        {
+          "defect_id": "F4",
+          "severity": "warning",
+          "kind": "structural-gap",
+          "location": "§3 C10 row: 'the parent's third mapping restored, csr r1 het-b2'",
+          "evidence": "Two parses (only-the-third vs the-triple); in a term-precision doc the provenance annotation must be unambiguous.",
+          "suggestion": "State scope explicitly."
+        },
+        {
+          "defect_id": "census-c-inoperative",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§5 re-derivation block, census C comment (line 101) + CC2 Check (line 113) + §2 facts paragraph (line 17)",
+          "evidence": "Artifact: '# census C — the :259 queue-path member lives under the general docs/<name> idiom (census-A regex, run on the records)'; CC2 Check: 're-run the general census command inline above (NOTE: it sees backticked citations only — the :136 quoted occurrence needs a read)'; §2: 'None of the unresolved targets ever existed at repo-root docs/ in any commit (git full-history proof ... commands inline in §5)'. Verified: the census-A regex is backtick-anchored (`docs/[A-Za-z0-9._/-]+` wrapped in backticks), and running it on the record it is assigned to cover — skills/blueprint-crafting/docs/seam-upstream-anchor.convergence-record.json — returns ZERO hits (empty output). The :259 occurrence is not backticked: 'the only in-repo dod_ref exemplars (bc golden queue, docs/plan-queues/blueprint-crafting.queue.md:45–129) point at iteration-plan DoD sections'; the line's only backtick pair wraps dod_ref. The backtick-stripped variant does return the queue path (plus 7 other strings). Net: the FROZEN class's record-side member is unreachable by the command assigned to it, and §2/CC2 present bc :136 as the single grep-invisible occurrence. Prior legs caught :136's invisibility (r2 census-1) but not that the frozen member's stated re-derivation is inoperative — the same guaranteed-green/no-op shape the doc's own M3(b) treats as a defect.",
+          "suggestion": "Widen command C to the unbackticked docs/<name> idiom (the plain `docs/[A-Za-z0-9._/-]+` grep does find :259) and add :259 beside :136 in the 'needs a read' note."
+        },
+        {
+          "defect_id": "origin-count-enumerations",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "§3 Action B edit list (line 41) / CC3 (line 114) vs docs/external-reference-candidates.md:3,:14 and zh twin :5,:16",
+          "evidence": "Artifact: 'appending P1 falsifies the uniqueness wording in both files in the same commit; reword BOTH twins as part of this action' — the edit list and CC3 cover only the E1 uniqueness sentence. Source confirms P1 becomes a fifth origin in the same Origins list: 'P1 — The Pragmatic Engineer ... Evaluated csr-converged 2026-09-19 ... (Coverage: P1's external claims rest on the evaluation's vendored snapshots ... not re-verified by a web seat — the E1 tier.)'. The target file's count claims then read false: :3 'Candidates carried from four external evaluations (run 2026-09-14) and one internal derivation (recorded 2026-09-14; ...)'; :14 'All four external evaluations concluded the same thing: the workspace's core architecture already has, usually more rigorously, most of what the external sources prescribe.'; zh :5 '条目来自四轮外部评估（2026-09-14 执行）与一次内部推导'; zh :16 '四轮外部评估的结论相同'. By the doc's own reason for the E1 rewrite, the append falsifies these four enumerations too, yet no action or check touches them (workspace rule 5: update every enumeration).",
+          "suggestion": "Add the count rewording to Action B's edit list and CC3's check (en :3/:14 and zh :5/:16), e.g. 'four external evaluations (run 2026-09-14)' → 'external evaluations (2026-09-14 batch) plus P1'."
+        },
+        {
+          "defect_id": "d3-opencode-target-dropped",
+          "severity": "warning",
+          "kind": "coverage-gap",
+          "location": "§4 Action C — deferred draft D3 (line 82) and the §1 errata table",
+          "evidence": "Parent authority docs/pocock-leading-word-evaluation.md:113: '| D3 | Vocabulary annotations: L4↔DRY anchor line; anti-corruption-layer naming in the opencode evaluation doc | docs/prompt-content-spec.md L4, docs/opencode-review-integration-evaluation.md | two files | none (annotation-level) |' — two named files. Artifact §4's D3 draft carries only the spec L4 half: 'Anchor: L4 is DRY (Don't Repeat Yourself, Hunt & Thomas 1999) applied to prompt-vs-gate truth sources; the workspace's deliberate anti-DRY duplication trade is carried in versioned form by docs/design-pattern-review-value.md'. grep -n opencode over the dispositions doc returns no hit, so the second target file never appears in A′, B or C; the nearest text — C10's 'the parent's time-bound live touchpoint note is dropped as expired — that doc is committed since' (line 51) — concerns Vein B's touchpoint note, not D3's edit target, and no §1 errata row records the drop. Same silent-drop pattern that r1 het-b2 and r2 het-5 caught in sibling cells, left unrecorded here.",
+          "suggestion": "Either carry the anti-corruption-layer naming into D3's draft set with the opencode doc as its target, or add the one-clause recorded drop (with rationale) per the doc's own errata discipline."
+        },
+        {
+          "defect_id": "cc1-frame-line-unchecked",
+          "severity": "warning",
+          "kind": "citation-error",
+          "location": "§5 claims inventory, CC1 row (line 112) Check column",
+          "evidence": "Artifact CC1: 'Errata facts: the Frame gap-fill line at external-reference-candidates.md:16 says \"waits for a natural touchpoint, not a dedicated session\"; birth commits 29c5e13/5d0b493/ca9edc5 ...; precedent commits 127c039/f46a984 ...' with Check = 're-run the inline commands above (git log + never-at-root proof)'. The inline block (lines 96–108) contains census A/B/C, the never-at-root git log, the precedent file-set test and `git log --oneline --format='%h %ad %s' --date=short -- docs/external-reference-candidates.md` — none reads the backlog's content, so CC1's first clause (the M2 premise) has no in-repo re-derivation path, while the sibling precedent clause now does (the --name-only test r2 added). Verified for contrast: `git show --name-only --format='' 127c039` → docs/external-reference-candidates.md + .zh-CN.md only, and the backlog :16 text does read 'the item waits for a natural touchpoint, not a dedicated session' — so the claim is true, but its Check column still under-covers the row it is attached to.",
+          "suggestion": "Add the one-line read/ grep that evidences the :16 wording (or state in §5 that committed-prose quotes are checked by direct read)."
+        }
+      ],
+      "dispositions": [
+        {
+          "defect_id": "F1",
+          "action": "rejected",
+          "note": "coverage — shell-less leg; orchestrator ran the commands twice this run (original + r2)"
+        },
+        {
+          "defect_id": "F2",
+          "action": "rejected",
+          "note": "coverage — in-run IDs; load-bearing facts re-verified by other means"
+        },
+        {
+          "defect_id": "F3",
+          "action": "rejected",
+          "note": "coverage — mtimes advisory"
+        },
+        {
+          "defect_id": "F4",
+          "action": "fixed",
+          "note": "provenance annotation disambiguated (triple complete; het-b2 caught the dropped one)"
+        },
+        {
+          "defect_id": "census-c-inoperative",
+          "action": "fixed",
+          "note": "census C widened to the unbackticked idiom; :259 added to the needs-a-read note"
+        },
+        {
+          "defect_id": "origin-count-enumerations",
+          "action": "fixed",
+          "note": "four count-enumeration rewordings added to Action B + CC3"
+        },
+        {
+          "defect_id": "d3-opencode-target-dropped",
+          "action": "fixed",
+          "note": "recorded drop-by-absorption (C10 carries the ACL mapping; no post-convergence edit to the committed opencode doc)"
+        },
+        {
+          "defect_id": "cc1-frame-line-unchecked",
+          "action": "fixed",
+          "note": "direct-read grep added to the section-5 block"
+        }
+      ]
+    }
+  ],
+  "substantive_converged": true,
+  "coverage": [
+    "core-claims-coverage: 5/5",
+    "cap=6, rounds=3"
+  ],
+  "stalemate": false,
+  "rightness": "human_confirm_required",
+  "cap": 6,
+  "core_claims": [
+    "CC1 errata facts: Frame line :16 wording; birth commits 29c5e13/5d0b493/ca9edc5 (+ proposal ca9edc5); precedent commits 127c039/f46a984 with 0 csr-record touches (--name-only file-set test); 'stale' wording also in the frozen parent record :309/:378",
+    "CC2 the general idiom census per class: mechanical 7 strings/8 lines; judgment 1 string/2 lines (one grep-invisible quoted occurrence); frozen 2 strings/3 lines; one regex false positive excluded; actual homes as tabled",
+    "CC3 registration targets: C9 last ID; three Frame value forms; zh twin exists; E1-uniqueness rewording AND the four count-enumeration rewordings in both twins",
+    "CC4 neither A' nor B opens any governance file; Action C deferred with trigger stated AND the parent's placement constraint carried",
+    "CC5 D2-a self-contained; D2-b 'Lesson source' idiom; D3 'carried in versioned form by' idiom; no coined wording presented as idiom"
+  ],
+  "authority_ref": "/Users/solosus/dev/ws-ai/solidforge/workspace/cross-source-review/runs/20260920-152901-pocock-dispositions/authority/ (verification-snapshot.md, gitignored convenience copy — the committed doc's section-5 command block is the re-derivation carrier) + repo-local anchors + git history",
+  "size_tier": "short"
+}
