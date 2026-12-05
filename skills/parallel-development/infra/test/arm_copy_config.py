@@ -333,6 +333,42 @@ def main():
     for marker, expected in CASES:
         ok = run_case(marker, expected) and ok
 
+    print("\nenv-example twin lockstep:")
+    # The private repo's root .env.solidforge.example and the provisioned
+    # template must stay byte-identical: they drifted silently for months
+    # (ADR #74's NO_PROXY block + ADR #78/#22 knob blocks landed root-side
+    # only, so consumers were provisioned a contract doc missing exactly the
+    # operator-facing breaker guidance — found 2026-12-05, synced same day).
+    # Nothing else pins the pair; this family is the drift tripwire.
+    # The ROOT twin is OPTIONAL: on the publish export the dev layer is pruned
+    # (root instance deliberately absent), so absence there is the disclosed
+    # skip shape (ADR #20 idiom) — the TEMPLATE is load-bearing everywhere and
+    # its absence still fails.
+    repo_root = os.path.dirname(
+        os.path.dirname(os.path.dirname(os.path.dirname(TEMPLATES)))
+    )
+    twin_root = os.path.join(repo_root, ".env.solidforge.example")
+    twin_tmpl = os.path.join(TEMPLATES, ".env.solidforge.example")
+    if not os.path.exists(twin_tmpl):
+        ok = fail(f"env-example TEMPLATE missing: {twin_tmpl}")
+    elif not os.path.exists(twin_root):
+        print(
+            "  skip: root twin absent (export/pruned tree — dev layer excluded by"
+            " the publish prune; the template alone is the shipped surface)"
+        )
+    else:
+        root_txt = open(twin_root, encoding="utf-8").read()
+        tmpl_txt = open(twin_tmpl, encoding="utf-8").read()
+        if root_txt != tmpl_txt:
+            ok = fail(
+                "env-example twins DIVERGED: root .env.solidforge.example != "
+                "infra/templates/.env.solidforge.example — the provisioning "
+                "contract (arm refreshes consumers from the template) no longer "
+                "matches the repo's own seed. Sync one direction, re-run."
+            )
+        else:
+            print("  ok: root == template (byte-identical)")
+
     print("\nt_arm_idempotent:")
     ok = t_arm_idempotent() and ok
 
