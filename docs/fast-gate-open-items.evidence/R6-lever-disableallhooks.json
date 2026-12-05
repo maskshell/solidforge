@@ -1,0 +1,9 @@
+{
+  "claim_id": "R3-lever-disableallhooks",
+  "verdict": "verified",
+  "quote": "Settings reference: 'Turn off [hooks], any custom [status line], and any custom [file suggestion] command. Use it to turn all of these off temporarily without deleting them from your settings.' ... 'true: Claude Code turns off hooks, any custom status line, and any custom file suggestion command' ... narrowing: 'Claude Code runs a managed value if one is deployed. Otherwise it skips your value without warning: the status line is disabled, and `@` autocomplete falls back to the built-in file suggestion.' Settings index row: 'Turn off [hooks], a custom [status line], and a custom [`@` file suggestion] command at once'. Hooks page: 'To temporarily disable all hooks without removing them, set \"disableAllHooks\": true in your settings file.' ... 'There is no way to disable an individual hook while keeping it in the configuration.'",
+  "url": "https://code.claude.com/docs/en/settings-reference.md",
+  "fetched_at": "2026-12-04",
+  "source_tier": "official-spec",
+  "note": "Verified (rule-3 caveat: no contradiction in fetched text). Three documented nuances QUALIFY the flat wording without contradicting its substance: (1) all-hooks is scope-split — in managed settings every configured hook incl. managed ones disables; in any other settings file, managed hooks / Agent SDK hooks / hooks from plugins force-enabled in managed enabledPlugins KEEP RUNNING; (2) the status line is narrowed to managed deployments (a managed statusLine still runs; @ autocomplete falls back to the built-in file suggestion rather than disappearing); (3) the docs render the @ feature as a 'custom @ file suggestion' command, not a slash command. All-or-nothing per-hook impossibility directly grounded. Entry carries version gates (v2.1.242 / v2.1.309) — version-sensitive."
+}

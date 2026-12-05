@@ -1,6 +1,6 @@
 # Dev lint config for the skill's OWN infra source (hooks/scripts/install/test).
 # This is NOT a runtime dependency. The infra stays stdlib-only (ADR #1); ruff is a standalone dev tool. If ruff is absent, the self-lint gate skips with a clear message (infra/test/lint_self.py) rather than failing — mirroring smoke_gates.
-# Rule set = ruff's stable default (E4/E7/E9 + F): real bug-catchers (undefined names, unused imports, ambiguous `l`/statement errors, syntax) with no style churn. Add rules here deliberately; a green `ruff check infra/` is the skill passing its own Fast Gate (dogfooding). Run:  ruff check infra/
+# Rule set = the skill's anchored minimum select (E4/E7/E9 + F — deliberately chosen; ruff's own zero-config default set changed wholesale in 0.16.0 and is nobody's standard): real bug-catchers (undefined names, unused imports, ambiguous `l`/statement errors, syntax) with no style churn. This same set is what the Fast Gate applies to files whose ancestors express no ruff lint intent (ADR #76). Add rules here deliberately; a green `ruff check infra/` is the skill passing its own Fast Gate (dogfooding). Run:  ruff check infra/
 
 [lint]
 select = ["E4", "E7", "E9", "F"]

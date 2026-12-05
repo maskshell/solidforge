@@ -49,7 +49,7 @@ Role mapping (`role-agent-mapping.md`) is language-agnostic: Rust/Go/Python all 
 
 ## Trap: the fast-gate dispatch is `if python / elif swift / else web`
 
-`fast_gate.py` ends its platform switch with an implicit `else: check_web(...)`. Adding `check_<lang>()` is not enough — without an explicit `elif platform == "<lang>":`, files of the new language fall through to `check_web`, which no-ops (silently passes) because no eslint config matches. Every new language MUST add an explicit branch. (Consider later refactoring the switch to a dict dispatch so this trap disappears — see Plugin refactor below.)
+Adding `check_<lang>()` is not enough — without an explicit `elif platform == "<lang>":`, files of the new language reach the safe `else: sys.exit(0)` tail (unknown platform: silent no-op — the current shape since the explicit-elif dispatch landed; an older tree routed the tail to `check_web`, which no-oped because no eslint config matches). Either way the new language is silently UNGATED. Every new language MUST add an explicit branch. (Consider later refactoring the switch to a dict dispatch so this trap disappears — see Plugin refactor below.) (Consider later refactoring the switch to a dict dispatch so this trap disappears — see Plugin refactor below.)
 
 ## Architecture-contract strength varies by language (be honest)
 
@@ -139,7 +139,7 @@ A natural question: when evolving *this* skill, should it run its own convergenc
 - `python3 infra/test/disconnect_check.py` — structure + loading-chain integrity.
 - `python3 infra/test/smoke_gates.py` — arch-gate behavior (skips platforms whose tools are absent).
 - `python3 infra/test/run_record.py` — run-record / L4-assessment pipeline.
-- `python3 infra/test/lint_self.py` — **dogfood gate**: the skill lints its OWN infra with ruff (`ruff.toml`, E4/E7/E9/F). Skips if ruff is absent (ruff is a dev tool, not an infra runtime dependency — ADR #1). A green run is the skill passing its own Fast Gate at ruff's default rule set (E4/E7/E9/F — what `check_python` applies to a project with no ruff config; a project's own ruff config can only make the real Fast Gate stricter, so this is the lower bound).
+- `python3 infra/test/lint_self.py` — **dogfood gate**: the skill lints its OWN infra with ruff (`ruff.toml`, E4/E7/E9/F). Skips if ruff is absent (ruff is a dev tool, not an infra runtime dependency — ADR #1). A green run is the skill passing its own Fast Gate at the skill-minimum rule set (E4/E7/E9/F — the EXPLICIT select `check_python` applies to a project whose ancestors express no ruff LINT intent, ADR #76; never the PATH binary's zero-config default set — ruff 0.16.0 changed those wholesale and the drift manufactured 114 phantom findings in one armed consumer project. The skill minimum is the floor for UNANCHORED files only: an anchored project's own config is mirrored as-is and may be stricter or looser, so this run bounds the config-less verdict, not every project's).
 - `python3 infra/test/drift_check.py` — rule-7 boilerplate drift across duplicated helpers (advisory warning; `docs/design-pattern-review-value.md` D3).
 - `python3 infra/test/adapter_shape_check.py` — `*_adapter.py` violation-log shape contract (blocker).
 

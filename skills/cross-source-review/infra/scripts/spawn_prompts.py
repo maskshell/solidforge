@@ -3,11 +3,11 @@
 
 Builds the same-family leg's spawn prompt (SKILL.md:46's ONLY-clause: the
 artifact path + the authority reference (or the self-contained clause) + the
-core-claims enumeration + the findings' kind vocabulary — NEVER prior
-findings, dispositions, or reconcile rationale) and the web-claim-verifier's
-spawn (:47: four data elements + the claim-mode statement), each as a pure
-function over persisted state, and SELF-ASSERTS the assembled text (spec L6
-arm (a); a gate of the ODP-2 class; csr ADR #14).
+core-claims enumeration + the findings' kind vocabulary + the repo-state
+routing rule — NEVER prior findings, dispositions, or reconcile rationale)
+and the web-claim-verifier's spawn (:47: four data elements + the claim-mode
+statement), each as a pure function over persisted state, and SELF-ASSERTS
+the assembled text (spec L6 arm (a); a gate of the ODP-2 class; csr ADR #14).
 
 The claims source: a built run.json does not exist before round 1
 (assemble_run refuses empty-rounds builds), so the caller supplies
@@ -88,6 +88,18 @@ def same_family_prompt(
             "Report each finding's kind from this vocabulary, verbatim: "
             + KIND_VOCABULARY
             + ".",
+            "",
+            "Repo-state routing (csr ADR #21): split each core claim by its "
+            'oracle. A CONTENT claim ("row Y now says Z" / "doc X names the '
+            "new behavior\") is adjudicated against the repository's CURRENT "
+            "state — Read/Grep the named surface and ground the verdict in "
+            "what is there, never in memory of what the change described. A "
+            'COMMIT-RANGE or TOUCH claim ("the same change touches X") is '
+            "NOT adjudicable from current state alone, and this toolset has no "
+            'git channel: it takes a coverage note ("not verifiable with '
+            'Read/Grep/Glob"), never a verdict. A content claim your tools '
+            "cannot ground in repo state also takes a coverage note, not a "
+            "verdict.",
         ]
     )
     prompt = "\n".join(lines)
@@ -127,7 +139,7 @@ def web_verifier_prompt(finding):
 
 
 def _assert_same_family(prompt, exclusion_corpus, core_claims):
-    """The four presences + three absences (each with its named detector).
+    """The five presences + three absences (each with its named detector).
     EVERY core claim is asserted verbatim-present (the per-claim detector);
     the kind vocabulary asserts ALL SIX kinds. A violation raises — rule 3."""
     missing = []
@@ -135,6 +147,8 @@ def _assert_same_family(prompt, exclusion_corpus, core_claims):
         missing.append("the artifact path")
     if "Authority:" not in prompt:
         missing.append("the authority reference/clause")
+    if "Repo-state routing (csr ADR #21)" not in prompt:
+        missing.append("the repo-state routing rule")
     for claim in core_claims:
         if claim not in prompt:
             missing.append(f"the core claim {claim[:50]!r}")

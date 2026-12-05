@@ -1,0 +1,9 @@
+{
+ "claim_id": "R4-F842-transient",
+ "verdict": "verified",
+ "quote": "Rule page: 'Checks for local variables that are annotated but never used.' Diagnostic: 'Local variable `{name}` is annotated but never used'. Implementation guard: `binding.kind.is_annotation() && binding.is_unused() && !checker.settings().dummy_variable_rgx.is_match(name)`; BindingKind::Annotation = 'A binding for an annotated assignment without a value, like `x` in: `x: int`'. Rule page: 'Derived from the Pyflakes linter.' (F group; prefix map on the linter page); 'Added in v0.0.172', 'Category: correctness', NOT preview-gated. Exemption: 'This rule ignores dummy variables, as determined by:' lint.dummy-variable-rgx.",
+ "url": "https://docs.astral.sh/ruff/rules/unused-annotation/",
+ "fetched_at": "2026-12-03",
+ "source_tier": "official-spec",
+ "note": "Transient reading HOLDS: the rule page's canonical example is literally the mid-state form (annotation landed, no assignment/use); once the later edit makes the variable assigned+used, the flagged condition no longer holds (self-heal). Boundary honestly stated: whether a dangling annotation-only line followed by a SEPARATE bare assignment statement also suppresses F842 was not adjudicable from fetched text (AnnAssign-with-value handler not located) — the self-heal is directly grounded for the natural later-edit-converts-the-binding reading. Rule-3 caveat: verified = no contradiction in fetched text."
+}

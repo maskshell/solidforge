@@ -78,6 +78,13 @@ def snapshot_bench():
     ).stdout.strip()
     if h != PINNED_BENCH_HASH:
         raise SystemExit(f"bench drift: clone at {h}, pinned {PINNED_BENCH_HASH} — abort")
+    # r5-hetero: the clean-tree guard the runner's snapshot carries — a dirty
+    # clone would snapshot uncommitted local state under the pinned hash
+    dirty = subprocess.run(
+        ["git", "-C", str(BENCH_SRC), "status", "--porcelain"], capture_output=True, text=True
+    ).stdout.strip()
+    if dirty:
+        raise SystemExit(f"bench source tree dirty ({len(dirty.splitlines())} paths) — abort")
     # benchmarks/ alone is NOT enough: spec_bench/__init__ -> adapter.py does
     # `from aide.logging import get_logger` — the bench's own aide package is a
     # sibling import at the clone root. Snapshot BOTH top-level packages.

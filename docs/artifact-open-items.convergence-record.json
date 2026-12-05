@@ -1,0 +1,620 @@
+{
+ "artifact": "/Users/solosus/dev/ws-ai/solidforge/workspace/cross-source-review/runs/20261203-openitems-fastgate/artifact-open-items.md",
+ "rounds": [
+  {
+   "round": 1,
+   "same_source_findings": 10,
+   "hetero_findings": 0,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "F1-f821-f841-transient-enumeration",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "artifact-open-items.md Item 1, lines 42-43 (rationale) + line 35 (option-c row)",
+     "evidence": "The doc claims 'F401 — and only F401 among our select's members is import-arrival-transient; F821/E7xx persist across mid-edit states' and therefore 'zero ambiguity'. But the doc's own transient mechanism ('a multi-edit sequence lands import before its use, so ruff reports F401 on an intermediate state... The finding self-heals') applied in reverse order — a use/call site lands in one edit, the callee's definition/import lands in a later edit — yields a mid-edit state where the name is undefined, i.e. a self-healing transient F821 (F821 = undefined-name, order-independent). Additionally F841 (unused local variable), a member of the same F family in the select E4,E7,E9,F, shares the assignment-arrival transient mode and is never addressed. If transient F821/F841 feed the breaker, option (c)'s table claim 'Breaker distortion: eliminated for the transient-prone class' is inconsistent with its own F401-only exemption.",
+     "suggestion": "Re-scope the claim explicitly to import-arrival transience and disclose the residual transient modes (F821 use-before-def order, F841 assignment-arrival) that would still feed the breaker under a F401-only exemption."
+    },
+    {
+     "defect_id": "F2-arch-gate-dead-import",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "artifact-open-items.md Item 1, lines 45-47",
+     "evidence": "Doc: 'The arch gate at the convergence point still catches a genuinely dead import, so the exemption's blind spot is covered by an existing ring.' No pd source supports this: the arch gate's documented enforcement domain is import-contract red lines — workspace CLAUDE.md L1 Constitution: 'Codable red lines (circular dependencies, layer isolation, concurrency baselines) are enforced deterministically by the inner Architecture-Contract Gate... (.importlinter.ini / .dependency-cruiser.cjs...)'. Grep of the worktree pd skill for 'dead import|unused import' finds only lint-context hits (fast-gate-format-advisory-design.md:46 attributes unused imports to LINT, not the arch gate; run_record/smoke_gates test fixtures). Import-linter contracts (layers/independence/forbidden) do not report unused imports.",
+     "suggestion": "Anchor the blind-spot coverage on a ring that actually observes F401-class findings (e.g. the surviving per-edit block itself, or lint_self for the skill zone), or drop the reassurance."
+    },
+    {
+     "defect_id": "F3-optionb-residual-open",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "artifact-open-items.md Item 1, lines 34, 49-50",
+     "evidence": "Doc: '(b) rejected — contradicts ADR #75 Rejected (d) verbatim, plus resume-replay staleness...' — presenting option (b) as already foreclosed by the ADR. But the cited ADR's own Residual (1) simultaneously lists the same move as an open option: 'Open policy item for the maintainer: keep as-is, or move lint to a non-blocking PostToolUse context channel (feasibility on the pinned CC hook surface unverified — V3), or HEAD-diff verification (rejected for per-edit cost)' (verification-snapshot.md line 17). Only the HEAD-diff option carries its rejection inline in the residual; the context-channel option is gated on feasibility — the exact feasibility this run's C2 surface now supplies. The artifact adjudicates this residual (its own header: 'the ADR #75 residual') yet engages only the Rejected (d) side, omitting that the ADR left (b) open.",
+     "suggestion": "Acknowledge the residual's open-item status explicitly and rule on it (the staleness/replay + teeth arguments stand on their own), rather than framing (b) as pre-foreclosed by Rejected (d)."
+    },
+    {
+     "defect_id": "F4-gitignore-only-misstatement",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "artifact-open-items.md Item 2 Facts, lines 64-66",
+     "evidence": "Doc: 'arm's GITIGNORE_ENTRIES covers the loop RUNTIME state only (`loop-state.json`, `runs/`)'. The cited list (arm.py:393-408, vendored in verification-snapshot.md lines 55-66 and confirmed in-tree) also carries '.env', '.env.solidforge', '!.env.example', '!.env.solidforge.example', and '.llm-provider.*.json' — the secrets/provider-config family. The artifact's substantive point (no plan/queue entries — plan/queue are authority artifacts) survives, but the 'only' scope claim contradicts the cited source.",
+     "suggestion": "Restate as 'covers loop runtime state plus the secrets/provider-config family; plan/queue/run-record were never ignore-provisioned'."
+    },
+    {
+     "defect_id": "F5-convention-section-anchor",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "artifact-open-items.md Item 2 Recommendation step 3, lines 85-86",
+     "evidence": "Doc: 'Land the policy as a paragraph in `references/plan-driven-mode.md` (the convention section)'. plan-driven-mode.md has no section matching that anchor — its headings are: When it triggers / Architecture / Phase −1 / Queue format / Frozen-anchor semantics / The chaining loop / Cross-item breaker / Resume / Mandatory upfront checkpoint / Open Decision Points / Commit policy / Honesty / CLI reference. (Contrast: the sibling anchor 'references/install.md's enable/disable section' resolves correctly.)",
+     "suggestion": "Name the actual landing section (e.g. Queue format or Frozen-anchor semantics)."
+    },
+    {
+     "defect_id": "F6-adr75-worktree-only",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "artifact-open-items.md header line 7 and Item 1 (ADR #75 citations throughout)",
+     "evidence": "The artifact cites 'ADR #75' with no lineage qualifier. ADR #75 does not exist in main: grep of /Users/solosus/dev/ws-ai/solidforge/skills/parallel-development/references/design-decisions.md for '## 75' returns nothing, and the ADR sequence in main tops out at '## 74. Hetero legs are MCP-isolated...'. It resolves only in the unmerged worktree .../solidforge-wt-fast-gate-open-items/.../design-decisions.md:554-564, a fact stated in the snapshot's own heading ('in this worktree, fast-gate-anchor lineage') but never in the artifact. Per workspace rule 10, a cross-reference not loaded in the same context must be resolvable by a reader lacking the run's authority dir.",
+     "suggestion": "Qualify the ADR #75 citation once in the header with the worktree path/branch lineage."
+    },
+    {
+     "defect_id": "F7-original-report-unlocatable",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "artifact-open-items.md Item 2, lines 67-76",
+     "evidence": "The item's framing rests on 'the original report': 'fork-pr-check.sh — the original report's named surface — DOES NOT EXIST in this repo (the report's third phantom claim...)' and 'The report assumed the missing policy was about IGNORING'. No durable copy of this report exists: it is not vendored in the run's authority dir (files: frame.md, progress.jsonl, artifact, authority/{anchors.json, cc-hooks-research-record.json, verification-snapshot.md}); 'fork-pr-check' appears nowhere in the workspace outside this run's artifact+frame; and ADR #75 records the underlying operator session report as 'chat-only, uncommitted'. The phantom-claim count and the report's framing are therefore unverifiable.",
+     "suggestion": "Vendor the report excerpt (or its relevant paragraphs) into authority/ or mark the report-characterization claims as unverifiable-by-locator."
+    },
+    {
+     "defect_id": "F8-envguard-class-mapping",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "artifact-open-items.md Item 3, lines 105-108 (Facts) vs 113-115 (rationale)",
+     "evidence": "Doc Facts: the lever is 'an env-var guard inside the hook command (hooks inherit the process env; a project env block could set a flag)' — i.e. a PROJECT-committed setter. Doc rationale: such a var 'would re-introduce user-maintained environment — the exact class the maintainer ruled out for pins'. The cited Rejected (a) defines two distinct classes: 'user-set binary pins / env overrides (SF_<TOOL>_BIN first...) — user-maintained environment violates the zero-burden requirement' (per-machine shell config, cross-project contamination) versus the committed-vector class ('a hostile repo pre-committing the manifest re-opens the 2026-09-03 execute-repo-committed-binaries class... needing an untracked-guard'). A project-env-block setter does not fit the first class's defining features but fits the second — the stronger conflict (repo-committed control of gate behavior) is the one the doc omits.",
+     "suggestion": "Re-anchor the conflict on the committed-vector class (with its untracked-guard implication), or pin down the intended setter scope before mapping it to Rejected (a)."
+    },
+    {
+     "defect_id": "F9-urls-inline-claim",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "artifact-open-items.md line 5 and Coverage disclosures lines 127-130",
+     "evidence": "Doc: 'doc-quoted from the official hooks reference + guide + settings reference (URLs inline per section...)' and 'URLs inline in the research record'. The vendored record of record (authority/cc-hooks-research-record.json, 16 lines, vendored in verification-snapshot.md lines 77-93) carries page slugs only — 'fetched 2026-12-03 from code.claude.com/docs (hooks.md, hooks-guide.md, settings.md, settings-reference.md, plugins/components.md, plugins/loading.md)' — no URLs, and no per-section URL fields.",
+     "suggestion": "Correct the disclosure to page slugs, or add the URLs to the record."
+    },
+    {
+     "defect_id": "F10-cc-surface-unverified-here",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "artifact-open-items.md C2/C7 (Item 1 Facts lines 19-24; Item 3 Facts lines 99-108)",
+     "evidence": "I could not independently verify the CC hook-surface claims (additionalContext on exit 0, 10k cap, replay on --continue/--resume, exit-2 stderr routing, no per-hook disable, disableAllHooks/enabledPlugins semantics): the only source is the vendored subagent summary (claude-code-guide record); this leg has no web fetch. Note also two doc-attributed claims are not carried as quotes in that record — 'Plugin hooks merge additively; project settings cannot neutralize one' and the hooks.json 'if' field — they trace to the subagent's paraphrase only. The run's frame.md declares re-verification a non-goal ('fetched fresh 2026-12-03... the rot-detection value of a psv pass on same-day fetches is nil, disclosed'), so this is disclosed scoping, not silent; but any downstream reliance on C2/C7 inherits the single-source chain.",
+     "suggestion": "If a later round touches these items after any CC-docs change, re-fetch the primary pages; until then treat C2/C7 as single-source (subagent transcript), same-day."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-f821-f841-transient-enumeration",
+     "action": "fixed",
+     "note": "Exemption re-scoped to the unused-symbol arrival transients F401+F841 (option table row (c) updated); reverse-order F821 disclosed as a residual that KEEPS feeding the breaker (genuine-undefined-name tooth preserved); 'zero ambiguity' overclaim removed — the rationale now enumerates what is exempted vs disclosed."
+    },
+    {
+     "defect_id": "F2-arch-gate-dead-import",
+     "action": "fixed",
+     "note": "Arch-gate reliance replaced: detection now rests on the surviving per-edit block itself (the completing edit of a dead-import sequence still blocks); parenthetical added stating import-linter contracts check layers/forbidden imports, not dead imports."
+    },
+    {
+     "defect_id": "F3-optionb-residual-open",
+     "action": "fixed",
+     "note": "Item 1 Facts + Alternatives rewritten: ADR #75 Residual (1)'s open-item status acknowledged verbatim; option (b) now ruled ON MERITS with C2 supplying the feasibility the ADR deferred (non-blocking teeth loss per Rejected (d) + replay staleness re-injecting resolved transients)."
+    },
+    {
+     "defect_id": "F4-gitignore-only-misstatement",
+     "action": "fixed",
+     "note": "'only' scope claim restated: runtime state + the secrets/provider-config family enumerated (.env, .env.solidforge, the two negations, .llm-provider.*.json); the substantive point (plan/queue never ignore-provisioned) kept."
+    },
+    {
+     "defect_id": "F5-convention-section-anchor",
+     "action": "fixed",
+     "note": "Landing section named: `## Queue format` in plan-driven-mode.md, with the rationale (tracking is part of queue format)."
+    },
+    {
+     "defect_id": "F6-adr75-worktree-only",
+     "action": "fixed",
+     "note": "Header now carries the lineage qualifier: ADR #75 lives on the fast-gate-anchor branch, UNMERGED at this doc's writing, not yet in main."
+    },
+    {
+     "defect_id": "F7-original-report-unlocatable",
+     "action": "fixed",
+     "note": "Report excerpts vendored verbatim at authority/original-report-excerpt.md (Excerpt 1 = the F401 transient, Excerpt 2 = the trio gap) with provenance (chat-paste id b7a2, second paste labeled non-authoritative by the user) + in-file locator notes (fork-pr-check.sh absence, .system_design as consumer-owned convention); artifact Items 1/2 now cite the vendored file."
+    },
+    {
+     "defect_id": "F8-envguard-class-mapping",
+     "action": "fixed",
+     "note": "Item 3 rationale re-anchored on Rejected (a)'s committed-vector class as the STRONGER conflict (project-committed setter = repo-committed control of gate behavior, untracked-guard implication stated), with the user-maintained-environment class as the second failure; YAGNI + clean-rollout retained."
+    },
+    {
+     "defect_id": "F9-urls-inline-claim",
+     "action": "fixed",
+     "note": "Header + coverage disclosures corrected to page slugs (hooks.md, hooks-guide.md, settings.md, settings-reference.md, plugins/components.md, plugins/loading.md), matching the vendored record."
+    },
+    {
+     "defect_id": "F10-cc-surface-unverified-here",
+     "action": "fixed",
+     "note": "Coverage disclosure strengthened: the single-source chain (this session's guide-agent transcript, same-day) is now explicit, with the re-fetch condition for later rounds; the two paraphrase-only claims noted. (Coverage disclosure, not a defect — recorded here because the strengthening is an artifact edit.)"
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "same_source_findings": 5,
+   "hetero_findings": 0,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "R2-1-frame-c1-f841-mismatch",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "frame.md Core claims C1 (line 9) vs artifact-open-items.md Item 1 option-(c) row + Recommendation",
+     "evidence": "Frame C1: 'F401 is the only transient-prone rule among the skill-minimum select's members' and 'a F401-only breaker-feed exemption is a deterministic predicate', with 'F821/E7xx-class findings persist across mid-edit states'. The artifact — revised per round-1 F1 — states the opposite on both points: option (c) = 'EXEMPT F401/F841 from the breaker feed only'; 'the UNUSED-SYMBOL arrival transients are F401 ... and F841 ... both self-heal'; and 'a reverse-order sequence ... yields a self-healing F821, and it KEEPS feeding the breaker' (F821 still feeds by disclosed policy, not because it 'persists'). The artifact is internally consistent; the frame misdescribes it. A ruling drafted against C1-as-stated would record a single-rule exemption the doc does not propose.",
+     "suggestion": "Reconcile frame C1 with the revised artifact (two-rule F401+F841 exemption; reverse-order F821 disclosed as a still-feeding transient) before the maintainer ruling is recorded."
+    },
+    {
+     "defect_id": "R2-2-frame-c8-c3-drift",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "frame.md C8 (line 16) and C3 (line 11) vs artifact Item 3 rationale and worktree ADR #75 Rejected (a)/(b)/(d)",
+     "evidence": "Frame C8 attributes the env-guard conflicts to \"ADR #75's Rejected (a)/(b) rationale\"; the artifact (post round-1 F8) runs both classes through Rejected (a) only — 'fails BOTH of ADR #75 Rejected (a)'s classes' — and the ADR confirms: Rejected (a) carries both the user-maintained-environment and the committed-vector classes, while Rejected (b) is arm scaffolding a [tool.ruff], unrelated to env guards. Frame C3 also embeds a paraphrase inside quote marks — \"wholesale lint demotion abandons the anchored teeth this fix preserves\" — that is not the ADR's verbatim text ('demoting the fast-gate lint half to advisory wholesale — abandons the ANCHORED teeth that survive this fix'); the artifact itself quotes the option name verbatim and leaves the rationale unquoted, so this second drift is frame-side only.",
+     "suggestion": "Update frame C8 to 'Rejected (a)' and de-quote or verbatim-align the C3 quotation."
+    },
+    {
+     "defect_id": "R2-3-blueprint-guard-coverage-overreach",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "artifact-open-items.md Item 2 Recommendation 1 parenthetical",
+     "evidence": "Doc: 'plan + queue = TRACKED, wherever the consumer parks them (they are the frozen authority chain; blueprint_guard already guards their content).' blueprint_guard.py guards FOUR anchor kinds only — intent-blueprints/*.blueprint.md, plan-queues/*.queue.md, DESIGN.md, openapi (worktree docstring lines 4-12; PLAN_QUEUE_RE = '(^|/)plan-queues/.+\\.queue\\.md$'). The upstream plan document — the incident trio's .plan.md — is not a guarded kind; and a queue parked outside a plan-queues/ directory (the incident's .system_design/steps/) does not match the regex, so 'wherever the consumer parks them' and 'guards their content' cannot both hold. The doc's own Facts section attributes the guard correctly to queue.md alone.",
+     "suggestion": "Restrict the parenthetical to the queue under the documented plan-queues/ convention, or note the plan is guard-covered only when it is itself an intent blueprint."
+    },
+    {
+     "defect_id": "R2-4-paraphrase-claims-unmarked",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "artifact-open-items.md Item 3 Facts + Coverage disclosures",
+     "evidence": "Two mechanism sentences sit under the header 'Facts (doc-quoted, official settings/hooks references)' with no vendored backing: 'Plugin hooks merge additively; project settings cannot neutralize one.' and '(hooks inherit the process env; a project env block could set a flag)'. The mechanism-of-record (authority/cc-hooks-research-record.json Q2) carries neither. Round-1 disposition F10 claims the fix 'noted' the two paraphrase-only claims in the coverage disclosure, but the current Coverage disclosures name neither. Both sentences are plausible CC behavior, so this is chain hygiene, not falsity: under the doc's own standard, unquoted prose inside a doc-quoted section must be identifiable as paraphrase.",
+     "suggestion": "Mark the two sentences as paraphrase (not doc-verbatim) in Item 3, or add them to cc-hooks-research-record.json with their source lines."
+    },
+    {
+     "defect_id": "R2-5-leg-coverage-disclosure",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "reviewer-leg scope (C2/C7 external chain; incident-project git state; option-(c) cost estimate)",
+     "evidence": "Could NOT check in this leg (no web/shell tools): (1) the live CC-doc pages behind C2/C7 — verified only against the vendored single-source transcript, which the artifact itself discloses. (2) The incident project's UNTRACKED status — asserted concordantly by worktree ADR #75 and the vendored operator report; trio existence on disk verified, no .gitignore rule forces the state, but git status itself not run. (3) The '~5 lines' cost estimate for option (c) — the gate-fail call path not code-verified for insertion shape. VERIFIED CLEAN this leg: C3 quotes verbatim in the worktree (design-decisions.md:554-564); the header's branch claim (fast-gate-anchor worktree HEAD carries entry 75 at line 554; main tops out at ## 74); C4 (queue guard per plan_queue.py + plan-driven-mode.md; incident trio on disk; docs/plan-queues/ tracked; --queue-ref required); C5 (fork-pr-check.sh absent from both trees); C6 (full GITIGNORE_ENTRIES matches the artifact's enumeration exactly); C1's repo-side facts (RUFF_MINIMUM_SELECT at fast_gate.py:46; live F401 fingerprints in the incident loop-state); snapshot fidelity (vendored copies match at every spot-checked range).",
+     "suggestion": "If the ruling leans on the --continue/--resume replay semantics, have a web-capable seat re-fetch the hooks reference; verify the incident project's git status once with a shell-capable seat."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "R2-1-frame-c1-f841-mismatch",
+     "action": "fixed",
+     "note": "BLOCKER addressed by amending frame.md C1 to the artifact's post-F1 position (unused-symbol arrival transients F401+F841 exempted; reverse-order F821 disclosed as still-feeding; 'persist' framing corrected). Frame is the ruling brief — a stale C1 would have recorded a single-rule exemption the doc does not propose. Claim id C1 retained (cross-round id continuity); only its text reconciled with the artifact it adjudicates."
+    },
+    {
+     "defect_id": "R2-2-frame-c8-c3-drift",
+     "action": "fixed",
+     "note": "frame.md C8 re-anchored on Rejected (a) only (both classes live there; (b) is arm scaffolding, unrelated); C3 de-paraphrased — now quotes the ADR's verbatim option name and states the residual-open + merits-rejection shape, matching the artifact."
+    },
+    {
+     "defect_id": "R2-3-blueprint-guard-coverage-overreach",
+     "action": "fixed",
+     "note": "Item 2 Recommendation 1 parenthetical rewritten: blueprint_guard's anchors are convention-shaped (intent-blueprints/*.blueprint.md, plan-queues/*.queue.md, DESIGN.md, openapi) — shell-verified via BLUEPRINT_RE/PLAN_QUEUE_RE/OPENAPI_RE in the worktree; a queue parked outside plan-queues/ gets VCS tracking but NOT the frozen-anchor deny; the plan doc is guard-covered only when an intent blueprint. Policy paragraph should state that parking under the convention buys the guard."
+    },
+    {
+     "defect_id": "R2-4-paraphrase-claims-unmarked",
+     "action": "fixed",
+     "note": "Both sentences marked [paraphrase, not doc-verbatim] inline in Item 3 Facts; the coverage disclosure now NAMES them (merge-additively sentence + process-env/hooks.json-if clause) — closing the round-1 F10 disposition's overclaim that they were already noted."
+    },
+    {
+     "defect_id": "R2-5-leg-coverage-disclosure",
+     "action": "fixed",
+     "note": "Both shell-verifiable items closed in-session: (1) incident trio git status = '??' untracked AND unignored (no check-ignore hit) — the ADR #75 'sits untracked' claim now shell-verified; (2) option-(c) cost shape confirmed against fast_gate.py's gate-fail call path (rule-code predicate on the finding before the gate-fail spawn; ~5 lines plausible). The third item — the replay semantics — went to a web-claim-verifier single-claim check at THIS reconcile moment: verdict VERIFIED (evidence/R2-5-replay.json), both parts grounded verbatim in the official hooks page, which itself states the staleness consequence. Residual disclosed: the remaining C2/C7 paraphrase-adjacent claims stay single-source (same-day transcript), with the re-fetch condition on file."
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "same_source_findings": 5,
+   "hetero_findings": 0,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "F1-runrecord-tracking-vs-runs-ignore",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "artifact-open-items.md Item 2, Recommendation 2 + 3, against its own Facts bullet",
+     "evidence": "Doc recommends: 'run-record = tracked by default (the audit chain; the repo's own convention lands records in docs/)' and 'arm's gitignore behavior needs NO change.' But the pd skill's documented convention emits run records into the gitignored directory — convergent-loop.md:149 'loop_state.py run-record # -> .claude/parallel-dev/runs/<task>-<stamp>.json' (same at :215 and :231) — and arm.py:392 comment says '.claude/parallel-dev/runs/ ... machine-generated transient state, never committed', with GITIGNORE_ENTRIES line 395 ignoring '.claude/parallel-dev/runs/'. The doc's OWN Facts bullet in the same section calls this provisioning 'correctly' runtime-state-only, so 'tracked by default' + 'NO change' are jointly unsatisfiable without a relocation or un-ignore step the doc never proposes. The 'repo's own convention lands records in docs/' claim conflates the csr-side durable-record pattern with the pd run-record, whose documented location is the ignored runs/. Related: the frame's C6 summary over-extends the artifact — it says 'plan/queue/run-record were never ignore-provisioned', but the artifact itself claims only plan/queue; the run-record IS effectively ignore-provisioned via runs/ per convergent-loop.md.",
+     "suggestion": "Either scope the tracking policy to plan + queue only, or state the mechanism explicitly (e.g., a durable run-record copy lands in docs/ by convention, runs/ telemetry stays ignored) — then 'tracked by default' and 'arm needs NO change' can both hold."
+    },
+    {
+     "defect_id": "F2-report-framing-mischaracterized",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "artifact-open-items.md Item 2, 'The real gap' section, against authority/original-report-excerpt.md Excerpt 2",
+     "evidence": "Doc says: 'The report (vendored excerpt 2) assumed the missing policy was about IGNORING. The verified gap is the opposite...'. The vendored excerpt it cites says: 'solidforge 未内建其追踪或忽略策略' — naming BOTH tracking (追踪) and ignoring (忽略) — and itself states '本仓库现状为未跟踪' (the trio is untracked now). The report therefore did not miss the untracked gap; it reported it. 'Assumed ... IGNORING' and 'the opposite' mischaracterize the cited source.",
+     "suggestion": "Restate as: the report flagged a missing tracking-or-ignoring policy; this doc elevates the untracked-authority hazard within it — drop the 'opposite' contrast."
+    },
+    {
+     "defect_id": "F3-f811-enumeration-gap",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "artifact-open-items.md Item 1, Recommendation (c) rationale + Options table row (c)",
+     "evidence": "Doc asserts a complete enumeration: 'the dominant transient class is enumerable at the RULE-CODE level: among the select's members, the UNUSED-SYMBOL arrival transients are F401 ... and F841', yielding 'eliminated for the unused-symbol transient class'. F811 (redefinition of unused name) is inside the same skill-minimum F select (RUFF_MINIMUM_SELECT = 'E4,E7,E9,F', fast_gate.py:46) and is the canonical self-healing arrival transient of add-then-remove multi-edit sequences (function move/rename: the old, now-unused definition coexists with the new one mid-sequence; F811 fires; heals when the old definition is removed). The doc's own F821 discussion shows order-transients were considered but redefinition-transients were not; no completeness argument or empirical probe supports 'are F401 and F841' as exhaustive. Cannot run ruff in this read-only leg to prove F811 fires — hence warning, not blocker.",
+     "suggestion": "Either add F811 to the exempted set or add one probe/completeness argument for why F401+F841 exhausts the unused-symbol arrival class."
+    },
+    {
+     "defect_id": "F4-transient-mechanics-undisclosed",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "artifact-open-items.md 'Coverage disclosures', relative to Item 1's mechanics claims",
+     "evidence": "The disclosures section states verification status for CC-doc facts, repo facts, and the F401 live evidence, but is silent on Item 1's load-bearing transient mechanics: F841 self-heal ('assignment lands before its use'), reverse-order F821 self-heal, and 'F821/E7xx-class findings otherwise persist across mid-edit states' — none has any source in authority/verification-snapshot.md; only F401 has live evidence (ADR #75). The uncited aside 'import-linter contracts check layers/forbidden imports, not dead imports' is another external-tool claim with no verification status stated. For a pre-ruling doc whose recommendation hinges on these mechanics, the verification-status disclosure is absent.",
+     "suggestion": "Add one disclosure line for Item 1's transient mechanics in the same style as the CC-doc disclosure (verified vs reasoned), naming which claims are model-recall."
+    },
+    {
+     "defect_id": "F5-leg-coverage-limits",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "This reviewer leg (applies to C2/C7, C1 mechanics, incident-project facts)",
+     "evidence": "Unchecked by this leg, disclosed not silenced: (1) CC primary pages not re-fetched — C2/C7 verified only as artifact-record-snapshot internal consistency; the replay claim additionally has a fetched primary quote on file (evidence/R2-5-replay.json); the remaining Q1/Q2 quotes rest on the single guide-agent transcript, a chain the artifact itself discloses. (2) Ruff mid-edit transient semantics not executable this leg (read-only reviewer, no exec). (3) Incident-project facts external to this repo — accepted on ADR #75's record, not independently verifiable. (4) The worktree branch-name claim — worktree existence and ADR-#75-absent-from-main verified; the branch label itself not checked (low stakes).",
+     "suggestion": "None — coverage disclosure only."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-runrecord-tracking-vs-runs-ignore",
+     "action": "fixed",
+     "note": "BLOCKER addressed: Recommendation 2 rewritten to the layered policy — the pd run-record's NATIVE location is the gitignored runs/ (convergent-loop.md emission + arm.py 'machine-generated transient state, never committed' comment, both verified by the reviewer); ignored BY DESIGN; arm needs NO change; the durable audit trail is a separate explicit act (the csr docs/ copy pattern). Frame C6's over-extension ('plan/queue/run-record were never ignore-provisioned') corrected in the same pass: run-record IS provisioned-ignored via runs/. The csr/pd record conflation removed."
+    },
+    {
+     "defect_id": "F2-report-framing-mischaracterized",
+     "action": "fixed",
+     "note": "'The real gap' paragraph restated: the vendored excerpt names BOTH tracking and ignoring (追踪或忽略) and itself reports the untracked state — the report did not miss the gap; this doc elevates the untracked-authority hazard within that flag. The 'opposite' contrast dropped."
+    },
+    {
+     "defect_id": "F3-f811-enumeration-gap",
+     "action": "fixed",
+     "note": "F811 ADDED to the exempted set (option table row (c) + rationale + frame C1): F401/F811/F841 = the F family's unused-symbol rules; the completeness argument is now rule-semantics — F821 is the defined-name class (never an unused-symbol subject), E4/E7/E9 carry no unused-symbol semantics. Two single-claim web verifications at this reconcile moment ground the mechanics: F811 VERIFIED with conditions (evidence/R3-F811-transient.json — fires when a new binding shadows an old still-unused binding; linear replace-sequences hit none of the suppression conditions; fix = remove the old definition), F841 VERIFIED as a stateless corollary (evidence/R3-F841-transient.json)."
+    },
+    {
+     "defect_id": "F4-transient-mechanics-undisclosed",
+     "action": "fixed",
+     "note": "New coverage-disclosure bullet: F811/F841 semantics primary-verified (verdicts cited); reverse-order F821 order-transient, E7xx-persist, and the import-linter aside marked REASONED (model-recall of rule semantics); F401 keeps its live incident evidence (ADR #75); the implementing topic's gate should run one cheap 3-sequence ruff probe to empirically pin all three."
+    },
+    {
+     "defect_id": "F5-leg-coverage-limits",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect (suggestion: 'None'). Carried in the record's coverage notes; the two shell-verifiable sub-items were already closed in-session at round-2 (incident git status; insertion shape), and the C2/C7 single-source chain + re-fetch condition is on file."
+    }
+   ]
+  },
+  {
+   "round": 4,
+   "same_source_findings": 5,
+   "hetero_findings": 0,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "F1-f842-unadjudicated-in-exactly-three",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "artifact-open-items.md Item 1 Recommendation rationale + Coverage disclosures",
+     "evidence": "Doc asserts: \"the F family's UNUSED-SYMBOL rules are exactly F401 (unused import), F811 (redefinition while the earlier binding is unused ...), and F841 (unused local)\" and defines the class as rules that \"flag a symbol that is merely not-yet-used or not-yet-removed in a mid-sequence state\". Ruff's F family also contains F842 (unused-annotation: a local annotation binding never used), which satisfies the doc's own class definition — an annotation landing in edit 1 and its assignment/use in edit 2 is the same self-healing transient shape, and F842 is inside the select's F group. A grep of the entire run dir shows ZERO occurrences of F842 in any round finding, disposition, evidence file, or the artifact — the rule was never adjudicated, and the doc's coverage disclosure adjudicates F811/F841 boundary conditions in detail while omitting F842 entirely. The \"exactly\" completeness claim is therefore unverified against a plausible fourth member; if F842 transients occur, they leak into the breaker feed — the precise harm recommendation (c) exists to eliminate. Severity is warning not blocker: this leg has no web tool, so F842's membership/semantics rest on model recall of ruff's rule taxonomy, and workspace rule 3/4 requires a fetched quote for a blocker (a guess is a warning).",
+     "suggestion": "Add one adjudication line for F842 before the predicate freezes — either include it in the exemption set or record the fetched rule definition and why it is outside the class."
+    },
+    {
+     "defect_id": "F2-e402-residual-transient-undisclosed",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "artifact-open-items.md Item 1 Recommendation, \"Residual transient modes are DISCLOSED\"",
+     "evidence": "Doc discloses exactly one residual mode: \"Residual transient modes are DISCLOSED, not exempted: a reverse-order sequence ... yields a self-healing F821, and it KEEPS feeding the breaker\" — an enumeration-implies-completeness structure in a doc whose whole epistemic frame is honest disclosure. Within the SAME skill-minimum select (E4/E7/E9/F), E402 (module-import-not-at-top-of-file, ruff's pycodestyle.imports E4 group) is a further self-healing mid-sequence transient — an import appended below existing module code in edit 1 and hoisted to the top in a later edit fires E402 mid-state and heals on completion, and under recommendation (c) it keeps feeding the breaker like the disclosed F821 case. The run's own round-1 different-family leg ran `ruff rule ... E402` (round1-opendesign-deepseek.stream.jsonl:105) yet no round finding carries E402 and the artifact never mentions it; the doc's completeness argument covers unused-symbol semantics only, while the disclosed-residual population (self-healing mid-sequence findings that keep feeding the breaker) is broader. Same recall-based caveat as F1: E402's E4-group membership is model recall, not an in-context fetched quote — hence warning, not blocker.",
+     "suggestion": "Extend the disclosed-residuals sentence with the E4xx import-placement transients (or explicitly scope the disclosure to the unused-symbol class plus F821 and record that E4xx transients are accepted as-is)."
+    },
+    {
+     "defect_id": "F3-item3-provenance-split-undercounts",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "artifact-open-items.md Item 3 Facts vs Coverage disclosures",
+     "evidence": "Coverage section claims: \"CC-doc facts are doc-quoted from fetched official pages ... the QUOTED strings above are verbatim; ... Two Item-3 mechanism sentences are PARAPHRASE ...\". But the coarse-lever details in Item 3 Facts — \"disableAllHooks: true (kills ALL hooks + statusline + `@` command)\" and \"enabledPlugins ... (kills the plugin's hooks + skills + commands + agents)\" — have no fetched quote in the vendored record either: authority/cc-hooks-research-record.json Q2 carries exactly ONE verbatim quote (the no-per-hook-disable sentence), and the lever facts are part of the guide-agent's single-source answer, indistinguishable by the record's own granularity from transcript content. The doc's two-way provenance split (two marked transcript-sourced sentences vs everything else implicitly doc-quoted from fetched pages) is finer than the record supports; the unmarked lever facts inherit the same single-source chain the disclosure flags for C2/C7 without carrying the PARAPHRASE marker.",
+     "suggestion": "Mark the lever-detail sentences as transcript-sourced like the other two, or add their verbatim quotes to cc-hooks-research-record.json before the doc freezes."
+    },
+    {
+     "defect_id": "F4-selfcorrects-unsourced-fact",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "artifact-open-items.md Item 1 Facts (line 20) + Recommendation rationale (line 65)",
+     "evidence": "Facts section states flatly: \"The harm channel is NOT the block itself (the model self-corrects in-sequence)\", repeated in the rationale as \"the model still self-corrects immediately\". A grep across the run dir shows this behavioral claim appears ONLY in the artifact — no round finding, evidence file, or source backs it; the sole behavioral datum in the record (the incident loop-state's live F401 fingerprint, ADR #75) is equally consistent with non-correction, since a transient firing at edit N leaves a fingerprint regardless of whether a later edit heals it. The doc meticulously marks its reasoned-not-fetched items elsewhere, so an unmarked, unsourced behavioral assertion in the FACTS section breaks the doc's own provenance-labeling discipline. Not higher severity because the recommendation's teeth-intact argument survives without it (the mechanical dichotomy covers both branches: heals -> transient; does not heal -> genuine dead import, caught by the unchanged block).",
+     "suggestion": "Mark the self-correction claim as reasoned, or restate it as the mechanical dichotomy (heals -> transient feeding only the breaker; does not heal -> per-edit block persists) which needs no behavioral premise."
+    },
+    {
+     "defect_id": "F5-external-and-incident-chain-coverage-disclosure",
+     "severity": "coverage",
+     "kind": "citation-error",
+     "location": "artifact-open-items.md C2/C7 quotes and incident-fingerprint claim",
+     "evidence": "Disclosure, not an asserted error. This leg has no web tool and no git access, so three areas were verified only against vendored intermediates: (1) C2/C7 external CC-doc quotes were checked verbatim against the run's vendored record and the replay claim's single-claim check (evidence/R2-5-replay.json, verdict verified) — the LIVE code.claude.com pages were not fetchable by this leg; (2) the live F401 fingerprint claim was verified only through ADR #75's account — the incident tree (/opt/searxng/kindly-web-search-mcp-server) is outside this repo and unchecked; (3) \"lives on the fast-gate-anchor branch, UNMERGED\" was verified as entry-present-in-worktree-file + entry-absent-from-main-file — branch topology itself unconfirmed without git. Everything else verified clean against source: fork-pr-check.sh absent repo-wide (C5), .system_design absent from skills/ and --queue-ref caller-supplied (C4), blueprint_guard.py's anchors exactly convention-shaped as claimed, plan-driven-mode.md ## Queue format at line 73 and the frozen-queue contract verbatim, arm.py GITIGNORE_ENTRIES full list incl. .llm-provider.*.json (C6), convergent-loop.md run-record path verbatim, csr durable_record.py [--out-dir docs/] committed-copy pattern (ADR #16), docs/plan-queues/ tracked and populated, install.md ## Disable hooks section, all three evidence verdict files present and matching the artifact's characterization, ADR #75 Rejected (a)/(d) and Residual (1) quotes verbatim (C3/C8), vendored excerpt quotes verbatim incl. the third-phantom-claim framing, and frame.md scoping the doc to exactly the three items.",
+     "suggestion": "If a later round touches C2/C7 after any CC-docs change, re-fetch the primary pages per the doc's own instruction; for the incident-tree and branch-topology claims, a maintainer with git/repo access is the only verifier."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-f842-unadjudicated-in-exactly-three",
+     "action": "fixed",
+     "note": "F842 ADJUDICATED at this reconcile via a single-claim web check: VERIFIED (evidence/R4-F842-transient.json) — annotation-only unused binding, F-group co-membership grounded, canonical example IS the mid-state form, stable non-preview rule, dummy-rgx exemption. ADDED to the exempted set: the F family's unused-binding rules are exactly F401/F811/F841/F842 (option table + rationale + frame C1 updated); completeness boundary unchanged (F821 defined-name class; E4/E7/E9 carry no unused-binding semantics); coverage probe upgraded to 4-sequence."
+    },
+    {
+     "defect_id": "F2-e402-residual-transient-undisclosed",
+     "action": "fixed",
+     "note": "E402 ADJUDICATED at this reconcile via a single-claim web check: VERIFIED (evidence/R4-E402-transient.json — E4-prefix select membership, positional trigger, transient reading as derived consequence, sys.path/os.environ exemptions). Named in the rationale as ACCEPTED RESIDUAL (placement semantics, often intentional; the incident fingerprint log shows no live E402 transient; revisit if one materializes) rather than exempted — keeping the exempted set semantics-clean (unused-binding class)."
+    },
+    {
+     "defect_id": "F3-item3-provenance-split-undercounts",
+     "action": "fixed",
+     "note": "Coarse-lever details marked [transcript-sourced, not fetched-quote] inline; the coverage disclosure's provenance split corrected to THREE transcript-sourced fact groups (two PARAPHRASE mechanism sentences + the lever semantics), with the record's only verbatim quote named (no-per-hook-disable); the Item-3 rationale's 'doc-quoted' mislabel of the env-block clause corrected to 'transcript-sourced'."
+    },
+    {
+     "defect_id": "F4-selfcorrects-unsourced-fact",
+     "action": "fixed",
+     "note": "The behavioral claim REPLACED by the reviewer's mechanical dichotomy (heals -> transient feeding only the breaker; survives the completed sequence -> genuine, caught by the unchanged per-edit block) in both the Facts bullet and the rationale — the recommendation no longer rests on any behavioral premise."
+    },
+    {
+     "defect_id": "F5-external-and-incident-chain-coverage-disclosure",
+     "action": "rejected",
+     "note": "Coverage disclosure, not an asserted error (reviewer's own framing: 'Disclosure, not an asserted error'). Carried in the record's coverage notes; the live-page/incident-tree/branch-topology chains remain disclosed with their existing verification status."
+    }
+   ]
+  },
+  {
+   "round": 5,
+   "same_source_findings": 5,
+   "hetero_findings": 0,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "FA-f401-provenance-overclaim",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "artifact-open-items.md Item 1 Recommendation (lines 59-60) vs Coverage disclosures (lines 200-212)",
+     "evidence": "Recommendation asserts: \"All four semantics were PRIMARY-VERIFIED this run (ruff official rule pages + implementation sources; verdicts in this run's evidence/)\" — \"all four\" is the exempted set just enumerated (F401, F811, F841, F842). The Coverage section states the opposite for one member: \"F811, F841, F842, and E402 rule semantics are PRIMARY-VERIFIED ... F401 carries live incident evidence (ADR #75)\". The run's evidence/ directory holds exactly five verdict files — no F401 verdict exists, so the Recommendation's pointer \"verdicts in this run's evidence/\" is false for F401 (and its \"all four\" omits E402, which does have a verdict). Two sections of the doc assert different provenance for the same load-bearing claim.",
+     "suggestion": "Restate as: three of the four exempted codes primary-verified this run (verdicts in evidence/); F401 carries live incident evidence (ADR #75) instead."
+    },
+    {
+     "defect_id": "FB-exactly-enumeration-unswept",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "artifact-open-items.md Item 1 Recommendation (lines 53-66)",
+     "evidence": "The completeness claim \"the F family's UNUSED-BINDING rules are exactly F401 ..., F811 ..., F841 ..., and F842\" is underwritten only by per-rule semantic verifications (R3-F811, R3-F841, R4-F842) — no disclosed F-family enumeration sweep grounds \"exactly\". The boundary discussion adjudicates only F821. Two adjacent F-family rules are never named: F402 (import-shadowed-by-loop-variable — surfaced by the artifact's own cited evidence, R3-F811-transient.json note: \"loop-variable skip (F402 overlap)\") and F823 (F821's defined-name-class sibling). Under the doc's self-heal dichotomy F402 correctly stays outside (shadowing does not heal on sequence completion), but the sentence asserts a ruff-taxonomy fact no disclosed evidence establishes. Round-4's F1 closed the identical gap for F842 by adjudication; the same treatment is missing for F402/F823.",
+     "suggestion": "Add one boundary line naming F402 and F823 with why each stays outside (no self-heal / defined-name class), or ground \"exactly\" in a fetched full F-rule listing."
+    },
+    {
+     "defect_id": "FC-dichotomy-same-file-premise",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "artifact-open-items.md Item 1 Facts (lines 22-25) + Recommendation (lines 77-81)",
+     "evidence": "The mechanical dichotomy — \"a finding that heals when the sequence completes was a transient (breaker-feed noise); one that survives the completed sequence is genuine and stays caught by the unchanged per-edit block\" — has an unstated same-file premise: healing requires the healing edit to re-lint the same file (ruff verdicts are per-file snapshots; \"once the sequence completes, the transient disappears\" holds only within one file). For cross-file sequences (use lands in file B, file A's F401 survives) the heals-vs-survives classifier is undefined as written. The enforcement consequence survives (\"every exempted-class finding still BLOCKS its edit\"), but the classifier the round-4 fix adopted precisely because it needs \"no behavioral premise\" carries this unstated scope premise.",
+     "suggestion": "Add one sentence scoping the dichotomy to same-file sequences; note cross-file survivors stay blocked but drop from breaker-feed accounting."
+    },
+    {
+     "defect_id": "FD-record-only-quote-misstatement",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "artifact-open-items.md Coverage disclosures (lines 219-221)",
+     "evidence": "Doc states: \"Three Item-3 fact groups are transcript-sourced, NOT fetched quotes (the record's only verbatim quote is the no-per-hook-disable sentence)\". The record it cites (authority/cc-hooks-research-record.json) carries three verbatim quote fields: Q2's no-per-hook-disable sentence, Q1's hookSpecificOutput shape (\"verbatim shape, hooks reference\"), and Q3's \"A timed-out hook is canceled and its output discarded\" — the latter two underwrite the artifact's own Item-1 facts (exit-2/exit-0 stderr behavior). Read literally (\"the record's only verbatim quote\"), the claim is false; it holds only scoped to the Item-3 fact groups (Q2).",
+     "suggestion": "Scope the parenthetical: \"the only verbatim quote among the Item-3 fact groups\"."
+    },
+    {
+     "defect_id": "FCOV-same-family-unchecked-areas",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "review-leg scope disclosure (this leg, not the artifact)",
+     "evidence": "Unchecked-by-this-leg areas, for the record: (1) no live fetch — ruff rule pages and code.claude.com docs were verified only against the run's vendored intermediates plus internal consistency; (2) the incident tree is outside this repo — the live-F401-fingerprint claim rests on ADR #75's account alone; (3) \"fast-gate-anchor branch, UNMERGED\" verified only as entry-present-in-worktree + entry-absent-in-main (no git branch inspection); (4) F402/F823 taxonomy membership in FB rests on model recall (no fetch available to this leg), hence warning not blocker; (5) docs/plan-queues \"tracked\" inferred from clean-worktree file presence, not git ls-files. Everything else verified clean against source, including: fast_gate.py gate-fail call path real (fingerprint line 346 -> gate-fail spawn line 358 -> emit_block line 402); install.md sections; csr durable_record.py committed-copy pattern; all four evidence-verdict characterizations match the evidence files; round-4 dispositions all fixed/rejected.",
+     "suggestion": "A maintainer with git and fetch access is the only verifier for items (1)-(3); FB's F402/F823 adjudication would need one fetched ruff rule listing."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "FA-f401-provenance-overclaim",
+     "action": "fixed",
+     "note": "BLOCKER addressed: 'All four semantics were PRIMARY-VERIFIED' restated as 'Three of the four semantics were PRIMARY-VERIFIED this run (verdicts in evidence/); F401 instead carries LIVE incident evidence (ADR #75's loop-state fingerprint)' — the Recommendation and Coverage sections now assert the same provenance for the same claim."
+    },
+    {
+     "defect_id": "FB-exactly-enumeration-unswept",
+     "action": "fixed",
+     "note": "'exactly' grounded the strongest way offered: a fetched FULL F-family enumeration (43 codes, evidence/R5-F-family-sweep.json, verdict verified) confirming quartet exhaustiveness; F402 and F823 now NAMED in the boundary sentence with their classes (shadowing — does not heal; defined-name class), plus F822; release-dependence disclosed with the re-verify obligation mapped to the implementing topic's gate (sweep + 4-sequence probe on any ruff version bump). Frame C1 carries the same grounding."
+    },
+    {
+     "defect_id": "FC-dichotomy-same-file-premise",
+     "action": "fixed",
+     "note": "Dichotomy scoped to SAME-FILE sequences in the Facts bullet; cross-file sequences named (the import-bearing file is un-re-linted at completion — its block already fired at the import's own edit; re-detection waits for that file's next edit or the project's whole-tree gates); the rationale's dead-import sentence now says 'completed same-file sequence' and points to the Facts scoping."
+    },
+    {
+     "defect_id": "FD-record-only-quote-misstatement",
+     "action": "fixed",
+     "note": "Parenthetical scoped: 'the only verbatim quote AMONG THE ITEM-3 FACT GROUPS' + the record's Item-1-underwriting quotes (Q1 hookSpecificOutput shape, Q3 timed-out-hook) now acknowledged."
+    },
+    {
+     "defect_id": "FCOV-same-family-unchecked-areas",
+     "action": "rejected",
+     "note": "Coverage disclosure, not an asserted error. Carried in the record's coverage notes; the live-fetch/incident-tree/branch-topology chains keep their existing verification status; FB's fetch obligation was discharged at this reconcile (R5-F-family-sweep)."
+    }
+   ]
+  },
+  {
+   "round": 6,
+   "same_source_findings": 3,
+   "hetero_findings": 0,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "F1-breaker-feed-genuine-loss",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "artifact-open-items.md Item 1 — Recommendation rationale vs Facts dichotomy",
+     "evidence": "Doc defines the dichotomy: 'a finding that heals when the sequence completes was a transient (breaker-feed noise); one that survives the completed sequence is genuine.' It then defines the exemption as 'a deterministic predicate on the finding's rule code — F401/F811/F841/F842 exempted from the BREAKER FEED ONLY' and summarizes its effect as 'only the breakers' input stops absorbing self-healing fingerprints.' A rule-code predicate is applied at finding time and cannot observe the dichotomy's survival test, so it also strips the breaker feed for the dichotomy's own 'genuine' half — a genuinely dead import whose fingerprint accumulates across edits is exactly the escalation signal the breaker machinery exists to act on (the incident's harm channel was fingerprint accumulation, not the block). The doc's accounting addresses detection retention but is silent on escalation-signal loss for genuine unused bindings; the phrase 'self-healing fingerprints' claims a narrower feed effect than the mechanism delivers.",
+     "suggestion": "Disclose the genuine-class feed loss as an accepted cost of option (c), or gate the exemption on sequence completion (carry the dichotomy's survival test) rather than on rule code alone."
+    },
+    {
+     "defect_id": "F2-crossfile-claim-provenance-unlisted",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "artifact-open-items.md Item 1 Facts lines 26-29 vs Coverage disclosures lines 212-227",
+     "evidence": "Doc claims: 'Cross-file sequences (the use lands in a different file) leave the import-bearing file un-re-linted at completion — its block already fired at the import's own edit, and re-detection waits for that file's next edit or the project's own whole-tree gates.' This claim is load-bearing (it scopes the SAME-FILE dichotomy and underwrites option (c)'s 'teeth intact' argument), yet the disclosures' provenance accounting covers it in neither the fetched/verified groups nor the REASONED list. I verified the mechanism premise in-tree myself: fast_gate.py's check_python (lines 106-123) lints exactly the single edited file_path, so the claim is true and in-tree groundable — the doc just never grounds or discloses it.",
+     "suggestion": "Add the cross-file mechanism claim to the disclosures (in-tree-grounded, with a fast_gate.py check_python single-file argv citation) or to the REASONED list."
+    },
+    {
+     "defect_id": "F3-external-fetch-unreadjudicable",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "reviewer coverage — C1/C2/C7 external fetches (CC docs pages, ruff rules index)",
+     "evidence": "This leg has no web/fetch tool, so the external page contents could not be re-fetched for independent adjudication. What I did verify: every doc-quoted CC string matches the vendored record verbatim; the resume-replay claim carries a fetched-passage evidence file (verdict verified, official-spec tier); the F-family sweep evidence lists exactly 43 codes — independently recounted — with an explicit exhaustive-partition verdict; F811/E402 verdict files read and matching the doc's characterizations; the single-source chain and same-day-fetch no-psv rationale are disclosed. The external '43' enumeration remains un-adjudicated here — accepted on the on-file evidence record; the doc's release-dependence disclosure plus the version-bump re-sweep trigger bound the risk.",
+     "suggestion": "None required for this artifact — the disclosure regime already covers it; a cross-family leg with web access should spot-check the two live doc pages for drift."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-breaker-feed-genuine-loss",
+     "action": "fixed",
+     "note": "Accepted-cost disclosure added per suggestion (i) — completion-gating (suggestion (ii)) is mechanism-unavailable at per-edit granularity (whether the sequence will complete is unknowable when the finding fires; gating on it would be a guess, violating workspace rule 4). The rationale now states the rule-code predicate also strips the GENUINE half of the exempted classes from the breaker feed, and why it is accepted: the genuine case keeps its block (each edit re-triggers it), and the outer-ring review + the project's own lint still observe it at convergence."
+    },
+    {
+     "defect_id": "F2-crossfile-claim-provenance-unlisted",
+     "action": "fixed",
+     "note": "New IN-TREE-GROUNDED entry in the coverage disclosures: the cross-file mechanism claim (fast gate lints exactly the single edited file — check_python appends only file_path to argv), verified in-tree this run (the reviewer's own verification at fast_gate.py:106-123 confirmed)."
+    },
+    {
+     "defect_id": "F3-external-fetch-unreadjudicable",
+     "action": "rejected",
+     "note": "Coverage disclosure, not an asserted error (reviewer: 'None required for this artifact'). Carried in the record's coverage notes; the disclosure regime already covers it; the hetero axis (which would spot-check live pages with web access) is closed this run — 2 bounded wall-clock attempts, DEGRADED, disclosed."
+    }
+   ]
+  },
+  {
+   "round": 7,
+   "same_source_findings": 6,
+   "hetero_findings": 0,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "F1-f822-f823-gloss-swap",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "artifact-open-items.md lines 70-72 (the defined-name class boundary)",
+     "evidence": "Artifact: \"F821/F823/F822 are the DEFINED-NAME class (lookup of a name that does not exist / is not exported / referenced before assignment)\" — read positionally, this pairs F823 with \"is not exported\" and F822 with \"referenced before assignment\". The run's own fetched enumeration lists \"F821 undefined-name; F822 undefined-export; F823 undefined-local\" — the two glosses are swapped relative to the listed code order. The partition conclusion is unaffected.",
+     "suggestion": "Reorder the code list to F821/F822/F823 to match the gloss order, or reorder the glosses."
+    },
+    {
+     "defect_id": "F2-env-clause-provenance-unresolvable",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "artifact-open-items.md Item 3 Facts (conditional-execution bullet) and Coverage disclosures",
+     "evidence": "Artifact marks as \"[transcript-sourced, not doc-verbatim: hooks inherit the process env; a project env block could set a flag; the hooks.json `if` field]\". The vendored mechanism-of-record (Q2_hook_disable) carries only \"The only in-repo lever is plugin-author-built conditional execution (env-var guard inside the hook command; or an `if` field authored inside the plugin's own hooks.json)\" — no process-env-inheritance or project-env-block sentence — and the guide-agent transcript itself is not vendored anywhere in the run directory (only its distillation is on file). A load-bearing feasibility clause points at a source not inspectable from run materials.",
+     "suggestion": "Vendor the transcript snippet under authority/, or downgrade the env-inheritance/env-block clause to reasoned inference."
+    },
+    {
+     "defect_id": "F3-incident-signal-class-misattribution",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "artifact-open-items.md disclosed-cost parenthetical vs Item 1 Facts and lines 63-66",
+     "evidence": "Cost disclosure: \"a truly-dead import's accumulating fingerprint (the incident's own escalation signal) no longer trips the breaker\". But the Facts state \"the incident's loop-state carries a live F401 transient fingerprint\", the vendored report states the F401 finding does not exist at HEAD, and ADR #75 calls it \"the F401 transient\" (loop-state verbatim: \"thrashing on repeated root cause (>= 3x): tests/test_parent_death.py:ruff check:... f401 [*] `select` imported but unused\"). The incident's escalation signal was therefore a TRANSIENT-class fingerprint, not a genuinely-dead import's — the parenthetical assigns the incident's case to the opposite class of the doc's own dichotomy.",
+     "suggestion": "Reword the parenthetical to cite the incident as demonstrating the accumulate-to-escalate mechanism, not as an instance of the genuinely-dead class."
+    },
+    {
+     "defect_id": "C1-citation-coverage-boundary",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "C1 external-surface verification scope of this leg",
+     "evidence": "The 43-code F-family completeness was verified against evidence/R5-F-family-sweep.json only (independent count = 43; partition verdict present) — no web access, live ruff rules index not fetchable; release-dependence stands as disclosed. Everything local checked clean: F811/F841/F842/E402 verdicts match their evidence files (all verified, fetched quotes, honest boundary notes); the cross-file single-file lint mechanism verified in fast_gate.py check_python on BOTH main and the worktree; the option-(c) cost locus is exactly right (fingerprint built at the gate-fail call path; feed and block decision separable there). Incident loop-state verified live: F401 fingerprints present with actual breaker thrashing trips; no E402 match in the file.",
+     "suggestion": "The implementing topic's planned 4-sequence ruff probe covers the residual empirical gap."
+    },
+    {
+     "defect_id": "C2C7-single-source-boundary",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "C2/C7 doc-quote surface of this leg",
+     "evidence": "The exit-2/exit-0 stderr quotes, no-per-hook-disable sentence, 10k cap, coarse-lever kill-scopes verified only against the vendored record (single-source, same session) — artifact-to-record chain verbatim; the one independently fetched claim (--continue/--resume replay) matches its evidence file (verified). The artifact discloses the single-source chain.",
+     "suggestion": "Re-fetch the primary pages if a later round touches these items after any CC-docs change."
+    },
+    {
+     "defect_id": "C4-untracked-state-boundary",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "Item 2 'UNTRACKED' claim and header 'fast-gate worktrees' plural",
+     "evidence": "The incident trio's presence is verified and the project's .gitignore has no .system_design entry — but VCS untracked-state rests on ADR #75's record (no git access in this leg). One fast-gate worktree verified carrying ADR #75 verbatim; main has no entry 75; other fast-gate worktrees not enumerated. All C4/C5/C6 in-tree facts otherwise checked clean, including: install.md's Disable hooks section exists and currently documents only plugin-level disable (the proposed coarse-lever lines genuinely absent); the csr durable-record pattern verified in SKILL.md; fork-pr-check.sh absent (repo glob, workspace glob, .github absent).",
+     "suggestion": "No artifact change required; noted so the maintainer knows which legs rested on ADR authority vs direct inspection."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-f822-f823-gloss-swap",
+     "action": "fixed",
+     "note": "Code list reordered to F821/F822/F823 to match the gloss order (does not exist / is not exported / referenced before assignment) — glosses now pair positionally with the fetched enumeration's code order."
+    },
+    {
+     "defect_id": "F2-env-clause-provenance-unresolvable",
+     "action": "fixed",
+     "note": "Downgraded per suggestion (b): the marker now scopes the hooks.json `if` field as record-sourced and the env-inheritance + project-env-block clauses as REASONED INFERENCE (the guide transcript is distilled in the record, not vendored); the Item-3 rationale's mislabel of the env-block clause corrected from 'transcript-sourced' to 'inferred'."
+    },
+    {
+     "defect_id": "F3-incident-signal-class-misattribution",
+     "action": "fixed",
+     "note": "Parenthetical reworded: the incident demonstrated the accumulate-to-escalate MECHANISM with its live F401 TRANSIENT fingerprint; under option (c) that specific fingerprint would be exempted from the feed (the recommendation's point); the genuine-class feed loss is stated as the residual cost, not the incident's case. The reviewer's live loop-state verification (verbatim 'thrashing on repeated root cause (>= 3x): ... f401' + no E402 match) corroborates both the transient classification and the accepted-residual call."
+    },
+    {
+     "defect_id": "C1-citation-coverage-boundary",
+     "action": "rejected",
+     "note": "Coverage disclosure, not an artifact defect. Carried in the record's coverage notes; the live-page adjudication gap is bound by the release-dependence disclosure + version-bump re-sweep obligation; the 4-sequence probe covers the empirical residue."
+    },
+    {
+     "defect_id": "C2C7-single-source-boundary",
+     "action": "rejected",
+     "note": "Coverage disclosure, not an artifact defect. Carried; the re-fetch condition is already in the doc."
+    },
+    {
+     "defect_id": "C4-untracked-state-boundary",
+     "action": "rejected",
+     "note": "Coverage disclosure, not an artifact defect. Carried; the untracked-state chain (shell-verified '??' + unignored at the round-2 reconcile, on file in round2-dispositions.json) and the header's plural-worktrees phrasing verified accurate by this leg."
+    }
+   ]
+  }
+ ],
+ "substantive_converged": true,
+ "coverage": [
+  "core-claims-coverage: 8/8",
+  "cap=7, rounds=7",
+  "intake: narrow, span 3 claim domains, cap declared 7",
+  "run.json present — used as-is (a stale multi-session record would be coverage-disclosed here; single-session dirs never hit it)",
+  "leg counts (sidecar): same-family 7, hetero 2",
+  "transcription provenance: 0 kind remaps at this emission (the tool emits verbatim)",
+  "schema re-validated: OK"
+ ],
+ "stalemate": false,
+ "rightness": "human_confirm_required",
+ "cap": 7,
+ "core_claims": [
+  "C1 — transient-class mechanics: within the skill-minimum select (E4/E7/E9/F), the F family's UNUSED-BINDING rules are exactly F401 (unused import), F811 (redefinition while the earlier binding is unused), F841 (unused local), and F842 (unused annotation-only binding) — each flags a symbol that is merely not-yet-used or not-yet-removed in a mid-sequence state and self-heals when the multi-edit sequence completes; the completeness boundary is rule semantics (F821 is the defined-name class — lookup of a nonexistent name — never an unused-binding subject; E4/E7/E9 are pycodestyle style/ops classes) — so the exempted transient class is enumerable at the rule-code level (F401+F811+F841+F842 — completeness grounded in a fetched full F-family enumeration, 43 codes, 2026-12-03, release-dependent) and a rule-code breaker-feed exemption is a deterministic predicate (reverse-order F821 order-transients and the verified E402 placement-transient keep feeding the breaker as accepted residuals, disclosed).",
+  "C2 — CC advisory surface (doc-quoted 2026-12-03): PostToolUse supports hookSpecificOutput.additionalContext on exit 0 (non-blocking, 10k-char cap, model-visible as a system reminder, REPLAYED on --continue/--resume — stale advisories persist across resumes); PostToolUse exit-2 stderr reaches Claude non-blocking; exit-0 stderr reaches nobody (debug log only).",
+  "C3 — option-(b) adjudication: ADR #75 Rejected (d) rejects \"demoting the fast-gate lint half to advisory wholesale\" (abandons the ANCHORED teeth), while the same ADR's Residual (1) left the context-channel variant OPEN pending feasibility; with C2 supplying the feasibility, option (b) is rejected on merits (teeth loss + resume-replay staleness re-injecting resolved transients).",
+  "C4 — trio authority structure: queue.md is the FROZEN authority (read-only guarded by blueprint_guard, revision-channel-only per plan-driven-mode.md); the incident project's trio sat UNTRACKED under its own convention (.system_design/steps/ — absent from solidforge skills); solidforge's own convention is docs/plan-queues/ (tracked); the queue path is caller-supplied (--queue-ref).",
+  "C5 — phantom surface: fork-pr-check.sh (the original report's named denylist surface) does not exist anywhere in the repo.",
+  "C6 — arm scope: arm's GITIGNORE_ENTRIES covers the loop runtime state (loop-state.json, runs/) plus the secrets/provider-config family — plan/queue were never ignore-provisioned, correctly, because they are authority artifacts rather than runtime state; the pd run-record's NATIVE location IS the ignored runs/ (machine-generated telemetry by design — the durable audit copy is a separate explicit act, the csr docs/ pattern).",
+  "C7 — no per-hook disable (doc-quoted 2026-12-03): \"There is no way to disable an individual hook while keeping it in the configuration\"; the existing levers are disableAllHooks (all-or-nothing, also kills statusline + @ command), enabledPlugins per-plugin false (kills the plugin whole), managed-scope switches; the only in-repo lever is plugin-author-built conditional execution (env-var guard in the hook command, or an if field inside the plugin's own hooks.json).",
+  "C8 — env-guard principle conflict: an env-var guard fails BOTH of ADR #75 Rejected (a)'s classes — a project-committed setter is the committed-vector class (repo-committed control of gate behavior, untracked-guard implication), a user-side setter the user-maintained-environment class (zero-burden, ruled out for pins 2026-12-03); the anchored semantics removed the dominant disable motive (phantom blocks on config-less projects)."
+ ],
+ "authority_ref": "/Users/solosus/dev/ws-ai/solidforge/workspace/cross-source-review/runs/20261203-openitems-fastgate/authority/verification-snapshot.md"
+}

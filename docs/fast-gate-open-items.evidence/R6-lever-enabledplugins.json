@@ -1,0 +1,9 @@
+{
+  "claim_id": "R3-lever-enabledplugins",
+  "verdict": "narrowed",
+  "quote": "Settings reference #enabledplugins: 'Turn individual [plugins] on or off, keyed by `plugin-name@marketplace-name`.' ... 'Type: object mapping `plugin-name@marketplace-name` to a Boolean' ... example: '{ \"enabledPlugins\": { \"code-formatter@team-tools\": true, \"deployment-tools@team-tools\": true, \"experimental-features@personal\": false } }'. Plugins overview (supporting): 'A Claude Code plugin is a directory of skills, agents, hooks, MCP servers, or other components that Claude Code installs and loads as one unit.' Plugins install (supporting): 'Disable for me: Claude Code writes `false` for the plugin in your .claude/settings.local.json and leaves it installed for the project.'",
+  "url": "https://code.claude.com/docs/en/settings-reference.md#enabledplugins",
+  "fetched_at": "2026-12-04",
+  "source_tier": "official-spec",
+  "note": "NARROWED per the task rule: the fetched docs document per-plugin Boolean on/off (shape grounded verbatim) but NEVER explicitly name the per-component kill scope — no fetched passage states that false stops hooks+skills+commands+agents; the 'loads as one unit' language makes whole-plugin reading plausible, and absence of a documented per-component mechanism is NOT documented impossibility. The earlier transcript-sourced exhaustive enumeration ('kills the plugin's hooks + skills + commands + agents') EXCEEDS the documented form — the decision doc's Item-3 lever facts are corrected by this verdict to the weaker documented form. Date-scoped anchor (live unversioned docs)."
+}

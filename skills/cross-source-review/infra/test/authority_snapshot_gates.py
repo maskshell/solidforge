@@ -2,7 +2,9 @@
 """authority_snapshot_gates.py — MB2: module B's test matrix.
 
 Every family maps 1:1 to a pinned clause of docs/module-b-proposal.md §2/§4
-(a family skipped is a DoD miss). Self-contained (rule 7): pure stdlib.
+(a family skipped for any reason OTHER than an absent gitignored live-witness
+fixture is a DoD miss; an absent fixture degrades to a disclosed skip — csr
+ADR #20). Self-contained (rule 7): pure stdlib.
 """
 
 import importlib.util
@@ -171,74 +173,84 @@ def main():
     check("overlapping-ranges-legal", ok, r.stderr[:120])
 
     # --- the corpus-conformance case (fixture PINNED to module-B's own dir:
-    # its only SKILL.md region is :43-43, which survives MB4's insertion) ---
+    # its only SKILL.md region is :43-43, which survives MB4's insertion).
+    # The fixture is GITIGNORED machine-state — absent on a fresh worktree =>
+    # disclosed skip, not a crash (csr ADR #20) ---
     src = os.path.join(
         REPO, "workspace", "cross-source-review", "runs", "20261007-module-b"
     )
-    staged = mk_run(None)
-    shutil.rmtree(staged)
-    shutil.copytree(src, staged)
-    os.remove(os.path.join(staged, "run.json")) if os.path.exists(
-        os.path.join(staged, "run.json")
-    ) else None
-    # derive the registry from the HAND COPY's REGIONS (the conversion, MB3)
-    regions = []
-    with open(
-        os.path.join(staged, "authority", "gen_snapshot.py"), encoding="utf-8"
-    ) as fh:
-        body = fh.read()
-    import re as _re
+    if not os.path.isdir(src):
+        print(
+            "  corpus-conformance (4 families): SKIP — the gitignored run dir "
+            "(20261007-module-b) is absent on this machine (disclosed, rule 3; "
+            "csr ADR #20)"
+        )
+    else:
+        staged = mk_run(None)
+        shutil.rmtree(staged)
+        shutil.copytree(src, staged)
+        os.remove(os.path.join(staged, "run.json")) if os.path.exists(
+            os.path.join(staged, "run.json")
+        ) else None
+        # derive the registry from the HAND COPY's REGIONS (the conversion, MB3)
+        regions = []
+        with open(
+            os.path.join(staged, "authority", "gen_snapshot.py"), encoding="utf-8"
+        ) as fh:
+            body = fh.read()
+        import re as _re
 
-    for m in _re.finditer(
-        r'\("([^"]+)",\s*(?:"[^"]*"|f"[^"]*"),\s*(\d+),\s*(\d+)\)', body
-    ):
-        regions.append(
-            {
-                "label": m.group(1),
-                "file": _re.search(
-                    rf'{m.group(1)}[^"]*"\s*,\s*f?"([^"]+)"', body
-                ).group(1)
-                if False
-                else None,
-                "start": int(m.group(2)),
-                "end": int(m.group(3)),
-            }
+        for m in _re.finditer(
+            r'\("([^"]+)",\s*(?:"[^"]*"|f"[^"]*"),\s*(\d+),\s*(\d+)\)', body
+        ):
+            regions.append(
+                {
+                    "label": m.group(1),
+                    "file": _re.search(
+                        rf'{m.group(1)}[^"]*"\s*,\s*f?"([^"]+)"', body
+                    ).group(1)
+                    if False
+                    else None,
+                    "start": int(m.group(2)),
+                    "end": int(m.group(3)),
+                }
+            )
+        # the file column: parse the tuples' second field properly
+        tuples = _re.findall(
+            r'\("([^"]+)",\s*(?:f"([^"]+)"|"([^"]+)"),\s*(\d+),\s*(\d+)\)', body
         )
-    # the file column: parse the tuples' second field properly
-    tuples = _re.findall(
-        r'\("([^"]+)",\s*(?:f"([^"]+)"|"([^"]+)"),\s*(\d+),\s*(\d+)\)', body
-    )
-    regions = []
-    for label, fpath, path, a, b in tuples:
-        rel = fpath or path
-        if rel is None:
-            continue
-        rel = rel.replace("{CSR}", "skills/cross-source-review")
-        row = {"label": label, "file": rel, "start": int(a), "end": int(b)}
-        if "csr-eval" in label:
-            row["expect"] = "authority-snapshot"
-        regions.append(row)
-    with open(os.path.join(staged, "authority", "anchors.json"), "w") as fh:
-        json.dump(regions, fh, indent=1)
-    r = run_tool(staged)
-    snap = os.path.join(staged, "authority", "verification-snapshot.md")
-    check("corpus-conformance-structural", r.returncode == 0, r.stderr[:160])
-    if r.returncode == 0:
-        with open(snap, encoding="utf-8") as fh:
-            new = fh.read()
-        same_labels = all(f"## {row['label']}" in new for row in regions)
-        same_heads = all(
-            f"### {row['file']}:{row['start']}-{row['end']}" in new for row in regions
-        )
-        check("conformance-structural-labels+heads", same_labels and same_heads)
-        check(
-            "conformance-header-differs-by-design",
-            "authority_snapshot.py" in new
-            and "gen_snapshot.py" not in new.split("\n")[3],
-        )
-        # fenced bodies vs the CURRENT tree
-        bodies_ok = "Frame" in new  # :43-43 still carries the Frame step
-        check("conformance-bodies-vs-current-tree", bodies_ok)
+        regions = []
+        for label, fpath, path, a, b in tuples:
+            rel = fpath or path
+            if rel is None:
+                continue
+            rel = rel.replace("{CSR}", "skills/cross-source-review")
+            row = {"label": label, "file": rel, "start": int(a), "end": int(b)}
+            if "csr-eval" in label:
+                row["expect"] = "authority-snapshot"
+            regions.append(row)
+        with open(os.path.join(staged, "authority", "anchors.json"), "w") as fh:
+            json.dump(regions, fh, indent=1)
+        r = run_tool(staged)
+        snap = os.path.join(staged, "authority", "verification-snapshot.md")
+        check("corpus-conformance-structural", r.returncode == 0, r.stderr[:160])
+        if r.returncode == 0:
+            with open(snap, encoding="utf-8") as fh:
+                new = fh.read()
+            same_labels = all(f"## {row['label']}" in new for row in regions)
+            same_heads = all(
+                f"### {row['file']}:{row['start']}-{row['end']}" in new
+                for row in regions
+            )
+            check("conformance-structural-labels+heads", same_labels and same_heads)
+            check(
+                "conformance-header-differs-by-design",
+                "authority_snapshot.py" in new
+                and "gen_snapshot.py" not in new.split("\n")[3],
+            )
+            # fenced bodies vs the CURRENT tree
+            bodies_ok = "Frame" in new  # :43-43 still carries the Frame step
+            check("conformance-bodies-vs-current-tree", bodies_ok)
 
     print(f"\n{len(PASSES)} pass, {len(FAILURES)} fail (MB2 families)")
     if FAILURES:

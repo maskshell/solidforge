@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """durable_record_gates.py — module R′'s test matrix (csr ADR #16; 1:1 with
 the proposal §2.1/§4). Self-contained (rule 7): pure stdlib; the own-run
-fixture is read-only (the record lands in a scratch out-dir)."""
+fixture is read-only (the record lands in a scratch out-dir). The own-run
+fixture is gitignored machine-state: absent on a fresh worktree => the seven
+live-witness families degrade to a disclosed skip (csr ADR #20); the
+synthetic families always run."""
 
 import importlib.util
 import json
@@ -34,55 +37,54 @@ def main():
     scratch = os.path.join(REPO, "workspace", "scratch")
     os.makedirs(scratch, exist_ok=True)
 
-    print("Happy path (the own-run fixture, read-only; scratch out-dir):")
-    out = tempfile.mkdtemp(dir=scratch, prefix="mr-gate-")
-    dest, state = DRG.emit(
-        os.path.join(
-            REPO, "workspace", "cross-source-review", "runs", "20261008-module-r"
-        ),
-        out,
+    # The own-run fixture is GITIGNORED machine-state (workspace/…/runs) — a
+    # fresh per-topic worktree does not have it. Absent fixture => disclosed
+    # skip for the seven live-witness families (csr ADR #20); the synthetic
+    # families below still run. NOT a silent pass: the skip prints loud.
+    own = os.path.join(
+        REPO, "workspace", "cross-source-review", "runs", "20261008-module-r"
     )
-    rec = json.load(open(dest, encoding="utf-8"))
-    notes = " | ".join(rec["coverage"])
-    check(
-        "own-run-stem-named",
-        os.path.basename(dest) == "module-r-proposal.convergence-record.json",
-    )
-    check(
-        "own-run-notes-present",
-        all(
-            s in notes
-            for s in ("operator intervention:", "leg counts", "0 kind remaps")
-        ),
-    )
-    check(
-        "own-run-schema-or-disclosed",
-        ("schema re-validated" in notes) or ("SKIPPED" in notes),
-    )
-    check("tmp-cleaned", not os.path.exists(dest + ".tmp"))
-
-    print("Refusals:")
-    _, s2 = DRG.emit(
-        os.path.join(
-            REPO, "workspace", "cross-source-review", "runs", "20261008-module-r"
-        ),
-        out,
-    )
-    check("idempotent-noop", s2.startswith("identical"))
-    rec["coverage"].append("MUTATED")
-    with open(dest, "w", encoding="utf-8") as fh:
-        json.dump(rec, fh, indent=1)
-    try:
-        DRG.emit(
-            os.path.join(
-                REPO, "workspace", "cross-source-review", "runs", "20261008-module-r"
-            ),
-            out,
+    if not os.path.isdir(own):
+        print(
+            "  own-run families (7): SKIP — the gitignored run dir "
+            "(20261008-module-r) is absent on this machine (disclosed, rule 3; "
+            "csr ADR #20)"
         )
-        check("overwrite-guard-differing-refuses", False, "no refusal")
-    except DRG.DurableError as e:
-        check("overwrite-guard-differing-refuses", "DIFFERING" in str(e))
-    check("overwrite-refusal-tmp-cleaned", not os.path.exists(dest + ".tmp"))
+    else:
+        print("Happy path (the own-run fixture, read-only; scratch out-dir):")
+        out = tempfile.mkdtemp(dir=scratch, prefix="mr-gate-")
+        dest, state = DRG.emit(own, out)
+        rec = json.load(open(dest, encoding="utf-8"))
+        notes = " | ".join(rec["coverage"])
+        check(
+            "own-run-stem-named",
+            os.path.basename(dest) == "module-r-proposal.convergence-record.json",
+        )
+        check(
+            "own-run-notes-present",
+            all(
+                s in notes
+                for s in ("operator intervention:", "leg counts", "0 kind remaps")
+            ),
+        )
+        check(
+            "own-run-schema-or-disclosed",
+            ("schema re-validated" in notes) or ("SKIPPED" in notes),
+        )
+        check("tmp-cleaned", not os.path.exists(dest + ".tmp"))
+
+        print("Refusals:")
+        _, s2 = DRG.emit(own, out)
+        check("idempotent-noop", s2.startswith("identical"))
+        rec["coverage"].append("MUTATED")
+        with open(dest, "w", encoding="utf-8") as fh:
+            json.dump(rec, fh, indent=1)
+        try:
+            DRG.emit(own, out)
+            check("overwrite-guard-differing-refuses", False, "no refusal")
+        except DRG.DurableError as e:
+            check("overwrite-guard-differing-refuses", "DIFFERING" in str(e))
+        check("overwrite-refusal-tmp-cleaned", not os.path.exists(dest + ".tmp"))
 
     td = tempfile.mkdtemp(dir=scratch, prefix="mr-gate-ns-")
     with open(os.path.join(td, "frame.md"), "w", encoding="utf-8") as fh:

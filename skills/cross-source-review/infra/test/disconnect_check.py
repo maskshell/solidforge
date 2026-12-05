@@ -114,6 +114,9 @@ REQUIRED_FILES = {
     "infra/test/authority_snapshot_gates.py": (
         "MB2: module B's test matrix (refusals/determinism/conformance)"
     ),
+    "infra/test/hetero_round_diff_gates.py": (
+        "substrate-determinism v1: the round-diff injection builder's test matrix (pd ADR #75 / csr ADR #18)"
+    ),
     "infra/test/assemble_run_gates.py": (
         "MC3: the frame/classifier/envelope test file"
     ),

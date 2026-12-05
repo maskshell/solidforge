@@ -247,6 +247,36 @@ def check_research():
     print("  research plan-model -> research-v1 profile + .research.json emitted: PASS")
 
 
+def check_outer_bare_array_refused():
+    # The CLI-friction report's fourth class (2026-12-04): a BARE findings
+    # array passed to --outer used to flow into verdict.emit, fail its
+    # isinstance check, and be recorded outer-not-run — the reviewer's actual
+    # findings silently discarded while the run looked honest. produce.py now
+    # refuses loudly (rule 3: never a silent green); this probe pins the
+    # refusal AND names the envelope in the error.
+    with tempfile.TemporaryDirectory() as td:
+        pm_path = _write_pm(td, _complete_pm())
+        outer_path = os.path.join(td, "bare-array.json")
+        with open(outer_path, "w", encoding="utf-8") as fh:
+            json.dump([{"severity": "warning", "kind": "over-engineering"}], fh)
+        proc = _run_produce(pm_path, td, name="bare-array", outer_path=outer_path)
+        if proc.returncode == 0:
+            _fail(
+                f"bare-array --outer must be refused (non-zero exit), got 0; stderr={proc.stderr}"
+            )
+        if '"findings"' not in proc.stderr and "findings" not in proc.stderr:
+            _fail(
+                f"bare-array refusal must name the expected envelope shape, got: {proc.stderr}"
+            )
+        if os.path.exists(os.path.join(td, "bare-array.run-record.json")):
+            _fail(
+                "bare-array refusal must NOT emit any artifacts (loud exit before freeze)"
+            )
+    print(
+        '  --outer bare array -> loud refusal naming the {"findings": [...]} envelope: PASS'
+    )
+
+
 def main():
     print("produce_goldens (orchestrator entry point):")
     failures = []
@@ -255,6 +285,7 @@ def main():
         check_converge_with_outer,
         check_defect_fails,
         check_research,
+        check_outer_bare_array_refused,
     ):
         try:
             fn()

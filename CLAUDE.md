@@ -24,6 +24,8 @@ python3 skills/parallel-development/infra/test/arm_revert.py        # --revert r
 python3 skills/parallel-development/infra/test/plugin_layout.py     # plugin.json + hooks.json + agents well-formed
 python3 skills/parallel-development/infra/test/run_record.py
 python3 skills/parallel-development/infra/test/plan_queue_detect.py  # rich-path producer-marker detection (fail-safe)
+python3 skills/parallel-development/infra/test/plan_queue_tracking_policy.py  # init echoes the trio tracking policy (ruling 2, docs/fast-gate-open-items-decision.md)
+python3 skills/parallel-development/infra/test/plan_queue_cli_forms.py  # --item-id dual form + missing-both loud + --upstream names its producer (the CLI-friction batch, 2026-12-04)
 python3 skills/parallel-development/infra/test/hetero_review_wiring.py  # different-family wrapper ↔ loop_state + adversarial-stalemate round-trip (ADR #40)
 python3 skills/parallel-development/infra/test/drift_check.py             # rule-7 boilerplate drift (advisory; design-pattern-review-value.md D3)
 python3 skills/parallel-development/infra/test/adapter_shape_check.py     # *_adapter.py violation-log shape contract (blocker)

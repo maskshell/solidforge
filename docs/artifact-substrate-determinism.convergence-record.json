@@ -1,0 +1,223 @@
+{
+ "artifact": "/Users/solosus/dev/ws-ai/solidforge/workspace/cross-source-review/runs/20261203-substrate-determinism/artifact-substrate-determinism.md",
+ "rounds": [
+  {
+   "round": 1,
+   "same_source_findings": 6,
+   "hetero_findings": 0,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "F1-iff-condition-spec",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "Decision (d) vs Tests section (artifact lines 8 and 12)",
+     "evidence": "Decision (d): needles enter the assert 'present IFF injection blocks are present in the assembled text (the mirror of the hunt-targets check, present IFF prior_findings non-empty, csr ADR #14)'. Tests section: 'injection present IFF round >= 2 asserted at the assembled-text level'. Two different condition variables for the same mechanism. The verified precedent conditions on a build INPUT the assert receives (hetero_doc_review.py:593-597: `framing = \"already found:\" in text; if framing != bool(prior_findings)`) — 'injection blocks present in the assembled text' is not such an input, so under (d)'s wording an injection block the wrapper INTENDED to build but failed to build passes the assert silently; under Tests' wording (round >= 2) the failure mode for a MISSING round-(k-1) snapshot at rounds >= 2 is unspecified, and silence there is exactly the 'documented no-op' class rule 3 requires be declared (CLAUDE.md:40-43, verified verbatim).",
+     "suggestion": "Pin the assert's ground-truth variable to the build input (round >= 2 AND snapshot exists), state fail-loud behavior for a missing k-1 snapshot, and align (d)'s wording with the Tests wording."
+    },
+    {
+     "defect_id": "F2-appendix-attribution",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "Why section (artifact line 9), '(Appendix A, docs/design-pattern-review-value.md)'",
+     "evidence": "Artifact: 'the leg had to re-derive \"what changed\" from two full reads (Appendix A, docs/design-pattern-review-value.md)'. The cited Appendix A (verified at docs/design-pattern-review-value.md:104-120) records verdicts, findings, and fixes ('Blocker: the v2 `importlib.util` claim was factually wrong') but nowhere describes the leg's reading mechanism — 'two full reads' appears nowhere in it. The mechanism is TRUE at the substrate level (verified: step-2 CLI passes a live `--artifact` path, SKILL.md:49; no per-round artifact snapshot exists — repo-wide grep for artifact-round/snapshot patterns in the csr skill returns zero hits), but this citation is being asked to support a fact it does not contain.",
+     "suggestion": "Cite Appendix A only for the delta-introduction fact; state the re-read mechanism as a substrate fact derived from the step-2 CLI contract."
+    },
+    {
+     "defect_id": "F3-profile-route-names",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "Context section (artifact line 7), '(profiles: deepseek/bigmodel/minimax/qwen-bailian)'",
+     "evidence": "model-routing.md's committed profile-template row (verified via the snapshot, model-routing.md:52-100 region) enumerates `deepseek`, `bigmodel` (`_family: glm`), `minimax-cn`, `qwen-token-plan-cn`, `qwen-bailian`. 'minimax' is not a route name (it is `minimax-cn`), and one of the two qwen routes (`qwen-token-plan-cn`) is silently dropped from the exemplar list. Non-load-bearing exemplification, but in a precision-critical ADR whose own cited corpus record shows round-over-round precision slips becoming blockers (design-pattern-review-value.md:117, round-6 numerical slip).",
+     "suggestion": "Use exact route names, or mark the list as illustrative ('e.g.')."
+    },
+    {
+     "defect_id": "F4-rule14-sanction-stretch",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "Rejected (a) (artifact line 10), 'that IS the enforcement-locus declaration (rule 14)'",
+     "evidence": "Rule 14's operative text (CLAUDE.md:138-140, verified): the sanctioned form is a declaration naming the enforcing gate — 'A one-line \"X is enforced by gate Y\" makes a re-statement the sanctioned form' — and it governs prose RE-STATEMENTS of gate-enforced constraints. The described provenance note 'documents a wrapper-computed input': it neither re-states a gate-enforced constraint (rule 14 then does not apply) nor names an enforcing gate (the sanctioned form). The note is likely fine prompt content, but under rule 15's assembly discipline, not via rule 14's declaration form as claimed.",
+     "suggestion": "Either have the provenance line name the enforcing gate (needle assert + snapshot-determinism test) or rest its sanction on rule 15 (deterministic in-code construction)."
+    },
+    {
+     "defect_id": "F5-c8-not-refetched",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "Context section, EXTERNAL CORROBORATION (C8)",
+     "evidence": "Verified record-internally only: the artifact's quote matches the vendored record verbatim (authority/swe-agent-aci-claim.json, including its elision point), and the record's caveats are preserved. The live arXiv abs page was NOT re-fetched in this review (no web tool in this leg) — quote fidelity to the current page rests on the vendored 2026-12-03 fetch. Both the artifact and the authority declare the claim non-load-bearing, so no downstream risk, but the verification chain is single-source.",
+     "suggestion": "None needed for the decision; if the claim ever becomes load-bearing, re-fetch before relying on it."
+    },
+    {
+     "defect_id": "F6-git-topology-unverifiable",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "Landing metadata (artifact line 3)",
+     "evidence": "Verified what the filesystem allowed: both worktrees exist (`/Users/solosus/dev/ws-ai/solidforge-wt-substrate-determinism/` and `/Users/solosus/dev/ws-ai/solidforge-wt-fast-gate-open-items/`), and ADR #75 exists in the fast-gate worktree's pd design-decisions.md:554 with a genuinely DIFFERENT title ('Fast-gate lint verdicts anchor in the PROJECT's expressed standard ... the 114-phantom incident's root repair') — the collision disclosure is accurate in substance, and main-HEAD 7ad8016 is corroborated by session git status. NOT verified (no git tooling in this leg): branch parentage ('branch substrate-determinism, cut from main 7ad8016') and the fast-gate branch's merge state; the draft's own landing-time ordinal re-derivation remains the operative safeguard.",
+     "suggestion": "None for the draft; the re-derive-at-landing clause already covers the unverifiable residue."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-iff-condition-spec",
+     "action": "fixed",
+     "note": "Assert ground truth pinned to the BUILD INPUT (round >= 2 AND the prior-round snapshot exists), mirroring the precedent's conditioning on bool(prior_findings); a missing k-1 snapshot at round >= 2 now fails LOUD in the Decision (d) text (rule 3 — silent skip named as the forbidden documented-no-op class); Tests wording aligned (missing-k-1 fail-loud asserted)."
+    },
+    {
+     "defect_id": "F2-appendix-attribution",
+     "action": "fixed",
+     "note": "Appendix A cited ONLY for the delta-introduction fact; the re-read mechanism restated as a substrate fact from the step-2 CLI contract (live --artifact path, no per-round snapshot), explicitly marked as not a fact the corpus record states."
+    },
+    {
+     "defect_id": "F3-profile-route-names",
+     "action": "fixed",
+     "note": "Exact route names now enumerated (deepseek / bigmodel / minimax-cn / qwen-bailian / qwen-token-plan-cn) — 'minimax' and the dropped qwen-token-plan-cn corrected."
+    },
+    {
+     "defect_id": "F4-rule14-sanction-stretch",
+     "action": "fixed",
+     "note": "Provenance-note sanction re-rested on rule 15 (assembly discipline, deterministic in-code construction); the rule-14 claim removed with the reason stated (the note documents an input, it does not re-state a gate-enforced constraint)."
+    },
+    {
+     "defect_id": "F5-c8-not-refetched",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect — of-record evidence is the same-day vendored web-claim-verifier fetch (2026-12-03, arXiv v3) whose caveats the artifact preserves verbatim; the re-fetch-if-it-becomes-load-bearing condition stands. Carried in the record's coverage notes."
+    },
+    {
+     "defect_id": "F6-git-topology-unverifiable",
+     "action": "rejected",
+     "note": "Coverage disclosure — branch parentage is git-tooling-verifiable only at landing; the artifact's re-derive-at-landing clause remains the operative safeguard and stays. Carried in the record's coverage notes."
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "same_source_findings": 7,
+   "hetero_findings": 0,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "SF-1",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "Decision (b) TOOL-SELECTION DOCTRINE, consumer-scoping sentence",
+     "evidence": "Artifact: 'the same-family legs and the main session run the full fallback chain (CGC → ast-grep → grep, workspace rule 12)'. Source checked: the csr same-family leg's agent definition carries 'tools: Read, Grep, Glob' — no Bash, no MCP. The spawned same-family leg cannot run CGC (MCP) or ast-grep (CLI); only the chain's grep tail. The hetero-vs-same-family contrast drawn by the sentence is false for the csr same-family leg; only the main-session half holds.",
+     "suggestion": "Re-scope: full chain = main session (and pd's session-side primary); csr's spawned same-family leg runs Read/Grep/Glob only — the grep tail of the chain."
+    },
+    {
+     "defect_id": "SF-2",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "Why section, measured-yield sentence",
+     "evidence": "Artifact: 'the substrate telemetry already counts assistant events and tool calls per leg (ADR #52)'. Source checked: csr hetero_doc_review.py telemetry field list — elapsed_s / stream_bytes / events / assistant_events / model / idle_s / killed — no tool-call counter; 'tool_use' appears only in the distilled stream-log code (per-block log lines, not a count); grep for tool_use/tool_calls/tool_count in pd hetero_review.py: zero matches; model-routing.md provider_runs telemetry enumerates resolved model / events / bytes / elapsed + profile_source. The events/turn-count readout IS supported; a 'tool calls' counter is not an existing telemetry field.",
+     "suggestion": "Rewrite to 'counts assistant events per leg (tool calls ride the distilled stream log, not a counter)' or drop 'tool calls'."
+    },
+    {
+     "defect_id": "SF-3",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "Decision (b) acquisition-ladder rung 2",
+     "evidence": "Artifact cites 'SF_PROJECT_NODE_BIN / SF_PROJECT_VENV_TOOLS; ADR #63–#65'. Source checked: pd design-decisions.md ADR #63 (line 459), #64 (466), #65 (473) — all three name only SF_PROJECT_NODE_BIN; grep for SF_PROJECT_VENV_TOOLS in that file: zero matches. The var's in-repo anchors are CLAUDE.md (Deterministic Gate Toolchain), README, USER_GUIDE, install.md. The ADRs establish the opt-in contract for node-bin; the venv opt-in is named only in the rules file/facades.",
+     "suggestion": "Cite 'ADR #63–#65 (node opt-in) + the Deterministic Gate Toolchain rule' for the pair, or scope the ADR citation to SF_PROJECT_NODE_BIN alone."
+    },
+    {
+     "defect_id": "SF-4",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "Decision (d), missing-k-1-snapshot clause",
+     "evidence": "Artifact: 'fails LOUD (rule 3 — a silent skip is precisely the documented-no-op class rule 3 forbids)'. Source checked: CLAUDE.md rule 3: 'emit an explicit coverage note and degrade to a documented no-op ... Faking a green gate violates the contract'. Rule 3 PRESCRIBES the documented no-op (with coverage note) as the sanctioned degradation and forbids the silent/faked-green class; the parenthetical calls a silent skip 'the documented-no-op class rule 3 forbids', inverting the cited rule's own category names.",
+     "suggestion": "Rename to 'the silent-skip class rule 3 forbids' or 'the undeclared-degradation class'."
+    },
+    {
+     "defect_id": "SF-5",
+     "severity": "coverage",
+     "kind": "citation-error",
+     "location": "Rejected (f), redundancy half",
+     "evidence": "Artifact: 'the leg's own Read view renders line numbers (harness-observed)'. Out-of-repo harness observation — no repo source states it, and this leg could not check the different-family leg's harness rendering. This session's own harness renders cat -n line numbers, but same-tool observation is not independent corroboration for the hetero subprocess's harness. The other two halves of rejection (f) check out: diff -u hunk headers is tool semantics, and the long-doc cost half is anchored (Appendix A).",
+     "suggestion": "Keep the provenance label but date/session-stamp the observation, or downgrade to 'expected' until re-observed on the hetero harness."
+    },
+    {
+     "defect_id": "SF-6",
+     "severity": "coverage",
+     "kind": "citation-error",
+     "location": "Landing metadata",
+     "evidence": "Branch names and cut points ('branch substrate-determinism, cut from main 7ad8016'; 'branch fast-gate-anchor') are unchecked by this leg (no git tooling): main HEAD 7ad8016 verified via the environment's git status, both worktree directories exist, and pd ADR #75 in the fast-gate worktree is a genuinely different decision — the collision disclosure is a verified source fact; the branch topology itself is unchecked.",
+     "suggestion": "None needed — low stakes; the artifact already re-derives the ordinal against the merged base at landing."
+    },
+    {
+     "defect_id": "SF-7",
+     "severity": "coverage",
+     "kind": "citation-error",
+     "location": "Context + Decisions (b)/(c)/(d) provenance tags",
+     "evidence": "Conversation-side provenance — 'a substrate design conversation (2026-12-03)', 'maintainer ruling 2026-12-03' (three times), 'mid-run research, 2026-12-03, maintainer-asked' (twice), 'confirmed by the maintainer mid-run 2026-12-03' — is recorded nowhere in repo artifacts this leg can read. All REPO-facing claims those rulings introduce (ladder rungs, landing topology, needle pattern) were independently verified; only the ruling provenance itself is unverifiable by a doc-reviewing leg.",
+     "suggestion": "None required — the tags are honest provenance labels; noted for the human adjudicator."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "SF-1",
+     "action": "fixed",
+     "note": "Consumer scoping re-stated: the full fallback chain (CGC → ast-grep → grep) is a MAIN-SESSION surface; csr's spawned same-family leg carries Read/Grep/Glob only (no Bash, no MCP — its agent definition), so it reaches only the chain's grep tail. The false hetero-vs-same-family contrast removed."
+    },
+    {
+     "defect_id": "SF-2",
+     "action": "fixed",
+     "note": "Telemetry claim narrowed to what exists: assistant events per leg (ADR #52); tool calls ride the distilled stream log, not a counter — parenthetical added verbatim per the finding."
+    },
+    {
+     "defect_id": "SF-3",
+     "action": "fixed",
+     "note": "ADR citation scoped: the #63–#65 lineage pins the NODE opt-in; the venv opt-in's anchors restated as the Deterministic Gate Toolchain rule + the facades."
+    },
+    {
+     "defect_id": "SF-4",
+     "action": "fixed",
+     "note": "Rule-3 parenthetical un-inverted: the silent-skip / undeclared-degradation class is what rule 3 forbids; the DOCUMENTED no-op with a coverage note is the sanctioned form, and silence is neither."
+    },
+    {
+     "defect_id": "SF-5",
+     "action": "fixed",
+     "note": "Harness observation now date/session-stamped (2026-12-03 session; uncorroborated across harnesses — re-observe before relying). Provenance label kept per the finding's first option."
+    },
+    {
+     "defect_id": "SF-6",
+     "action": "rejected",
+     "note": "Coverage disclosure — branch topology is git-tooling-verifiable at landing; the artifact's re-derive-at-landing clause remains the operative safeguard. Carried in coverage notes."
+    },
+    {
+     "defect_id": "SF-7",
+     "action": "rejected",
+     "note": "Coverage disclosure — conversation-side provenance tags are honest labels for the human adjudicator, not repo-verifiable claims; the REPO-facing claims they introduce were independently verified by the leg. Carried in coverage notes."
+    }
+   ]
+  }
+ ],
+ "substantive_converged": true,
+ "coverage": [
+  "core-claims-coverage: 9/9",
+  "cap=7, rounds=2",
+  "intake: narrow, span 3 claim domains, cap declared 7",
+  "run.json present — used as-is (a stale multi-session record would be coverage-disclosed here; single-session dirs never hit it)",
+  "leg counts (sidecar): same-family 2, hetero 2",
+  "transcription provenance: 0 kind remaps at this emission (the tool emits verbatim)",
+  "schema re-validated: OK"
+ ],
+ "stalemate": false,
+ "rightness": "human_confirm_required",
+ "cap": 7,
+ "core_claims": [
+  "C1 — doctrine consistency: Decision (a)'s three-layer split does not contradict its declared operative text — rules 3/4 (coverage disclosure; deterministic-vs-advisory), 14 (enforcement-locus declaration), 15 (deterministic assembly) actually say what the draft claims they imply (CLAUDE.md:40-48, 138-149).",
+  "C2 — pd asymmetry: pd's hetero leg input is a diff — `adversarial_prompt(diff_ref, blueprint_ref, ...)` (hetero_review.py:577-600) — so v1's \"pd zero-change\" is a source fact, not an assumption.",
+  "C3 — csr contract & gap: the step-2 CLI passes `--artifact` (a live path) + `--round-index` + `--progress-file` (SKILL.md step 2) and no per-round artifact snapshot exists in the run-dir contract — so wrapper-side snapshot + diff from EXISTING args is feasible with NO new CLI surface.",
+  "C4 — assert IFF precedent: `_assert_adversarial_prompt` runs needles on the ASSEMBLED text and already implements a conditional-present check (the hunt-targets framing, present IFF prior_findings non-empty, hetero_doc_review.py:573-604) — Decision (d)'s injection clauses mirror an existing pattern, not a new mechanism.",
+  "C5 — in-repo precedent: `authority_snapshot.py` (csr ADR #12) replaced ten hand copies with a committed byte-deterministic primitive (docstring) — the \"hand-copy → committed primitive\" doctrine has run once before, on the authority side.",
+  "C6 — landing topology: `model-routing.md` `## Substrate` is the substrate decision-point doc (spawn blocks, provider-adding, cost model) and pd ADR #74 landed NO_PROXY via model-routing spawn blocks + csr install.md — Decision (c)'s landing follows the nearest exemplar (rule 7).",
+  "C7 — delta evidence: Appendix A's round-2 blocker was introduced by a round-over-round revision (the v2 factual error, docs/design-pattern-review-value.md) — cross-round deltas are live review targets today, currently found by full re-reads.",
+  "C8 — external corroboration (non-load-bearing): the SWE-agent ACI claim is verified against the fetched arXiv abstract (vendored record, fetched 2026-12-03, v3 anchor); the decision does not depend on it.",
+  "C9 — rejection basis: the line-numbered-artifact injection is rejected as redundant (the leg's Read view renders line numbers, harness-observed; `diff -u` hunk headers carry changed-region line numbers) AND cost-inverted (full-text injection bloats long-doc prompts) — both halves must hold for the rejection to stand."
+ ],
+ "authority_ref": "/Users/solosus/dev/ws-ai/solidforge/workspace/cross-source-review/runs/20261203-substrate-determinism/authority/verification-snapshot.md"
+}

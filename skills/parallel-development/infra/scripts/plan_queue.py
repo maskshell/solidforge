@@ -464,18 +464,28 @@ def main(argv=None):
     s_init.add_argument("--plan-ref", default=None)
 
     sub.add_parser("next-item")
+    # item_id takes BOTH forms on every item-taking subcommand — positional
+    # (the original surface) AND `--item-id` (the flag form first-tried by the
+    # operator session, which failed loud with "invalid choice" — a recoverable
+    # retry cost, the CLI-friction report's fourth class, 2026-12-04). The two
+    # dests normalize after parse_args (missing BOTH exits loud).
     s_claim = sub.add_parser("claim")
-    s_claim.add_argument("item_id")
+    s_claim.add_argument("item_id_pos", nargs="?", default=None, metavar="ITEM_ID")
+    s_claim.add_argument("--item-id", dest="item_id_opt", default=None)
     s_complete = sub.add_parser("complete")
-    s_complete.add_argument("item_id")
+    s_complete.add_argument("item_id_pos", nargs="?", default=None, metavar="ITEM_ID")
+    s_complete.add_argument("--item-id", dest="item_id_opt", default=None)
     s_block = sub.add_parser("block")
-    s_block.add_argument("item_id")
+    s_block.add_argument("item_id_pos", nargs="?", default=None, metavar="ITEM_ID")
+    s_block.add_argument("--item-id", dest="item_id_opt", default=None)
     s_block.add_argument("--root-cause", required=True)
     s_skip = sub.add_parser("skip")
-    s_skip.add_argument("item_id")
+    s_skip.add_argument("item_id_pos", nargs="?", default=None, metavar="ITEM_ID")
+    s_skip.add_argument("--item-id", dest="item_id_opt", default=None)
     s_skip.add_argument("--reason", default="")
     s_ro = sub.add_parser("resolve-odp")
-    s_ro.add_argument("item_id")
+    s_ro.add_argument("item_id_pos", nargs="?", default=None, metavar="ITEM_ID")
+    s_ro.add_argument("--item-id", dest="item_id_opt", default=None)
     s_ro.add_argument("odp_id")
     s_ro.add_argument("--resolution", required=True)
     s_ro.add_argument(
@@ -494,6 +504,17 @@ def main(argv=None):
     sub.add_parser("get")
 
     args = p.parse_args(argv)
+    # Normalize the item_id dual form (see the argparse comment above): the
+    # flag wins when both are given; missing BOTH is a loud usage error, not
+    # a TypeError deep in the handler.
+    if args.cmd in {"claim", "complete", "block", "skip", "resolve-odp"}:
+        args.item_id = args.item_id_opt or args.item_id_pos
+        if not args.item_id:
+            sys.exit(
+                "error: missing item_id — pass `plan_queue.py "
+                f"{args.cmd} <item_id>` or `plan_queue.py {args.cmd} "
+                "--item-id <item_id>`"
+            )
     state = load()
 
     if args.cmd == "init":
@@ -515,7 +536,21 @@ def main(argv=None):
         save(state)
         print(
             json.dumps(
-                {"ok": True, "state_file": state_file(), "summary": summary(state)}
+                {
+                    "ok": True,
+                    "state_file": state_file(),
+                    "summary": summary(state),
+                    # Ruling 2 of docs/fast-gate-open-items-decision.md
+                    # (ADOPTED 2026-12-04): init is the surface that
+                    # materializes the trio — it echoes the tracking policy
+                    # (a JSON FIELD, not a stdout line: consumers parse this
+                    # output with json.loads).
+                    "tracking_policy": "plan + queue = TRACKED (commit them "
+                    "wherever they live); the run-record's native home "
+                    ".claude/parallel-dev/runs/ stays gitignored BY DESIGN — "
+                    "copy a converged record into docs/ explicitly for the "
+                    "durable audit trail",
+                }
             )
         )
 
@@ -616,7 +651,10 @@ def main(argv=None):
         if rc != 0:
             sys.exit(
                 f"error: loop_state mark-converged refused for item {args.item_id} "
-                f"(outer ring didn't run?): {out.strip()}"
+                f"({out.strip()} | the outer ring didn't run — spawn the "
+                "code-reviewer, then run `loop_state.py record-outer --verdict "
+                "<pass|rewrite>` BEFORE `plan_queue.py complete` — the "
+                "per-item dual-ring DoD, ADR #16)"
             )
         rc, out = _run_loop_state(["run-record"])
         if rc != 0:

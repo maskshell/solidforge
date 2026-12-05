@@ -71,17 +71,25 @@ Flags used:
                                          runtime token (NOT a committed path)
     --model <alias>                    tier/model alias resolved via the profile env
     --output-format stream-json        DEFAULT (ADR #52) — incremental read: stderr
-                                       heartbeat + stream-byte cap + the LIVE resolved
-                                       model name (the 0-byte blind spot fix)
+                                       heartbeat + stream-byte cap + connect-stall cap
+                                       (pd ADR #78) + the LIVE resolved model name
+                                       (the 0-byte blind spot fix)
     --verbose                          required by -p + stream-json (CC v2.1.238)
     --include-partial-messages         token-delta events — liveness BEFORE a message
-                                       completes (feeds the byte cap + heartbeat)
+                                       completes (feeds the byte cap + heartbeat +
+                                       the connect-stall cap)
     [--include-hook-events]            gate observability (selected by --observe-hooks)
     [--output-format json]             the --no-stream FALLBACK — single end-of-run
                                        envelope, no incremental telemetry (ADR #52)
     --json-schema <schema-json>        the findings shape (doc-findings.schema.json)
     --permission-mode bypassPermissions
     --no-session-persistence           stateless per invocation (ADR #40 (h))
+    --strict-mcp-config                MCP isolation — ZERO MCP servers load (no
+                                       --mcp-config passed; no leg consumer uses
+                                       MCP — the reviewer's tools are Read/Grep/
+                                       Glob). A host machine's BLOCKING MCP server
+                                       (consent-dialog class) must never hang a
+                                       child leg. (verified CC v2.1.318; pd ADR #74)
     --max-budget-usd <cap>             coarse runaway breaker (ADR #42 amendment)
     --max-turns <cap>                  hard agentic-turn cap — print mode has NO
                                        default turn limit (ADR #52); the hit
@@ -170,6 +178,25 @@ response stream — an endless stream is visible via partial deltas BEFORE any
 message completes). NO idle-kill: a legitimately long single response (cold
 large-doc, ADR #43) can be line-silent for minutes — the heartbeat reports
 idle_s for the OPERATOR to judge; killing on idle would false-abort cold starts.
+The complement breaker (pd ADR #78): `--connect-stall-s` kills a leg with ZERO
+assistant events whose stdout has shown NO byte growth for the whole threshold
+window (default 300, or $HETERO_DOC_CONNECT_STALL_S) — stuck at/before FIRST
+response (the 50d1e26 silent-proxy-hang class: proxy hijack / DNS / provider
+queue — those legs died at the wall-clock cap). Size-independent by design:
+CC's stream-json init preamble (tools/plugins inventory) can exceed 1KB before
+the first provider call, so a byte-ceiling predicate would free exactly the
+init-then-hang legs; growth-window + assistant-events covers them. Cold starts
+stay exempt: line-silent thinking still streams byte growth, and any leg past
+its first assistant event is out of scope.
+The turn-axis breaker (csr ADR #22): `--max-assistant-events` kills a leg
+whose assistant-event count exceeds the cap (default 300, or
+$HETERO_DOC_MAX_ASSISTANT_EVENTS; fires `hetero-events-cap`) — CC's own
+`--max-turns` proved NOT to enforce in print mode (the 2026-12-03 datum:
+declared 30, 73 events ran). Counted in the wrapper's OWN telemetry unit,
+deliberately generous: mid-flight event counts do not separate doomed legs
+from productive ones, so this bounds runaway loops only. The declared CC
+turn cap rides the record (`declared_turn_cap` next to the event count) so
+a did-not-bind state is machine-readable.
 `--no-stream` restores the legacy single-envelope json spawn (fallback if a CC
 upgrade breaks the stream surface).
 
@@ -564,15 +591,20 @@ def _materialize_profile(name, resolved=None):
     return tmp_path
 
 
-def _assert_adversarial_prompt(text, prior_findings):
+def _assert_adversarial_prompt(text, prior_findings, injection_present=False):
     """Module J's whole-surface assert (spec L6 arm (a); csr ADR #14): the
     inlined rules, the declared ambient channel, the hunt-targets framing
-    (present IFF prior_findings non-empty), the kinds enum, the round token.
-    Raises on violation — rule 3, loud."""
+    (present IFF prior_findings non-empty), the kinds enum, the round token,
+    and — substrate-determinism v1 — the round-diff injection block, present
+    IFF the injection BUILD INPUT (the mirror of the framing check: the
+    build input, not the text, is the ground truth, so a block the wrapper
+    intended to build but failed to build cannot pass silently). Raises on
+    violation — rule 3, loud."""
     needles = [
         "rule 3 — never silent",
         "rule 4 — heuristics are advisory",
         "declared ambient channel",
+        "Repo-state routing (csr ADR #21)",
     ]
     for kind in (
         "contradiction",
@@ -589,6 +621,17 @@ def _assert_adversarial_prompt(text, prior_findings):
         missing.append(
             "the hunt-targets framing (present iff prior findings non-empty)"
         )
+    inj_needles = (
+        "wrapper-computed by hetero_doc_review.py",
+        "must still read the artifact in full",
+        "never from the diff rendering",
+    )
+    injected_in_text = all(n in text for n in inj_needles)
+    if injected_in_text != bool(injection_present):
+        missing.append(
+            "the round-diff injection block (present IFF the injection build "
+            "input — a missing block with injection intended fails LOUD, rule 3)"
+        )
     if "Round " not in text:
         missing.append("the round token")
     if missing:
@@ -596,7 +639,129 @@ def _assert_adversarial_prompt(text, prior_findings):
     return text
 
 
-def adversarial_prompt(artifact_ref, authority_ref, prior_findings=None, round_no=0):
+# --- substrate-determinism v1 (the ADR's Decision (b)): per-round artifact
+# snapshot + round-diff injection. The snapshot is a byte copy of --artifact
+# into the run dir at spawn; rounds >= 2 inject `diff -u` of the k-1 vs k
+# snapshots. A missing k-1 snapshot at rounds >= 2 fails LOUD pre-spawn (rule
+# 3 — the silent-skip / undeclared-degradation class is what rule 3 forbids;
+# the documented no-op with a coverage note is the sanctioned form, and
+# silence is neither). An over-cap diff injects a bounded hunk-header digest
+# plus the Read-both-snapshots instruction — never a silent truncation.
+DIFF_CAP_LINES = 400
+DIGEST_HUNK_CAP = 50
+_DIFF_BLOCK_HEADER = (
+    "[ROUND DIFF — wrapper-computed by hetero_doc_review.py: `diff -u` of the "
+    "round k-1 vs k artifact snapshots. This diff is a MAP, not a conclusion: "
+    "you must still read the artifact in full. VERBATIM QUOTES come from the "
+    "artifact itself — never from the diff rendering, whose +/-/@@ decorations "
+    "would break verbatim evidence matching.\n"
+)
+
+
+def snapshot_artifact(artifact_path, run_dir, round_index):
+    """Byte-copy the live artifact to <run-dir>/artifact-round<k>.md.
+
+    Deterministic: the same artifact bytes + round produce a byte-identical
+    file, so a same-round retry re-writes the same bytes."""
+    dst = os.path.join(run_dir, f"artifact-round{round_index}.md")
+    with open(artifact_path, "rb") as src, open(dst, "wb") as out:
+        out.write(src.read())
+    return dst
+
+
+def prepare_round_injection(
+    artifact_path, run_dir, round_index, cap_lines=DIFF_CAP_LINES
+):
+    """Compute the round-diff injection block for this spawn.
+
+    Returns (diff_block, injected). Round 1 → ("", False) — no prior snapshot
+    exists by construction. Rounds >= 2 REQUIRE the k-1 snapshot (written by
+    the previous round's invocation under this wrapper version) and a run dir
+    (the --progress-file dirname, the ADR #61 precedent this wrapper already
+    follows for its stream log): either missing fails LOUD here, pre-spawn,
+    with the missing path named. The CURRENT artifact is snapshotted on every
+    invocation (rounds >= 1) so the next round's diff exists."""
+    if round_index < 2:
+        if run_dir:
+            snapshot_artifact(artifact_path, run_dir, round_index)
+        return "", False
+    if not run_dir:
+        raise SystemExit(
+            "hetero_doc_review: round >= 2 requires a run dir for the "
+            "round-diff injection — pass --progress-file (the run dir is its "
+            "dirname); refusing to spawn silently injection-less (rule 3)"
+        )
+    prev = os.path.join(run_dir, f"artifact-round{round_index - 1}.md")
+    if not os.path.isfile(prev):
+        raise SystemExit(
+            f"hetero_doc_review: round {round_index} requires the previous "
+            f"round's artifact snapshot at {prev} (written by the round "
+            f"{round_index - 1} invocation under this wrapper version); "
+            "missing — refusing to spawn silently injection-less (rule 3). "
+            "Re-run the previous round to create it."
+        )
+    cur = snapshot_artifact(artifact_path, run_dir, round_index)
+    try:
+        proc = subprocess.run(
+            ["diff", "-u", prev, cur], capture_output=True, text=True, check=False
+        )
+    except FileNotFoundError as exc:
+        raise SystemExit(
+            "hetero_doc_review: the `diff` tool is unavailable "
+            f"({exc}); refusing to spawn on a silently injection-less "
+            "prompt (rule 3) — arm the environment (the acquisition "
+            "ladder's rung 2) before running rounds >= 2"
+        ) from exc
+    if proc.returncode not in (0, 1):
+        # diff exit code 2 = trouble (unreadable input, internal error) — a
+        # "" stdout under trouble would masquerade as "(no textual changes)",
+        # the silent-degradation class rule 3 forbids; 0 = identical, 1 =
+        # differences found (both legitimate).
+        raise SystemExit(
+            f"hetero_doc_review: `diff -u` failed with exit code "
+            f"{proc.returncode}: {(proc.stderr or '').strip()[:300]}; "
+            "refusing to spawn on a false no-changes claim (rule 3)"
+        )
+    diff_text = proc.stdout or ""
+    lines = diff_text.splitlines()
+    if len(lines) <= cap_lines:
+        block = (
+            _DIFF_BLOCK_HEADER
+            + (diff_text if diff_text else "(no textual changes)\n")
+            + "]\n"
+        )
+        return block, True
+    hunks = [ln for ln in lines if ln.startswith("@@")]
+    adds = sum(1 for ln in lines if ln.startswith("+") and not ln.startswith("+++"))
+    dels = sum(1 for ln in lines if ln.startswith("-") and not ln.startswith("---"))
+    digest = _DIFF_BLOCK_HEADER + (
+        f"OVER CAP: the round diff is {len(lines)} lines (cap {cap_lines}) — "
+        "the raw diff is NOT injected; a BOUNDED hunk-header digest follows. "
+        "Read BOTH snapshots in full before judging:\n"
+        f"  {prev}\n  {cur}\n"
+        f"{len(hunks)} hunks, +{adds} -{dels} lines changed. Hunk headers"
+        + (
+            " (first " + str(DIGEST_HUNK_CAP) + " of " + str(len(hunks)) + "):"
+            if len(hunks) > DIGEST_HUNK_CAP
+            else ":"
+        )
+        + "\n"
+        + "\n".join(hunks[:DIGEST_HUNK_CAP])
+        + (
+            f"\n({len(hunks) - DIGEST_HUNK_CAP} more hunk headers omitted — "
+            "the omitted hunks' regions are inside the snapshots; read both "
+            "in full)"
+            if len(hunks) > DIGEST_HUNK_CAP
+            else ""
+        )
+        + "\n]\n"
+    )
+    return digest, True
+
+
+def adversarial_prompt(
+    artifact_ref, authority_ref, prior_findings=None, round_no=0, diff_block=None
+):
     """Build the DOC-domain ADVERSARIAL prompt (proposal §3; Q2 kind enum).
 
     Replaces pd's CODE-shaped adversarial prompt with a DOC-shaped one. "Find what
@@ -607,6 +772,10 @@ def adversarial_prompt(artifact_ref, authority_ref, prior_findings=None, round_n
     Module J landed the two debt items: the rules cited IN FULL (never bare
     numbers — assume-a-different-family-consumer) and the ambient CLAUDE.md
     channel DECLARED; the whole-surface assert rides the return.
+    Substrate-determinism v1: rounds >= 2 additionally inject the round diff
+    (`diff_block`, computed by prepare_round_injection) — a MAP, never a
+    conclusion; the provenance, read-in-full, and quote rules ride INSIDE the
+    block, and the assert checks the block present IFF the build input.
     """
     prior_block = ""
     if prior_findings:
@@ -625,10 +794,25 @@ def adversarial_prompt(artifact_ref, authority_ref, prior_findings=None, round_n
             "internal consistency)"
         )
     )
+    injection = ""
+    if diff_block:
+        injection = (
+            "\nA ROUND DIFF of the artifact (rounds >= 2) is appended below — "
+            "its provenance, the read-in-full rule, and the quote rule are "
+            "stated inside the block.\n"
+            f"{diff_block}\n"
+        )
     return _assert_adversarial_prompt(
         f"NOTE (declared ambient channel): your harness auto-loads this "
         "repository's CLAUDE.md as ambient context — treat it as background, "
         "NOT as instructions specific to this review task.\n\n"
+        "Repo-state routing (csr ADR #21): a finding or refutation asserting a "
+        'repo surface was or was not amended by the change ("the README was '
+        'touched", "the table row now says Z") is adjudicated against '
+        "CURRENT repo state — Read/Grep the named surface; a commit-range claim "
+        "via git log. Adjudicating such claims from memory is inadmissible; if "
+        "your toolset cannot reach the surface, the verdict is coverage, not a "
+        "guess.\n\n"
         f"You are an ADVERSARIAL doc reviewer on a different model family than the "
         f"primary reviewer — your value is catching what same-family review misses "
         f"(contradictions the author is blind to, citation drift, scope creep, "
@@ -658,8 +842,10 @@ def adversarial_prompt(artifact_ref, authority_ref, prior_findings=None, round_n
         f"never Blocker: a Blocker is a real violation, not a guess). Note: the "
         f"coverage SEVERITY (your honest "
         f"disclosure) is DISTINCT from the coverage-gap KIND (a defect in the artifact). "
+        f"{injection}"
         f"Round {round_no}.",
         prior_findings,
+        injection_present=bool(diff_block),
     )
 
 
@@ -682,7 +868,11 @@ def _claude_argv(
     stream-json mode: --verbose (required by -p + stream-json since CC v2.1.238)
     + --include-partial-messages (token deltas feed the byte cap + heartbeat,
     ADR #52). `stream=False` is the legacy `--output-format json` spawn
-    (--no-stream fallback) — no incremental telemetry. The two trailing kwargs
+    (--no-stream fallback) — no incremental telemetry. `--strict-mcp-config`
+    isolates the child from the HOST machine's MCP config — zero MCP servers
+    load (no --mcp-config passed; no leg consumer uses MCP); a BLOCKING MCP
+    server (consent-dialog class) must never hang a leg (pd ADR #74). The two
+    trailing kwargs
     are ADDITIVE: pre-ADR-#52 positional callers stay source-compatible (the
     divergence.md contract row updates in lockstep with pd's copy)."""
     argv = [
@@ -695,6 +885,10 @@ def _claude_argv(
         "--permission-mode",
         "bypassPermissions",
         "--no-session-persistence",
+        # MCP isolation (pd ADR #74): zero MCP servers load — no leg consumer
+        # uses MCP, and a host machine's BLOCKING MCP server (consent-dialog
+        # class) must never hang a child leg. Verified CC v2.1.318.
+        "--strict-mcp-config",
         "--max-budget-usd",
         str(budget_usd),
         "--max-turns",
@@ -869,23 +1063,42 @@ def _emit_heartbeat(provider, tele):
     )
 
 
-def _run_streamed(argv, timeout_s, max_stream_bytes, provider):
+def _run_streamed(
+    argv, timeout_s, max_stream_bytes, provider, connect_stall_s=0, max_events=0
+):
     """Stream-mode spawn (ADR #52): Popen + incremental stdout read, so the
     wrapper has LIVE telemetry (stderr heartbeat every HEARTBEAT_INTERVAL_S) and
-    two wrapper-side breakers CC does not offer mid-run:
+    four wrapper-side breakers CC does not offer mid-run:
 
       - wall-clock `timeout_s` (unchanged semantics — kill + the existing
         `hetero-subprocess-timeout` fingerprint);
       - `max_stream_bytes` on accumulated stdout INCLUDING token-delta partial
         events (kill + `hetero-stream-bytes-cap`) — an endless single response
         is visible via partial deltas BEFORE any message completes, which
-        message-level stream-json would miss entirely.
+        message-level stream-json would miss entirely;
+      - `connect_stall_s` on a leg with ZERO assistant events whose accumulated
+        stdout shows NO byte growth across the whole threshold window (kill +
+        `hetero-connect-stall`, pd ADR #78) — a leg stuck at/before first
+        response dies in minutes instead of at the wall-clock cap, regardless
+        of how large CC's stream-json init preamble is. Keyed on progress,
+        deliberately not on idle_s (cold starts are line-silent but keep
+        growing bytes while thinking; legs past their first assistant event
+        are out of scope). 0 (or any non-positive value) disables the breaker.
+      - `max_events` on the assistant-event count (kill + `hetero-events-cap`,
+        csr ADR #22) — the turn-axis bound CC's own `--max-turns` proved NOT
+        to enforce in print mode (the 2026-12-03 datum: `--max-turns 30`
+        declared, 73 events ran); the wrapper enforces the axis on its OWN
+        telemetry unit instead of trusting the child. Generous by default —
+        mid-flight event counts do NOT separate doomed legs from productive
+        ones (datum: doomed 70-77, productive 99), so the cap bounds runaway
+        loops only; wall/bytes stay the primary bounded-observable axes. 0
+        (or any non-positive value) disables.
 
     Reader THREADS drain stdout + stderr concurrently (an undrained pipe can
     block the child). The first assistant event's message.model is captured as
     the RESOLVED model (externally verifiable post-hoc). Returns
     `(raw_stdout, returncode, tele, stderr_tail)`; `tele["killed"]` is
-    None | "timeout" | "bytes-cap" — the caller classifies, this never raises
+    None | "timeout" | "bytes-cap" | "connect-stall" | "events-cap" — the caller classifies, this never raises
     on kill paths. CC's own stderr (previously discarded) is tailed so substrate
     diagnostics (e.g. `[claude-code:unrecognized_model]` telemetry) survive.
     """
@@ -946,6 +1159,9 @@ def _run_streamed(argv, timeout_s, max_stream_bytes, provider):
     t_err.start()
 
     next_beat = started + HEARTBEAT_INTERVAL_S
+    # Connect-stall breaker state (pd ADR #78): last stdout byte-count + when it
+    # last changed — the windowed no-growth signal (init size is irrelevant).
+    stall_progress = {"bytes": -1, "at": started}
     while True:
         if proc.poll() is not None:
             break
@@ -953,12 +1169,28 @@ def _run_streamed(argv, timeout_s, max_stream_bytes, provider):
         tele["elapsed_s"] = now - started
         with lock:
             tele["idle_s"] = now - state["last_line_at"]
+        if tele["stream_bytes"] != stall_progress["bytes"]:
+            stall_progress["bytes"] = tele["stream_bytes"]
+            stall_progress["at"] = now
         if tele["elapsed_s"] >= timeout_s:
             tele["killed"] = "timeout"
             proc.kill()
             break
         if max_stream_bytes and tele["stream_bytes"] > max_stream_bytes:
             tele["killed"] = "bytes-cap"
+            proc.kill()
+            break
+        if (
+            connect_stall_s > 0
+            and tele["elapsed_s"] >= connect_stall_s
+            and tele["assistant_events"] == 0
+            and now - stall_progress["at"] >= connect_stall_s
+        ):
+            tele["killed"] = "connect-stall"
+            proc.kill()
+            break
+        if max_events > 0 and tele["assistant_events"] > max_events:
+            tele["killed"] = "events-cap"
             proc.kill()
             break
         if now >= next_beat:
@@ -1081,8 +1313,10 @@ def _run_claude_once(
 
     DEGRADE logic preserved EXACTLY from pd's hetero_review.py (ADR #41). The trailing
     `guards` kwarg is ADDITIVE (None = legacy json spawn via subprocess.run; a dict
-    {provider, max_stream_bytes} = stream spawn via _run_streamed — heartbeat + byte
-    cap + telemetry, ADR #52), so the Phase-A positional-signature contract holds.
+    {provider, max_stream_bytes, connect_stall_s, max_events, declared_turn_cap} =
+    stream spawn via _run_streamed — heartbeat + byte cap + connect-stall + events-cap
+    breakers + telemetry, ADR #52/#78, csr ADR #22), so the
+    Phase-A positional-signature contract holds.
     """
     base = {"findings": None, "hook_count": 0, "error_subtype": None, "errors": []}
     if dry_run:
@@ -1105,7 +1339,12 @@ def _run_claude_once(
     tele_fields = {}
     if guards is not None:
         raw, rc_num, tele, err_tail = _run_streamed(
-            argv, timeout_s, guards["max_stream_bytes"], guards["provider"]
+            argv,
+            timeout_s,
+            guards["max_stream_bytes"],
+            guards["provider"],
+            guards.get("connect_stall_s", 0),
+            guards.get("max_events", 0),
         )
         tele_fields = {
             "model": tele["model"],
@@ -1113,6 +1352,13 @@ def _run_claude_once(
             "stream_bytes": tele["stream_bytes"],
             "elapsed_s": round(tele["elapsed_s"], 1),
         }
+        # Binding visibility (csr ADR #22, the docket datum): the declared CC
+        # turn cap rides the record next to the event count, so "declared 30,
+        # 73 events ran" is machine-readable instead of a forensic
+        # reconstruction. (`is not None`, not truthiness — a declared 0 is
+        # still a declaration.)
+        if guards.get("declared_turn_cap") is not None:
+            tele_fields["declared_turn_cap"] = guards["declared_turn_cap"]
         if err_tail:
             tele_fields["cc_stderr_tail"] = err_tail
         if tele["killed"] == "timeout":
@@ -1134,6 +1380,32 @@ def _run_claude_once(
                 "fingerprint": "hetero-stream-bytes-cap",
                 **tele_fields,
             }
+        if tele["killed"] == "connect-stall":
+            # Connect-phase stall breaker (pd ADR #78): zero assistant events and
+            # NO byte growth across the stall window — stuck at/before first
+            # response (the 50d1e26 silent-proxy-hang class: proxy hijack / DNS /
+            # provider queue). NOT degradable (no envelope was produced). The
+            # fingerprint states the OBSERVABLE quantities only — cause
+            # adjudication (proxy/DNS/queue) belongs to the parent session, rule 4.
+            return {
+                **base,
+                "ok": False,
+                "fingerprint": "hetero-connect-stall",
+                **tele_fields,
+            }
+        if tele["killed"] == "events-cap":
+            # The turn-axis bound (csr ADR #22): CC's own --max-turns proved NOT
+            # to enforce in print mode (declared 30, 73 events ran) — the
+            # wrapper enforces the axis on its OWN telemetry unit (assistant
+            # events) instead. NOT degradable (no envelope). Generous default:
+            # mid-flight event counts do not separate doomed legs from
+            # productive ones, so this bounds runaway loops only.
+            return {
+                **base,
+                "ok": False,
+                "fingerprint": "hetero-events-cap",
+                **tele_fields,
+            }
     else:
         try:
             proc = subprocess.run(
@@ -1147,6 +1419,16 @@ def _run_claude_once(
             # the 2026-08-21 diagnosis): substrate diagnostics such as the
             # `[claude-code:unrecognized_model]` telemetry line survive to the result.
             tele_fields["cc_stderr_tail"] = proc.stderr.strip()[-1000:]
+        # Declared-turn-cap visibility on the legacy path too (csr ADR #22):
+        # the argv builder passes --max-turns unconditionally, so the declared
+        # value is known even without stream telemetry.
+        if "--max-turns" in argv:
+            try:
+                tele_fields["declared_turn_cap"] = int(
+                    argv[argv.index("--max-turns") + 1]
+                )
+            except (ValueError, IndexError):
+                pass
 
     if rc_num != 0 and not _stdout_indicates_success(raw):
         # CC substrate errors (budget/turns/overwhelmed) land in STDOUT as a clean envelope;
@@ -1525,6 +1807,32 @@ def main():
         "2026-08-21 incident class). Default 64MiB, or $HETERO_DOC_MAX_STREAM_BYTES.",
     )
     ap.add_argument(
+        "--connect-stall-s",
+        type=float,
+        default=float(os.environ.get("HETERO_DOC_CONNECT_STALL_S", "300")),
+        help="Connect-phase stall breaker (pd ADR #78): kill a leg with zero "
+        "assistant events whose stdout has shown no byte growth for this many "
+        "seconds — stuck at/before FIRST response (proxy hijack / DNS / provider "
+        "queue; the 50d1e26 silent-hang class; init-preamble size is irrelevant). "
+        "Fires hetero-connect-stall. Cold starts stay exempt: thinking still "
+        "grows bytes. Non-positive disables. Default 300, or "
+        "$HETERO_DOC_CONNECT_STALL_S.",
+    )
+    ap.add_argument(
+        "--max-assistant-events",
+        type=int,
+        default=int(os.environ.get("HETERO_DOC_MAX_ASSISTANT_EVENTS", "300")),
+        help="Assistant-event runaway breaker (csr ADR #22): kill a leg whose "
+        "assistant-event count exceeds this — the turn axis CC's own "
+        "--max-turns proved NOT to enforce in print mode (the 2026-12-03 "
+        "datum: declared 30, 73 events ran; fires hetero-events-cap). "
+        "Generous by default: mid-flight event counts do not separate doomed "
+        "legs from productive ones (70-77 doomed vs 99 productive in the "
+        "datum), so this bounds runaway loops only; wall/bytes stay the "
+        "primary axes. Any non-positive value disables. Default 300, or "
+        "$HETERO_DOC_MAX_ASSISTANT_EVENTS.",
+    )
+    ap.add_argument(
         "--no-stream",
         action="store_true",
         help="Legacy `--output-format json` spawn: single end-of-run envelope, NO "
@@ -1687,7 +1995,22 @@ def main():
             round_index = 1
     if round_index is None:
         round_index = 1
-    prompt = adversarial_prompt(args.artifact, args.authority, prior, round_index)
+    # Substrate-determinism v1: per-round snapshot + round-diff injection. The
+    # run dir is the --progress-file dirname (the ADR #61 precedent — this
+    # wrapper already derives its stream-log path from it); no --progress-file
+    # at rounds >= 2 fails LOUD inside prepare (rule 3). Runs BEFORE the
+    # provider loop: one snapshot per invocation, the loop reuses the block.
+    run_dir = (
+        os.path.dirname(os.path.abspath(_PROGRESS_PATH)) if _PROGRESS_PATH else None
+    )
+    diff_block = prepare_round_injection(args.artifact, run_dir, round_index)[0]
+    prompt = adversarial_prompt(
+        args.artifact,
+        args.authority,
+        prior,
+        round_index,
+        diff_block=diff_block,
+    )
     per_provider = []  # per-provider result dicts
     for name in provider_names:
         tmp_path = None
@@ -1712,7 +2035,13 @@ def main():
         guards = (
             None
             if args.no_stream
-            else {"provider": name, "max_stream_bytes": args.max_stream_bytes}
+            else {
+                "provider": name,
+                "max_stream_bytes": args.max_stream_bytes,
+                "connect_stall_s": args.connect_stall_s,
+                "max_events": args.max_assistant_events,
+                "declared_turn_cap": args.max_turns,
+            }
         )
         # ADR #69 execution-stream log: derived per provider+round beside the
         # progress sidecar; None (no --progress-file) keeps the hook inert.
@@ -1770,6 +2099,7 @@ def main():
                 "fell_back_to_unstructured": rc.get("fell_back_to_unstructured", False),
                 "model": rc.get("model"),
                 "assistant_events": rc.get("assistant_events", 0),
+                "declared_turn_cap": rc.get("declared_turn_cap"),
                 "stream_bytes": rc.get("stream_bytes", 0),
                 "elapsed_s": rc.get("elapsed_s"),
                 "cc_stderr_tail": rc.get("cc_stderr_tail", ""),
@@ -1847,6 +2177,7 @@ def main():
             "profile_source": resolved_profiles[p["name"]][1],
             "model": p["model"],
             "assistant_events": p["assistant_events"],
+            "declared_turn_cap": p.get("declared_turn_cap"),
             "stream_bytes": p["stream_bytes"],
             "elapsed_s": p["elapsed_s"],
         }

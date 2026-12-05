@@ -24,7 +24,8 @@ The research / Explore fan-out tier is cost-dominated (multi-source gathering, b
 ```bash
 claude -p --settings profiles/deepseek.json --model flash \
   --output-format json --permission-mode bypassPermissions \
-  --no-session-persistence --max-budget-usd <cap> --max-turns <cap> \
+  --no-session-persistence --strict-mcp-config \
+  --max-budget-usd <cap> --max-turns <cap> \
   --allowedTools "WebSearch WebFetch Read Grep Glob" \
   -p "<research prompt>"
 ```
@@ -57,6 +58,7 @@ claude -p --settings <temp-materialized-profile> --model <alias> \
   --output-format stream-json --verbose --include-partial-messages \
   --json-schema <violation-log.schema.json> \
   --permission-mode bypassPermissions --no-session-persistence \
+  --strict-mcp-config \
   --max-budget-usd <cap> --max-turns <cap> [-p "<adversarial prompt>"]
 ```
 
@@ -70,7 +72,7 @@ won; a project override is also announced on stderr at resolution — path + end
 host); stdout stays the single result JSON.
 `--no-stream` restores the legacy json envelope. ADR #52.)
 
-The subprocess inherits SKILL.md / hooks / Skills / MCP — the skill substrate is NOT stranded. Provider config is process-level (`--settings`), so the different-family backend crosses providers without an aggregator proxy. The wrapper drives `loop_state` truthfully around the subprocess (ADR #39, ADR #40 (g)). See [convergent-loop.md](convergent-loop.md) § different-family adversarial review for the multi-round debate loop + cap + termination semantics.
+The subprocess inherits SKILL.md / hooks / Skills — the skill substrate is NOT stranded. MCP is DELIBERATELY not inherited: the spawn carries `--strict-mcp-config` (zero MCP servers load; no leg consumer uses MCP) so a host machine's BLOCKING MCP server (consent-dialog class) can never hang a leg (pd ADR #74 — supersedes the ADR #40-era "inherits MCP" wording on this one dimension). Provider config is process-level (`--settings`), so the different-family backend crosses providers without an aggregator proxy. The wrapper drives `loop_state` truthfully around the subprocess (ADR #39, ADR #40 (g)). See [convergent-loop.md](convergent-loop.md) § different-family adversarial review for the multi-round debate loop + cap + termination semantics.
 
 **Provider profile + API key** (provider-template + token-injection pattern):
 
@@ -98,6 +100,29 @@ Relations: one family rides MANY routes (`qwen`: the token-plan subscription cha
   - the wall-clock `--timeout` (ADR #43)
   - `step_cap_S` globally (the loop's own step accounting)
 - **Subprocess timeout**: `--timeout <seconds>` (default 600, or `$HETERO_TIMEOUT`). A cold large diff can exceed 600s and return a `hetero-subprocess-timeout` malformation. For a known-cold large review: raise `--timeout` (e.g. 1200–1800s). Do NOT remap a profile alias to dodge a timeout — cold-start is transient (DeepSeek auto-caches ~99% after the first call; ADR #40 (h)(i)), and a global alias remap permanently sacrifices review depth on warm calls (ADR #43; the ONE measured exception: the deepseek profile's pro→flash demotion, ADR #53 — persistent pathology, not transient cold-start). Set `HETERO_TIMEOUT` in `.env.solidforge` to fix the cap per-project. While a subprocess runs, the wrapper heartbeats to stderr every 30s (elapsed / stream bytes / assistant events / the RESOLVED model / idle) — a live stream and a hang are distinguishable without socket forensics (ADR #52).
+- **Connect-stall breaker**: `--connect-stall-s <seconds>` (default 300, or `$HETERO_CONNECT_STALL_S`; any non-positive value disables) — pd ADR #78. A leg with ZERO assistant events whose stdout has shown NO byte growth across the threshold window is stuck at/before FIRST response (proxy hijack / DNS / provider queue — the 50d1e26 silent-hang class) and dies with a `hetero-connect-stall` malformation in minutes instead of burning the wall-clock cap. Keyed on progress, not size or idle: cold starts are line-silent but keep growing bytes while thinking, and any leg past its first assistant event is out of scope (`--include-partial-messages`).
+- **Events-cap breaker**: `--max-assistant-events <count>` (default 300, or `$HETERO_MAX_ASSISTANT_EVENTS`; `0` disables) — csr ADR #22 (csr-first, ported lockstep). CC's own `--max-turns` proved NOT binding in print mode (the 2026-12-03 datum: declared 30, 73 events ran to the wall clock), so the wrapper enforces the turn axis on its OWN telemetry unit: a leg whose assistant-event count exceeds the cap dies with a `hetero-events-cap` malformation. Generous by default — mid-flight event counts do NOT separate doomed legs from productive ones (datum: doomed 70-77, productive 99), so the cap bounds runaway loops only; wall/bytes stay the primary axes. The declared CC turn cap rides the record (`provider_runs[].declared_turn_cap`), so "declared 30, 73 events ran" is machine-readable. Domain posture: an axis-close on a dense diff (hundreds of hunks) is expected after at most 2 bounded retry attempts — split into per-span diffs instead of re-raising knobs (span-split routing stays a v2 candidate).
+
+### Injected mechanical artifacts (substrate-determinism v1 — pd ADR #75)
+
+The doctrine (pd ADR #75): determinism is substrate-carried, NEVER model-strength-carried — a step moves OUT of the model when it demands exactness/exhaustiveness AND a deterministic oracle exists in the environment. The leg-side instance: csr `hetero_doc_review.py` snapshots `--artifact` to `<run-dir>/artifact-round<k>.md` per round and injects the `diff -u` round delta into the prompt on rounds >= 2 (deterministic size cap with a loud hunk-digest fallback; a missing k-1 snapshot fails LOUD pre-spawn — rule 3). pd takes no counterpart: its leg input IS a diff (`adversarial_prompt(diff_ref, ...)`) — the mechanical artifact is inherent to the code domain (divergence.md row).
+
+Class table (the discriminator's standing reference; the enumeration is NOT claimed-closed — the DISCRIMINATOR generates the space, and a new class or injected artifact enters by ADR):
+
+| Class | Tool evaluator | Review-leg instance |
+| --- | --- | --- |
+| exact-reproduction | grep -n / sed -n | verbatim quotes (evidence gate) |
+| comparison | diff | round deltas, doc-vs-authority |
+| counting-enumeration | grep -c / rg | citation lists, term consistency |
+| arithmetic | python -c / awk | budgets, date math |
+| structure-check | jq / python | embedded JSON/YAML shape |
+| position-lookup | sed -n / Read offset | citation anchors |
+| relation-traversal | import-linter / dependency-cruiser / ast-grep / CGC | authority-chain checks vs code structure |
+| deterministic-transform | sort / uniq / comm / jq | canonicalization (already default-to-code in-substrate) |
+
+Oracle-availability ladder (the ideal tool is not installed locally — tried in order): (1) a committed in-repo primitive (preferred, zero environment dependence) → (2) a local pinned tool (PATH always wins; `SF_PROJECT_NODE_BIN` / `SF_PROJECT_VENV_TOOLS` — the ADR #63–#65 lineage pins the node opt-in; the venv opt-in's anchors are the Deterministic Gate Toolchain rule + the facades) → (3) an ARM-TIME declared install (pinned, user-executed — the `uv sync` pattern; gates never self-install, they presence-check and degrade LOUD) → (4) an in-leg ad-hoc script (MITIGATION only — model-authored, temp outputs only; a RECURRING script is the promotion signal into a committed builder) → (5) none — stay with the model + a coverage disclosure. RED LINE: mid-leg network installs are OUT (supply chain / environment variance / offline failure / the leg's contract); installation is an ARMING act, never a leg act.
+
+Tool selection: pick the WEAKEST match semantics that still decides the question — plain-text → grep (baseline); syntax shape → ast-grep; symbol relations → the code-graph tier; sets/sequences → coreutils + python stdlib; formats → jq / yq; semantic judgment → no tool (the discriminator excludes it). Consumer scoping is BINDING: MCP-served tools DO NOT EXIST for hetero legs (ADR #74 isolation) — their selection space = (this ladder) ∩ (system tools + in-repo primitives); the full fallback chain is a MAIN-SESSION surface; csr's spawned same-family leg carries Read/Grep/Glob only (the chain's grep tail). Cheap deterministic tools only inside convergence loops.
 
 ## Reconciliation (same-family + different-family findings)
 

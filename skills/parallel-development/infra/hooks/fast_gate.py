@@ -5,7 +5,11 @@ Runs after every Edit/Write. Performs only single-file, ms~sec checks (lint / fo
 
 SCOPE (ADR #59): files OUTSIDE the project root (CLAUDE_PROJECT_DIR-or-cwd) are NOT gated — silent pass, no fingerprint, no breaker. Out-of-repo scratch (e.g. /tmp diagnostics written while driving another harness) never enters the diff the outer ring reviews, so linting it is out-of-contract over-reach with a real cost: scratch-file findings fed the thrashing breaker and escalated spurious inner->outer handoffs (the observed 2026-07-07 dogfood). NOT enforced beyond the root check: symlinks crossing the root boundary resolve to their target's side.
 
+ANCHORING (ADR #76): a gate verdict must be anchored in the project's expressed standard, never in the invoking machine's accident. Python lint: a file whose ancestors express no ruff LINT intent (no lint-bearing ruff.toml/.ruff.toml, no lint-bearing [tool.ruff.lint] table; a bare or format-only pyproject is transparent, matching and deliberately extending ruff's own climb) is checked against the skill's documented minimum select (E4/E7/E9/F — the set lint_self.py holds this skill to), NOT the PATH binary's default rule set — upstream changed those defaults wholesale in ruff 0.16.0 and the drift manufactured 114 phantom findings in one armed consumer project that was config-less AND lint-intent-less. Project lint config present -> the hook mirrors the project's own rule set, stricter or looser. Format keeps its block everywhere (canonical style, self-healing remediation) with its cross-version style drift documented as residual.
+
 On failure: records the error fingerprint via loop_state.py (Thrashing feed), queries the breaker state, and emits a structured `decision:block` so Claude self-corrects on the next turn and the orchestrator treats the result as "inner red — short-circuit, do not enter the outer ring."
+
+EXEMPTION (ruling 1 of docs/fast-gate-open-items-decision.md, ADOPTED 2026-12-04): a `ruff check` failure whose ENTIRE finding set is unused-binding arrival transients (F401/F811/F841/F842 — the F family's full unused-binding quartet per the fetched 43-code enumeration) still BLOCKS but skips the breaker feed: the fingerprint of a finding that self-heals when the multi-edit sequence completes must not accumulate toward spurious escalation (the incident's harm channel was exactly such accumulation). A mixed finding set (any non-exempt code present) keeps feeding — a partial exemption must never lose a genuine finding's fingerprint. Residual feed loss for genuinely-dead bindings of the exempt codes is accepted and disclosed in the ruling; F821/E402/E731 stay outside the set.
 
 Tool missing or not configured → silent pass (exit 0). Never hard-errors.
 """
@@ -41,13 +45,130 @@ def first_meaningful_line(output):
     return "unknown error"
 
 
+RUFF_MINIMUM_SELECT = "E4,E7,E9,F"
+
+# Breaker-feed exemption (ruling 1 of docs/fast-gate-open-items-decision.md,
+# ADOPTED 2026-12-04; ADR #76 provisional): the F family's UNUSED-BINDING
+# rules are exactly these four (43-code F-family enumeration, fetched
+# 2026-12-03, vendored at docs/fast-gate-open-items.evidence/
+# R5-F-family-sweep.json). Each flags a symbol that is merely not-yet-used or
+# not-yet-removed in a mid-sequence state and self-heals when the multi-edit
+# sequence completes — the finding still BLOCKS its edit (the model
+# self-corrects immediately; teeth intact), but its fingerprint no longer
+# feeds the thrashing breaker. Accepted cost, disclosed in the ruling: the
+# rule-code predicate cannot observe sequence completion, so a GENUINELY dead
+# binding of these codes also stops accumulating breaker signal — the block
+# still fires on every edit, and the outer ring + the project's own lint
+# observe survivors at convergence. Reverse-order F821 order-transients and
+# E402/E731 placement transients stay OUTSIDE the set (they keep feeding; if
+# they materialize, revisit).
+BREAKER_FEED_EXEMPT_RULES = {"F401", "F811", "F841", "F842"}
+
+
+def _finding_codes(output):
+    """All diagnostic tokens in a concise-format output, deduplicated.
+
+    ruff's concise lines look like `path:line:col: F401 [*] message`; the
+    regex anchors on the `line:col:` prefix so codes mentioned inside
+    messages or paths cannot match. Non-coded diagnostic tokens are captured
+    too — ruff emits `path:line:col: invalid-syntax: ...` for parse errors —
+    so an exempt-code + syntax-error co-emission is a MIXED set that keeps
+    feeding (a bare [A-Z]+\\d+ class would go blind to the syntax defect and
+    exempt it wholesale). A timeout stub or empty output yields no tokens
+    (the caller then treats the failure as NOT exempt — a guess must never
+    silently skip the breaker, workspace rule 4)."""
+    return sorted(set(re.findall(r"^.+?:\d+:\d+:\s+([A-Za-z][\w-]*)", output, re.M)))
+
+
+def _breaker_feed_exempt(tool_name, output):
+    """True iff this gate-fail's WHOLE finding set is exempt-class.
+
+    Deliberately all-or-nothing (the ruling's extraction contract): a mixed
+    edit (one exempt F401 + one genuine F821, say) keeps feeding — the
+    genuine finding's fingerprint must not be lost to a partial exemption.
+    Applies to `ruff check` only; format and other tools are untouched."""
+    if tool_name != "ruff check":
+        return False
+    codes = _finding_codes(output)
+    return bool(codes) and all(c in BREAKER_FEED_EXEMPT_RULES for c in codes)
+
+
+def _has_lint_table(path, ruff_toml):
+    """True iff a ruff config file carries a LINT-bearing table (csr round-1
+    F1): ruff.toml/.ruff.toml -> a [lint...] table; pyproject.toml ->
+    [tool.ruff.lint...] or a [tool.ruff] section with dotted
+    lint.select/ignore keys. A format-only config ([tool.ruff] line-length /
+    [tool.ruff.format] with no lint table) expresses NO lint intent and does
+    NOT anchor — ruff would stop there and rule lint by the binary's default
+    set, which is the phantom class itself (ADR #76). Known coarseness,
+    disclosed: an EMPTY lint-table header, or a '[tool.ruff.lint' literal
+    inside a comment/string, anchors anyway (stdlib substring/regex
+    classing — no TOML-parser dependency in the hook)."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read()
+    except OSError:
+        return False  # unreadable config: no expressed intent (keep climbing)
+    if ruff_toml:
+        return "[lint" in text
+    if "[tool.ruff.lint" in text:
+        return True
+    return "[tool.ruff]" in text and bool(
+        re.search(r"^\s*lint\.(?:select|ignore)\s*=", text, re.M)
+    )
+
+
+def ruff_config_anchors(file_path):
+    """True iff the file's ancestor chain expresses ruff LINT intent — a
+    ruff.toml/.ruff.toml with a [lint...] table, or a pyproject.toml with a
+    lint-bearing [tool.ruff.lint] table (_has_lint_table). A bare
+    pyproject.toml is TRANSPARENT (mirrors ruff's own discovery: it keeps
+    climbing past it — verified 2026-12-03, ADR #76), so a project that
+    installed ruff as a dev dep but never configured it does NOT anchor:
+    its ruff verdicts would be whatever the invoking binary's default rule
+    set is, and those defaults changed wholesale in ruff 0.16.0 (413 rules
+    up from 59 — ruff's own BREAKING_CHANGES.md, 0.16.0 entry). Deliberate
+    divergences from ruff
+    semantics, documented in ADR #76: (1) a format-only config does not
+    anchor (ruff would stop there and default its lint set); (2) ruff ALSO
+    falls back to the CWD's config for anchorless files (verified — the
+    same file scores differently from different cwds); this gate ignores
+    the cwd so a stray config from outside the project can never become
+    the project's standard — check_python's explicit select replaces it."""
+    d = os.path.dirname(os.path.abspath(file_path))
+    while True:
+        for name in ("ruff.toml", ".ruff.toml"):
+            cand = os.path.join(d, name)
+            if os.path.isfile(cand) and _has_lint_table(cand, ruff_toml=True):
+                return True
+        pyproject = os.path.join(d, "pyproject.toml")
+        if os.path.isfile(pyproject) and _has_lint_table(pyproject, ruff_toml=False):
+            return True
+        parent = os.path.dirname(d)
+        if parent == d:
+            return False
+        d = parent
+
+
 def check_python(file_path):
     tool = dt.resolve_tool("ruff")
     if not tool:
         return True, None
-    rc, out = run_quiet(
-        tool + ["check", "--no-cache", "--output-format=concise", file_path]
-    )
+    argv = ["check", "--no-cache", "--output-format=concise"]
+    if not ruff_config_anchors(file_path):
+        # ADR #76: no project-expressed lint intent. Enforce the skill's own
+        # documented minimum (the E4/E7/E9/F real-bug-catchers this skill
+        # self-lints with, extending.md/lint_self.py) — never the PATH
+        # binary's default rule set. The 2026-12-03 incident: a config-less
+        # armed consumer project, hook PATH ruff 0.17.6 (post-0.16 defaults,
+        # 413 rules) vs the project's uv-pinned 0.15.20 (59 rules) produced
+        # 114 findings the project's own toolchain never reported (65x BLE001,
+        # 13x I001, 11x S110) — phantom blocks, one spent outer-ring round,
+        # distorted breaker fingerprints. With the explicit select both
+        # versions agree exactly (verified: 2 == 2 on the incident tree).
+        argv += ["--select", RUFF_MINIMUM_SELECT]
+    argv.append(file_path)
+    rc, out = run_quiet(tool + argv)
     if rc not in (0, None):
         return False, ("ruff check", out)
     rc, out = run_quiet(tool + ["format", "--check", file_path])
@@ -269,30 +390,37 @@ def main():
     tool_name, output = detail
     rel = dt.relpath(file_path)
     msg = first_meaningful_line(output)
-    fingerprint = f"{rel}:{tool_name}:{msg}"
+    feed_exempt = _breaker_feed_exempt(tool_name, output)
 
-    # Record fingerprint + query breaker (single spawn).
-    ls = dt.loop_state_path()
-    action = "ok"
-    breaker_reason = ""
-    try:
-        if not ls:
-            raise FileNotFoundError(
-                "loop_state not resolvable (fail-closed, no project-dir fallback)"
+    # Record fingerprint + query breaker (single spawn) — SKIPPED for
+    # exempt-class findings (the block below still fires; only the thrashing
+    # breaker's input stops absorbing self-healing arrival transients).
+    if not feed_exempt:
+        ls = dt.loop_state_path()
+        fingerprint = f"{rel}:{tool_name}:{msg}"
+        action = "ok"
+        breaker_reason = ""
+        try:
+            if not ls:
+                raise FileNotFoundError(
+                    "loop_state not resolvable (fail-closed, no project-dir fallback)"
+                )
+            proc = subprocess.run(
+                ["python3", ls, "gate-fail", fingerprint],
+                capture_output=True,
+                text=True,
+                timeout=10,
             )
-        proc = subprocess.run(
-            ["python3", ls, "gate-fail", fingerprint],
-            capture_output=True,
-            text=True,
-            timeout=10,
-        )
-        import json as _json
+            import json as _json
 
-        data = _json.loads(proc.stdout) if proc.stdout.strip() else {}
-        action = data.get("action", "ok")
-        breaker_reason = data.get("reason", "")
-    except Exception:
-        pass  # never let state accounting break the gate
+            data = _json.loads(proc.stdout) if proc.stdout.strip() else {}
+            action = data.get("action", "ok")
+            breaker_reason = data.get("reason", "")
+        except Exception:
+            pass  # never let state accounting break the gate
+    else:
+        action = "ok"
+        breaker_reason = ""
 
     guidance = {
         "escalate": "Breaker=ESCALATE (same root cause repeated): package this context and hand to the outer Reviewer — this is the inner->outer exception channel.",
@@ -315,13 +443,25 @@ def main():
             "reformat churn would drown your logic diff): run the formatter on this "
             "file, commit the pure-format change as a standalone `style:` commit "
             "(references/commit-stratification.md, C-pre), then redo the logic edit "
-            "on top. If your own edit introduced the drift on an already-formatted "
-            "file, fix it inline instead. "
+            "on top. Run the PROJECT's pinned formatter (e.g. `uv run ruff format`), "
+            "not your PATH binary — formatter styles drift across versions (ADR #76 "
+            "measured 25-vs-1 on one tree) and a PATH-binary reformat can fight the "
+            "convergence gate's verdict. If your own edit introduced the drift on an "
+            "already-formatted file, fix it inline instead. "
         ) + guidance
 
     reason = f"Fast-gate failed ({tool_name}) on {rel}: {msg}. {guidance}" + (
         f" [{breaker_reason}]" if breaker_reason and action != "ok" else ""
     )
+    if feed_exempt:
+        codes = _finding_codes(output)
+        reason += (
+            " [breaker feed exempt: unused-binding arrival-transient SHAPE "
+            f"({'+'.join(codes)}) — self-heals when the sequence completes, "
+            "though genuinely-dead bindings of these codes also stop feeding "
+            "(disclosed, accepted); fix it anyway; ruling 1 of "
+            "docs/fast-gate-open-items-decision.md]"
+        )
     dt.emit_block(reason)
 
 

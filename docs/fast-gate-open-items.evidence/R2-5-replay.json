@@ -1,0 +1,9 @@
+{
+ "claim_id": "R2-5-replay",
+ "verdict": "verified",
+ "quote": "PASSAGE 1 (section 'Add context for Claude'): \"The `additionalContext` field passes a string from your hook into Claude's context window. Claude Code wraps the string in a system reminder and inserts it into the conversation at the point where the hook fired. Claude reads the reminder on the next model request\" — placement: \"Where the reminder appears depends on the event: PreToolUse, PostToolUse, PostToolUseFailure, and PostToolBatch: next to the tool result\". PASSAGE 2 (same section, resume behavior): \"Claude Code saves the injected text in the session transcript. For mid-session events like `PostToolUse` or `UserPromptSubmit`, when you resume with `--continue` or `--resume`, Claude Code replays the saved text rather than re-running the hook for past turns, so values like timestamps or commit SHAs become stale. `SessionStart` hooks run again on resume with `source` set to `\"resume\"` ... so they can refresh their context.\"",
+ "url": "https://code.claude.com/docs/en/hooks",
+ "fetched_at": "2026-12-03",
+ "source_tier": "official-spec",
+ "note": "Verified = no contradiction in fetched official docs (rule-3 caveat). Docs themselves state the staleness consequence and name the sanctioned refresh path (SessionStart, source=resume). Live page, no per-paragraph version anchor — behavior could drift in newer CC releases."
+}

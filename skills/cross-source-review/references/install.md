@@ -38,6 +38,29 @@ reads that project's `.env`. The SAME root resolves the project-layer provider-p
 override (`.llm-provider.<name>.json`, below) — a profile and its token are always read
 from ONE root. Root-agnostic = portable.
 
+## Egress proxies (`NO_PROXY`) — required on proxied machines
+
+The leg subprocess talks DIRECTLY to the provider endpoint (the selected profile's
+`ANTHROPIC_BASE_URL` host — `api.deepseek.com` for the bundled default). On a machine
+behind an egress proxy (`HTTP_PROXY` / `HTTPS_PROXY` set), that host must BYPASS the
+proxy:
+
+- Add the provider host to `NO_PROXY` (and lowercase `no_proxy` for tooling that reads
+  only the lowercase form) — in the shell, or in the same `.env` file the wrapper loads
+  (the child inherits the wrapper's env; shell wins).
+- Symptom when missing: every leg hangs at connect until the wall-clock cap
+  (`HETERO_DOC_TIMEOUT`) kills it — a SILENT failure with no leg-side error, the classic
+  new-machine trap. Since pd ADR #78 the hang also ends EARLY: the connect-stall breaker
+  kills such a leg (zero assistant events, no byte growth) at `HETERO_DOC_CONNECT_STALL_S`
+  (default 300s) with a `hetero-connect-stall` malformation instead of burning the cap —
+  if you see that fingerprint, check this list first.
+- The host to list = the `ANTHROPIC_BASE_URL` host of every SELECTED profile (a
+  comma-list profile needs each host). The wrapper does not set this for you.
+
+The leg subprocess also runs with `--strict-mcp-config` (zero MCP servers load — the
+reviewer needs none, and a host machine's blocking MCP server must never hang a leg;
+pd ADR #74).
+
 ## Optional — the profile selector (`HETERO_DOC_PROFILE`)
 
 `HETERO_DOC_PROFILE` selects the provider NAME(S). A name resolves in TWO layers: the
@@ -69,6 +92,48 @@ all deepseek tiers now map to `deepseek-v4-flash[1m]`). `HETERO_DOC_TIMEOUT` is 
 
 - `HETERO_DOC_TIMEOUT=1200` (example — raise for cold large docs)
 
+## Optional — the connect-stall breaker (`HETERO_DOC_CONNECT_STALL_S`)
+
+`HETERO_DOC_CONNECT_STALL_S` sets the connect-phase stall breaker (seconds) —
+pd ADR #78. A leg with ZERO assistant events whose stdout has shown NO byte
+growth for this many seconds is stuck at/before FIRST response (proxy hijack /
+DNS / provider queue) and is killed with a `hetero-connect-stall` malformation
+in minutes, instead of burning the wall-clock cap. Default `300`; any
+non-positive value disables. Deliberately NOT an idle kill and NOT a
+byte-count ceiling (CC's stream-json init preamble can exceed 1KB before the
+first provider call): cold large-doc starts are line-silent but keep growing
+bytes while thinking, and any leg past its first assistant event is out of
+scope, so a producing leg is never stall-killed. If a provider legitimately
+takes longer than the threshold to first byte, raise the knob (or disable) —
+the fingerprint is retryable and carries full telemetry. Inert under
+`--no-stream` (the legacy single-envelope spawn has no stream to watch), like
+the byte cap.
+
+## Optional — the events-cap breaker (`HETERO_DOC_MAX_ASSISTANT_EVENTS`)
+
+`HETERO_DOC_MAX_ASSISTANT_EVENTS` sets the turn-axis runaway breaker (csr ADR
+#22) — a leg whose assistant-event count exceeds the cap dies with a
+`hetero-events-cap` malformation. Default `300`; any non-positive value
+disables. WHY it exists: CC's own `--max-turns` proved NOT binding in print
+mode (the 2026-12-03 docket datum: declared 30, 73 events ran to the wall
+clock), so the wrapper enforces the turn axis on its OWN telemetry unit
+instead of trusting the child. Deliberately GENEROUS: mid-flight event counts
+do NOT separate doomed legs from productive ones (the same datum: doomed legs
+emitted 70-77 events, a productive one 99), so the cap bounds runaway loops
+only — the wall-clock and byte caps stay the primary axes. The declared CC
+turn cap rides the record (`provider_runs[].declared_turn_cap` next to the
+event count), so "declared 30, 73 events ran" is machine-readable instead of
+forensic. Inert under `--no-stream`.
+
+Domain posture (dense-doc legs): an axis-close (`hetero-events-cap` /
+`hetero-subprocess-timeout` / `hetero-connect-stall`) on a DENSE doc
+(glossary-class, hundreds of anchors) is expected after at most 2 bounded
+retry attempts — the dense-doc + many-anchor shape has twice reproduced a
+productive-wall expiry on this substrate (the 2026-12-03 double-session
+datum), so do NOT keep re-raising knobs for the same leg; split the doc into
+per-span legs instead (span-split routing stays a v2 candidate, not landed).
+On ordinary docs a single retry after raising the timeout suffices.
+
 ## Optional — the run guards (`HETERO_DOC_MAX_TURNS` / `HETERO_DOC_MAX_STREAM_BYTES`)
 
 Two wrapper-side caps with sane defaults — set them only for an unusual doc regime
@@ -77,6 +142,9 @@ Two wrapper-side caps with sane defaults — set them only for an unusual doc re
 - `HETERO_DOC_MAX_TURNS` — hard cap on the review subprocess's agentic turns.
   Default `60`. Print-mode Claude Code has NO default turn limit; tripping the cap
   DEGRADES honestly (`error_max_turns`, ADR #41) — the same-family leg stands.
+  (Binding caveat, csr ADR #22: the 2026-12-03 datum caught CC running 73 events
+  under a declared 30 — the DECLARED value is recorded as `provider_runs[].declared_turn_cap`;
+  the ENFORCED turn-axis bound is the events-cap breaker below.)
 - `HETERO_DOC_MAX_STREAM_BYTES` — runaway breaker on the accumulated stream
   (bytes, including token-delta partial events). Default `67108864` (64MiB).
   Tripping it MALFORMS loudly (`hetero-stream-bytes-cap`) — the 2026-08-21
@@ -87,7 +155,7 @@ While a review runs, the wrapper emits a progress heartbeat line to stderr every
 30s (`{"type":"hetero-heartbeat",...}` — elapsed / stream bytes / assistant events / the
 RESOLVED model name / idle seconds). stdout stays the single result JSON. The
 result also carries a `provider_runs[]` array (resolved model / assistant events /
-bytes / elapsed + `profile_source` per provider — `project` when a project-root
+the declared `--max-turns` / bytes / elapsed + `profile_source` per provider — `project` when a project-root
 `.llm-provider.<name>.json` override won, `bundled` when the bundled template was
 used), so a post-hoc reader answers "which model actually ran, was the stream alive,
 and which profile layer won?" from the record alone. A project-layer override is ALSO
@@ -197,3 +265,12 @@ csr reads the token from shell / `.env` / `.env.solidforge`, INJECTS it as
   2026-08) are accepted as-is — no migration (ADR #3); treat them as version-0 records.
 - csr's self-gates — run on csr's own infra (the solidforge dev workspace). An external
   project invoking csr NEVER runs them.
+
+## The round-diff injection (substrate-determinism v1 — pd ADR #75)
+
+From round 2 on, the wrapper snapshots `--artifact` to `<run-dir>/artifact-round<k>.md` (the run dir = `--progress-file`'s dirname — the sidecar you already pass) and injects the round delta into the leg prompt. Operator-visible surface:
+
+- the snapshot files appear beside `progress.jsonl` in the run dir — inert audit artifacts, not inputs
+- NO new CLI flags; `HETERO_DOC_PROFILE` / timeout / guards env vars are unchanged
+- a missing previous-round snapshot fails the leg LOUD pre-spawn (exit non-zero, stderr names the missing path) — re-run the previous round under this wrapper version; a legacy run upgrading mid-loop hits exactly this, by design (rule 3 — never a silent injection-less prompt)
+- doctrine + class table: pd `references/model-routing.md` § Substrate (Injected mechanical artifacts); the csr sibling pointer lives in csr `docs/design-decisions.md` ADR #18

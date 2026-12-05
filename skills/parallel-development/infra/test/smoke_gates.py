@@ -840,6 +840,292 @@ def smoke_fast_gate_scope():
     print("  fast-gate scope: PASS (out-of-repo silent; in-repo still blocks)")
 
 
+def smoke_fast_gate_anchor():
+    # ADR #76 behavioral pin: lint verdicts anchor in the PROJECT's expressed
+    # standard, never the invoking binary's default rule set. ruff 0.16.0
+    # changed the zero-config defaults wholesale (59 -> 413 rules) and the
+    # PATH-resolved hook binary manufactured 114 phantom findings in one
+    # armed, config-less consumer project (65x BLE001 / 13x I001 / 11x S110
+    # the project's own pinned 0.15.20 never reported). Cases:
+    # (a)+(d) config-LESS — here via a bare pyproject ancestor, which ruff
+    #     itself treats as transparent (keeps climbing; verified V2) — an
+    #     opinion-only violation (BLE001/S110 class) passes silently under
+    #     the skill-minimum select;
+    # (b) the same config-less project still blocks a real-bug violation
+    #     (F401/F821 — near-universal, in the minimum select);
+    # (c) a project that EXPRESSES the opinion rule ([tool.ruff] select BLE)
+    #     gets it enforced — mirroring project intent, not overriding it.
+    if not have("ruff"):
+        print("  fast-gate anchor: SKIP (ruff not installed)")
+        return
+    hook = os.path.join(ROOT, "infra", "hooks", "fast_gate.py")
+    d = tempfile.mkdtemp(prefix="pdsmoke_fga_")
+    opinion = "def f():\n    try:\n        pass\n    except Exception:\n        pass\n"
+    realbug = "import os\nx = undefined_name\n"
+    write(f"{d}/opinion_only.py", opinion)
+    write(f"{d}/real_bug.py", realbug)
+    write(f"{d}/pyproject.toml", '[project]\nname = "bare"\n')  # bare: no [tool.ruff]
+
+    def run_hook(path, project=None):
+        return subprocess.run(
+            ["python3", hook],
+            input=json.dumps({"tool_input": {"file_path": path}}),
+            capture_output=True,
+            text=True,
+            env=dict(os.environ, CLAUDE_PROJECT_DIR=project or d),
+            timeout=120,
+        )
+
+    p = run_hook(f"{d}/opinion_only.py")
+    assert p.returncode == 0 and not p.stdout.strip(), (
+        "config-less (bare pyproject) opinion-only file must pass silently "
+        f"under the skill-minimum select (phantom class, ADR #76); "
+        f"rc={p.returncode} out={p.stdout[:200]} err={p.stderr[:200]}"
+    )
+    p = run_hook(f"{d}/real_bug.py")
+    assert p.stdout.strip() and json.loads(p.stdout).get("decision") == "block", (
+        f"config-less real-bug file must still block under the minimum select; "
+        f"out={p.stdout[:200]}"
+    )
+    d2 = tempfile.mkdtemp(prefix="pdsmoke_fga2_")
+    write(
+        f"{d2}/pyproject.toml",
+        '[project]\nname = "c"\n\n[tool.ruff.lint]\nselect = ["BLE"]\n',
+    )
+    write(f"{d2}/opinion.py", opinion)
+    p = run_hook(f"{d2}/opinion.py", project=d2)
+    assert p.stdout.strip() and json.loads(p.stdout).get("decision") == "block", (
+        f"config'd project selecting BLE must block (intent mirror); "
+        f"out={p.stdout[:200]}"
+    )
+    # (e) csr round-1 F1: a FORMAT-ONLY config ([tool.ruff] line-length, no
+    # lint table) expresses NO lint intent — the gate must NOT anchor on it
+    # (ruff would stop there and rule lint by the binary's default set)
+    d3 = tempfile.mkdtemp(prefix="pdsmoke_fga3_")
+    write(
+        f"{d3}/pyproject.toml",
+        '[project]\nname = "f"\n\n[tool.ruff]\nline-length = 100\n',
+    )
+    write(f"{d3}/opinion.py", opinion)
+    p = run_hook(f"{d3}/opinion.py", project=d3)
+    assert p.returncode == 0 and not p.stdout.strip(), (
+        "format-only-config project must not anchor (lint-intent-less); "
+        f"opinion-only file must pass silently; rc={p.returncode} "
+        f"out={p.stdout[:200]}"
+    )
+    print(
+        "  fast-gate anchor: PASS (config-less opinion passes; real bug "
+        "blocks; config mirror blocks; format-only config does not anchor)"
+    )
+
+
+def smoke_fast_gate_breaker_exempt():
+    # Ruling 1 of docs/fast-gate-open-items-decision.md (ADOPTED 2026-12-04):
+    # the unused-binding arrival transients (F401/F811/F841/F842 — the F
+    # family's full unused-binding quartet per the fetched 43-code
+    # enumeration) still BLOCK but skip the breaker feed: their fingerprints
+    # self-heal when the multi-edit sequence completes and must not
+    # accumulate toward spurious escalation (the incident's harm channel).
+    # Cases:
+    # (a) pure predicate — mixed finding set (exempt + genuine) keeps
+    #     feeding; empty/timeout output never counts as exempt (a guess must
+    #     never silently skip the breaker, workspace rule 4);
+    # (b) hook-level quartet-only — block carries the exemption tag;
+    # (c) hook-level mixed (F401 + F821) — block WITHOUT the tag (feed
+    #     preserved for the genuine half);
+    # (d) 4-sequence empirical pin — each arrival shape fires its expected
+    #     code mid-sequence under the explicit select and heals on the
+    #     completed state (the quartet's transient semantics,
+    #     primary-verified via docs/fast-gate-open-items.evidence/
+    #     R3-*/R4-* verdicts).
+    hook = os.path.join(ROOT, "infra", "hooks", "fast_gate.py")
+    sys.path.insert(0, os.path.dirname(hook))
+    import fast_gate as fg  # __main__-guarded hook module; in-process for the unit layer
+
+    # (a) pure predicate
+    quartet_only = "a.py:1:1: F401 [*] `os` imported but unused\nb.py:3:5: F841 Local variable `x` is assigned to but never used\n"
+    mixed = "a.py:1:1: F401 [*] `os` imported but unused\na.py:2:5: F821 Undefined name `undefined_name`\n"
+    assert fg._breaker_feed_exempt("ruff check", quartet_only) is True, (
+        "quartet-only multi-finding output must be feed-exempt"
+    )
+    assert fg._breaker_feed_exempt("ruff check", mixed) is False, (
+        "mixed output (F401 + F821) must keep feeding"
+    )
+    assert fg._breaker_feed_exempt("ruff check", "timeout after 20s") is False, (
+        "unparseable output must NOT count as exempt (conservative)"
+    )
+    assert fg._breaker_feed_exempt("ruff format", quartet_only) is False, (
+        "format failures are never feed-exempt"
+    )
+    assert fg._finding_codes(quartet_only) == ["F401", "F841"], (
+        f"extractor must find both codes; got {fg._finding_codes(quartet_only)}"
+    )
+    # W3 hardening pin: a non-coded diagnostic token (ruff emits
+    # `path:line:col: invalid-syntax: ...` for syntax errors) must fail
+    # membership and keep feeding — an exempt+syntax-error edit is a MIXED
+    # set, never exempted wholesale.
+    syntax_mixed = "a.py:1:1: F401 [*] `os` imported but unused\nb.py:2:7: invalid-syntax: Unexpected token\n"
+    assert fg._breaker_feed_exempt("ruff check", syntax_mixed) is False, (
+        "exempt F-code + invalid-syntax must keep feeding (non-coded "
+        "diagnostics fail membership)"
+    )
+
+    if not have("ruff"):
+        print(
+            "  fast-gate breaker-exempt: PASS (pure predicate); "
+            "integration + 4-sequence SKIP (ruff not installed)"
+        )
+        return
+
+    d = tempfile.mkdtemp(prefix="pdsmoke_fge_")
+    write(f"{d}/pyproject.toml", '[project]\nname = "bare"\n')  # config-less
+
+    def run_hook(path):
+        return subprocess.run(
+            ["python3", hook],
+            input=json.dumps({"tool_input": {"file_path": path}}),
+            capture_output=True,
+            text=True,
+            env=dict(os.environ, CLAUDE_PROJECT_DIR=d),
+            timeout=120,
+        )
+
+    # (b) quartet-only: blocks WITH the exemption tag
+    write(f"{d}/import_only.py", "import os\n")
+    p = run_hook(f"{d}/import_only.py")
+    body = json.loads(p.stdout) if p.stdout.strip() else {}
+    assert body.get("decision") == "block", (
+        f"quartet-only finding must still BLOCK (teeth intact); out={p.stdout[:200]}"
+    )
+    assert "breaker feed exempt" in body.get("reason", ""), (
+        f"quartet-only block reason must carry the exemption tag; "
+        f"reason={body.get('reason', '')[:200]}"
+    )
+
+    # (c) mixed: blocks WITHOUT the tag
+    write(f"{d}/mixed.py", "import os\nx = undefined_name\n")
+    p = run_hook(f"{d}/mixed.py")
+    body = json.loads(p.stdout) if p.stdout.strip() else {}
+    assert body.get("decision") == "block", (
+        f"mixed finding set must block; out={p.stdout[:200]}"
+    )
+    assert "breaker feed exempt" not in body.get("reason", ""), (
+        f"mixed block must NOT carry the exemption tag (genuine F821 keeps "
+        f"feeding); reason={body.get('reason', '')[:200]}"
+    )
+
+    # (b2/c2) W1 pin — the FEED-SKIP wiring at integration level (the tag
+    # alone does not observe the spawn): with a live loop-state in the
+    # fixture project, the quartet-only failure must add ZERO gate-fail
+    # events; the mixed failure must add one. Mutation-probes the exact
+    # load-bearing half of the ruling ("skip the gate-fail feed only when
+    # EVERY finding is exempted-class").
+    loop_state = os.path.join(ROOT, "infra", "scripts", "loop_state.py")
+    state_file = os.path.join(d, ".claude", "parallel-dev", "loop-state.json")
+    subprocess.run(
+        ["python3", loop_state, "init", "--task-id", "fge-smoke"],
+        capture_output=True,
+        text=True,
+        env=dict(os.environ, CLAUDE_PROJECT_DIR=d),
+        timeout=60,
+    )
+    assert os.path.exists(state_file), (
+        "loop-state init must materialize for the feed pin"
+    )
+
+    def gate_fail_events():
+        with open(state_file) as fh:
+            return [
+                e
+                for e in json.load(fh).get("events", [])
+                if e.get("type") == "gate-fail"
+            ]
+
+    before = len(gate_fail_events())
+    write(f"{d}/feed_exempt.py", "import os\n")
+    run_hook(f"{d}/feed_exempt.py")
+    assert len(gate_fail_events()) == before, (
+        "quartet-only failure must add ZERO gate-fail events (feed skipped); "
+        f"events={gate_fail_events()[-1:]}"
+    )
+    write(f"{d}/feed_mixed.py", "import os\nx = undefined_name\n")
+    run_hook(f"{d}/feed_mixed.py")
+    assert len(gate_fail_events()) == before + 1, (
+        "mixed failure must add one gate-fail event (genuine code keeps "
+        f"feeding); events={gate_fail_events()[-1:]}"
+    )
+
+    # (d) 4-sequence empirical pin: mid-state fires, completed state heals
+    ruff = fg.dt.resolve_tool("ruff")
+
+    def codes_of(text, path):
+        write(path, text)
+        proc = subprocess.run(
+            ruff
+            + [
+                "check",
+                "--no-cache",
+                "--output-format=concise",
+                "--select",
+                "E4,E7,E9,F",
+                path,
+            ],
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+        out = (proc.stdout or "") + (proc.stderr or "")
+        return out, fg._finding_codes(out)
+
+    sequences = [
+        (
+            "import-arrival",
+            "import os\n",
+            "import os\n\nprint(os)\n",
+            "F401",
+        ),
+        (
+            "assignment-arrival",
+            "def f():\n    x = 1\n",
+            "def f():\n    x = 1\n    return x\n",
+            "F841",
+        ),
+        (
+            "annotation-arrival",
+            "def f():\n    x: int\n",
+            "def f():\n    x: int = 1\n    return x\n",
+            "F842",
+        ),
+        (
+            "redefinition-arrival",
+            "def old():\n    pass\n\n\ndef old():\n    pass\n",
+            "def old():\n    pass\n",
+            "F811",
+        ),
+    ]
+    seq_file = f"{d}/seq.py"
+    for name, mid, final, code in sequences:
+        mid_out, got = codes_of(mid, seq_file)
+        assert code in got, (
+            f"4-sequence pin [{name}]: mid-state must fire {code}; got {got}"
+        )
+        # W2 pin: EVERY quartet member's REAL ruff output routes through the
+        # predicate — narrowing the set (e.g. dropping F811/F842) fails here,
+        # not silently at runtime.
+        assert fg._breaker_feed_exempt("ruff check", mid_out) is True, (
+            f"4-sequence pin [{name}]: real mid-state output ({code}) must "
+            "be feed-exempt — quartet membership holds"
+        )
+        _, got_final = codes_of(final, seq_file)
+        assert got_final == [], (
+            f"4-sequence pin [{name}]: completed state must heal; got {got_final}"
+        )
+    print(
+        "  fast-gate breaker-exempt: PASS (predicate; quartet-only blocks "
+        "with tag; mixed blocks without; 4-sequence pin fired+healed)"
+    )
+
+
 def smoke_rust_edition():
     # tianwang-waf handoff (2026-08-22): the hook hardcoded `--edition 2021` and
     # false-positived EVERY edit on edition-2024 projects (gate red while
@@ -981,6 +1267,8 @@ def main():
         smoke_iac,
         smoke_fast_gate_guidance,
         smoke_fast_gate_scope,
+        smoke_fast_gate_anchor,
+        smoke_fast_gate_breaker_exempt,
         smoke_rust_edition,
     ):
         try:

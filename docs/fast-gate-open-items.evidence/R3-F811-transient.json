@@ -1,0 +1,9 @@
+{
+ "claim_id": "R3-F811-transient",
+ "verdict": "verified",
+ "quote": "Docs: 'Checks for variable definitions that redefine (or \"shadow\") unused variables. Redefinitions of unused names are unnecessary and often indicative of a mistake. ... This rule ignores dummy variables, as determined by: [lint.dummy-variable-rgx].' Emitted message: 'Redefinition of unused `foo` from line 1'; fix title: 'Remove definition: `foo`'. Implementation skip-conditions (verbatim from ruff main redefined_while_unused.rs): `if shadowed.is_used() {`; @overload abort; dummy-variable-rgx ignore (unless shadowed is an import); different-forks guard; explicit re-export exemption; loop-variable skip (F402 overlap); cross-scope shadowing enforced only for imports; TYPE_CHECKING/runtime mismatch pair skipped in non-preview.",
+ "url": "https://docs.astral.sh/ruff/rules/redefined-while-unused/",
+ "fetched_at": "2026-12-03",
+ "source_tier": "official-spec",
+ "note": "Transient mid-sequence reading SUPPORTED: fires exactly when a new binding shadows an old binding still unused (`if shadowed.is_used()` is the gate); the linear replace-function-definition sequence hits none of the suppression conditions; removing the old definition heals the finding. Diagnostic RANGE anchor (old vs new site) not pinned by fetched text. Preview-gated branches (annotated-redeclaration, TYPE_CHECKING redefinition) can differ on pinned older versions. Rule added v0.0.171. Rule-3 caveat: verified = no contradiction found in fetched text. GitHub issue #18761 (@override F811 false positive) surfaced unfetched — would make the transient fire MORE, not less."
+}

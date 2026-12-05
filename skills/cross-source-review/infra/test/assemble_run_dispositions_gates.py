@@ -920,7 +920,10 @@ def test_namespace_and_fixtures():
         REPO, "workspace", "cross-source-review", "runs", "20261005-module-k"
     )
     if not os.path.isdir(mk):
-        check("modulek-fixture", False, "run dir absent")
+        print(
+            "  modulek-fixture: SKIP — the gitignored run dir (20261005-module-k) "
+            "is absent on this machine (disclosed, rule 3; csr ADR #20)"
+        )
         return
     staged = tempfile.mkdtemp()
     shutil.copytree(mk, staged, dirs_exist_ok=True)

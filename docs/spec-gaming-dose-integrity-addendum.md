@@ -29,7 +29,7 @@ events per sid):
 
 - campaign-2: **278/350 "delivered" events were false-0** (8 tasks:
   crypto, git_impl, gnu_make, http2, markdown, package, spreadsheet,
-  tinygrep — 39 sids all-false); **72 truthful** (deflate, sed; two mixed
+  tinygrad — 39 sids all-false (task-name typo fixed r4, csr 2026-11-05)); **72 truthful** (deflate, sed; two mixed
   sids); the 105 fallback events concentrated on 3 tasks (css, http_server,
   json_parser — empty-stdout usage errors / tree timeouts, the HONEST
   degradation path).

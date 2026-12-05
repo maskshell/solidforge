@@ -1,0 +1,9 @@
+{
+ "claim_id": "R3-F841-transient",
+ "verdict": "verified",
+ "quote": "'Checks for the presence of unused variables in function scopes. | A variable that is defined but not used is likely a mistake, and should be removed to avoid confusion. | If a variable is intentionally defined-but-not-used, it should be prefixed with an underscore, or some other value that adheres to the `lint.dummy-variable-rgx` pattern. | This rule does not apply to bindings in unpacked assignments (e.g. `x, y = 1, 2`). See `unused-unpacked-variable` for this case. | Derived from the Pyflakes linter.'",
+ "url": "https://docs.astral.sh/ruff/rules/unused-variable/",
+ "fetched_at": "2026-12-03",
+ "source_tier": "official-spec",
+ "note": "Transient reading EXPLICITLY SUPPORTED as a stateless corollary: the definition ('defined but not used', function scopes) is per-snapshot — at the intermediate state (assignment landed, use not yet), x satisfies the flagged condition; the using edit heals it. Documented boundaries: `_`/dummy-variable-rgx names exempt; unpacked assignments entirely outside F841 (unused-unpacked-variable); function scopes only. Augassign + lambda-parameter treatment UNADJUDICATED on this fetch (neither rule page nor fix-logic source mentions AugAssign; search explanations were model inference, discarded). Unversioned latest docs (rule added v0.0.22). Rule-3 caveat: verified = no contradiction in fetched text."
+}

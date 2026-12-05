@@ -1,0 +1,9 @@
+{
+ "claim_id": "R4-E402-transient",
+ "verdict": "verified",
+ "quote": "Trigger: 'Checks for imports that are not at the top of the file.' Violation example flags `import os` after `a = 1`, fix hoists the imports above the code. Selection semantics (docs.astral.sh/ruff/linter/ + settings/#select): selectors 'accept either a full rule code (e.g., F401) or any valid prefix (e.g., F)'; prefixes cover 'entire groups (like F), or anything in between' — so E4 in --select includes E402. Exemptions: 'This rule makes an exception for both `sys.path` modifications (allowing for `sys.path.insert`, `sys.path.append`, etc.) and `os.environ` modifications between imports.'; Jupyter notebooks checked per-cell; fix marked unsafe.",
+ "url": "https://docs.astral.sh/ruff/rules/module-import-not-at-top-of-file/",
+ "fetched_at": "2026-12-03",
+ "source_tier": "official-spec",
+ "note": "Sub-parts: (a) E4-prefix select includes E402 VERIFIED (prefix semantics grounded on linter/settings pages); (b) trigger VERIFIED verbatim; (c) transient reading holds as a derived consequence (purely positional per-snapshot condition; docs never discuss multi-edit sequences); (d) documented exemptions verbatim (sys.path/os.environ; per-cell for notebooks; unsafe autofix). Explicitly ABSENT from the rule page: no __init__.py exemption, no __future__ allowance, no conditional-block handling. Rule not in any fetched default-enabled list — fires only where selected. Rule-3 caveat: verified = no contradiction in fetched text."
+}

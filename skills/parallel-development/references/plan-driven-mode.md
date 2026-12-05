@@ -142,6 +142,14 @@ See [plan-driven-mode.md](../../<skill>/references/plan-driven-mode.md).
 ```
 ````
 
+## Tracking policy (ruling 2 of docs/fast-gate-open-items-decision.md, ADOPTED 2026-12-04)
+
+The plan-driven trio's version-control policy — documented here, zero code beyond `plan_queue.py init` echoing it:
+
+- **plan + queue = TRACKED, wherever the consumer parks them.** They are the frozen authority chain; commit them. Guard-coverage note, stated precisely: `blueprint_guard.py`'s anchors are convention-shaped — `intent-blueprints/*.blueprint.md`, `plan-queues/*.queue.md`, `DESIGN.md`, openapi specs — so a queue parked outside a `plan-queues/` directory gets VCS tracking under this policy but NOT the frozen-anchor deny (the plan document itself is guard-covered only when it is an intent blueprint). Parking under the documented convention is what buys the guard.
+- **run-record: native telemetry stays ignored.** The loop's run-record lands in `.claude/parallel-dev/runs/` (`loop_state.py run-record` → machine-generated transient state, gitignored by design — arm's GITIGNORE_ENTRIES needs NO change). The durable audit trail is a separate, explicit act: copy the converged record into `docs/` when you want it in VCS (the csr pattern — a committed copy step, not auto-tracking).
+- `plan_queue.py init` echoes this policy in its output (`tracking_policy` field) so the surface that materializes the trio carries the rule with it.
+
 ## Frozen-anchor semantics (guard + revision channel)
 
 Identical mechanism to the Intent Blueprint (see [intent-blueprint.md](intent-blueprint.md)), lifted one layer:
@@ -186,6 +194,10 @@ Same philosophy as `loop_state.py` breakers, scope raised one layer:
 - **Deadlock**: pending items remain but none have deps satisfied → report stall.
 
 Per-item convergence still uses `loop_state.py`'s inner breakers unchanged — the two layers compose (inner = within-item; cross-item = across-items).
+
+## Command surface split (which tool owns which verb)
+
+The item-lifecycle verbs (`init` / `next-item` / `claim` / `complete` / `block` / `skip` / `resolve-odp` / `sync` / `summary` / `aggregate`) live in `plan_queue.py`; the loop-state verbs (`set-status` / `record-outer` / `mark-converged` / `mark-suspend` / `bump-iteration` / `add-budget` / `run-record`) live in `loop_state.py`. There is NO `plan_queue.py set-status` — direct status mutation is loop_state's surface (the plan-queue handlers drive it internally around their own verbs). `item_id` takes BOTH forms on the item-taking verbs: positional and `--item-id <id>` (the flag form was the operator session's first-try invocation that failed loud; the CLI-friction batch, 2026-12-04).
 
 ## Resume
 

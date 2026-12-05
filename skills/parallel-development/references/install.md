@@ -92,7 +92,7 @@ Impeccable is the exception — it is a skill (not a standalone CLI): arm it via
 
 | Gate | When | Mechanism | Failure behavior |
 | --- | --- | --- | --- |
-| Fast gate (`fast_gate.py`) | Every Edit/Write to an in-repo file (out-of-repo scratch = silent no-op, ADR #59) | PostToolUse hook; per-file lint (Blocker, fix-in-ring) + format (Blocker, commit-stratified remediation — [commit-stratification.md](commit-stratification.md)); format-emitting checks: Python/Java/Go/Rust; Swift/Web/Python are lint | `decision:block` + reason; Claude self-corrects next turn; inner short-circuit |
+| Fast gate (`fast_gate.py`) | Every Edit/Write to an in-repo file (out-of-repo scratch = silent no-op, ADR #59) | PostToolUse hook; per-file lint (Blocker, fix-in-ring; a file whose ancestors express no ruff LINT intent — no lint-bearing ruff.toml/.ruff.toml, no lint-bearing `[tool.ruff.lint]` table; bare AND format-only pyprojects transparent — is checked against the skill-minimum select E4/E7/E9/F, ADR #76, never the PATH binary's default rule set) + format (Blocker, commit-stratified remediation — [commit-stratification.md](commit-stratification.md); run the project's pinned formatter, styles drift across versions); format-emitting checks: Python/Java/Go/Rust; Swift/Web/Python are lint | `decision:block` + reason; Claude self-corrects next turn; inner short-circuit; unused-binding arrival transients (F401/F811/F841/F842 — ruling 1 of docs/fast-gate-open-items-decision.md) block but are EXEMPT from the breaker feed (self-heal on sequence completion; a mixed finding set keeps feeding) |
 | Blueprint guard (`blueprint_guard.py`) | Edit/Write to a frozen blueprint | PreToolUse hook | `permissionDecision:deny`; edit blocked — EXCEPT the append-only AC→test mapping carve-out (ADR #58): append bullets to the mapping section passes, everything else (incl. bullet delete/rename) denies |
 | Counters (`counters.py`) | Edit/Write while terminal | PreToolUse hook | `permissionDecision:deny`; a suspended/hard_terminated task cannot keep editing |
 | Architecture-contract gate (`arch_contract_<platform>.py`) | Inner convergence point (explicit) | Script | Blocker exit + 越权日志; stays inner. Python/Web also run a type-check (pyright / tsc); Go's type-check is the compiler (`go build`/`go vet`). Detection is recursive (root OR nested); a nested frontend/backend is gated per-marker-dir. |
@@ -134,6 +134,13 @@ It does NOT touch the hooks (those are plugin-level — disable the plugin for t
 ## Disable hooks
 
 To stop the hooks firing, disable the Solid Forge plugin (project or user scope) via `/plugin`. Disabling touches nothing on disk — it just deactivates the hooks/agents/skills. The skill's prompt-based loop still runs without the plugin (it just loses determinism).
+
+The two coarse levers that exist (ruling 3 of docs/fast-gate-open-items-decision.md — there is NO per-hook disable; fetched-quoted 2026-12-04, verdicts vendored at `docs/fast-gate-open-items.evidence/R6-lever-*.json`):
+
+- `disableAllHooks: true` (settings) — "Turn off hooks, any custom status line, and any custom file suggestion command" — all-or-nothing, far beyond this plugin's hooks. Scope nuances the docs attach: outside managed settings, managed hooks / Agent SDK hooks / force-enabled plugin hooks keep running; the status line narrows to a deployed managed value; `@` autocomplete falls back to the built-in file suggestion.
+- `enabledPlugins: {"solidforge@<marketplace>": false}` (settings) — per-plugin Boolean on/off ("Turn individual plugins on or off, keyed by `plugin-name@marketplace-name`"); the docs describe whole-plugin on/off only (plugins "load as one unit") and document no per-component disable mechanism.
+
+There is no per-hook disable: "There is no way to disable an individual hook while keeping it in the configuration." The in-repo lever would be plugin-AUTHOR-built conditional execution (an env-var guard in the hook command, or a hooks.json `if` field — a CC-schema capability this plugin's shipped hooks do not exercise today); none is built (YAGNI — ruling 3).
 
 ## Upgrade
 

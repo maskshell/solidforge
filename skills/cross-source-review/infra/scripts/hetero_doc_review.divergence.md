@@ -122,6 +122,42 @@ surface (both copies, equivalent modulo the documented domain divergences):
   `HETERO_DOC_MAX_STREAM_BYTES` / pd `HETERO_MAX_STREAM_BYTES`; trip =
   malformation `hetero-stream-bytes-cap`, NOT degradable). `--no-stream`
   restores the legacy single-envelope json spawn (output-surface fallback).
+- `--connect-stall-s` connect-phase stall breaker (pd ADR #78; default 300s;
+  env `HETERO_DOC_CONNECT_STALL_S` / pd `HETERO_CONNECT_STALL_S`; `0` or any
+  non-positive value disables): a leg with ZERO assistant events and NO byte
+  growth across the whole threshold window dies with malformation
+  `hetero-connect-stall` (NOT degradable) — stuck at/before first response
+  (the 50d1e26 silent-proxy-hang class), minutes instead of the wall-clock
+  cap. Inert under `--no-stream`. The guards kwarg gains the
+  `connect_stall_s` key (legacy two-key dicts default it to 0 = disabled).
+- `--max-assistant-events` turn-axis breaker (csr ADR #22, 2026-12-04; both
+  wrappers, csr-first port; default 300; env `HETERO_DOC_MAX_ASSISTANT_EVENTS`
+  / pd `HETERO_MAX_ASSISTANT_EVENTS`; `0` or any non-positive value
+  disables): a leg whose assistant-event count exceeds the cap dies with
+  malformation `hetero-events-cap` (NOT degradable). CC's own `--max-turns`
+  proved NOT binding in print mode (the 2026-12-03 docket datum: declared 30,
+  73 events ran to the wall clock) — the wrapper enforces the turn axis on
+  its OWN telemetry unit instead of trusting the child. Generous by default:
+  mid-flight event counts do NOT separate doomed legs from productive ones
+  (datum: doomed 70-77, productive 99), so the cap bounds runaway loops only;
+  wall/bytes stay the primary bounded-observable axes. Inert under
+  `--no-stream`. Binding visibility: the guards kwarg gains `max_events` +
+  `declared_turn_cap` keys; `declared_turn_cap` (the CC `--max-turns` value
+  the wrapper passed) rides the result telemetry (`tele_fields` →
+  `provider_runs[].declared_turn_cap`), so "declared 30, 73 events ran" is
+  machine-readable instead of forensic. The BREAKER is inert under
+  `--no-stream` (guards is None — the legacy spawn has no stream to watch);
+  the declared-turn-cap VISIBILITY is not — the legacy path parses the value
+  the argv builder passed, so `provider_runs[].declared_turn_cap` is honest
+  on both spawn modes.
+- Repo-state routing rule in the adversarial prompts (csr ADR #21): BOTH
+  wrappers' adversarial prompts carry the routing paragraph — a repo-surface
+  claim ("X was touched" / "row Y now says Z") is adjudicated against
+  CURRENT repo state (Grep/Read; commit-range via git log), never from
+  memory; an unreachable surface is coverage, never a guess. csr's
+  DOC-shaped prompt asserts the paragraph via `_assert_adversarial_prompt`'s
+  needle; pd's CODE-shaped prompt carries the same paragraph (pd's prompt
+  has no assert surface — disclosed here rather than silently assumed).
 - Result gains `provider_runs[]` (name / model / assistant_events / stream_bytes /
   elapsed_s, + `cc_stderr_tail` when present — CC's stderr was previously
   discarded).
@@ -263,3 +299,10 @@ minor-divergence bullet above). Surface (the project-root-profile proposal
   downstream evidence pipeline consumes; `source` + the name make the path
   derivable, and the stderr line carries it for debugging).
 - 2026-10-08 (module J, csr ADR #14): the prompt-tail rules citation inlined IN FULL ("rule 3 — never silent: ...; rule 4 — heuristics are advisory, never Blocker: ..." replacing the bare "(rule 3/4)") and the ambient CLAUDE.md channel DECLARED (a NOTE header line in the assembled prompt) — pd's `hetero_review.py` still carries its own bare-citation form; the whole-surface assert (`_assert_adversarial_prompt`) is csr-side only for now (pd adopts on its next wrapper change — the same arm-(c)-expiry rule applies there).
+
+## csr-only extension (pd ADR #75 / csr ADR #18, 2026-12-03) — round-diff injection (substrate-determinism v1)
+
+- `_snapshot_artifact`-equivalent (`snapshot_artifact`) + `prepare_round_injection` are NEW csr-local functions: the wrapper byte-copies `--artifact` to `<run-dir>/artifact-round<k>.md` on every invocation and, on rounds >= 2, injects `diff -u` of the k-1 vs k snapshots into the adversarial prompt (deterministic size cap `DIFF_CAP_LINES` with a loud hunk-header digest fallback; a missing k-1 snapshot — or a missing run dir — fails LOUD pre-spawn, rule 3).
+- `adversarial_prompt` extended ADDITIVELY (trailing `diff_block=None` kwarg — the ADR #52 trailing-kwarg precedent); `_assert_adversarial_prompt` extended ADDITIVELY (trailing `injection_present=False`): the injection needles are present IFF the injection BUILD INPUT (the mirror of the hunt-targets check — the build input, not the text, is the ground truth).
+- pd takes NO counterpart: its leg input IS a diff (`adversarial_prompt(diff_ref, blueprint_ref, ...)`) — the mechanical artifact is inherent to the code domain; this row is the recorded asymmetry (pd ADR #75's Decision (b) "pd zero-change").
+- Operator surface: the snapshot files appear beside the progress sidecar in the run dir; NO new CLI flags; a legacy run upgrading mid-loop fails loud at round >= 2 until the previous round re-runs under this wrapper version (disclosed in the ADR, not silently absorbed).

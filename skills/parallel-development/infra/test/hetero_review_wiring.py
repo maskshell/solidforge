@@ -25,6 +25,9 @@ Cases:
      exists-but-not-a-file project path exits loudly, the bundled dry-run source
      line prints with no shadow line, and the `_family` advisory emits EXACTLY
      ONCE in non-dry-run. Every case pins CLAUDE_PROJECT_DIR (de-cwd-ing, §5.2).
+  12. argv MCP isolation (pd ADR #74): _claude_argv carries --strict-mcp-config
+     in BOTH spawn modes — the child loads ZERO MCP servers; a host machine's
+     blocking MCP server (consent-dialog class) must never hang a leg.
 
 Run: python3 infra/test/hetero_review_wiring.py
 """
@@ -783,6 +786,28 @@ def check_family_advisory_exactly_once():
     print("  _family advisory exactly-once + _base_url_host raw-IPv6 fallback: PASS")
 
 
+def check_claude_argv_mcp_isolation():
+    """Case 12 (pd ADR #74): _claude_argv carries --strict-mcp-config in BOTH
+    spawn modes (stream-json DEFAULT and the --no-stream json fallback) — the
+    base argv, not a mode flag. The child loads ZERO MCP servers (no
+    --mcp-config is ever passed); no leg consumer uses MCP, and a host
+    machine's BLOCKING MCP server (consent-dialog class) must never hang a leg."""
+    for stream in (True, False):
+        argv = h._claude_argv(
+            "p.json",
+            "opus",
+            "{}",
+            "prompt",
+            12.0,
+            "Read Grep",
+            False,
+            max_turns=7,
+            stream=stream,
+        )
+        assert "--strict-mcp-config" in argv, argv
+    print("  _claude_argv --strict-mcp-config (both spawn modes): PASS")
+
+
 def main():
     print("hetero_review.py ↔ loop_state wiring (ADR #40 Phase 1):")
     failures = []
@@ -803,6 +828,7 @@ def main():
         check_project_dir_not_a_file_loud,
         check_bundled_dry_run_source_line,
         check_family_advisory_exactly_once,
+        check_claude_argv_mcp_isolation,
     ):
         try:
             fn()

@@ -562,11 +562,15 @@ def main(argv=None):
                 upstream = json.loads(args.upstream)
             except json.JSONDecodeError:
                 sys.exit(
-                    f"error: --upstream must be a JSON object, got: {args.upstream}"
+                    f"error: --upstream must be a JSON object, got: {args.upstream}. "
+                    "Produce it with `plan_queue.py upstream-provenance "
+                    "--queue-ref <queue_ref>` and pass its JSON output here."
                 )
             if not isinstance(upstream, dict):
                 sys.exit(
-                    f"error: --upstream must be a JSON object, got: {type(upstream).__name__}"
+                    f"error: --upstream must be a JSON object, got: {type(upstream).__name__}. "
+                    "Produce it with `plan_queue.py upstream-provenance "
+                    "--queue-ref <queue_ref>` and pass its JSON output here."
                 )
         state = default_state(
             args.task_id, args.blueprint_ref, args.blueprint_version, upstream=upstream

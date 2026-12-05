@@ -31,6 +31,16 @@ verdict internally. `produce.py` is the thin orchestrator shell + the `--outer`
 seam + a summary exit code.
 
 CLI: produce.py <plan-model.json> [--out-dir <dir>] [--name <name>] [--outer <findings.json>]
+
+USAGE HAZARDS (the operator session's CLI-friction report, fourth class, 2026-12-04):
+  - `--outer` takes the plan-reviewer's findings ENVELOPE — a JSON OBJECT
+    {"findings": [...], ...}, not the bare findings array. A bare array would be
+    silently dropped by verdict.emit (recorded outer-not-run) — produce.py now
+    refuses it loudly instead (the envelope-shape guard below).
+  - Do NOT point a shell/heredoc stdout redirect at the plan-model path — the
+    redirect truncates the file BEFORE produce.py reads it (the authored
+    plan-model.json was lost this way once). Write the plan-model first, run
+    produce.py on it, keep stdout for the summary only.
 """
 
 import argparse
@@ -84,6 +94,24 @@ def main():
     if args.outer:
         with open(args.outer, encoding="utf-8") as fh:
             outer = json.load(fh)
+        # Envelope-shape guard (the CLI-friction report, fourth class): a BARE
+        # findings array would flow into verdict.emit, fail its isinstance
+        # check, and be recorded outer-not-run — the reviewer's actual
+        # findings silently discarded while the run looks honest. Refuse
+        # loudly instead (rule 3: never a silent green).
+        if not isinstance(outer, dict) or "findings" not in outer:
+            shape = (
+                "a bare top-level array"
+                if isinstance(outer, list)
+                else f"{type(outer).__name__} without a 'findings' key"
+            )
+            sys.exit(
+                f"error: --outer {args.outer} is not a plan-reviewer findings "
+                f'envelope — expected {{"findings": [...], ...}}, got {shape}. '
+                "Pass the reviewer agent's findings OBJECT (the JSON it emits, "
+                "including its 'findings' key); a bare array would be silently "
+                "dropped by verdict.emit as outer-not-run."
+            )
     queue_path, run_record_path, research_path = produce(
         plan_model, args.out_dir, name=args.name, outer=outer
     )

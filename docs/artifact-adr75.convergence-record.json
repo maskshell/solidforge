@@ -1,0 +1,312 @@
+{
+ "artifact": "/Users/solosus/dev/ws-ai/solidforge/workspace/cross-source-review/runs/20261203-adr75-fastgate-anchor/artifact-adr75.md",
+ "rounds": [
+  {
+   "round": 1,
+   "same_source_findings": 6,
+   "hetero_findings": 0,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "F1-anchor-predicate-lint-intent",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "artifact Decision (a) + fast_gate.py:50-51 docstring vs :72 implementation",
+     "evidence": "Predicate tests raw substring '[tool.ruff' — a pyproject with ONLY format/line-length intent ([tool.ruff] line-length=100 or [tool.ruff.format], no lint select) ANCHORS, no explicit select is passed, and per the ADR's own V2 semantics ruff stops there and applies the binary's default LINT set — the phantom class survives in lint-intent-less projects, contradicting the 'only in config-less projects' scoping claims. Secondary: substring false-anchor on '[tool.ruff' inside comments/strings.",
+     "suggestion": "Anchor only on a lint-bearing table; reword scoping claims to 'config-less or lint-intent-less'; extend the smoke fixture with a format-only-config probe."
+    },
+    {
+     "defect_id": "F2-extending-lower-bound-clause",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "worktree extending.md:142 retained tail clause",
+     "evidence": "'a project's own ruff config can only make the real Fast Gate stricter, so this is the lower bound' is false under the mirroring design: an anchored project's config REPLACES the skill minimum with no floor — a project selecting narrower rules yields a looser real Fast Gate.",
+     "suggestion": "Scope the floor to config-less files: skill minimum bounds only files whose ancestors express no ruff intent; anchored configs mirrored as-is, may be stricter or looser."
+    },
+    {
+     "defect_id": "F3-ruff-toml-stale-premise-echo",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "worktree ruff.toml:3; artifact Ripple enumeration",
+     "evidence": "ruff.toml:3 still says 'Rule set = ruff's stable default (E4/E7/E9 + F)' — false post-0.16.0; it is the skill's anchored minimum. ruff.toml absent from the ADR Ripple list (facade-ripple-gap class).",
+     "suggestion": "Reword ruff.toml:3; add ruff.toml to the Ripple enumeration."
+    },
+    {
+     "defect_id": "F4-pinning-ruling-uncited",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "artifact Rejected (a): 'the maintainer ruled long-term version pinning is itself a defect'",
+     "evidence": "The cited maintainer ruling has no locatable committed record — repo-wide search finds it only inside the citing sentence; nearest standing record ADR #64 records a supersession, not this ruling; the sibling-history line concedes the pin draft left no committed record.",
+     "suggestion": "Mark it as an unrecorded in-session maintainer directive; name ADR #64's supersession as the nearest standing record."
+    },
+    {
+     "defect_id": "F5-dangling-32-count-reference",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "artifact Verification: 'the exact original session's per-file 32 count'",
+     "evidence": "The number 32 appears nowhere else in the artifact/snapshot; no pointer to the originating report (it came from the operator's chat-only session report).",
+     "suggestion": "Attribute to the operator's uncommitted session report, or drop the number."
+    },
+    {
+     "defect_id": "F6-coverage-unverifiable-by-leg",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "whole artifact (runtime/external claims)",
+     "evidence": "Leg-unverifiable: incident-tree measurements (orchestrator attestation only; internal arithmetic consistent 89+23+2=114); ruff 0.16.0 counts 59->413 carry no cited primary source (repeated in fast_gate.py and smoke_gates.py); homebrew 0.17.6 identity; test-execution claims; external git-status claims. Independently corroborated: config-less status, uv.lock ruff 0.15.20, both loop-state fingerprints, external CLAUDE.md sections, .importlinter.ini, smoke probe registered.",
+     "suggestion": "For the 0.16.0 counts: cite the changelog source or relabel as measured-on-machine."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-anchor-predicate-lint-intent",
+     "action": "fixed",
+     "note": "Predicate refined to lint-bearing tables only: pyproject anchors on '[tool.ruff.lint', ruff.toml on '[lint' — format-only configs no longer anchor; ANCHORING docstring + ADR scoping reworded to 'config-less or lint-intent-less'; smoke probe (e) added (format-only pyproject + opinion-only file -> silent pass). Residuals (empty lint-table header, comment-string false anchor) disclosed in code comment + ADR residual note."
+    },
+    {
+     "defect_id": "F2-extending-lower-bound-clause",
+     "action": "fixed",
+     "note": "Clause rewritten: the skill minimum is the floor for unanchored files only; anchored configs are mirrored as-is and may be stricter or looser."
+    },
+    {
+     "defect_id": "F3-ruff-toml-stale-premise-echo",
+     "action": "fixed",
+     "note": "ruff.toml:3 reworded to 'the skill's anchored minimum select (E4/E7/E9 + F)'; ruff.toml added to the ADR Ripple enumeration."
+    },
+    {
+     "defect_id": "F4-pinning-ruling-uncited",
+     "action": "fixed",
+     "note": "Re-attributed: unrecorded in-session maintainer directive (2026-12-03, this run's conversation); nearest standing record named (ADR #64's supersession of the pinned-version preference)."
+    },
+    {
+     "defect_id": "F5-dangling-32-count-reference",
+     "action": "fixed",
+     "note": "32-count attributed to the operator's session report (chat-only, uncommitted — no durable path exists)."
+    },
+    {
+     "defect_id": "F6-coverage-unverifiable-by-leg",
+     "action": "fixed",
+     "note": "Sub-point (2) heads to web verification (web-claim-verifier spawn, ruff 0.16.0 default-set claim vs the changelog); counts relabeled measured-on-machine; the remaining unverifiables stay as disclosed coverage notes per the finding's own suggestion."
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "same_source_findings": 4,
+   "hetero_findings": 0,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "F1-snapshot-stale",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "authority/verification-snapshot.md — the four vendored working-tree sections",
+     "evidence": "Snapshot vendored at Frame was stale on all four load-bearing sections after the round-1 fixes (predicate lint-table refinement, ANCHORING docstring reword, smoke probe (e), ruff.toml header). Adjudicating the revised artifact against it would falsely flag three claims that MATCH the live tree. The snapshot header carries its own regeneration command. [evidence-gate: blocker->warning — evidence carries no verbatim quote (>=30-char normalized window) matching artifact/authority, and no URL marker]",
+     "suggestion": "Regenerate the snapshot before any convergence verdict."
+    },
+    {
+     "defect_id": "F2-echo-rows-pre-v3",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "wt hooks-reference.md:26 and wt install.md:95",
+     "evidence": "Both echo rows described the superseded v1/v2 predicate ('no [tool.ruff] section; bare pyproject transparent') — the facade-ripple-gap class recurring in two echo files after the round-1 predicate refinement.",
+     "suggestion": "Update both parentheticals to the lint-bearing formulation."
+    },
+    {
+     "defect_id": "F3-runtime-unverifiable",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "artifact Context + Verification",
+     "evidence": "Runtime numbers rest on orchestrator attestation (no exec in leg); internal consistency checks PASS (89 named + 23 = 112 opinion + 2 survivors = 114; 57x multiplier; uv.lock ruff 0.15.20; smoke fixture pins the behavioral half).",
+     "suggestion": "Keep the orchestrator's runtime record as mechanism of record; no doc change."
+    },
+    {
+     "defect_id": "F4-web-evidence-not-vendored",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "artifact Context + Verification — the 0.16.0 primary-source facts",
+     "evidence": "The verified web facts are attributed to the web-claim-verifier fetch but no fetch record is vendored in the snapshot; the artifact discloses the weakest link (live default-rules page, pinned page 404s) honestly.",
+     "suggestion": "Vendor the fetch record if the mechanism is ever contested; otherwise disclosed-and-bounded stands."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-snapshot-stale",
+     "action": "fixed",
+     "note": "authority_snapshot.py re-run against the revised tree — the four vendored sections now match the live worktree (lint-table predicate, reworded docstring, four smoke probes, rewritten ruff.toml header). Process observation recorded for the convergence-record coverage notes: the snapshot must be regenerated after every artifact-revising amend; the skill text does not yet say so."
+    },
+    {
+     "defect_id": "F2-echo-rows-pre-v3",
+     "action": "fixed",
+     "note": "Both parentheticals rewritten to the lint-bearing formulation ('no LINT-BEARING ruff config; bare AND format-only pyprojects transparent'); lint_self green post-edit."
+    },
+    {
+     "defect_id": "F3-runtime-unverifiable",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect — stays in the record's coverage notes exactly as the finding itself suggests (no doc change)."
+    },
+    {
+     "defect_id": "F4-web-evidence-not-vendored",
+     "action": "rejected",
+     "note": "Disclosed-and-bounded stands per the finding's own suggestion; vendoring triggers only if contested."
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "same_source_findings": 4,
+   "hetero_findings": 0,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "ADR54-precinct-uncited",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "artifact 'Why this shape' — precedent-mapping sentence",
+     "evidence": "C7 claims 'ADR #59/#54 are the standing precedents' but the artifact cited only #59; #54 (rust edition derived from nearest manifest — the same anchoring shape in the version dimension) appeared nowhere in the text.",
+     "suggestion": "Cite #54 alongside #59 with the same-dimension mapping."
+    },
+    {
+     "defect_id": "L1-phrase-misattribution",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "artifact 'Why this shape' — the L1 attribution",
+     "evidence": "The quoted phrase 'real violation' is rule 4's text ('a Blocker must be a real violation, not a guess'), not L1's ('a violation returns the work for rewrite').",
+     "suggestion": "Re-point the block dimension to rule 4's second clause."
+    },
+    {
+     "defect_id": "webfetch-record-unlocatable",
+     "severity": "coverage",
+     "kind": "citation-error",
+     "location": "artifact — the web-claim-verifier citation",
+     "evidence": "The record ID appears nowhere in the repo; mitigations verified (inline quote + URLs present in the artifact; honest weakest-link disclosure).",
+     "suggestion": "Vendor the fetch record into the run's authority/ directory."
+    },
+    {
+     "defect_id": "leg-unverifiable-runtime-git-history",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "whole artifact",
+     "evidence": "Runtime/git claims unverifiable in-leg (no exec); structural verifications all pass (smoke pin registered; main-tree no-select drift real; stale sentence verbatim on main; consumer config-less; uv.lock pin; fingerprints; arithmetic consistent).",
+     "suggestion": "Keep as attested, not leg-verified."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "ADR54-precinct-uncited",
+     "action": "fixed",
+     "note": "'Why this shape' now cites both precedents with their dimensions: #59 (spatial) and #54 (version — edition derived from nearest manifest, the identical anchoring shape, quoting its own 'phantom Blocker breaks gate truthfulness exactly like a fake green')."
+    },
+    {
+     "defect_id": "L1-phrase-misattribution",
+     "action": "fixed",
+     "note": "Re-pointed: rule 4's own second clause quoted ('a Blocker must be a real violation, not a guess'); L1 repositioned as the machinery ('returns such work for rewrite')."
+    },
+    {
+     "defect_id": "webfetch-record-unlocatable",
+     "action": "fixed",
+     "note": "Fetch record vendored: run authority/webfetch-F6-ruff-016-defaults.json (verdict verified, quote, URL, corroborating sources, live-page caveat); it rides the durable record copy at emit."
+    },
+    {
+     "defect_id": "leg-unverifiable-runtime-git-history",
+     "action": "rejected",
+     "note": "Coverage disclosure per its own suggestion — attested-not-leg-verified stays in the record's coverage notes."
+    }
+   ]
+  },
+  {
+   "round": 4,
+   "same_source_findings": 4,
+   "hetero_findings": 0,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "adr54-quote-wording",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "artifact 'Why this shape' (landed design-decisions.md:559)",
+     "evidence": "The quote marks attributed to ADR #54 carried the fast_gate.py docstring's wording (a hybrid); ADR #54's committed heading words it 'gate truthfulness cuts BOTH ways (a phantom Blocker is as contract-breaking as a fake green)'. Semantics preserved in both.",
+     "suggestion": "Quote the heading wording verbatim, attribute the docstring wording to the code, or drop the marks."
+    },
+    {
+     "defect_id": "never-implemented-vs-drift",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "artifact 'Root cause, stated as a contract' bullet",
+     "evidence": "'never implemented' conflicts with 'drifting' in one bullet: pre-0.16.0 binaries' defaults DID equal the documented E4/E7/E9/F set (ruff documents it as the revert), so the contract held implicitly by coincidence until 0.16 broke it.",
+     "suggestion": "Reword as 'never implemented EXPLICITLY — pre-0.16.0 binaries matched the documented set only via their own coincidental defaults'."
+    },
+    {
+     "defect_id": "extending-l52-stale-dispatch",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "worktree extending.md:52 vs the landed dispatch shape",
+     "evidence": "The trap note still describes an implicit else-to-check_web fall-through; the live code has explicit elif web + safe else exit-0. PRE-EXISTING drift; the operative advice (add an explicit elif) stands, only the failure mechanism is stale.",
+     "suggestion": "Fold the reword into this ADR's ripple, or record as known follow-up."
+    },
+    {
+     "defect_id": "runtime-claims-leg-unverifiable",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "whole artifact",
+     "evidence": "Runtime/git claims remain orchestrator-attested; everything leg-reachable verified clean, incl. the vendored webfetch record matching the artifact's quotes and the smoke probe registered in main()'s executed list.",
+     "suggestion": "Keep the attested framing; no doc change."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "adr54-quote-wording",
+     "action": "fixed",
+     "note": "Quote replaced with ADR #54's committed heading wording verbatim ('gate truthfulness cuts BOTH ways...'), attribution explicit."
+    },
+    {
+     "defect_id": "never-implemented-vs-drift",
+     "action": "fixed",
+     "note": "Framing corrected: never implemented EXPLICITLY — pre-0.16.0 binaries matched the documented set only via coincidental defaults; the incident is the always-latent gap made visible by upstream changes."
+    },
+    {
+     "defect_id": "extending-l52-stale-dispatch",
+     "action": "fixed",
+     "note": "Trap note reworded to the landed shape (safe else exit-0; older trees routed to check_web) — folded into the ADR's ripple marked PRE-EXISTING drift, fixed in passing."
+    },
+    {
+     "defect_id": "runtime-claims-leg-unverifiable",
+     "action": "rejected",
+     "note": "Coverage disclosure stays; the vendored fetch record now itself leg-verified (round-4 confirmed quote/date/revert datum match)."
+    }
+   ]
+  }
+ ],
+ "substantive_converged": true,
+ "coverage": [
+  "core-claims-coverage: 8/8",
+  "cap=7, rounds=4",
+  "intake: narrow, span 6 claim domains, cap declared 7",
+  "evidence gate: downgraded 1 blocker finding(s): round 2:F1-snapshot-stale",
+  "run.json present — used as-is (a stale multi-session record would be coverage-disclosed here; single-session dirs never hit it)",
+  "leg counts (sidecar): same-family 4, hetero 2",
+  "transcription provenance: 0 kind remaps at this emission (the tool emits verbatim)",
+  "schema re-validated: OK"
+ ],
+ "stalemate": false,
+ "rightness": "human_confirm_required",
+ "cap": 7,
+ "core_claims": [
+  "C1 — incident measurements: on the consumer incident tree, the hook-exact argv under ruff 0.17.6 yields 114 findings vs the project gate's 2 (dominant codes BLE001×65 / I001×13 / S110×11); under the explicit --select E4,E7,E9,F both ruff versions (0.17.6 / 0.15.20) yield IDENTICAL findings — 2 == 2, F401 + E731. Runtime-verified by the orchestrator (the legs cannot execute binaries); the fixture-level behavioral half is pinned in smoke_fast_gate_anchor.",
+  "C2 — ruff discovery semantics: a bare pyproject.toml (no [tool.ruff] section) is TRANSPARENT — the expanded default set fires and ruff climbs past it to an ancestor ruff.toml; ruff 0.17.6 additionally falls back to the CWD's discovered config for anchorless files (same file: 14 findings from a neutral cwd vs 10 from a solidforge cwd). Runtime-verified (V2 / V2-addendum); the ADR's predicate documents the deliberate cwd-ignoring divergence.",
+  "C3 — contract history: extending.md (pre-change text, still present on main) documented the config-less fast-gate lint as \"E4/E7/E9/F — what check_python applies to a project with no ruff config\" — the pre-change code (no select passed) had drifted from that documented contract; ruff 0.16.0's default-set change turned the drift into the 57x divergence.",
+  "C4 — dogfood consistency: the skill's own ruff.toml selects exactly E4,E7,E9,F (the lint_self.py rule set), so the new config-less select equals the skill's self-standard.",
+  "C5 — self-clean scoping: solidforge itself is fully ruff-config'd (root pyproject selects E/F/W/I/UP/B/SIM at line-length 100; the skill zone carries ruff.toml), so the hook's exact argv is clean on solidforge files — the phantom class could only manifest in config-less consumer projects.",
+  "C6 — armed-path claim: the incident consumer project was ARMED (`.importlinter.ini` present; arm's L1 Constitution + Gate Toolchain note in its CLAUDE.md; live `.claude/parallel-dev/` with loop-state + fingerprint log) — the incident happened inside the supported path; the fingerprint log carries BOTH the format fingerprint (anti_flake.py:ruff format) and the F401 transient (test_parent_death.py:ruff check).",
+  "C7 — principle mapping: workspace rule 4 (heuristics advisory, never Blocker) and the check_web eslint config-gate precedent justify anchoring; ADR #59/#54 are the standing scope-reduction precedents; the 2026-09-03 resolve_tool posture (PATH-wins; never execute repo-committed binaries) is preserved by this change — the hook gained a flag, not a new trust channel.",
+  "C8 — rejected-alternatives soundness: (a) a pre-committed toolchain manifest would re-open the execute-repo-committed-binaries class the 2026-09-03 fix closed; (b) user env pins fail the zero-burden requirement and are globally scoped (cross-project contamination); (c) arm-scaffolded standards create staleness/shadowing points; (d) wholesale lint demotion abandons the anchored teeth this fix preserves; (e) the cwd-fallback divergence (gate ignores cwd) must not break anchored files — CLI select only rides on UNANCHORED files."
+ ],
+ "authority_ref": "/Users/solosus/dev/ws-ai/solidforge/workspace/cross-source-review/runs/20261203-adr75-fastgate-anchor/authority/verification-snapshot.md"
+}

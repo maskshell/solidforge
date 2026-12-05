@@ -7,7 +7,8 @@ bounded-turns + streamed-observability extension on hetero_doc_review.py. NO
 real model call (rule 4) — the "claude" child is faked by sys.executable -c
 scripts:
 
-  1. argv guards — _claude_argv carries --max-turns; the DEFAULT spawn is
+  1. argv guards — _claude_argv carries --max-turns (and --strict-mcp-config,
+     the ADR #74 MCP-isolation base flag, in BOTH spawn modes); the DEFAULT spawn is
      stream-json + --verbose + --include-partial-messages; --observe-hooks adds
      --include-hook-events; stream=False restores the legacy json output.
   2. streamed telemetry — a faked JSONL stream yields the resolved model (first
@@ -17,6 +18,15 @@ scripts:
      (malformation, NOT a degrade) well before the wall-clock cap.
   4. wall-clock kill — a hung faked child trips hetero-subprocess-timeout at
      the cap with telemetry attached.
+  4b. connect-stall breaker (pd ADR #78) — a ZERO-byte hung child trips
+     hetero-connect-stall at the stall threshold, well before the wall-clock
+     cap; the CONTROL proves a byte-producing child is EXEMPT (it survives
+     the threshold and dies at a different breaker instead).
+  4c. events-cap breaker (csr ADR #22) — a child emitting assistant events
+     past the cap trips hetero-events-cap (the turn axis CC's --max-turns
+     proved NOT to enforce in print mode); the CONTROL proves a normal
+     2-event child survives the same cap; the declared CC turn cap rides
+     the record (`declared_turn_cap` — binding visibility).
   5. CLI conflict — --no-stream + --observe-hooks fails fast (exit 2).
   6. result telemetry — the result envelope carries provider_runs[] (the
      post-hoc "which model actually ran" record), including profile_source.
@@ -32,6 +42,10 @@ scripts:
      Every subprocess case pins CLAUDE_PROJECT_DIR to its own empty scratch
      root (proposal §5.2 de-cwd-ing — a developer-env project-layer profile
      can never flip a check).
+  14. guards-dict construction pin — main()'s guards literal must name all
+     five keys with argparse-backed values and the per-provider dict must
+     forward declared_turn_cap (the ADR #78 disclosed residual's fired
+     revisit trigger, closed by csr ADR #22).
 
 Usage:
     python3 infra/test/hetero_doc_guards.py
@@ -42,6 +56,7 @@ import importlib.util
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -73,6 +88,29 @@ while True:
 
 _FAKE_HUNG = r"""
 import time
+time.sleep(60)
+"""
+
+# The outer-ring W4 pin: CC's stream-json init preamble (tools/plugins
+# inventory) can exceed 1KB BEFORE the first provider call — an init-then-hang
+# leg holds static bytes ABOVE any small byte ceiling, so the breaker must key
+# on NO GROWTH + zero assistant events, never on a byte-count ceiling.
+_FAKE_INIT_THEN_HUNG = r"""
+import sys, time
+sys.stdout.write('{"type":"system","subtype":"init","tools":["' + ("x" * 4000) + '"]}\n')
+sys.stdout.flush()
+time.sleep(60)
+"""
+
+# The csr ADR #22 kill probe: many SMALL assistant events (the runaway-loop
+# shape — event count grows, bytes stay tiny, so only the events axis sees it).
+_FAKE_EVENT_LOOP = r"""
+import json, time
+print(json.dumps({"type": "system", "subtype": "init"}), flush=True)
+msg = {"type": "assistant", "message": {"model": "fake-model-x", "content": []}}
+for _ in range(25):
+    print(json.dumps(msg), flush=True)
+    time.sleep(0.1)
 time.sleep(60)
 """
 
@@ -150,11 +188,13 @@ def _run_hetero(args, cwd, env):
 
 
 def run():
-    """Thirteen checks. Returns (findings, coverage)."""
+    """Nineteen checks. Returns (findings, coverage)."""
     coverage = [
         "hetero-doc-guards (BLOCKER, rule 4 codifiable): the ADR #52 substrate "
         "guards — argv surface, streamed telemetry + heartbeat, byte-cap "
-        "breaker, wall-clock kill, CLI conflict, provider_runs telemetry + "
+        "breaker, wall-clock kill, connect-stall breaker (pd ADR #78), "
+        "events-cap breaker (csr ADR #22), CLI "
+        "conflict, provider_runs telemetry + "
         "profile_source — AND the project-root provider-profile resolution "
         "checks (P5, proposal §3.1-§3.6): layer override + shadow line, "
         "both-paths error, loud shape/parse failures, name validation, "
@@ -208,13 +248,17 @@ def run():
         and _flag_value(argv_json, "--output-format") == "json"
         and "--verbose" not in argv_json
         and "--include-partial-messages" not in argv_json
+        and "--strict-mcp-config" in argv_stream
+        and "--strict-mcp-config" in argv_json
     )
     _check(
         "argv-guards",
         ok1,
-        "stream argv missing --max-turns/--verbose/--include-partial-messages, "
-        "hook-events routing wrong, or json fallback carries stream flags",
-        "restore the ADR #52 flag surface in _claude_argv (manifest: CC v2.1.238)",
+        "stream argv missing --max-turns/--verbose/--include-partial-messages/"
+        "--strict-mcp-config, hook-events routing wrong, or json fallback "
+        "carries stream flags",
+        "restore the ADR #52 flag surface + the ADR #74 MCP-isolation flag in "
+        "_claude_argv (manifest: CC v2.1.238; strict-mcp verified v2.1.318)",
         findings,
         coverage,
     )
@@ -300,6 +344,170 @@ def run():
         coverage,
     )
 
+    # --- check 4b: connect-stall breaker (pd ADR #78) ---------------------
+    # A leg with zero assistant events and NO byte growth dies at the stall
+    # threshold in seconds, NOT at the wall-clock cap. TWO kill probes pin the
+    # class: a bare hung child (zero bytes) AND an init-then-hang child whose
+    # static preamble exceeds 1KB (the outer-ring W4 scenario — a byte-count
+    # ceiling would free exactly these legs, so the predicate keys on no
+    # growth, size-independent). The CONTROL runs a byte-producing child past
+    # the same threshold: bytes flowing => exempt (dies at a different
+    # breaker), which is what exempts cold large-doc starts whose
+    # line-silence is legitimate (the idle-kill rejection, kept).
+    rc4b = mod._run_claude_once(
+        [sys.executable, "-c", _FAKE_HUNG],
+        60,
+        False,
+        None,
+        guards={
+            "provider": "fake",
+            "max_stream_bytes": 10 * 1024 * 1024,
+            "connect_stall_s": 1.0,
+        },
+    )
+    ok4b = (
+        rc4b["ok"] is False
+        and rc4b["fingerprint"] == "hetero-connect-stall"
+        and rc4b.get("assistant_events") == 0
+        and rc4b.get("elapsed_s") is not None
+        and rc4b["elapsed_s"] < 30
+    )
+    _check(
+        "connect-stall-breaker",
+        ok4b,
+        f"rc4b={rc4b.get('fingerprint')} events={rc4b.get('assistant_events')} "
+        f"elapsed={rc4b.get('elapsed_s')}",
+        "a bare hung child must die at the connect-stall threshold with the "
+        "hetero-connect-stall malformation and zero assistant events, NOT burn "
+        "the wall-clock cap (pd ADR #78)",
+        findings,
+        coverage,
+    )
+    rc4b_init = mod._run_claude_once(
+        [sys.executable, "-c", _FAKE_INIT_THEN_HUNG],
+        60,
+        False,
+        None,
+        guards={
+            "provider": "fake",
+            "max_stream_bytes": 10 * 1024 * 1024,
+            "connect_stall_s": 1.0,
+        },
+    )
+    ok4b_init = (
+        rc4b_init["ok"] is False
+        and rc4b_init["fingerprint"] == "hetero-connect-stall"
+        and rc4b_init.get("stream_bytes") is not None
+        and rc4b_init["stream_bytes"] >= 1024
+        and rc4b_init.get("assistant_events") == 0
+        and rc4b_init.get("elapsed_s") is not None
+        and rc4b_init["elapsed_s"] < 30
+    )
+    _check(
+        "connect-stall-init-preamble",
+        ok4b_init,
+        f"rc4b_init={rc4b_init.get('fingerprint')} bytes={rc4b_init.get('stream_bytes')} "
+        f"elapsed={rc4b_init.get('elapsed_s')}",
+        "an init-then-hang child (static preamble >1KB, zero assistant events) must "
+        "STILL be stall-killed — the breaker keys on no byte growth, never on a "
+        "byte-count ceiling (pd ADR #78, outer-ring W4)",
+        findings,
+        coverage,
+    )
+    rc4b_ctl = mod._run_claude_once(
+        [sys.executable, "-c", _FAKE_STREAM_RUNAWAY],
+        2,
+        False,
+        None,
+        guards={
+            "provider": "fake",
+            "max_stream_bytes": 10 * 1024 * 1024,
+            "connect_stall_s": 1.0,
+        },
+    )
+    ok4b_ctl = (
+        rc4b_ctl["fingerprint"] == "hetero-subprocess-timeout"
+        and rc4b_ctl.get("stream_bytes") is not None
+        and rc4b_ctl["stream_bytes"] >= 1024
+    )
+    _check(
+        "connect-stall-bytes-exempt",
+        ok4b_ctl,
+        f"rc4b_ctl={rc4b_ctl.get('fingerprint')} bytes={rc4b_ctl.get('stream_bytes')}",
+        "a byte-producing child must SURVIVE the connect-stall threshold (bytes "
+        "flowing = alive) and die at a different breaker — the stall kill keys on "
+        "no growth + zero assistant events, never on idle or a byte ceiling "
+        "(pd ADR #78)",
+        findings,
+        coverage,
+    )
+
+    # --- check 4c: events-cap breaker (csr ADR #22) ------------------------
+    # CC's --max-turns proved NOT binding in print mode (the 2026-12-03 docket
+    # datum: declared 30, 73 events ran) — the turn axis is enforced on the
+    # wrapper's OWN telemetry unit (assistant events). The kill probe runs a
+    # child emitting SMALL assistant events past a low cap (runaway-loop shape:
+    # count grows, bytes stay tiny). The CONTROL runs the normal 2-event child
+    # under the SAME cap and proves it survives — the cap bounds runaway loops
+    # only (generous-by-default; mid-flight counts do not separate doomed legs
+    # from productive ones, so wall/bytes stay the primary axes). The probe
+    # also pins binding visibility: the declared CC turn cap rides the record
+    # (`declared_turn_cap`), so "declared 30, 73 events ran" is
+    # machine-readable instead of forensic.
+    rc4c = mod._run_claude_once(
+        [sys.executable, "-c", _FAKE_EVENT_LOOP],
+        15,
+        False,
+        None,
+        guards={
+            "provider": "fake",
+            "max_stream_bytes": 10 * 1024 * 1024,
+            "max_events": 10,
+            "declared_turn_cap": 30,
+        },
+    )
+    ok4c = (
+        rc4c["ok"] is False
+        and rc4c["fingerprint"] == "hetero-events-cap"
+        and rc4c.get("assistant_events") is not None
+        and 10 < rc4c.get("assistant_events") <= 20
+        and rc4c.get("declared_turn_cap") == 30
+        and rc4c.get("elapsed_s") is not None
+        and rc4c["elapsed_s"] < 10
+    )
+    _check(
+        "events-cap-breaker",
+        ok4c,
+        f"rc4c={rc4c.get('fingerprint')} events={rc4c.get('assistant_events')} "
+        f"declared={rc4c.get('declared_turn_cap')} elapsed={rc4c.get('elapsed_s')}",
+        "a child emitting assistant events past the cap must die just past the "
+        "cap (overshoot bounded by the 0.5s poll granularity, asserted "
+        "cap < count <= 2*cap) with the hetero-events-cap malformation and the "
+        "declared CC turn cap riding the record, NOT burn the wall-clock "
+        "timeout (csr ADR #22)",
+        findings,
+        coverage,
+    )
+    rc4c_ctl = mod._run_streamed(
+        [sys.executable, "-c", _FAKE_STREAM_OK],
+        30,
+        10 * 1024 * 1024,
+        "fake",
+        0,
+        5,
+    )
+    ok4c_ctl = rc4c_ctl[2]["killed"] is None and rc4c_ctl[2]["assistant_events"] == 2
+    _check(
+        "events-cap-normal-leg-exempt",
+        ok4c_ctl,
+        f"rc4c_ctl killed={rc4c_ctl[2]['killed']} events={rc4c_ctl[2]['assistant_events']}",
+        "a normal 2-event leg must SURVIVE a cap of 5 — the cap bounds "
+        "runaway loops, it does not straitjacket ordinary legs (csr ADR #22, "
+        "generous-by-default)",
+        findings,
+        coverage,
+    )
+
     # --- check 5: CLI conflict -------------------------------------------
     # De-cwd-ing pin (proposal §5.2): CLAUDE_PROJECT_DIR points at an EMPTY
     # scratch root, so a developer-env project-layer .llm-provider.*.json can
@@ -368,6 +576,7 @@ def run():
             "name",
             "model",
             "assistant_events",
+            "declared_turn_cap",
             "stream_bytes",
             "elapsed_s",
             "profile_source",
@@ -603,6 +812,49 @@ def run():
             findings,
             coverage,
         )
+
+    # --- check 14: guards-dict construction pin (the ADR #78 residual's fired
+    # revisit trigger) -------------------------------------------------------
+    # ADR #78 disclosed a residual: the guard probes hand-build their guards
+    # dicts, so a typo in main()'s CONSTRUCTION would disable a breaker in
+    # production with every probe green (`guards.get(key, default)` silently
+    # defaults); the residual declared "revisit if the dict grows" — csr ADR
+    # #22 grew it from 3 to 5 keys, firing the revisit. This pin closes the
+    # residual deterministically WITHOUT a main()-level harness: the wrapper
+    # source's guards-dict literal must name all five keys with the
+    # argparse-backed values, and the per-provider copy site must forward
+    # declared_turn_cap (check 6 pins presence under --dry-run, where the
+    # value is None — a wrong-constant mutation there would pass green
+    # without this half).
+    with open(HETERO, encoding="utf-8") as fh:
+        src14 = fh.read()
+    m14 = re.search(
+        r"guards = \(\s*None\s*if args\.no_stream\s*else \{(.*?)\}", src14, re.S
+    )
+    ok14 = bool(m14)
+    if ok14:
+        body14 = m14.group(1)
+        ok14 = (
+            '"provider": name' in body14
+            and '"max_stream_bytes": args.max_stream_bytes' in body14
+            and '"connect_stall_s": args.connect_stall_s' in body14
+            and '"max_events": args.max_assistant_events' in body14
+            and '"declared_turn_cap": args.max_turns' in body14
+        )
+    ok14 = ok14 and '"declared_turn_cap": rc.get("declared_turn_cap")' in src14
+    _check(
+        "guards-dict-construction-pinned",
+        ok14,
+        f"guards-dict literal found={bool(m14)} body-has-5-keys+arg-refs={ok14}",
+        "main()'s guards-dict CONSTRUCTION must name all five keys "
+        "(provider, max_stream_bytes, connect_stall_s, max_events, "
+        "declared_turn_cap) with their argparse-backed values, and the "
+        "per-provider dict must forward declared_turn_cap — a typo'd key "
+        "here silently disables a breaker with every probe green (ADR #78 "
+        "residual, revisit fired by csr ADR #22)",
+        findings,
+        coverage,
+    )
 
     return findings, coverage
 

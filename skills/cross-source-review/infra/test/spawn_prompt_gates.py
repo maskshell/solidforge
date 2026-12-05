@@ -33,6 +33,18 @@ def check(name, ok, detail=""):
 CLAIMS = ["CJ1 — the first claim", "CJ2 — the second claim"]
 
 
+def _spawn_error_on_missing_routing():
+    """True iff the builder's assert REFUSES a prompt whose repo-state routing
+    rule was stripped (the csr ADR #21 mutation probe)."""
+    p = SPM.same_family_prompt(CLAIMS, "/a/b.md", "/c/d.md", [])
+    stripped = p.replace("Repo-state routing (csr ADR #21)", "ROUTING-REMOVED")
+    try:
+        SPM._assert_same_family(stripped, [], CLAIMS)
+    except SPM.SpawnPromptError as e:
+        return "repo-state routing rule" in str(e)
+    return False
+
+
 def main():
     scratch = os.path.join(REPO, "workspace", "scratch")
     os.makedirs(scratch, exist_ok=True)
@@ -41,10 +53,17 @@ def main():
     print("Presence families:")
     p = SPM.same_family_prompt(CLAIMS, "/a/b.md", "/c/d.md", [])
     check(
-        "four-presences-green",
+        "presence-families-green",
         all(s in p for s in ("Artifact: /a/b.md", "Authority: /c/d.md"))
         and all(c in p for c in CLAIMS)
         and all(k in p for k in SPM.KIND_VOCABULARY.split(" / ")),
+    )
+    # csr ADR #21: the repo-state routing rule is a PINNED presence — a built
+    # prompt without it must fail the builder's own assert (mutation-closing:
+    # the needle in the assert list alone does not observe the raise).
+    check(
+        "repo-state-routing-pinned",
+        "Repo-state routing (csr ADR #21)" in p and _spawn_error_on_missing_routing(),
     )
     w = SPM.web_verifier_prompt(
         {"defect_id": "x-1", "evidence": "claims https://a", "context": "v2"}
