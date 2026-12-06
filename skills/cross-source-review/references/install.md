@@ -78,6 +78,15 @@ project-root `.llm-provider.<name>.json` resolves for BOTH wrappers. Selection s
 per-skill: adding a file changes neither skill's behaviour until that skill's selector
 names it. The TOKEN vars were already shared (same provider → same credential).
 
+Layer SEMANTICS: the project-root file REPLACES the bundled template WHOLE — no
+per-key merge, no inheritance (a template key absent from the override is absent
+from the leg). Whatever the resolved profile's `env` block carries reaches the leg
+subprocess WHOLESALE — the wrapper judges no key and injects nothing beyond the
+profile env + the token (pinned by `hetero_doc_guards.py` check 15, csr ADR #23);
+whether a key is honored is the PROVIDER's decision, never the wrapper's. Shell /
+dotenv vars reach the child via the ambient environment and stay the operator's
+known surface (the proxy / `NO_PROXY` precedent).
+
 ## Optional — the timeout (`HETERO_DOC_TIMEOUT`)
 
 `HETERO_DOC_TIMEOUT` sets the per-subprocess wall-clock cap (seconds) for
@@ -130,9 +139,26 @@ Domain posture (dense-doc legs): an axis-close (`hetero-events-cap` /
 (glossary-class, hundreds of anchors) is expected after at most 2 bounded
 retry attempts — the dense-doc + many-anchor shape has twice reproduced a
 productive-wall expiry on this substrate (the 2026-12-03 double-session
-datum), so do NOT keep re-raising knobs for the same leg; split the doc into
-per-span legs instead (span-split routing stays a v2 candidate, not landed).
+datum), and the 2026-12-05 six-run mixed-slab reproduction (csr ADR #23)
+extends the same posture to dense slabs — so do NOT keep re-raising knobs
+for the same leg; split the doc into per-span legs instead (span-split
+routing stays a v2 candidate, not landed).
 On ordinary docs a single retry after raising the timeout suffices.
+
+## Optional — request-axis dials (per-provider, via the profile `env` block)
+
+Dials the PROVIDER documents for its claude_code integration go into the
+PROJECT-LAYER profile's `env` block — one per profile, never preset in csr's
+bundled templates. Example: DeepSeek's `CLAUDE_CODE_EFFORT_LEVEL` (the official
+thinking-mode guide lists effort low/high/max on the Anthropic-format request,
+default high) and `CLAUDE_CODE_AUTO_COMPACT_WINDOW`. The env block passes through
+WHOLESALE (pinned by `hetero_doc_guards.py` check 15; csr ADR #23) and whether a
+dial is honored is the provider's call — the same parameter can be live on one
+route and dead on another (measured 2026-12-05: the official create-message API
+declares `thinking.budget_tokens` a compatibility field it IGNORES, while the
+OpenDesign gateway honors explicit thinking parameters). When testing a dial:
+one variable per leg, both legs on the same envelope, and the dense-doc posture
+above still governs the envelope axes.
 
 ## Optional — the run guards (`HETERO_DOC_MAX_TURNS` / `HETERO_DOC_MAX_STREAM_BYTES`)
 

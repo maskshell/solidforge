@@ -15,10 +15,18 @@ opt-in `expect` substring check.
 
 Usage:
     python3 skills/cross-source-review/infra/scripts/authority_snapshot.py <run-dir>
+    python3 skills/cross-source-review/infra/scripts/authority_snapshot.py <run-dir> --root <dir>
+
+`--root` is for anchored files that live outside any git repository (a
+personal skill directory, a notes folder): the anchors then resolve under
+that directory, and since no commit can vouch for the text, the snapshot
+records each anchored file's sha256 (csr ADR #24). Without it the repo root
+above the run dir is required, as before.
 
 Exit codes: 0 wrote the snapshot; 1 contract violation (loud, named); 2 usage.
 """
 
+import hashlib
 import json
 import os
 import sys
@@ -144,6 +152,23 @@ def load_registry(run_dir):
     return data
 
 
+def resolve(root, rel, label):
+    """The anchored file's path under root. The path must STAY under it (an
+    anchor is a path relative to that root by contract; `..` segments reaching
+    outside are refused rather than followed — a join-then-open would vendor
+    from outside the tree, the same wrong-tree class the implicit-base
+    rejection names)."""
+    path = os.path.join(root, rel)
+    if not os.path.abspath(path).startswith(
+        os.path.abspath(root).rstrip(os.sep) + os.sep
+    ):
+        raise SnapshotError(
+            f"{label!r}: file {rel!r} resolves outside the root "
+            f"{os.path.abspath(root)!r} (anchors are root-relative)"
+        )
+    return path
+
+
 def vendor(repo, row):
     """Vendor one region. A range past the file's EOF REFUSES (never clamps
     — every hand copy clamped silently: nine via a bare slice, the ancestor
@@ -151,11 +176,12 @@ def vendor(repo, row):
     Overlapping ranges on one file are LEGAL (the closed permissive decision).
     The OPT-IN expect check fails ⇒ REFUSE naming label + substring."""
     label, rel = row["label"], row["file"]
-    path = os.path.join(repo, rel)
+    path = resolve(repo, rel, label)
     if not os.path.exists(path):
         raise SnapshotError(
-            f"{label!r}: file {rel!r} does not resolve under the repo root "
-            "(anchors are repo-relative)"
+            f"{label!r}: file {rel!r} does not resolve under the root "
+            "(anchors are relative to it; --root names it explicitly for "
+            "anchored files outside a git repository)"
         )
     with open(path, encoding="utf-8") as fh:
         lines = fh.read().splitlines()
@@ -176,16 +202,29 @@ def vendor(repo, row):
     return body
 
 
-def build_snapshot(run_dir, repo):
+def build_snapshot(run_dir, repo, explicit_root=False):
     registry = load_registry(run_dir)
     stem = _artifact_stem(run_dir)
+    regenerate = f"{TOOL_ARGV} {os.path.abspath(run_dir)}"
     out = [
         f"# Verification snapshot — {stem}",
         "",
         "Vendored verbatim from the working tree by the committed tool.",
-        f"Regenerate: {TOOL_ARGV} {os.path.abspath(run_dir)}",
-        "",
     ]
+    if explicit_root:
+        # no commit vouches for this text, so each anchored file's digest does
+        regenerate += f" --root {os.path.abspath(repo)}"
+        out.append(
+            "Anchors resolve under "
+            f"{os.path.abspath(repo)} (given with --root: not a repository, so "
+            "no commit identifies the text; the digests below do):"
+        )
+        for rel in sorted({row["file"] for row in registry}):
+            with open(resolve(repo, rel, rel), "rb") as fh:
+                digest = hashlib.sha256(fh.read()).hexdigest()
+            out.append(f"sha256 {digest}  {rel}")
+    out.append(f"Regenerate: {regenerate}")
+    out.append("")
     for row in registry:
         body = vendor(repo, row)
         out.append(f"## {row['label']}")
@@ -202,13 +241,28 @@ def main(argv=None):
 
     ap = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     ap.add_argument("run_dir", help="the run dir (authority/anchors.json)")
+    ap.add_argument(
+        "--root",
+        default="",
+        help="the directory the anchors' file paths are relative to, for "
+        "anchored files outside any git repository (its absence keeps the "
+        "old rule: the repo root above the run dir)",
+    )
     args = ap.parse_args(argv)
-    repo = _repo_root(args.run_dir)
+    explicit = bool(args.root)
+    repo = os.path.abspath(args.root) if explicit else _repo_root(args.run_dir)
     if repo is None:
-        print("error: no repo root found above the run dir", file=sys.stderr)
+        print(
+            "error: no repo root found above the run dir — pass --root <dir> "
+            "when the anchored files live outside a git repository",
+            file=sys.stderr,
+        )
+        return 2
+    if explicit and not os.path.isdir(repo):
+        print(f"error: --root {repo!r} is not a directory", file=sys.stderr)
         return 2
     try:
-        text = build_snapshot(args.run_dir, repo)
+        text = build_snapshot(args.run_dir, repo, explicit)
         dest = os.path.join(args.run_dir, "authority", "verification-snapshot.md")
         with open(dest, "w", encoding="utf-8") as fh:
             fh.write(text)

@@ -45,6 +45,18 @@ def _spawn_error_on_missing_routing():
     return False
 
 
+def _spawn_error_on_missing_contract():
+    """True iff the builder's assert REFUSES a prompt whose output contract
+    was stripped (the same mutation probe, csr ADR #23)."""
+    p = SPM.same_family_prompt(CLAIMS, "/a/b.md", "/c/d.md", [])
+    stripped = p.replace(SPM.OUTPUT_CONTRACT, "CONTRACT-REMOVED")
+    try:
+        SPM._assert_same_family(stripped, [], CLAIMS)
+    except SPM.SpawnPromptError as e:
+        return "output contract" in str(e)
+    return False
+
+
 def main():
     scratch = os.path.join(REPO, "workspace", "scratch")
     os.makedirs(scratch, exist_ok=True)
@@ -64,6 +76,19 @@ def main():
     check(
         "repo-state-routing-pinned",
         "Repo-state routing (csr ADR #21)" in p and _spawn_error_on_missing_routing(),
+    )
+    # csr ADR #23: the output contract is a PINNED presence — the built prompt
+    # carries the shape and the writing rules, the builder's assert refuses a
+    # contract-stripped prompt (the ADR #21 mutation-probe pattern), and the
+    # block stays content-free: no marker shape may ride in with it.
+    check(
+        "output-contract-pinned",
+        "```json" in p
+        and '"defect_id"' in p
+        and '"outcome_axis_respected"' in p
+        and "nothing else in your final message" in p
+        and _spawn_error_on_missing_contract()
+        and not any(m in p for m in SPM.MARKER_VOCABULARY),
     )
     w = SPM.web_verifier_prompt(
         {"defect_id": "x-1", "evidence": "claims https://a", "context": "v2"}

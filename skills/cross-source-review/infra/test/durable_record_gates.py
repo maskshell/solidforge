@@ -9,6 +9,7 @@ synthetic families always run."""
 import importlib.util
 import json
 import os
+import subprocess
 import sys
 import tempfile
 
@@ -31,6 +32,35 @@ def check(name, ok, detail=""):
     else:
         FAILURES.append(f"{name}: {detail}")
     print(f"  {name}: {'PASS' if ok else 'FAIL — ' + detail}")
+
+
+def test_out_name():
+    """--out-name: a second run on one artifact gets its own record; the
+    overwrite refusal names both deliberate routes (csr ADR #26). Needs no
+    fixture run dir, so it runs where the own-run fixture is absent."""
+    print("--out-name (a record per run):")
+    check(
+        "dest-defaults-to-the-artifact-stem",
+        DRG.dest_path("docs", "module-r-proposal")
+        == os.path.join("docs", "module-r-proposal.convergence-record.json"),
+    )
+    check(
+        "dest-takes-out-name",
+        DRG.dest_path("docs", "module-r-proposal", "module-r-proposal.r2")
+        == os.path.join("docs", "module-r-proposal.r2.convergence-record.json"),
+    )
+    for bad in ("a/b", "..", "."):
+        try:
+            DRG.dest_path("docs", "stem", bad)
+            check(f"dest-refuses-{bad!r}", False, "no refusal")
+        except DRG.DurableError as e:
+            check(f"dest-refuses-{bad!r}", "file-name part" in str(e))
+    r = subprocess.run([sys.executable, DR, "--help"], capture_output=True, text=True)
+    check(
+        "cli-carries-out-name",
+        r.returncode == 0 and "--out-name" in r.stdout and "second run" in DRG.__doc__,
+        r.stderr[:120],
+    )
 
 
 def main():
@@ -178,6 +208,8 @@ def main():
         "absent-sidecar-skip-disclosed",
         "SKIPPED" in DRG.leg_counts_note(td6),
     )
+
+    test_out_name()
 
     print(f"\n{len(PASSES)} pass, {len(FAILURES)} fail (MR families)")
     if FAILURES:

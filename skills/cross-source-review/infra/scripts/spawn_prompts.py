@@ -4,7 +4,8 @@
 Builds the same-family leg's spawn prompt (SKILL.md:46's ONLY-clause: the
 artifact path + the authority reference (or the self-contained clause) + the
 core-claims enumeration + the findings' kind vocabulary + the repo-state
-routing rule — NEVER prior findings, dispositions, or reconcile rationale)
+routing rule + the output contract (the doc-findings object's SHAPE, nothing
+about content) — NEVER prior findings, dispositions, or reconcile rationale)
 and the web-claim-verifier's spawn (:47: four data elements + the claim-mode
 statement), each as a pure function over persisted state, and SELF-ASSERTS
 the assembled text (spec L6 arm (a); a gate of the ODP-2 class; csr ADR #14).
@@ -41,6 +42,26 @@ MARKER_VOCABULARY = (
     '"dispositions"',
     '"action": "fixed"',
     '"action": "rejected"',
+)
+
+# The output contract: the doc-findings object's SHAPE and how it must be
+# written for a machine reader. Content-free by construction — it names no
+# finding, disposition or rationale, so it keeps the ONLY-clause (csr ADR
+# #23). Without it a fresh-context reviewer answered in prose three rounds
+# running (one run, 2026-11-26) and each answer had to be re-requested; a
+# bare triple-backtick inside a quoted string ends the block early (one
+# run, 2026-12-04) and the object no longer parses.
+OUTPUT_CONTRACT = (
+    "Report as ONE doc-findings object, and nothing else in your final "
+    "message: a single ```json block of this shape — "
+    '{"outcome_axis_respected": true, "findings": [{"defect_id": "F1-short-name", '
+    '"severity": "blocker, warning or coverage", "kind": "one of the vocabulary '
+    'above", "location": "file and section", "evidence": "a verbatim quote, then '
+    'what is wrong with it", "suggestion": "a fix direction"}]}. You may add an '
+    '"execution_trace" list (entries of kind "text" or "tool") before "findings". '
+    "Keep every string on one line and escape only double quotes and backslashes "
+    "inside strings; keep code fences out of strings — a fence inside a string "
+    "ends the block early."
 )
 
 
@@ -100,6 +121,8 @@ def same_family_prompt(
             'Read/Grep/Glob"), never a verdict. A content claim your tools '
             "cannot ground in repo state also takes a coverage note, not a "
             "verdict.",
+            "",
+            OUTPUT_CONTRACT,
         ]
     )
     prompt = "\n".join(lines)
@@ -139,7 +162,7 @@ def web_verifier_prompt(finding):
 
 
 def _assert_same_family(prompt, exclusion_corpus, core_claims):
-    """The five presences + three absences (each with its named detector).
+    """The six presences + three absences (each with its named detector).
     EVERY core claim is asserted verbatim-present (the per-claim detector);
     the kind vocabulary asserts ALL SIX kinds. A violation raises — rule 3."""
     missing = []
@@ -149,6 +172,8 @@ def _assert_same_family(prompt, exclusion_corpus, core_claims):
         missing.append("the authority reference/clause")
     if "Repo-state routing (csr ADR #21)" not in prompt:
         missing.append("the repo-state routing rule")
+    if OUTPUT_CONTRACT not in prompt:
+        missing.append("the output contract (the doc-findings object's shape)")
     for claim in core_claims:
         if claim not in prompt:
             missing.append(f"the core claim {claim[:50]!r}")

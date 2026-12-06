@@ -46,6 +46,13 @@ scripts:
      five keys with argparse-backed values and the per-provider dict must
      forward declared_turn_cap (the ADR #78 disclosed residual's fired
      revisit trigger, closed by csr ADR #22).
+  15. profile-env WHOLESALE pass-through (csr ADR #23) — a sentinel key and a
+     ${VAR} value in a fixture profile's env block reach the materialized
+     settings verbatim (token injected, NOTHING wrapper-invented, the model
+     rides), and a key ABSENT from the profile is absent from the settings
+     (absent = not passed = route default applies — the MAX_THINKING_TOKENS-
+     shaped half). Closes the silent-filter refactor path that checks 7-13
+     cannot see.
 
 Usage:
     python3 infra/test/hetero_doc_guards.py
@@ -188,7 +195,7 @@ def _run_hetero(args, cwd, env):
 
 
 def run():
-    """Nineteen checks. Returns (findings, coverage)."""
+    """Twenty checks. Returns (findings, coverage)."""
     coverage = [
         "hetero-doc-guards (BLOCKER, rule 4 codifiable): the ADR #52 substrate "
         "guards — argv surface, streamed telemetry + heartbeat, byte-cap "
@@ -855,6 +862,86 @@ def run():
         findings,
         coverage,
     )
+
+    # --- check 15: profile env WHOLESALE pass-through (csr ADR #23) ---------
+    # The 2026-12-05 ruling: the resolved profile's env block reaches the
+    # child settings file WHOLESALE — the wrapper judges NO key and injects
+    # nothing beyond the profile env + the token; a key ABSENT from the
+    # profile is absent from the settings (absent = not passed = route
+    # default applies). Checks 7-13 pin the resolution LAYERS; none of them
+    # would catch a future filter/allowlist silently dropping operator
+    # dials — this pin closes that refactor path at the materialize layer.
+    with tempfile.TemporaryDirectory() as s15:
+        sentinel_body = {
+            "_family": "deepseek",
+            "model": "p5-sentinel-model[1m]",
+            "env": {
+                "ANTHROPIC_BASE_URL": "https://p5-sentinel.example/anthropic",
+                "PROBE_SENTINEL_KEY": "sentinel-value",
+                "PROBE_EXPAND_KEY": "${PROBE_SENTIN_VAR}-expanded",
+            },
+        }  # deliberately NO EFFORT/MAX_THINKING key — the absent-key half below
+        fixture15 = os.path.join(s15, "profile.json")
+        with open(fixture15, "w", encoding="utf-8") as fh:
+            json.dump(sentinel_body, fh)
+        saved_var = os.environ.get("PROBE_SENTIN_VAR")
+        saved_tok = os.environ.get("P5_PROBE_SENTINEL_ANTHROPIC_AUTH_TOKEN")
+        os.environ["PROBE_SENTIN_VAR"] = "sentinel"
+        os.environ["P5_PROBE_SENTINEL_ANTHROPIC_AUTH_TOKEN"] = "sentinel-token"
+        tmp15 = None
+        parts15 = {}
+        try:
+            tmp15 = mod._materialize_profile(
+                "p5-probe-sentinel", resolved=(fixture15, "test")
+            )
+            with open(tmp15, encoding="utf-8") as fh:
+                settings15 = json.load(fh)
+            env15 = settings15.get("env", {})
+            parts15 = {
+                "sentinel-present": (
+                    env15.get("PROBE_SENTINEL_KEY") == "sentinel-value"
+                ),
+                "var-expanded": (env15.get("PROBE_EXPAND_KEY") == "sentinel-expanded"),
+                "token-injected": (
+                    env15.get("ANTHROPIC_AUTH_TOKEN") == "sentinel-token"
+                ),
+                "absent-key-absent": "MAX_THINKING_TOKENS" not in env15,
+                "no-wrapper-invented-keys": (
+                    set(env15) == set(sentinel_body["env"]) | {"ANTHROPIC_AUTH_TOKEN"}
+                ),
+                "model-rides-payload": (
+                    settings15.get("model") == "p5-sentinel-model[1m]"
+                ),
+            }
+        except SystemExit as exc15:  # _materialize_profile sys.exits loudly
+            parts15 = {"materialize-exited": str(exc15)}
+        finally:
+            if saved_var is None:
+                os.environ.pop("PROBE_SENTIN_VAR", None)
+            else:
+                os.environ["PROBE_SENTIN_VAR"] = saved_var
+            if saved_tok is None:
+                os.environ.pop("P5_PROBE_SENTINEL_ANTHROPIC_AUTH_TOKEN", None)
+            else:
+                os.environ["P5_PROBE_SENTINEL_ANTHROPIC_AUTH_TOKEN"] = saved_tok
+            if tmp15 is not None:
+                with contextlib.suppress(OSError):
+                    os.unlink(tmp15)
+        ok15 = bool(parts15) and all(parts15.values())
+        _check(
+            "profile-env-wholesale-passthrough",
+            ok15,
+            f"parts={parts15}",
+            "the resolved profile's env block must reach the materialized "
+            "settings WHOLESALE (sentinel key present, ${VAR} expanded, "
+            "token injected, NO wrapper-invented keys, an absent profile "
+            "key absent from the settings) — a filter/allowlist here "
+            "silently drops operator dials while every resolution check "
+            "stays green (csr ADR #23: acceptance is provider-side, never "
+            "judged in the wrapper)",
+            findings,
+            coverage,
+        )
 
     return findings, coverage
 

@@ -14,7 +14,13 @@ degrades to a coverage note). An existing DIFFERING target refuses;
 identical content proceeds idempotently. (csr ADR #16.)
 
 Usage:
-    python3 skills/cross-source-review/infra/scripts/durable_record.py <run-dir> [--out-dir docs/]
+    python3 skills/cross-source-review/infra/scripts/durable_record.py <run-dir> [--out-dir docs/] [--out-name <stem>]
+
+The record is <out-dir>/<stem>.convergence-record.json, the stem being the
+artifact's unless --out-name gives another. A second run on the same artifact
+therefore has a place to put its record: --out-name <artifact>.<run label>.
+To replace an earlier record deliberately, review it, move it out of the way
+and run again — the tool never overwrites a differing file (csr ADR #26).
 
 Exit codes: 0 emitted (or idempotent no-op); 1 loud refusal; 2 usage.
 """
@@ -67,6 +73,20 @@ def derive_stem(run_dir):
                     raise DurableError("frame.md's `- Artifact:` line carries no stem")
                 return stem
     raise DurableError("frame.md carries no `- Artifact:` line")
+
+
+def dest_path(out_dir, stem, out_name=""):
+    """The record's destination: <out-dir>/<name>.convergence-record.json,
+    name being --out-name when given, else the artifact's stem. A file-name
+    part only — a separator would quietly move the record into another
+    directory."""
+    name = out_name or stem
+    if not name or os.path.basename(name) != name or name in (".", ".."):
+        raise DurableError(
+            f"--out-name {out_name!r} is not a file-name part (no directory "
+            "separator, not empty)"
+        )
+    return os.path.join(out_dir, f"{name}.convergence-record.json")
 
 
 def ensure_run_json(run_dir):
@@ -169,7 +189,7 @@ def transcription_note():
     return "transcription provenance: 0 kind remaps at this emission (the tool emits verbatim)"
 
 
-def emit(run_dir, out_dir):
+def emit(run_dir, out_dir, out_name=""):
     stem = derive_stem(run_dir)
     run_json, built = ensure_run_json(run_dir)
     stale = (
@@ -180,7 +200,7 @@ def emit(run_dir, out_dir):
             "be coverage-disclosed here; single-session dirs never hit it)"
         )
     )
-    dest = os.path.join(out_dir, f"{stem}.convergence-record.json")
+    dest = dest_path(out_dir, stem, out_name)
     tmp = dest + ".tmp"
     try:
         # converge.py build-record as a LIBRARY call (the authority's letter;
@@ -239,8 +259,10 @@ def emit(run_dir, out_dir):
             if existing.strip() == text.strip():
                 return dest, "identical — idempotent no-op"
             raise DurableError(
-                f"{dest} exists with DIFFERING content — refused (the operator "
-                "re-runs deliberately after reviewing)"
+                f"{dest} exists with DIFFERING content — refused. To re-run "
+                "deliberately: review the old record, move it out of the way "
+                "and run again. To keep the old record beside the new one, "
+                "pass --out-name <a new stem> (the artifact's stem is the default)"
             )
         # write the NOTE-CARRYING text (never move the raw tmp — the battery
         # caught exactly that: the tmp lacks the appended notes)
@@ -258,9 +280,15 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     ap.add_argument("run_dir")
     ap.add_argument("--out-dir", default="docs/")
+    ap.add_argument(
+        "--out-name",
+        default="",
+        help="the record's file stem instead of the artifact's — give a new one "
+        "to keep an earlier record of the same artifact",
+    )
     args = ap.parse_args(argv)
     try:
-        dest, state = emit(args.run_dir, args.out_dir)
+        dest, state = emit(args.run_dir, args.out_dir, args.out_name)
     except DurableError as e:
         print(f"error: {e}", file=sys.stderr)
         return 1

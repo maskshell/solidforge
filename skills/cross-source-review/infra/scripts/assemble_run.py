@@ -742,7 +742,12 @@ def validate_packet_dir(run_dir):
     findings file on a side suppresses that side's orphan errors and the
     note reports them — they are not hard failures). The cross-round id
     continuity: every disposition id resolves to SOME round's findings id
-    on the same side, as-written.
+    on the same side, as-written. The cross-round id COLLISION is refused
+    here too (a finding id in two rounds of one side — the build's own
+    collision class, mirrored; csr ADR #25): until it was, a run passed
+    every per-round packet check and died at the final build. The same id
+    on the OTHER side is no collision (sides resolve apart, as in the
+    build; the het- prefixed side manages its own namespace).
     Build-owned residual, disclosed: the WITHIN-ROUND duplicate-id check
     stays with the build's resolve-then-dedupe (a duplicated id dies at the
     round's own build — the latency D′ accepts)."""
@@ -791,7 +796,7 @@ def validate_packet_dir(run_dir):
                 f"({e}) — a corrupt gate oracle, refused loudly"
             )
 
-    findings_ids = {"same": set(), "hetero": set()}
+    findings_ids = {"same": {}, "hetero": {}}  # id -> the file first seen in
     rejected_findings = {"same": [], "hetero": []}
     for name in sorted(os.listdir(run_dir)):
         if not name.endswith(".json"):
@@ -815,7 +820,21 @@ def validate_packet_dir(run_dir):
                     "would also flag it)"
                 )
                 continue
-            findings_ids[route].add(did)
+            first_file = findings_ids[route].get(did)
+            if first_file is not None and first_file != name:
+                # the cross-round collision, mirrored (the build's own class):
+                # ids are unique across rounds on a side; a duplicate WITHIN
+                # one file stays build-owned (the within-round residual,
+                # disclosed in the docstring), and the other side using the
+                # same id is no collision (sides resolve apart, as in the
+                # build — the het- prefixed side manages its own namespace)
+                errors.append(
+                    f"{name}: finding id {did!r} collides across rounds on the "
+                    f"{route} side — already in {first_file} (ids are unique "
+                    "across rounds on a side; rename one)"
+                )
+            else:
+                findings_ids[route][did] = name
             did = f.get("defect_id", "?")
             # the kind-enum half: duplicate-pinned, stdlib-armed
             if f.get("kind") not in DOC_FINDINGS_KINDS:

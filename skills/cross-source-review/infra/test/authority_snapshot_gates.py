@@ -8,6 +8,7 @@ ADR #20). Self-contained (rule 7): pure stdlib.
 """
 
 import importlib.util
+import hashlib
 import json
 import os
 import shutil
@@ -36,12 +37,14 @@ def check(name, ok, detail=""):
     print(f"  {name}: {'PASS' if ok else 'FAIL — ' + detail}")
 
 
-def run_tool(td):
-    return subprocess.run([sys.executable, TOOL, td], capture_output=True, text=True)
+def run_tool(td, *extra):
+    return subprocess.run(
+        [sys.executable, TOOL, td, *extra], capture_output=True, text=True
+    )
 
 
-def mk_run(registry_rows, artifact="module-x"):
-    td = tempfile.mkdtemp(dir=os.path.join(REPO, "workspace", "scratch"))
+def mk_run(registry_rows, artifact="module-x", parent=None):
+    td = tempfile.mkdtemp(dir=parent or os.path.join(REPO, "workspace", "scratch"))
     os.makedirs(os.path.join(td, "authority"), exist_ok=True)
     with open(os.path.join(td, "frame.md"), "w", encoding="utf-8") as fh:
         fh.write(
@@ -251,6 +254,77 @@ def main():
             # fenced bodies vs the CURRENT tree
             bodies_ok = "Frame" in new  # :43-43 still carries the Frame step
             check("conformance-bodies-vs-current-tree", bodies_ok)
+
+    # --- --root: anchored files outside any git repository (csr ADR #24).
+    # Inline at main()'s top level — no early return may precede the checks
+    # (the earlier draft stranded a group behind one), and the witness below
+    # asserts the group EXECUTED, so a future strand fails loudly instead of
+    # silently shrinking the battery. ---
+    print("--root (no repository):")
+    root_before = len(PASSES) + len(FAILURES)
+    outside = tempfile.mkdtemp()  # the system temp dir: no repo root above it
+    skill_like = os.path.join(outside, "a-skill")
+    os.makedirs(os.path.join(skill_like, "references"), exist_ok=True)
+    with open(
+        os.path.join(skill_like, "references", "theory.md"), "w", encoding="utf-8"
+    ) as fh:
+        fh.write("axiom one\naxiom two\n")
+    td = mk_run(
+        [
+            {
+                "label": "the axioms",
+                "file": "references/theory.md",
+                "start": 1,
+                "end": 2,
+                "expect": "axiom two",
+            }
+        ],
+        artifact="no-repo",
+        parent=outside,  # outside every repository: no repo root above it
+    )
+    r = run_tool(td)
+    check(
+        "without-root-still-refuses-outside-a-repo",
+        r.returncode == 2 and "--root" in r.stderr,
+        f"rc={r.returncode} {r.stderr[:120]}",
+    )
+    r = run_tool(td, "--root", skill_like)
+    snap = os.path.join(td, "authority", "verification-snapshot.md")
+    check("root-writes", r.returncode == 0 and os.path.exists(snap), r.stderr[:160])
+    with open(snap, encoding="utf-8") as fh:
+        txt = fh.read()
+    digest = hashlib.sha256(b"axiom one\naxiom two\n").hexdigest()
+    check(
+        "root-records-digest-and-regenerate-line",
+        f"sha256 {digest}  references/theory.md" in txt
+        and f"--root {skill_like}" in txt
+        and "## the axioms" in txt
+        and "axiom one" in txt,
+        txt[:300],
+    )
+    r2 = run_tool(td, "--root", skill_like)
+    with open(snap, encoding="utf-8") as fh:
+        check("root-byte-deterministic", r2.returncode == 0 and fh.read() == txt)
+    bad = mk_run(
+        [{"label": "escape", "file": "../../etc/passwd", "start": 1, "end": 1}],
+        artifact="no-repo",
+    )
+    r = run_tool(bad, "--root", skill_like)
+    check(
+        "root-refuses-a-path-outside-the-root",
+        r.returncode == 1 and "outside the root" in r.stderr,
+        f"rc={r.returncode} {r.stderr[:120]}",
+    )
+    r = run_tool(td, "--root", os.path.join(outside, "no-such-dir"))
+    check("root-refuses-a-missing-dir", r.returncode == 2, r.stderr[:120])
+    executed = (len(PASSES) + len(FAILURES)) - root_before
+    check(
+        "root-group-executed",
+        executed >= 6,
+        f"only {executed} of the six --root families ran (a strand "
+        "silently shrank the battery)",
+    )
+    shutil.rmtree(outside, ignore_errors=True)
 
     print(f"\n{len(PASSES)} pass, {len(FAILURES)} fail (MB2 families)")
     if FAILURES:

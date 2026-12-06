@@ -1005,12 +1005,67 @@ def test_namespace_and_fixtures():
         check("psv-file-shape-witness", r2_.returncode == 0, r2_.stderr[:160])
 
 
+def test_cross_round_collision_in_packet_check():
+    """The packet check names a finding id that appears in two rounds of one
+    side — the build's cross-round collision class, mirrored (csr ADR #25)."""
+    print("Packet check: the cross-round id collision:")
+    scratch = os.path.join(REPO, "workspace", "scratch")
+    os.makedirs(scratch, exist_ok=True)
+    td = tempfile.mkdtemp(dir=scratch, prefix="coll-gate-")
+    write_dir(
+        td,
+        _vframe(),
+        {
+            "round1-findings.json": _finding("COV-1"),
+            "round2-findings.json": {
+                "round": 2,
+                "findings": [_finding("COV-1")["findings"][0]],
+            },
+            # dispositions on both rounds: the check must get as far as the
+            # collision with both packets present (the emit-time death this
+            # closes happened after the record was otherwise complete)
+            "round1-dispositions.json": [_disp("COV-1")],
+            "round2-dispositions.json": [_disp("COV-1")],
+        },
+    )
+    rc, err = validate(td)
+    check(
+        "validate-refuses-a-cross-round-duplicate",
+        rc == 1 and "collides across rounds" in err and "round1-findings.json" in err,
+        f"rc={rc} {err[:200]}",
+    )
+    r, _ = build(td)
+    check(
+        "build-refuses-the-same-duplicate",
+        r.returncode == 1 and "collides across" in r.stderr,
+        r.stderr[:160],
+    )
+    # the same id on the OTHER side is no collision (sides resolve apart,
+    # the build's own convention — the het- prefixed side manages its namespace)
+    td2 = tempfile.mkdtemp(dir=scratch, prefix="coll-gate-")
+    write_dir(
+        td2,
+        _vframe(),
+        {
+            "round1-findings.json": _finding("both-1"),
+            "round1-hetero.json": _finding("both-1"),
+        },
+    )
+    rc, err = validate(td2)
+    check(
+        "validate-passes-the-same-id-on-the-other-side",
+        rc == 0 and "collides across rounds" not in err,
+        f"rc={rc} {err[:200]}",
+    )
+
+
 def main():
     for fn in (
         test_dispositions,
         test_era,
         test_namespace_and_fixtures,
         test_dprime_continuity,
+        test_cross_round_collision_in_packet_check,
     ):
         fn()
     print(f"\n{len(PASSES)} pass, {len(FAILURES)} fail (MC4 + D′ families)")
