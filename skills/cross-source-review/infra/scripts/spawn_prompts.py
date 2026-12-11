@@ -263,6 +263,14 @@ def main(argv=None):
     ap.add_argument("run_dir", help="the run dir (run.json | frame.md)")
     ap.add_argument("--round", type=int, default=1, help="the round number")
     ap.add_argument("--artifact", default="", help="override the artifact path")
+    ap.add_argument(
+        "--claims-out",
+        default="",
+        help="Write the core-claims enumeration (one claim per line, tags "
+        "retained — the exact lines same_family_prompt receives) to this path "
+        "and exit; the hetero wrapper's --claims-file consumes the file "
+        "(csr ADR #32). Same two-entry _load_claims source.",
+    )
     args = ap.parse_args(argv)
     try:
         claims, source = _load_claims(args.run_dir)
@@ -275,6 +283,11 @@ def main(argv=None):
             file=sys.stderr,
         )
         return 1
+    if args.claims_out:
+        with open(args.claims_out, "w", encoding="utf-8") as fh:
+            fh.write("\n".join(claims) + "\n")
+        print(f"# claims source: {source} ({len(claims)} claims) -> {args.claims_out}")
+        return 0
     frame = os.path.join(args.run_dir, "frame.md")
     artifact = args.artifact
     authority = ""

@@ -183,10 +183,30 @@ def _project_profile(root, name, body):
     return os.path.join(root, f".llm-provider.{name}.json")
 
 
+_CLAIMS_FIXTURE_DIR = tempfile.mkdtemp(prefix="guards-claims-")
+_CLAIMS_FIXTURE = os.path.join(_CLAIMS_FIXTURE_DIR, "claims.txt")
+with open(_CLAIMS_FIXTURE, "w", encoding="utf-8") as _fh:
+    _fh.write(
+        "C1 — guards fixture claim (the REQUIRED --claims-file ripple, csr ADR #32).\n"
+    )
+
+
 def _run_hetero(args, cwd, env):
-    """Run hetero_doc_review.py as a subprocess; return CompletedProcess."""
+    """Run hetero_doc_review.py as a subprocess; return CompletedProcess.
+
+    csr ADR #32: the REQUIRED --claims-file rides every invocation (the
+    fixture + the run dir its snapshot attests into are module-level — the
+    profile-failure checks exit before claims loading, so the fixture only
+    arms the paths that reach it)."""
     return subprocess.run(
-        [sys.executable, HETERO] + args,
+        [sys.executable, HETERO]
+        + args
+        + [
+            "--claims-file",
+            _CLAIMS_FIXTURE,
+            "--progress-file",
+            os.path.join(_CLAIMS_FIXTURE_DIR, "progress.jsonl"),
+        ],
         capture_output=True,
         text=True,
         cwd=cwd,
@@ -531,6 +551,10 @@ def run():
                 "--dry-run",
                 "--artifact",
                 "SKILL.md",
+                "--claims-file",
+                _CLAIMS_FIXTURE,
+                "--progress-file",
+                os.path.join(_CLAIMS_FIXTURE_DIR, "progress.jsonl"),
                 "--profile",
                 "deepseek",
                 "--no-stream",
@@ -561,6 +585,10 @@ def run():
                 "--dry-run",
                 "--artifact",
                 "SKILL.md",
+                "--claims-file",
+                _CLAIMS_FIXTURE,
+                "--progress-file",
+                os.path.join(_CLAIMS_FIXTURE_DIR, "progress.jsonl"),
                 "--profile",
                 "deepseek",
             ],

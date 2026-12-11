@@ -134,15 +134,47 @@ turn cap rides the record (`provider_runs[].declared_turn_cap` next to the
 event count), so "declared 30, 73 events ran" is machine-readable instead of
 forensic. Inert under `--no-stream`.
 
-Domain posture (dense-doc legs): an axis-close (`hetero-events-cap` /
-`hetero-subprocess-timeout` / `hetero-connect-stall`) on a DENSE doc
-(glossary-class, hundreds of anchors) is expected after at most 2 bounded
-retry attempts — the dense-doc + many-anchor shape has twice reproduced a
-productive-wall expiry on this substrate (the 2026-12-03 double-session
-datum), and the 2026-12-05 six-run mixed-slab reproduction (csr ADR #23)
-extends the same posture to dense slabs — so do NOT keep re-raising knobs
-for the same leg; split the doc into per-span legs instead (span-split
-routing stays a v2 candidate, not landed).
+Domain posture (the wall-source discriminator — csr ADR #31): an axis-close
+(`hetero-events-cap` / `hetero-subprocess-timeout` / `hetero-connect-stall` /
+`hetero-stream-bytes-cap`) is classified by WHERE the wall comes from (which
+breaker closed; what the stream shows the leg reading when it dies) — NOT by
+artifact size (the smoke datum: a hetero leg floors near ~46ev regardless of
+span) and not by seat-vs-in-loop. Three classes:
+
+- DOC-SURFACE WALL — dense slab / many anchors, read volume scaling with the
+  artifact's own surface (the 2026-12-03 double-session datum; the
+  2026-12-05 six-run mixed-slab reproduction, csr ADR #23): at most 2 bounded
+  retry attempts, then split the doc into per-span legs (in-loop: the
+  ADR #6/#7 gates + seam pass; consumer/seat: the ADR #23 annotation's manual
+  secondary-boundary discipline). Do NOT keep re-raising knobs for the same
+  leg — the split demonstrably works here (47 findings vs the six-run zero).
+- REPO-ADJUDICATION WALL — the claims force repo reads (the leg self-mines
+  its adjudication surface; turns/bytes/events/timeout close mid-read-burst;
+  the 2026-12-09 flow-patterns run): a bounded knob ladder is the LEGAL FIRST
+  lever — splitting cannot remove the per-leg repo-read floor (a 3-unit split
+  pays it three times). Ladder discipline: each raise targets the axis that
+  closed the previous attempt (prior raises persist), every raise disclosed
+  per attempt, ONE escalation step per axis per run — never invented numeric
+  ceilings; an exhausted ladder reports the wall as coverage, never a faked
+  pass. The durable remedy is the claims injection (csr ADR #32): an
+  enumerated `--claims-file` shrinks the self-mined surface at the source.
+- SEAM WALL — the seam event budget (a read-count wall on a seam surface,
+  csr ADR #23 annotation): mechanical row batching of the seam surface
+  ("61 = 29 + 32, zero paraphrase"). Span-plan machinery stays a v2
+  candidate, its trigger the THIRD manual multi-span split (ledger count 1).
+
+Measured magnitudes from the 2026-12-09 run (csr ADR #31's durable copy;
+magnitude REFERENCE ONLY — bytes do not predict leg cost, and per-event
+seconds swing 20–86s/event by domain type, csr ADR #23 annotation): the
+default envelope (60 turns × 1500s, ~67MB byte cap) is mathematically
+infeasible for repo-heavy targets; the stepwise ladder (timeout 1500→3600,
+turns 60→150, bytes ~67MB→256MB) delivered a complete 9-claim review at
+82ev / 71.5MB / 2401s. The breaker kinds, stated with their true lineage — the ENFORCED set is
+timeout / bytes / connect-stall / events (csr ADR #22 + pd ADR #78: ADR #22's
+own premise is that the turns flag is declared-but-NOT-binding in print mode,
+so turns is a dial, not a breaker class); the flag order is
+timeout / turns / bytes / connect-stall / events. The byte cap sits second in
+the enforced set — no ranking beyond that.
 On ordinary docs a single retry after raising the timeout suffices.
 
 ## Optional — request-axis dials (per-provider, via the profile `env` block)
@@ -300,3 +332,13 @@ From round 2 on, the wrapper snapshots `--artifact` to `<run-dir>/artifact-round
 - NO new CLI flags; `HETERO_DOC_PROFILE` / timeout / guards env vars are unchanged
 - a missing previous-round snapshot fails the leg LOUD pre-spawn (exit non-zero, stderr names the missing path) — re-run the previous round under this wrapper version; a legacy run upgrading mid-loop hits exactly this, by design (rule 3 — never a silent injection-less prompt)
 - doctrine + class table: pd `references/model-routing.md` § Substrate (Injected mechanical artifacts); the csr sibling pointer lives in csr `docs/design-decisions.md` ADR #18
+
+## The claims injection (csr ADR #32)
+
+Every hetero spawn takes a REQUIRED `--claims-file <path>` — the artifact frame's core-claims enumeration, injected VERBATIM (claim lines; whitespace blanks dropped) as the prompt's CORE-CLAIMS ENUMERATION block (the repo-adjudication wall's structural fix: the leg starts from the enumerated claim domains instead of discovering them). Operator-visible surface:
+
+- write the file ONCE per run at Frame: `python3 .../spawn_prompts.py <run-dir> --claims-out <claims-path>` (module J's committed writer — the same two-entry claims source the same-family prompt consumes); one claim per line, tags retained
+- the file byte-copies to `<run-dir>/claims-round<k>.md` at every spawn (beside the artifact snapshots — the record shows which claims text each round saw)
+- loud refusals (rule 3): absent flag (argparse names it), missing file (path named), empty file (a frame-authoring bug, not a legal no-block), underivable run dir (the snapshot attestation obligation)
+- over-cap enumerations (> `CLAIMS_CAP_LINES` = 50 lines) inject a bounded first-N digest naming the claims file — never a silent truncation; the every-claim-verbatim assert conditions on no-truncation
+- the block changes WHERE the leg looks, never HOW a verdict is grounded — the repo-state routing rule (csr ADR #21) stays the grounding oracle; pd's counterpart row is an OPEN asymmetry question (see the divergence log)

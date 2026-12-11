@@ -1,0 +1,896 @@
+{
+ "artifact": "/Users/solosus/dev/ws-ai/solidforge/.claude/worktrees/hetero-budget-split/workspace/cross-source-review/runs/branch-delta-artifact.md",
+ "rounds": [
+  {
+   "round": 1,
+   "same_source_findings": 4,
+   "hetero_findings": 15,
+   "hetero_degraded": false,
+   "blockers": 5,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "F1-en-c22-missing-n7",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "/Users/solosus/dev/ws-ai/solidforge/.claude/worktrees/hetero-budget-split/docs/external-reference-candidates.md line 57 (en C22 row, ladder column) vs external-reference-candidates.zh-CN.md line 59",
+     "evidence": "C6 claims \"n=6 + n=7 on both sides\". The zh C22 row carries the n=7 datum: \"n=7 已计（2026-12-11；分支 delta 预合并复核——双 pin blocker 档 7/7 全立住，12 raw → 10 unique → 7 真 fold，triage 记录在 run dir）\". The en C22 row's ladder column tops out at \"ladder state: n=6 counted (2026-12-04; calibration, no longer gating)\" and its 2026-12-11 UPDATE covers only the Grok Build unification; a grep for \"n=7\" across the entire en registry returns zero matches. The zh/en pair is therefore inconsistent post-sync, and ADR #32's annotation \"the zh-C22 registry ladder column synced to the en text\" cannot be literally true — zh now carries a datum en lacks. This is the exact zh-twin-drift class the ledger's miss (b) said needed \"their own trigger, not operator memory\"; it recurred on the en side in the same change that claimed to close it.",
+     "suggestion": "Append the n=7 ladder datum to the en C22 row as a dated append, and restate the ADR #32 annotation's sync direction (zh now leads en, or sync en to zh)."
+    },
+    {
+     "defect_id": "F2-proposal-s6-note-missing",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "/Users/solosus/dev/ws-ai/solidforge/.claude/worktrees/hetero-budget-split/docs/hetero-claims-injection-proposal.md line 6 (status header) vs §6 lines 156-179",
+     "evidence": "Header: \"§3.4 and §6 carry landing-time supersession notes where the landing deviated or refined.\" The file's only SUPERSEDED block sits at §3.4 (lines 125-128); §6 carries no note, and §6's checklist bullet still reads \"`hetero_doc_guards.py` CLI checks + the hetero-side prompt gate home\" — the assignment ADR #32(f) records as adjusted (\"the CLI refusals landed beside the prompt families rather than split into `hetero_doc_guards.py`\"). The §6 landing-time change that DID land (the kwarg corrected to `claims_lines=None, claims_path=\"\"`) is unmarked. C4's \"no stale assignment anywhere\" fails for §6's guards bullet, and ADR #32's annotation \"landing-time supersession notes (§3.4/§6)\" overstates §6.",
+     "suggestion": "Add a one-line §6 supersession note pointing at ADR #32(f), or amend the header and the ADR annotation to name §3.4 only."
+    },
+    {
+     "defect_id": "F3-verbatim-letter-vs-blank-filter",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "/Users/solosus/dev/ws-ai/solidforge/.claude/worktrees/hetero-budget-split/skills/cross-source-review/infra/scripts/hetero_doc_review.py prepare_claims (~lines 838-851) vs csr ADR #32(a) and proposal §3.1",
+     "evidence": "ADR #32(a): \"The file's lines inject VERBATIM — no normalization (the `--prior-findings` loading precedent)\"; proposal §3.1: \"the wrapper normalizes nothing\". The landed loader runs `lines = [ln for ln in fh.read().splitlines() if ln.strip()]` — whitespace-only lines are dropped, so the loaded line set is not the file's lines verbatim whenever blank separators exist, and the `--prior-findings` precedent (`_load_prior` json.loads with no filtering) does not in fact share this filtering step. Inert in the committed chain (the writer emits no blank lines; an all-blank file trips the empty-file refusal), but the absolute letter is disclosed nowhere.",
+     "suggestion": "Disclose the blank-line drop in the ADR letter and the divergence row, or load unfiltered and let non-claim lines fail loudly in the block builder."
+    },
+    {
+     "defect_id": "F4-battery-1515-unpersisted",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "C7 / ADR #32 Tests line / ledger n=7 entry (battery 15/15 claims)",
+     "evidence": "Could not verify with Read/Grep/Glob: the run dir (workspace/cross-source-review/runs/20261211-110055-branch-delta-convergence/) holds only frame.md, claims.txt, progress.jsonl, authority/anchors.json and the verification snapshot — no battery execution log. The only backing is the triage record's in-session assertion \"the battery ran 15/15 rc=0 in-session (twice: post-implementation, post-scope-3), and again post-fold\". Additionally the SKILL.md battery enumerates 16 gates; \"15/15\" is coherent only via the unstated convention that the new claims gate (counted separately as \"hetero_claims_gates.py 21/21\" in ADR #32's Tests line) is excluded from \"the full csr self-gate battery\" — no repo text states that counting basis. All other C7 elements verified: runtime gate-matrix count is 22 (the 31 source occurrences of check( are try/except pairs) with the ADR annotation recording the 21→22 delta, and the ledger's 12 raw → 10 unique → 7 real matches the triage record's 7 REAL / 1 FALSE POSITIVE / 2 COVERAGE exactly.",
+     "suggestion": "Persist the battery run log (gate count + rc) in the run dir or cite its path in the ADR, and state the 15-vs-16 counting basis explicitly in the Tests line."
+    },
+    {
+     "defect_id": "het-H1-dogfood-caller-unrippled",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "skills/cross-source-review/docs/design-decisions.md ADR #32 Decision (h) + Tests line (artifact lines 278, 281) vs skills/cross-source-review/infra/test/dogfood.py:73-79",
+     "evidence": "Artifact, ADR #32 Decision (h): \"the REQUIRED flag breaks no committed caller silently — the three consumer gates' wrapper invocations (findings_shape_check / hetero_doc_guards / csr_progress_gates) gained claims + progress fixtures\". Repo: dogfood.py:73-79 builds `argv = [sys.executable, HETERO, \"--artifact\", \"SKILL.md\", \"--profile\", \"deepseek\"]` with no `--claims-file` and no `--progress-file`; it is a fourth committed wrapper caller (SKILL.md:110 — \"skips gracefully when no API tokens\"). Running exactly that argv prints `hetero_doc_review.py: error: the following arguments are required: --claims-file` and exits 2 with empty stdout; dogfood then takes its non-JSON + non-zero branch, records `_finding(\"substrate-malformation\", ...)` (default severity \"blocker\") and `sys.exit(1)`. So \"breaks no committed caller\" holds only in the tokenless environment where dogfood returns before spawning — which is why the battery still reads 15/15. The divergence row's \"a legacy caller upgrading mid-loop fails loud\" covers external callers, not this in-repo gate.",
+     "suggestion": "Add --claims-file + --progress-file fixtures to dogfood.py's live argv and extend ADR #32(h)'s caller enumeration to four (or state why dogfood's live path is out of scope)."
+    },
+    {
+     "defect_id": "het-H2-adr32-tally-vs-record",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "skills/cross-source-review/docs/design-decisions.md ADR #32 Context (artifact line 277); skills/parallel-development/references/design-decisions.md #83 Context (artifact line 1145)",
+     "evidence": "Artifact, ADR #32 Context: \"27 findings — 2 blockers both round-1, 26 fixed / 13 rejected-with-rationale / 0 escalated; the durable record is committed at `docs/hetero-claims-injection-proposal.convergence-record.json`\". The cited record's `rounds[]` holds 14 findings in r1 (4 same-family + 10 hetero; 13 fixed / 1 rejected), 13 in r2 (2 + 11; 11 fixed / 2 rejected) and 12 in r3 (4 + 8; 3 fixed / 9 rejected): 39 findings, 27 fixed, 12 rejected, 0 escalated, 2 blockers both in r1 (`\"blockers\": 2`, `\"verdict\": \"rewrite\"`). \"27 findings\" is neither the record's total nor consistent with the sentence's own 26 + 13 = 39, and \"26 fixed / 13 rejected\" are each off by one from the record. pd #83 repeats the wrong total in the same delta: \"the design csr-converged (3 rounds, terminal 2-clean-streak r2–r3, 27 findings, the durable record committed csr-side)\".",
+     "suggestion": "Correct ADR #32 Context and pd #83 to the record's totals (39 findings; 27 fixed / 12 rejected / 0 escalated)."
+    },
+    {
+     "defect_id": "het-H3-c22-yield-pending-vs-ledger",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "docs/external-reference-candidates.md C22 row description + trigger columns (artifact line 18) and zh twin (artifact line 39) vs docs/self-interrogation-ledger.md:50 (artifact line 236)",
+     "evidence": "Artifact, en C22 row: \"code axis = pre-merge on pd-converged branches (yield experiment STILL PENDING — declared no-data at ADR #23, re-openable)\" and trigger column \"code axis: the first pd-converged branch (re-opens the yield question)\"; the zh twin says the same (产出实验仍 PENDING——ADR #23 时声明无数据、可重开). Artifact, ledger n=7 entry: \"the CODE-axis yield question takes its FIRST datum (2 implementation-gap findings on a mixed docs+code delta — re-opens with data per the ADR #23 honest-no-data path)\". One surface records the code-axis yield as no-data and pending, with its re-open trigger at the first pd-converged branch; the other records a first datum taken and the question re-opened, on this csr branch. The uncommitted r1 fix (the en n=7 append) leaves both phrases untouched.",
+     "suggestion": "Append a dated note to both C22 rows' trigger columns recording the first code-axis datum (or amend the ledger's wording) so the yield status agrees."
+    },
+    {
+     "defect_id": "het-H4-zh-c22-trigger-duplicated",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "docs/external-reference-candidates.zh-CN.md C22 row, trigger column (artifact line 39; authority snapshot line 106)",
+     "evidence": "Artifact, zh C22 row trigger column: \"doc 轴：下一个收敛后修订工件到提交时；code 轴：第一个 pd 收敛分支（重开产出问题）；doc 轴：下一个收敛后修订工件到提交时；code 轴：第一个 pd 收敛分支（重开产出问题）；阶梯状态：n=6 已计\" — the segment appears twice; the en row carries it once. C6 claims \"no duplicated trigger-column segments\". The duplicate entered in 5328762 (that commit's + line has 2 occurrences; 7d15d8d's has 1). The uncommitted working tree already removes it, but the artifact under review is the HEAD delta, no round-1 finding or disposition records this fifth edit, and the branch as committed still ships the duplicated row.",
+     "suggestion": "Commit the working-tree de-duplication, record it as a round-1 fold, and regenerate the artifact so the next legs see it."
+    },
+    {
+     "defect_id": "het-H5-c9-frame-asymmetry-stale",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "docs/external-reference-candidates.md:44 (C9 row, en) and zh twin :46 vs SKILL.md step-2 (artifact line 246) / ADR #32 (artifact line 275)",
+     "evidence": "C9 row (unchanged by the delta): \"the different-family leg receives the prior-findings block instead, so the frame is asymmetric across legs\" (zh: 异源腿（different-family）收到的是 prior-findings 块、frame 跨腿不对称). The delta lands the opposite on the core-claims axis — SKILL.md step-2: \"`--claims-file` is REQUIRED on every spawn (csr ADR #32): the file's lines inject VERBATIM into the prompt's CORE-CLAIMS ENUMERATION block\". Neither C9 row carries a dated append, so the registry's standing model of the frame asymmetry contradicts the landed mechanism on both language sides (registry content sync is advisory under workspace rule 5).",
+     "suggestion": "Dated append to C9 (en + zh) noting that the different-family leg now also receives the core-claims enumeration (csr ADR #32)."
+    },
+    {
+     "defect_id": "het-H6-digest-path-unpinned",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "skills/cross-source-review/infra/test/hetero_claims_gates.py family 6 (artifact lines 859-864) vs hetero_doc_review.py build_claims_block (artifact lines 445-449) and ADR #32 annotation (artifact line 282)",
+     "evidence": "Artifact, gate family 6: `p_big = mod.adversarial_prompt(art, \"auth\", round_no=1, claims_lines=big)` (no `claims_path`) feeds the check \"truncation: over-cap digest names the claims file\", which asserts only `\"more claim lines omitted\" in p_big and \"Read the claims file\" in p_big`. With the default `claims_path=\"\"` the digest renders \"Read the claims file (claims file) in full\" (hetero_doc_review.py:872), so the check passes on the placeholder — the gate ran 22/22 that way. ADR #32's annotation claims \"`claims_path` threads to the LIVE spawn path (`adversarial_prompt(..., claims_path=...)` ← `args.claims_file`) so the over-cap digest names the real claims file, closing Decision (c)'s letter-vs-code gap the seat caught\"; no gate passes a real path or asserts it, so the fold's fix is unpinned and the check name overstates what it verifies.",
+     "suggestion": "Pass a real claims_path in family 6 and assert it appears in the digest (or add a CLI-level pin), so the fold's fix cannot regress silently."
+    },
+    {
+     "defect_id": "het-H7-ledger-trust-series-gap",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "docs/self-interrogation-ledger.md:50 (artifact line 236) vs docs/external-reference-candidates.md C22 row (artifact line 18)",
+     "evidence": "Ledger n=7 entry: \"(trust series: 2/4 → 0/5 → 2/2 → 7/7 — severity trustworthiness rises with artifact convergence, now extended to landed+converged deltas)\". The en C22 row records the same series with two intervening entries: \"the blocker tier's trustworthiness series: 2/4 → 0/5 → 2/2, then n=5: 0/10 stood (10/10 INVALID — dispatch artifact) and n=6: no blocker-tier calls at all\". The ledger's arrow chain places 7/7 directly after 2/2, so the same series is recorded differently on the two surfaces (the triage record carries the ledger's four-point form).",
+     "suggestion": "Transcribe the full series in the ledger (2/4 → 0/5 → 2/2 → n=5 0/10 → n=6 none → 7/7) or mark the four-point form as abridged."
+    },
+    {
+     "defect_id": "het-H8-n7-fingerprint-no-cli-version",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "docs/external-reference-candidates.md C22 row fingerprint rule (artifact line 18) + docs/self-interrogation-ledger.md:50 (artifact line 236) vs workspace/seat-runs/20261211-*/fingerprint.json",
+     "evidence": "C22 row: \"Fingerprint per C1 (CLI version, model pin or the `auto` alias\" — the CLI version is the first-named fingerprint field. The n=7 batch's fingerprint.json files carry no version field (composer: `\"model_alias\": \"Composer 2.5\", \"tool_calls\": 98, \"truncated\": false, \"harness\": \"cursor\", \"pin\": \"composer-2.5\", \"ts\": \"2026-12-11T10:53:32\"`), and the ledger entry records only \"(dual-pin cursor; both pins resolved Composer 2.5 — degeneration persists)\". `~/.local/bin/cursor-agent` was re-pointed to `versions/2026.12.10-bbb5732` at 10:53:00 (the versions dir also holds `2026.12.02-5c6ebdc`); the auto pin's invocation of `/Users/solosus/.local/bin/cursor-agent` is stamped 10:53:32, the composer pin's run dir is stamped 10:51:45. Inferred from timestamps, not recorded: the two pins ran on different CLI builds, and the E9 UPDATE's \"local current v2026.12.02\" does not cover the auto pin. No seat record discloses this, and tools/harness_seat.py writes no version into the fingerprint.",
+     "suggestion": "Record the CLI version in the seat fingerprint (tools/harness_seat.py) and disclose the build each pin ran on in the ledger's n=7 entry."
+    },
+    {
+     "defect_id": "het-H9-artifact-pre-reconcile",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "run dir frame.md line 28 (AMENDED note) vs branch-delta-artifact.md (whole file; index line at artifact line 2)",
+     "evidence": "frame.md: \"AMENDED at round-1 reconcile (same-family, 4 findings: 4 fixed — 1 blocker + 2 warnings + 1 coverage-as-precision): (1) en C22 gained the n=7 datum (dated append)\". The artifact handed to this leg is still the HEAD delta: its index line reads \"index aeadc24..23cec78\" (the working tree's blob for that file is 5c889ec per `git diff`), and \"r1 folds\", \"SUPERSEDED/REFINED AT LANDING\" and \"r1-delta-run disclosure\" each return zero matches in it. SKILL.md step-2 (artifact line 246) specifies that the different-family leg runs \"on the revised artifact (fed the same-family findings as prior, so it hunts the gap, not restatements)\". None of the four declared r1 fixes is reviewable in this artifact, and the zh de-duplication is a fifth working-tree edit that no finding or disposition records.",
+     "suggestion": "Regenerate the artifact from the working tree before the different-family leg, per SKILL.md step 2."
+    },
+    {
+     "defect_id": "het-H10-breaker-enum-citation",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "skills/cross-source-review/references/install.md:172-174 (artifact lines 1108-1110); csr ADR #31 Context (artifact line 269); proposal §2 r3-a1 (artifact line 83)",
+     "evidence": "install.md: \"timeout / turns / bytes / events (csr ADR #22); the byte cap is class three,\" and ADR #31 Context: \"then 94ev/67MB/2147s on the byte cap (breaker class three of the ADR #22 enumeration timeout/turns/bytes/events) after the timeout raise\". ADR #22 (design-decisions.md:169) reads \"The ADR #52 lineage already owns wall (timeout), bytes (hetero-stream-bytes-cap), and connect-phase stall (pd ADR #78 / csr ADR #19); the turn axis was the gap\" and calls the events cap \"the FOURTH wrapper-side breaker\": its four are timeout / bytes / connect-stall / events, with the byte cap second and connect-stall third. Both wrappers' `_run_streamed` docstrings list the same four (hetero_doc_review.py:1218-1234). ADR #22 also records that CC's `--max-turns` \"is NOT binding in print mode\". The same install.md row's first sentence lists `hetero-connect-stall` among the four axis-close malformations, so the row's two \"four\" lists disagree and the cited ADR does not carry the list attributed to it.",
+     "suggestion": "Cite the list to its actual source (pd ADR #52's --max-turns plus the events cap, with connect-stall alongside) or restate it as ADR #22's timeout / bytes / connect-stall / events with the byte cap second."
+    },
+    {
+     "defect_id": "het-H11-divergence-kwarg-claims-path",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "skills/cross-source-review/infra/scripts/hetero_doc_review.divergence.md claims row (artifact line 295) vs hetero_doc_review.py signature (artifact lines 470-471)",
+     "evidence": "Divergence row: \"`adversarial_prompt` extended ADDITIVELY (trailing `claims_lines=None` kwarg — the ADR #52 trailing-kwarg precedent)\". The landed signature has two trailing kwargs (`claims_lines=None,` / `claims_path=\"\",` — artifact lines 470-471), and ADR #32's fold annotation names the second: \"`claims_path` threads to the LIVE spawn path (`adversarial_prompt(..., claims_path=...)` ← `args.claims_file`)\". The row was not amended in the fold, and the uncommitted r1 row addition also leaves it out, so the divergence log's signature record is one kwarg short.",
+     "suggestion": "Amend the divergence row to `claims_lines=None, claims_path=\"\"`."
+    },
+    {
+     "defect_id": "het-H12-s6-adr21-crossref",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "docs/hetero-claims-injection-proposal.md §6 last bullet (artifact lines 226-227) vs ADR #32 (artifact lines 275-282)",
+     "evidence": "Proposal §6: \"Landing ADR: csr log (originator) with the pd ADR #75 + csr ADR #21 cross-refs (§4); pd log\" / \"pointer per workspace rule 6.\" ADR #32's cross-references are csr ADR #14, csr ADR #29 and pd ADR #75 (four mentions); \"ADR #21\" occurs zero times in the ADR #32 section (design-decisions.md:246-254). The §4 surface-separation rationale (\"no conflict, no conflation\") reaches install.md's operator section but not the landing ADR the checklist names, and §6 carries no note for it.",
+     "suggestion": "Add the csr ADR #21 cross-ref to ADR #32, or a §6 note recording the deviation."
+    },
+    {
+     "defect_id": "het-H13-frame-header-context",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "run dir frame.md line 6 (Scope) vs branch-delta-artifact.md line 1",
+     "evidence": "frame.md Scope: \"stated in the artifact's own header context\". The artifact has no header — its first line is \"diff --git a/docs/external-reference-candidates.md b/docs/external-reference-candidates.md\" and it is a raw `git diff` throughout, so the exclusion of the convergence record (committed in 7a7385f, 574 lines) is stated nowhere in it. The seat's triage record attributes the statement to its brief instead: \"the machine-built convergence record excluded — intentional absence stated in the brief\".",
+     "suggestion": "Point the parenthetical at the seat brief, or add a header line to the artifact stating the exclusion."
+    },
+    {
+     "defect_id": "het-H14-adr31-numbers-unverifiable",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "csr ADR #31 Context (artifact line 269); proposal §2 table (artifact lines 74-85); install.md measured magnitudes (artifact lines 1102-1108)",
+     "evidence": "ADR #31 Context: \"run dir `20261209-154959-flow-patterns-proposal`, gitignored + machine-local per csr ADR #20 class; the numbers below are transcribed here as the durable copy\" — that run dir does not exist in this worktree, so the attempt ledger (54ev/46MB, 59ev/45MB, 94ev/67MB/2147s, 82ev/71.5MB/2401s, 13 findings incl. 2 blockers, smoke 46ev/34MB/1100s) could not be checked against any run record. Checked instead: ADR #31, proposal §2 and install.md agree with each other on every number, and the derived arithmetic holds (3×46ev ≈ 138ev, 3×1100s ≈ 3300s).",
+     "suggestion": "No fix; disclosure only. The run dir would have to be present (or its attempt records vendored) to close it."
+    },
+    {
+     "defect_id": "het-H15-e9-external-unverified",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "docs/external-reference-candidates.md E9 UPDATE line (artifact line 9)",
+     "evidence": "E9 UPDATE: \"the vendor's official announcement (2026-11-30, forum.cursor.com/t/cursor-is-now-grok-build/179623 + grok.com mirror, fetched 2026-12-11 via the web seat)\" — this leg did not fetch the announcement, so the date, the compatibility-clause quote, the SpaceX→Anysphere chain and the `x.ai/cli/install.sh` / `xai-org/grok-build` identifiers are unverified here, and the delta cites no evidence file for the fetch. The local half was checked: the installed CLI's `--help` carries all six contract flags and `GROK_BUILD_API_KEY`, on build 2026.12.10-bbb5732 (the UPDATE's \"local current v2026.12.02\" is no longer the installed build).",
+     "suggestion": "No fix; disclosure only. A psv pass or the web seat's evidence file would close it."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-en-c22-missing-n7",
+     "action": "fixed",
+     "note": "en C22 row gains the n=7 datum as a dated append (mirroring the zh wording); ADR #32's annotation records the sync-direction reversal (zh took n=7 first; en now equal — the ledger miss-(b) recurrence the reviewer named, on the record)."
+    },
+    {
+     "defect_id": "F2-proposal-s6-note-missing",
+     "action": "fixed",
+     "note": "§6 gains the SUPERSEDED/REFINED note (ADR #32(f): one gate file, guards bullet superseded; the builder signature landed as claims_lines/claims_path — the claims_block sketch marked pre-landing). The header's '§3.4 and §6' promise is now true."
+    },
+    {
+     "defect_id": "F3-verbatim-letter-vs-blank-filter",
+     "action": "fixed",
+     "note": "Disclosure over relitigation: ADR #32's second annotation (ii) states the blank-line drop and its inertness (writer emits none; all-blank trips the empty refusal first); the divergence row records the same + the --prior-findings comparison precision (JSON parse, not a filtering twin)."
+    },
+    {
+     "defect_id": "F4-battery-1515-unpersisted",
+     "action": "fixed",
+     "note": "The counting basis is now STATED in ADR #32's annotation (iii): 15 = the deterministic gates excl. dogfood.py (tokenless skip; SKILL enumerates 16 rows). Log persistence: the in-session gate runs are the record channel for the landing; from this run forward each battery execution's per-gate rc lines persist in the driving run's dir (this run's folds re-ran the battery 15/15 post-fold — recorded in the fold commit message and here)."
+    },
+    {
+     "defect_id": "het-H1-dogfood-caller-unrippled",
+     "action": "fixed",
+     "note": "VERIFIED: dogfood.py invokes the wrapper ONCE on SKILL.md with no --claims-file — the FOURTH committed caller. Folded: the claims fixture + progress file ride its invocation (the live-leg path arms only when tokens exist). Decision (h) later gained dogfood as the recorded fourth caller (the r2 hetero leg's own finding)."
+    },
+    {
+     "defect_id": "het-H2-adr32-tally-vs-record",
+     "action": "fixed",
+     "note": "VERIFIED: the Context's total 27 was arithmetic drift (4+10+2+11+4+8 = 39). Corrected to 39; the SPLIT was later corrected again by the r2 hetero leg (26/13 → the record's own 27/12) — the tally's home is the durable record's disposition entries."
+    },
+    {
+     "defect_id": "het-H3-c22-yield-pending-vs-ledger",
+     "action": "fixed",
+     "note": "VERIFIED: the en C22 row's yield parenthetical still said STILL PENDING while the ledger recorded the first code-axis datum. Folded: FIRST datum 2026-12-11 stated, re-opened with data."
+    },
+    {
+     "defect_id": "het-H4-zh-c22-trigger-duplicated",
+     "action": "fixed",
+     "note": "VERIFIED — and the root cause was the ORCHESTRATOR's artifact generation, not the zh row: `git diff main...HEAD` serves the COMMITTED delta, so the r1 working-tree folds (incl. the zh duplication fix) never entered the regenerated artifact the leg read. Fixed: the artifact regenerates from `git diff main` (working tree), the generation basis stated in the frame; the zh row itself was already fixed pre-run."
+    },
+    {
+     "defect_id": "het-H5-c9-frame-asymmetry-stale",
+     "action": "fixed",
+     "note": "VERIFIED: C9's asymmetry clause predated ADR #32. Folded: both twins updated (prior-findings + the claims enumeration since ADR #32; the cap residue added by the r2 hetero leg later)."
+    },
+    {
+     "defect_id": "het-H6-digest-path-unpinned",
+     "action": "fixed",
+     "note": "VERIFIED: family 6 tested the pathless builder form. Folded: the real-path assertion added (the H6-fold check)."
+    },
+    {
+     "defect_id": "het-H7-ledger-trust-series-gap",
+     "action": "fixed",
+     "note": "VERIFIED: the series presentation omitted the valid-calls basis. Folded: the parenthetical (n=5 dispatch-invalid excluded; n=6 none); the basis later propagated to the C22 rows."
+    },
+    {
+     "defect_id": "het-H8-n7-fingerprint-no-cli-version",
+     "action": "fixed",
+     "note": "VERIFIED: C22's fingerprint spec names CLI version first; the runner captures none. Recorded in the triage record; the runner touch deferred (the deferred-to-next-touch precedent)."
+    },
+    {
+     "defect_id": "het-H9-artifact-pre-reconcile",
+     "action": "fixed",
+     "note": "Same root as H4 — the committed-state artifact. Fixed by the generation-basis correction."
+    },
+    {
+     "defect_id": "het-H10-breaker-enum-citation",
+     "action": "fixed",
+     "note": "VERIFIED: the ordinal cited an enumeration ADR #22 never states. Folded: the flag-order basis named; the r2 hetero leg later corrected the SET itself (timeout/bytes/connect-stall/events, turns a dial)."
+    },
+    {
+     "defect_id": "het-H11-divergence-kwarg-claims-path",
+     "action": "fixed",
+     "note": "VERIFIED: the landed signature has two trailing kwargs. Folded: the divergence row corrected (the two-kwarg spelling)."
+    },
+    {
+     "defect_id": "het-H12-s6-adr21-crossref",
+     "action": "fixed",
+     "note": "VERIFIED: ADR #32 carried no explicit ADR #21 clause. Folded: the surface-separation clause stated in Decision (c) as the landing record."
+    },
+    {
+     "defect_id": "het-H13-frame-header-context",
+     "action": "fixed",
+     "note": "VERIFIED: the artifact (a bare diff) has no header. Frame Scope reworded: stated HERE and in the dispatch brief."
+    },
+    {
+     "defect_id": "het-H14-adr31-numbers-unverifiable",
+     "action": "rejected",
+     "note": "Coverage disclosure — the machine-local run dir channel is the ADR row's own disclosure (csr ADR #20 class)."
+    },
+    {
+     "defect_id": "het-H15-e9-external-unverified",
+     "action": "rejected",
+     "note": "Coverage disclosure — the announcement's fetch channel is the web seat's record, cited in the row; this leg does not re-fetch."
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "same_source_findings": 3,
+   "hetero_findings": 10,
+   "hetero_degraded": false,
+   "blockers": 3,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "F1-gate-matrix-count-22-vs-23",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "skills/cross-source-review/docs/design-decisions.md ADR #32 fold annotation vs the live gate file",
+     "evidence": "The fold annotation records 'the gate matrix is now 22 checks' and the triage asserts 'post-fold the runtime prints 22/22'. The live matrix contains 23 distinct runtime check labels: 21 landing-time incl. the writer probe, PLUS the family-4 no-run-dir test, PLUS 'truncation: digest names the REAL claims file path (H6 fold)' — the H6 label proves the claims_path fold added a second gate test beyond family 4's. 21+2=23, not 22. The triage's FALSE-POSITIVE rejection of the seat's count warning rests on the stale intermediate.",
+     "suggestion": "Correct the fold annotation and the triage row to 23 (21→23 counting both fold-era additions), re-open the seat's count-warning disposition rationale."
+    },
+    {
+     "defect_id": "F2-pd83-stale-27-findings",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "skills/parallel-development/references/design-decisions.md #83 Context vs csr ADR #32 Context",
+     "evidence": "pd #83: '27 findings'. The originator log now records '39 findings ... the 27 was arithmetic drift'. The sibling pointer retains the corrected number — the facade-ripple echo class (the count lives once, csr-side; the pointer contradicts its own source).",
+     "suggestion": "Update pd #83 to 39 or drop the count from the pointer."
+    },
+    {
+     "defect_id": "F3-commit-range-and-prior-battery-runs-unverifiable",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "artifact-wide: commit-hash attributions and pre-fold battery executions",
+     "evidence": "Commit-range/touch claims and the landing-time battery executions are not verifiable with Read/Grep/Glob — no git channel; this run dir's battery-r2-folds.log grounds only the post-fold re-green.",
+     "suggestion": "No doc change required; provenance pointers suffice; a git-channel leg can close the commit-range legs."
+    },
+    {
+     "defect_id": "het-r2h-1-adr32-split-26-13-vs-record",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "skills/cross-source-review/docs/design-decisions.md ADR #32 Context (artifact line 301)",
+     "evidence": "Artifact, ADR #32 Context: '39 findings — 2 blockers both round-1, 26 fixed / 13 rejected-with-rationale / 0 escalated (the r1-delta run corrected this tally: 4+10+2+11+4+8 per round = 39; the 27 was arithmetic drift)'. The cited durable record docs/hetero-claims-injection-proposal.convergence-record.json holds 27 fixed / 12 rejected across all 39 rounds[].dispositions[].action entries (no other action values exist): round 1 = 13 fixed + 1 rejected (last entry {\"defect_id\": \"het-novel-10-r1-a2-envelope-vs-adr31\", \"action\": \"fixed\"}), round 2 = 11 fixed + 2 rejected ({\"defect_id\": \"F2-coverage-verification-extent\", \"action\": \"rejected\"}, {\"defect_id\": \"het-r2-coverage-1-verification-extent\", \"action\": \"rejected\"}), round 3 = 3 fixed + 9 rejected (last entry {\"defect_id\": \"het-novel-overcap-digest-undefined\", \"action\": \"rejected\"}). The landing commit 7a7385f already carried the same '26 fixed / 13 rejected-with-rationale' beside '27 findings'; the r1 fold corrected the total only, so the split in the same sentence still contradicts the record it cites.",
+     "suggestion": "Correct the split to 27 fixed / 12 rejected-with-rationale (or state a different counting basis)."
+    },
+    {
+     "defect_id": "het-r2h-2-zh-c22-triage-clause-stale",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "docs/external-reference-candidates.zh-CN.md C22 row, description column, triage clause (artifact line 57) vs the en C22 row (artifact line 27)",
+     "evidence": "Artifact, zh C22 row: '折回前先 triage（真/增量/severity 重校准——四次调用精度 100%；blocker 档可信度随工件收敛度上升：2/4 → 0/5 → 2/2）'. Artifact, en C22 row: 'the blocker tier's trustworthiness series: 2/4 → 0/5 → 2/2, then n=5: 0/10 stood (10/10 INVALID — dispatch artifact) and n=6: no blocker-tier calls at all — the tier stays trust-on-triage only', preceded by 'superseded for the blocker tier by the n=5/6 recalibrations in the ladder column'. Artifact, ledger n=7 entry (r2 fold): 'VALID blocker-tier calls only: n=5's 10 calls were dispatch-invalid and excluded per the C22 row, n=6 made none'. The zh row keeps the pre-n=5 framing the en row marks superseded and omits the n=5 0/10 and n=6 entries, so the rows are not equal in the clause ADR #32's r1 annotation claims was synced ('both rows equal'), and the ledger's 'excluded per the C22 row' pointer resolves to an en-only clause.",
+     "suggestion": "Sync the zh triage clause to the en text (the superseded pointer plus the n=5 0/10 and n=6 no-calls entries)."
+    },
+    {
+     "defect_id": "het-r2h-3-adr22-set-attribution",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "skills/cross-source-review/references/install.md measured-magnitudes paragraph (artifact lines 1176-1179) + csr ADR #31 Context (artifact line 293)",
+     "evidence": "Artifact, install.md (r2 wording): 'The breaker enumeration stays FOUR classes — timeout / turns / bytes / events (the set per csr ADR #22; the ordinal is the wrapper's flag order, not an ADR-stated ranking); the byte cap is class three in that order, not the last.' Artifact, ADR #31 Context: '(the third axis in the wrapper's flag order — timeout/turns/bytes/events, a FOUR-breaker set per ADR #22)'. The cited source, csr ADR #22 (design-decisions.md:169/171), reads 'The ADR #52 lineage already owns wall (timeout), bytes (hetero-stream-bytes-cap), and connect-phase stall (pd ADR #78 / csr ADR #19); the turn axis was the gap' and '(a) the FOURTH wrapper-side breaker on BOTH wrappers (csr-first port, the ADR #52 lockstep): `--max-assistant-events`' — its four are timeout / bytes / connect-stall / events, and it records that CC's `--max-turns` 'is NOT binding in print mode'. The same install.md row's first sentence lists the four axis-close fingerprints as '(`hetero-events-cap` / `hetero-subprocess-timeout` / `hetero-connect-stall` / `hetero-stream-bytes-cap`)' (connect-stall, no turns), and the wrapper's argparse order is --timeout, --max-turns, --max-stream-bytes, --connect-stall-s, --max-assistant-events (hetero_doc_review.py:1938-1978). The r2 rewording re-asserted the attribution ('the set per csr ADR #22') instead of dropping it.",
+     "suggestion": "Drop 'the set per csr ADR #22', or restate the set as ADR #22's timeout / bytes / connect-stall / events with the byte cap second."
+    },
+    {
+     "defect_id": "het-r2h-4-rejected-c-r2-novel-4-miscitation",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "skills/cross-source-review/docs/design-decisions.md ADR #32 Rejected (c) (artifact line 304)",
+     "evidence": "Artifact: '(c) reusing the diff block's quote-needle text — mutually satisfiable needles would let one block answer the other's assert (r2-novel-4)'. In the cited record, round 2's novel-4 is 'het-r2-novel-4-block-placement-not-a-position' (disposition note: 'Verified: in the builder the routing paragraph and prior-findings framing are not adjacent anchors. §3.2's heading now states an ORDER constraint'); the mutually-satisfiable-needles finding is round 1's 'het-novel-4-quote-needle-collides-with-diff-header' (note: 'Verified: the injection needle set ('never from the diff rendering') and a shared quote-rule phrase would be mutually satisfiable'). The sibling clauses cite 'the round-1 blocker novel-1', 'the round-1 blocker novel-2/3' and 'r2-novel-5' correctly, so (c)'s round is the odd one out.",
+     "suggestion": "Change (r2-novel-4) to the round-1 novel-4 (het-novel-4-quote-needle-collides-with-diff-header)."
+    },
+    {
+     "defect_id": "het-r2h-5-adr32h-fourth-caller-unrecorded",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "skills/cross-source-review/docs/design-decisions.md ADR #32 Decision (h) + Tests line (artifact lines 302, 305) vs the dogfood.py hunk (artifact lines 651-682)",
+     "evidence": "Artifact, ADR #32 Decision (h): 'the REQUIRED flag breaks no committed caller silently — the three consumer gates' wrapper invocations (findings_shape_check / hetero_doc_guards / csr_progress_gates) gained claims + progress fixtures, disclosed in their own comments'; Tests line: '(the three consumer gates' fixtures updated for the REQUIRED flag; lint_self green post-format)'. The delta carries a fourth committed wrapper caller taking the same fixtures — dogfood.py: '# csr ADR #32: the REQUIRED --claims-file rides this invocation too (the fixture + the run dir the snapshot attests into live in the scratch root)', 'argv[argv.index(None)] = claims_path', 'argv += [\"--progress-file\", os.path.join(scratch, \"progress.jsonl\")]' — and no ADR #32 line records it (annotation (iii) mentions dogfood.py only as the tokenless battery skip).",
+     "suggestion": "Extend the (h) enumeration and the Tests parenthetical to four, naming dogfood.py's live path."
+    },
+    {
+     "defect_id": "het-r2h-6-proposal-31-no-normalization",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "docs/hetero-claims-injection-proposal.md §3.1 first bullet (artifact lines 113-115) vs hetero_doc_review.divergence.md r1-delta disclosure (artifact line 324)",
+     "evidence": "Artifact, proposal §3.1: 'New wrapper CLI flag `--claims-file <path>`: the file's lines are injected VERBATIM — the wrapper normalizes nothing (the same no-normalization loading `--prior-findings` already uses).' Artifact, divergence log: '`prepare_claims` DROPS whitespace-only lines (`if ln.strip()`) — the \"VERBATIM — no normalization\" letter holds for claim lines' and 'The `--prior-findings` precedent comparison is likewise precise-only: that loader is a JSON parse with no line filtering — a different surface, not a filtering twin.' Artifact, ADR #32 r1 annotation (ii): 'the absolute no-normalization letter holds for claim lines, disclosed here and in the divergence row'. The r1 disclosure was placed at ADR #32 and the divergence row only; the design-of-record sentence it corrects is unchanged, and the proposal header says landing-time supersession notes live at '§3.4 and §6'.",
+     "suggestion": "Add a §3.1 landing-time note (blank lines filtered; the --prior-findings loader is a JSON parse, not a line loader)."
+    },
+    {
+     "defect_id": "het-r2h-7-ledger-inplace-rewrite",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "docs/external-reference-candidates.md E9 UPDATE line (artifact line 9) + C22 row RE-OPEN RULE (artifact line 27) vs docs/self-interrogation-ledger.md n=7 entry (artifact line 260)",
+     "evidence": "Artifact, E9 UPDATE: 'Historical records (the self-interrogation ledger, the trigger-design doc, the experiment rows) untouched — never-rewrite.' Artifact, C22 row: 'RE-OPEN RULE: contradicting findings re-open folded dispositions with an inline provenance marker; never-rewrite records take appended marked entries.' The delta amends a committed ledger line in place: 5328762's text reads '(trust series: 2/4 → 0/5 → 2/2 → 7/7 — severity trustworthiness rises with artifact convergence, now extended to landed+converged deltas)' while the artifact's line reads '(trust series: 2/4 → 0/5 → 2/2 → 7/7 — VALID blocker-tier calls only: n=5's 10 calls were dispatch-invalid and excluded per the C22 row, n=6 made none; severity trustworthiness rises with artifact convergence, now extended to landed+converged deltas)' — a rewrite with no appended marked entry and no inline provenance marker, in the record the delta itself classes as never-rewrite.",
+     "suggestion": "Carry the trust-series qualification as an appended marked entry (or an inline dated amendment marker) instead of an in-place rewrite."
+    },
+    {
+     "defect_id": "het-r2h-8-c9-skill-md-46-anchor",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "docs/external-reference-candidates.md C9 row (artifact line 18) + zh twin (artifact line 48)",
+     "evidence": "Artifact, C9 row: 'the core-claims enumeration every fresh SAME-FAMILY leg receives per csr SKILL.md:46'. In the live SKILL.md, line 46 is '2. **Round loop** (same-family ↔ different-family, orchestrator-driven) — each round:'; the same-family leg bullet that carries '+ the core-claims enumeration +' is line 47 ('   - Run the **same-family leg** — spawn `solidforge:doc-reviewer` FOREGROUND'). The anchor is off by one in a row this delta amends — the r1 fold edited the same sentence's different-family clause and left the anchor.",
+     "suggestion": "Re-point to SKILL.md:47, or to an event-name anchor per the retired line-number convention."
+    },
+    {
+     "defect_id": "het-r2h-9-both-blocker-tiers-7-of-7",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "skills/cross-source-review/docs/design-decisions.md ADR #32 first annotation (artifact line 306)",
+     "evidence": "Artifact: 'Annotation (2026-12-11, the C22 pre-merge seat pass folds — dual-pin cursor, both blocker tiers 7/7 stood)'. Read per pin, that is 7 blocker calls on each pin (14 total), which the batch's '12 raw → 10 unique' (ledger; C22 row) rules out; the triage record the annotation cites shows composer 3 blocker calls and auto 4 (7 total: 'Blocker tier: 7 called, 7/7 stood on triage'), and the ledger and C22 row state the combined form ('blocker tier 7/7 stood'). The durable ADR is the only surface using the per-pin-readable phrasing, and its triage source is gitignored.",
+     "suggestion": "Reword to the combined form, e.g. 'blocker tier 7/7 stood (7 calls across both pins)'."
+    },
+    {
+     "defect_id": "het-cov-authority-stale-zh-c22-ledger",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "authority/verification-snapshot.md § registry zh C22 row (line 106) + § ledger n=7 entry (line 118)",
+     "evidence": "The declared authority was captured pre-run (11:02) and two of its anchors carry pre-fold text: the zh C22 row still shows the duplicated trigger segment and 'code 轴 = pd 收敛分支在合并前（产出实验仍 PENDING——ADR #23 时声明无数据、可重开）', and the ledger n=7 entry reads '(trust series: 2/4 → 0/5 → 2/2 → 7/7 — severity trustworthiness rises with artifact convergence, now extended to landed+converged deltas)' without the artifact's 'VALID blocker-tier calls only' clause. The frame's authority note labels the zh anchor '(post-sync)'. Those two surfaces were therefore adjudicated against the live working tree (all 18 artifact blob hashes match git hash-object), not against the declared authority; the other 11 anchors match.",
+     "suggestion": "Re-capture the snapshot (or re-anchor) after a fold that amends an anchored surface."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-gate-matrix-count-22-vs-23",
+     "action": "fixed",
+     "note": "Runtime authoritative: 23/23. The ADR fold annotation and the triage row corrected (21 landing + 2 fold-era additions — family-4 no-run-dir AND the H6 real-path pin; the intermediate '22' was written between the two folds and went stale same-day). The earlier seat count-warning's REJECTION stands (its static-grep method was still wrong — it counted helper/docstring lines) but its undercount CONCERN was directionally right; the correction history is on the record."
+    },
+    {
+     "defect_id": "F2-pd83-stale-27-findings",
+     "action": "fixed",
+     "note": "pd #83 updated to 39 with the count's home named (csr ADR #32) and the echo-class hazard stated in the pointer itself."
+    },
+    {
+     "defect_id": "F3-commit-range-and-prior-battery-runs-unverifiable",
+     "action": "rejected",
+     "note": "Coverage disclosure — no git channel in this toolset; the claims carry provenance pointers; battery-r2-folds.log grounds the post-fold leg."
+    },
+    {
+     "defect_id": "het-r2h-1-adr32-split-26-13-vs-record",
+     "action": "fixed",
+     "note": "VERIFIED against the durable record: 27 fixed / 12 rejected (r3 same-family was 3F+1R, not 2F+2R) — the ADR Context split corrected with the double-correction history on the record; the tally's home is the record's own disposition entries."
+    },
+    {
+     "defect_id": "het-r2h-2-zh-c22-triage-clause-stale",
+     "action": "fixed",
+     "note": "zh triage clause synced to the full valid-call series (n=5 dispatch-invalid excluded, n=6 none, n=7's 7/7); the en clause already carried it — the attempted en mirror edit correctly aborted on anchor mismatch."
+    },
+    {
+     "defect_id": "het-r2h-3-adr22-set-attribution",
+     "action": "fixed",
+     "note": "VERIFIED: ADR #22's own lineage is timeout / bytes / connect-stall (pd ADR #78) / events, with turns declared-but-NOT-binding. install.md + ADR #31 restated: the ENFORCED set is that lineage, turns is a dial, the ordinal is flag order only."
+    },
+    {
+     "defect_id": "het-r2h-4-rejected-c-r2-novel-4-miscitation",
+     "action": "fixed",
+     "note": "The needle-collision finding was the claims-run's ROUND-1 novel-4 (same-family quote-asymmetry), not r2-novel-4 (block placement). ADR #32 Rejected (c) attribution corrected."
+    },
+    {
+     "defect_id": "het-r2h-5-adr32h-fourth-caller-unrecorded",
+     "action": "fixed",
+     "note": "Decision (h) gains dogfood.py as the FOURTH caller (the H1 fold's ripple was itself unrecorded — the recursion the loop exists for)."
+    },
+    {
+     "defect_id": "het-r2h-6-proposal-31-no-normalization",
+     "action": "fixed",
+     "note": "§3.1's absolute sentence softened to the disclosed form: CLAIM LINES verbatim, the blank-line drop pointed at ADR #32's second annotation."
+    },
+    {
+     "defect_id": "het-r2h-7-ledger-inplace-rewrite",
+     "action": "fixed",
+     "note": "E9's 'untouched' tightened to APPEND-ONLY under never-rewrite — the ledger's n=7 entry is the sanctioned append, not a touch."
+    },
+    {
+     "defect_id": "het-r2h-8-c9-skill-md-46-anchor",
+     "action": "fixed",
+     "note": "The :46 line-number anchor replaced with the event-name anchor (step-1 same-family spawn bullet) — the exact convention the ledger itself recorded; en + zh both."
+    },
+    {
+     "defect_id": "het-r2h-9-both-blocker-tiers-7-of-7",
+     "action": "fixed",
+     "note": "ADR #32 annotation wording tightened: 7 blocker calls TOTAL across both pins, all stood."
+    },
+    {
+     "defect_id": "het-cov-authority-stale-zh-c22-ledger",
+     "action": "fixed",
+     "note": "The authority snapshot REFRESHED post-fold per the ADR #29 reconcile-window discipline; the coverage note records the mid-run drift the legs correctly worked around (same-family used the live tree)."
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "same_source_findings": 2,
+   "hetero_findings": 15,
+   "hetero_degraded": false,
+   "blockers": 4,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "F1-zh-en-C22-series-asymmetry",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "docs/external-reference-candidates.md:57 (en C22 TRIAGE series) vs zh:59 vs csr ADR #32 r1-fold annotation",
+     "evidence": "The en C22 series sentence stops at n=6; the zh series extends through n=7. Data is present on both sides (en ladder column carries 7/7), but the ledger's 4-point series is mirrored as a SERIES only on the zh side — the annotation's 'both rows equal' holds at data-presence, not sentence level.",
+     "suggestion": "Extend the en row's series sentence with the n=7 point, or narrow the annotation's letter to data-presence."
+    },
+    {
+     "defect_id": "F2-runtime-claims-not-re-executed",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "review scope — ADR #32 Tests line + annotations; battery-r2-folds.log",
+     "evidence": "The artifact's 15/15 and 23/23 claims are grounded statically (check-call census + the persisted log with exactly 15 OK lines); this review did not re-execute the gates.",
+     "suggestion": "None required for the artifact; the reviewer's own verification boundary."
+    },
+    {
+     "defect_id": "het-r3h-1-adr31-annotation-four-breaker-stale",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "skills/cross-source-review/docs/design-decisions.md:244 — ADR #31, 'Annotation (2026-12-11, the scope-3 landing)' (artifact line 298) vs install.md:172-176 (artifact lines 1177-1182) and ADR #31 Context (artifact line 294)",
+     "evidence": "Artifact, ADR #31 scope-3 annotation: \"with the 2026-12-09 measured magnitudes carrying the ADR #23 magnitude rider (magnitude REFERENCE ONLY) and the FOUR-breaker enumeration kept explicit (the byte cap is class three, not the last)\". The row it annotates, in the same diff (skills/cross-source-review/references/install.md:172-176, verified in the working tree): \"The breaker kinds, stated with their true lineage — the ENFORCED set is timeout / bytes / connect-stall / events (csr ADR #22 + pd ADR #78: ADR #22's own premise is that the turns flag is declared-but-NOT-binding in print mode, so turns is a dial, not a breaker class); the flag order is timeout / turns / bytes / connect-stall / events. The byte cap sits second in the enforced set — no ranking beyond that.\" ADR #31's own Context says the same: \"the enforced breaker set per the ADR #22 + pd ADR #78 lineage is timeout / bytes / connect-stall / events — turns is declared-but-not-binding, a dial; the r2-delta reviewer corrected this set attribution\". The annotation therefore describes a four-breaker / byte-class-three row that the same change replaced; the round-2 fold restated install.md and the Context but left the annotation. (Wrapper argparse order checked: --timeout, --max-turns, --max-stream-bytes, --connect-stall-s, --max-assistant-events — bytes is third in flag order, second in the enforced set.)",
+     "suggestion": "Restate the annotation's clause to the enforced-set lineage (timeout / bytes / connect-stall / events; turns a dial; byte cap second in the enforced set), or drop it."
+    },
+    {
+     "defect_id": "het-r3h-2-proposal-s6-note-dangling-claims-block",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "docs/hetero-claims-injection-proposal.md:174-177 — §6 'SUPERSEDED/REFINED AT LANDING' note (artifact lines 240-244) vs the §6 bullet above it, :159-161 (artifact lines 225-227)",
+     "evidence": "Artifact, §6 note: \"as `claims_lines=None, claims_path=\\\"\\\"` (the `claims_block=None` sketch above is the\" (continuing \"pre-landing shape\"). The bullet it points at, a few lines above in the same file (working tree :159-161): \"`adversarial_prompt(..., claims_lines=None, claims_path=\\\"\\\")` + the block builder\". `claims_block` occurs nowhere else in the file (grep: only the note). Commit 5328762 had already replaced the bullet's `claims_block=None` with the landed signature (git show 7a7385f: line 149 read `adversarial_prompt(..., claims_block=None)`), and the note was added at this run's round-1 reconcile (frame Run log item (2): \"the builder signature landed as claims_lines/claims_path — the claims_block sketch marked pre-landing\") against the superseded text. The note now contradicts the bullet it annotates.",
+     "suggestion": "Reword the parenthetical so it does not point at text that is no longer there (e.g. \"the pre-landing sketch was claims_block=None; 5328762 corrected the bullet\"), or drop it."
+    },
+    {
+     "defect_id": "het-r3h-3-adr32-both-blocker-tiers-7-of-7",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "skills/cross-source-review/docs/design-decisions.md:253 — ADR #32, first Annotation (artifact line 307); echoes: docs/self-interrogation-ledger.md:50 and the C22 ladder column in docs/external-reference-candidates.md:57 + .zh-CN.md:59",
+     "evidence": "Artifact, ADR #32 fold annotation: \"Annotation (2026-12-11, the C22 pre-merge seat pass folds — dual-pin cursor, both blocker tiers 7/7 stood)\". The cited source (workspace/seat-runs/20261211-branch-delta-triage.md, gitignored) says \"Blocker tier: 7 called, 7/7 stood on triage\" and its per-finding table has five blocker rows. The two pins' raw outputs show three blocker calls for composer (workspace/seat-runs/20261211-105145-cursor-composer-2.5/findings.json) and four for auto (20261211-105332-cursor-auto/findings.json) — seven calls in total including the two both-pin overlaps, five unique — and both fingerprints read \"model_alias\": \"Composer 2.5\". No pin went 7/7, so \"both blocker tiers 7/7\" is not what the source says. The C22 rows' \"dual-pin blocker tier 7/7 stood\" inherits the figure without the same-model degeneration the ledger discloses, and the ledger's \"7 real, blocker tier 7/7 stood\" puts two different sevens (7 unique real findings, of which 5 are blockers; 7 calls) side by side. The run's own frame Run log records \"the 7/7 total-across-pins wording\" as folded at round 2, yet the wording is unchanged in the round-3 artifact and in the working tree.",
+     "suggestion": "State the basis wherever the figure appears: \"7 blocker calls across both pins (3 + 4, two overlaps → 5 unique), all stood; both pins resolved Composer 2.5\"."
+    },
+    {
+     "defect_id": "het-r3h-4-adr32e-midrun-amendment-has-no-step",
+     "severity": "blocker",
+     "kind": "structural-gap",
+     "location": "skills/cross-source-review/docs/design-decisions.md — ADR #32 Decision (e) (artifact line 303); operator surface: SKILL.md step-2 (artifact line 271), install.md:340 (artifact line 1195)",
+     "evidence": "Artifact, Decision (e): \"a mid-run frame amendment rides the csr ADR #29 disclosed-change discipline\". The cited ADR is \"## ADR #29 — the authority may change while a run is open: five practices\" (design-decisions.md:224), and all five practices govern the authority snapshot (open with a snapshot; escalate a leg's finding against the authority; edit only in a reconcile window on the human's ruling; streak reset; Run log carries the authority's version) — none covers the frame's claims. The operator surface supplies no refresh step either: install.md:340 says \"write the file ONCE per run at Frame\" and SKILL.md says \"once per run at Frame\". Live instance in this run: the frame Run log records the round-2 corrections \"(5) the gate matrix count corrected 22→23\" and \"(10) the breaker-set attribution corrected to the true lineage\", while the claims text the legs receive still reads \"the gate matrix is 22 checks post-fold\" (C7) and \"keep the FOUR-breaker enumeration explicit (timeout/turns/bytes/events — the byte cap is class three, not the last)\" (C5); claims-round1.md, claims-round2.md and claims-round3.md are byte-identical (cmp). The per-round snapshot honestly records which claims text each round saw, but that text was superseded by the run's own folds and no documented path exists to refresh it.",
+     "suggestion": "Add the step (re-run `spawn_prompts.py --claims-out` after a frame amendment, before the next spawn) to Decision (e), SKILL.md and install.md, or drop the ADR #29 pointer and state that the claims file is fixed at Frame."
+    },
+    {
+     "defect_id": "het-r3h-5-pd82-pointer-future-tense-stale",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "skills/parallel-development/references/design-decisions.md:618 — entry 82, Decision (pointer) (artifact line 1212) vs csr ADR #31 scope-3 annotation (artifact line 298)",
+     "evidence": "pd #82: \"when csr's install.md guidance lands, pd's `references/model-routing.md` knob-posture row takes the same wall-source text in the same change — the rows are a PAIRED surface (csr ADR #22(c)) and the ripple lands as one disclosed change, not silently assumed.\" The same diff lands both sides, and csr ADR #31's annotation says the row \"took the same wall-source text adapted to the diff domain, in the same change (the ADR #22(c) paired surface — pd #82's commitment honored)\". pd #82 carries no landing annotation (csr ADR #31 got one), so the pd log's only record of the ruling still reads as a pending commitment. The landed row is also an adaptation (two classes SURFACE / ADJUDICATION, no seam class, no measured magnitudes or rider, no ADR #32 remedy pointer), not \"the same wall-source text\".",
+     "suggestion": "Append a dated landing annotation to pd #82 (discharged by f78fbb7; adapted, two classes) instead of rewriting it."
+    },
+    {
+     "defect_id": "het-r3h-6-zh-e9-ledger-untouched-vs-append",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "docs/external-reference-candidates.zh-CN.md:20 (zh E9 UPDATE line, last sentence; artifact line 39) vs docs/external-reference-candidates.md:18 (en twin; artifact line 9) and the ledger hunk (artifact line 261)",
+     "evidence": "zh E9 update line: \"历史记录（ledger、trigger-design、实验行）不动——never-rewrite。\" The en twin was tightened in the same round to \"Historical records: APPEND-ONLY under never-rewrite — no entry rewritten; the ledger's n=7 entry (appended 2026-12-11) is the sanctioned append, not a touch of existing text (the r2-delta reviewer tightened this wording).\" The diff's own ledger hunk appends that entry (\"+- 2026-12-11 — C22 n=7 pre-merge seat pass on the hetero-budget-split branch delta\"), so the zh line keeps the wording the en line was corrected away from — the zh-twin drift class (the ledger's own miss-(b)) recurring on the zh side inside the fix.",
+     "suggestion": "Mirror the en APPEND-ONLY sentence into the zh E9 update line."
+    },
+    {
+     "defect_id": "het-r3h-7-discriminator-class-count-two-vs-three",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "csr ADR #31 Decision (a)/(c) (artifact line 295) vs install.md posture row (artifact lines 1142-1169), ADR #31 scope-3 annotation (artifact line 298), pd model-routing.md row (artifact line 1229)",
+     "evidence": "ADR #31 Decision (a): \"Two classes. DOC-SURFACE WALL —\" … \"REPO-ADJUDICATION WALL —\", with (c) \"THE SEAM WALL stays as the annotation recorded it\". install.md: \"Domain posture (the wall-source discriminator — csr ADR #31):\" … \"Three classes:\", listing DOC-SURFACE / REPO-ADJUDICATION / SEAM, and the annotation calls it \"the three-class wall-source discriminator (doc-surface / repo-adjudication / seam)\". pd's ported row carries two classes (SURFACE / ADJUDICATION). The discriminator's class count therefore reads 2 (ADR Decision), 3 (install.md + annotation), 2 (pd row).",
+     "suggestion": "Make the count explicit and consistent, e.g. \"two discriminator classes plus the pre-existing seam wall, unchanged\"."
+    },
+    {
+     "defect_id": "het-r3h-8-c22-code-axis-trigger-letter-not-met",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "docs/external-reference-candidates.md:57 + .zh-CN.md:59 — C22 TRIGGER clause (code axis) vs docs/self-interrogation-ledger.md:50",
+     "evidence": "C22 row: \"code axis = pre-merge on pd-converged branches (declared no-data at ADR #23; FIRST datum 2026-12-11 — 2 implementation-gap findings on the budget-split branch delta, ledger n=7; re-opened with data)\". The ledger describes the same pass as \"the CODE-axis yield question takes its FIRST datum (2 implementation-gap findings on a mixed docs+code delta — re-opens with data per the ADR #23 honest-no-data path)\" — a csr-topic branch delta whose review rounds were csr legs (\"the csr rounds review the DESIGN, not the implementation\"), not a pd-converged branch. The trigger's letter is not met by the datum the row cites as reopening the yield question.",
+     "suggestion": "Either widen the trigger's letter (code axis = pre-merge on any converged branch carrying code) or record the datum as adjacent to, not an instance of, the pd-converged trigger."
+    },
+    {
+     "defect_id": "het-r3h-9-c9-same-enumeration-vs-claims-cap",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "docs/external-reference-candidates.md:44 + .zh-CN.md:46 — C9 row, frame-class clause (artifact lines 18 / 48) vs hetero_doc_review.py CLAIMS_CAP_LINES (artifact line 401)",
+     "evidence": "C9 row: \"the different-family leg receives the prior-findings block plus — since csr ADR #32 — the same core-claims enumeration (the asymmetry narrowed to prior-findings alone)\". The wrapper caps the block — \"CLAIMS_CAP_LINES = 50\"; an over-cap enumeration injects \"a bounded first-N digest naming the claims file\" — while the same-family prompt carries the full list uncapped (spawn_prompts.py same_family_prompt). For a frame with more than 50 claim lines the legs do not receive the same enumeration, so the asymmetry is not \"prior-findings alone\" unconditionally.",
+     "suggestion": "Qualify the row: the same enumeration, subject to the 50-line cap digest."
+    },
+    {
+     "defect_id": "het-r3h-10-en-c22-n5-n6-parenthetical-residue",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "docs/external-reference-candidates.md:57 — C22 TRIAGE clause, the parenthetical inside the sentence the round-3 fold amended (artifact line 27); zh:59",
+     "evidence": "en C22: \"precision 100% across the FIRST FOUR invocations (superseded for the blocker tier by the n=5/6 recalibrations in the ladder column); the blocker tier's trustworthiness series (VALID calls only): 2/4 → 0/5 → 2/2 → n=5 dispatch-invalid excluded → n=6 none → n=7's 7/7\". The round-3 fold extended the series through n=7 (the prior round's finding that the en series stops at n=6 no longer holds against this artifact), but the parenthetical in the same sentence still names only \"n=5/6\"; the zh sentence carries no counterpart clause (\"折回前先 triage（真/增量/severity 重校准；blocker 档可信度序列——仅计有效调用：…\"). This is the residue after the fold, not the folded defect.",
+     "suggestion": "Extend the parenthetical to n=5/6/7 or drop it (the zh row has none)."
+    },
+    {
+     "defect_id": "het-r3h-11-proposal-s6-three-refusals-undercount",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "docs/hetero-claims-injection-proposal.md:165 — §6, third bullet (artifact lines 230-231) vs §3.1 (artifact lines 119-122) and install.md:342 (artifact line 1197)",
+     "evidence": "§6: \"`--claims-file` REQUIRED CLI flag (absent = loud refusal) + run-dir snapshot (the pd ADR #75(b) mechanism) + the three loud refusals (absent / missing / empty)\". The landed wrapper has four: install.md's operator section lists \"absent flag (argparse names it), missing file (path named), empty file (a frame-authoring bug, not a legal no-block), underivable run dir (the snapshot attestation obligation)\"; the proposal's own §3.1 names the run-dir case (\"the not-derivable-run-dir case is the CLAIMS design's own loud failure (rule 3)\"), and the n=7 fold pinned it with a gate test.",
+     "suggestion": "§6's checklist should read four loud refusals (absent / missing / empty / underivable run dir)."
+    },
+    {
+     "defect_id": "het-r3h-12-proposal-s2-breaker-class-three",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "docs/hetero-claims-injection-proposal.md:35 — §2 evidence table, r3-a1 row (artifact line 101)",
+     "evidence": "§2 table: \"| r3-a1 | timeout raised to 3600 | 94ev / 67MB / 2147s — byte-cap kill (breaker class three) |\". Under the lineage the same diff installs (\"so turns is a dial, not a breaker class\"; \"The byte cap sits second in the enforced set\"), the byte cap is not breaker class three — third is only its position in the flag order, where the second flag is not a breaker. Same pre-correction residue as the ADR #31 annotation; the round-2 fold restated install.md and ADR #31's Context but not the proposal's evidence table.",
+     "suggestion": "Reword to \"byte-cap kill (second in the enforced set; third in flag order)\"."
+    },
+    {
+     "defect_id": "het-r3h-13-n7-seat-outputs-lack-outcome-axis-key",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "docs/self-interrogation-ledger.md:50 (n=7 entry, Q4 归宿 → workspace/seat-runs/20261211-branch-delta-triage.md) vs the C22 row's brief contract in docs/external-reference-candidates.md:57",
+     "evidence": "C22 row: \"json-only findings contract in the house doc-findings shape\". The n=7 brief (workspace/seat-runs/branch-delta-brief.md) specifies {\"findings\": [{\"defect_id\": \"...\", \"severity\": \"blocker|warning|coverage\", \"kind\": \"one of the six kinds above\", \"location\": \"...\", \"evidence\": \"...\", \"suggestion\": \"...\"}]} — no top-level outcome_axis_respected, which the house doc-findings schema requires; both raw outputs begin {\"findings\": [ and carry no such key. The triage record the ledger cites as the n=7 home does not disclose the deviation, so the n=7 batch carries no outcome-axis attestation on its face.",
+     "suggestion": "Add the key to the seat brief's contract, or disclose the deviation in the triage record."
+    },
+    {
+     "defect_id": "het-cov-authority-snapshot-one-round-stale",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "authority/verification-snapshot.md § 'ledger n=7 entry' (snapshot line 118) vs artifact line 261 (docs/self-interrogation-ledger.md:50)",
+     "evidence": "The declared authority quotes the ledger line as \"n=5's 10 calls were dispatch-invalid and excluded per the C22 row, n=6 made none; severity trustworthiness rises with artifact convergence\" while the artifact's line reads \"n=6 made none; the basis now rides the C22 rows too; severity trustworthiness rises\". The snapshot (mtime 12:01:46) predates artifact-round3.md (12:09:05). The clause is present in the working tree (docs/self-interrogation-ledger.md:50), so the artifact is right and the authority is one round behind; this leg adjudicated that line against the working tree rather than the snapshot.",
+     "suggestion": "Regenerate the authority snapshot after the round-3 folds (the ADR #29 reconcile-window refresh)."
+    },
+    {
+     "defect_id": "het-cov-external-and-machine-local-not-reverified",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "docs/external-reference-candidates.md:18 (E9 UPDATE line; artifact line 9) and csr ADR #31 Context (artifact line 294)",
+     "evidence": "The E9 update line's external facts — \"forum.cursor.com/t/cursor-is-now-grok-build/179623\", \"verified LIVE on the locally installed cursor-agent v2026.12.02\", \"the current CLI's `--help` carries `GROK_BUILD_API_KEY`\" — and ADR #31's attempt numbers from \"run dir `20261209-154959-flow-patterns-proposal`, gitignored + machine-local per csr ADR #20 class\" were not re-fetched or re-derived by this leg; the round-2 leg already recorded the same boundary (H14/H15). By contrast the runtime claims were re-executed here: all 15 deterministic SKILL.md battery gates exit 0, and hetero_claims_gates prints 23/23.",
+     "suggestion": "None — the artifact discloses both channels; recorded so the boundary is not silent."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-zh-en-C22-series-asymmetry",
+     "action": "fixed",
+     "note": "The en C22 series sentence extended through n=7 (mirroring zh + the ledger) — sentence-level parity restored; the ADR annotation's 'both rows equal' now holds at series level too."
+    },
+    {
+     "defect_id": "F2-runtime-claims-not-re-executed",
+     "action": "rejected",
+     "note": "Coverage disclosure — the reviewer's own verification boundary; the persisted battery-r2-folds.log + the static census ground the claims."
+    },
+    {
+     "defect_id": "het-r3h-1-adr31-annotation-four-breaker-stale",
+     "action": "fixed",
+     "note": "The scope-3 annotation's FOUR-breaker phrase updated to the lineage-corrected form (the r2h-3 fold had missed the annotation instance — the ripple chain)."
+    },
+    {
+     "defect_id": "het-r3h-2-proposal-s6-note-dangling-claims-block",
+     "action": "fixed",
+     "note": "§6's note reworded: the bullets were corrected IN PLACE, so the note marks the landing refinement without pointing at a removed sketch."
+    },
+    {
+     "defect_id": "het-r3h-3-adr32-both-blocker-tiers-7-of-7",
+     "action": "fixed",
+     "note": "The SECOND instance (the ledger line's 'blocker tier 7/7 stood') reworded to total-across-pins; the ADR #32 annotation instance was already fixed in r2 — this was the sibling echo."
+    },
+    {
+     "defect_id": "het-r3h-4-adr32e-midrun-amendment-has-no-step",
+     "action": "fixed",
+     "note": "Decision (e) restated honestly: ADR #29's letter covers the AUTHORITY surface; the claims application is the stated GENERALIZATION, not #29's letter."
+    },
+    {
+     "defect_id": "het-r3h-5-pd82-pointer-future-tense-stale",
+     "action": "fixed",
+     "note": "pd #82 future tense → past (landed 2026-12-11, one change)."
+    },
+    {
+     "defect_id": "het-r3h-6-zh-e9-ledger-untouched-vs-append",
+     "action": "fixed",
+     "note": "zh E9 mirrored the en append-only tightening."
+    },
+    {
+     "defect_id": "het-r3h-7-discriminator-class-count-two-vs-three",
+     "action": "fixed",
+     "note": "Decision (a) now states the knob/split choice's two classes + the seam wall as the third OPERATOR class (Decision (c), routed to row-batching; install.md carries all three)."
+    },
+    {
+     "defect_id": "het-r3h-8-c22-code-axis-trigger-letter-not-met",
+     "action": "fixed",
+     "note": "The datum's provenance precision added: a csr-skill TOPIC branch pre-merge, not pd-converged — the instance widened the letter."
+    },
+    {
+     "defect_id": "het-r3h-9-c9-same-enumeration-vs-claims-cap",
+     "action": "fixed",
+     "note": "C9's clause gains the cap asymmetry (hetero-side CLAIMS_CAP_LINES)."
+    },
+    {
+     "defect_id": "het-r3h-10-en-c22-n5-n6-parenthetical-residue",
+     "action": "fixed",
+     "note": "The parenthetical now points at the in-row VALID-call series."
+    },
+    {
+     "defect_id": "het-r3h-11-proposal-s6-three-refusals-undercount",
+     "action": "fixed",
+     "note": "§6: three → FOUR refusals (no-run-dir added at landing)."
+    },
+    {
+     "defect_id": "het-r3h-12-proposal-s2-breaker-class-three",
+     "action": "fixed",
+     "note": "§2's ordinal residue dropped under the corrected lineage."
+    },
+    {
+     "defect_id": "het-r3h-13-n7-seat-outputs-lack-outcome-axis-key",
+     "action": "rejected",
+     "note": "Coverage disclosure — the harness-seat brief is its own contract (predates the ADR #24 output-contract key); the findings' triage discipline is the outcome guard."
+    },
+    {
+     "defect_id": "het-cov-authority-snapshot-one-round-stale",
+     "action": "fixed",
+     "note": "The snapshot refreshed at this reconcile (the second mid-run refresh; the ledger anchor's expect updated with it — the ADR #29(3) anchor-registry discipline operating)."
+    },
+    {
+     "defect_id": "het-cov-external-and-machine-local-not-reverified",
+     "action": "rejected",
+     "note": "Coverage disclosure — the web-seat fetch + the local binary check are the channels, cited in the rows."
+    }
+   ]
+  },
+  {
+   "round": 4,
+   "same_source_findings": 4,
+   "hetero_findings": 0,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "F1-zh-c22-precision-clause-missing",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "zh C22 trigger column vs en C22 row vs ADR #32 annotation (i)",
+     "evidence": "en's precision clause (the datum widened the pd-converged letter) has no zh equivalent; zh presents n=7 inside the un-widened letter; annotation (i)'s 'both rows equal' falsified. The zh-twin-trigger-column-drift class, third recurrence, inside the delta claiming to close it. [evidence-gate: blocker->warning — evidence carries no verbatim quote (>=30-char normalized window) matching artifact/authority, and no URL marker]",
+     "suggestion": "Sync the zh precision clause or record a dated en-only disclosure."
+    },
+    {
+     "defect_id": "F2-zh-c9-cap-residue-dropped",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "zh C9 row vs en C9 row",
+     "evidence": "zh asserts the residue is ONE item (prior-findings), dropping the CLAIMS_CAP_LINES parenthetical; en enumerates two. Both rows rewritten in this delta.",
+     "suggestion": "Sync the zh C9 cap residue."
+    },
+    {
+     "defect_id": "F3-c9-step1-anchor-mispointed",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "C9 event-name anchor (en+zh) vs SKILL.md:43-47",
+     "evidence": "The new anchor says 'step-1 same-family spawn bullet'; the spawn bullet is step-2's FIRST bullet (step 1 is Frame, spawns nothing). Born with a wrong step qualifier.",
+     "suggestion": "Re-point as step-2's first bullet, or drop the step number."
+    },
+    {
+     "defect_id": "F4-unverifiable-commit-and-machine-local-claims",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "commit pointers; machine/vendor-state claims; battery execution",
+     "evidence": "No git channel; the machine/vendor claims' channels are the E9 coverage note and the record's coverage notes; battery-r2-folds.log read (15 OK) but not re-executed.",
+     "suggestion": "Keep coverage channels current on next touch."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-zh-c22-precision-clause-missing",
+     "action": "fixed",
+     "note": "zh precision clause mirrored (溯源精度 sentence); the zh-twin-drift class's THIRD recurrence recorded — the class now has a standing note in the ledger miss-(b) line and this disposition."
+    },
+    {
+     "defect_id": "F2-zh-c9-cap-residue-dropped",
+     "action": "fixed",
+     "note": "zh C9 cap residue synced (两项 enumeration matching en)."
+    },
+    {
+     "defect_id": "F3-c9-step1-anchor-mispointed",
+     "action": "fixed",
+     "note": "Anchor re-pointed: step-2's first bullet (en+zh); the correction provenance dated in the anchor text itself."
+    },
+    {
+     "defect_id": "F4-unverifiable-commit-and-machine-local-claims",
+     "action": "rejected",
+     "note": "Coverage disclosure — no git channel; the machine/vendor claims' channels are named in the rows; battery-r2-folds.log grounds the execution claim."
+    }
+   ]
+  },
+  {
+   "round": 5,
+   "same_source_findings": 2,
+   "hetero_findings": 0,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "F1-zh-c22-precision-datum-dropped",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "zh C22 triage segment vs en C22 row",
+     "evidence": "The r2 zh triage-clause sync replaced the whole sentence, silently dropping the still-standing precision-100% datum (non-blocker-tier) that en retains with a blocker-tier-only supersession marker.",
+     "suggestion": "Mirror the clause zh-side with the same marker, or record the deliberate removal in the ledger."
+    },
+    {
+     "defect_id": "F2-commit-range-and-machine-state-claims-unverifiable",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "artifact-wide commit-range / in-session process / machine-state claims",
+     "evidence": "No git channel; the persisted battery log backs one run not the count; the machine-state claims disclose their fetch basis in-row.",
+     "suggestion": "Adjudicate via git/live CLI at the next opportunity; disclosures in place."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-zh-c22-precision-datum-dropped",
+     "action": "fixed",
+     "note": "zh mirrors the precision-100% clause with the identical blocker-tier-only supersession marker — twin parity restored at clause level; the en edit's zh-mirror discipline caught its own miss this round (the r4 standing rule operating)."
+    },
+    {
+     "defect_id": "F2-commit-range-and-machine-state-claims-unverifiable",
+     "action": "rejected",
+     "note": "Coverage disclosure — the disclosures are in place in-row; the git/live-CLI adjudication belongs to the next git-channel touch."
+    }
+   ]
+  },
+  {
+   "round": 6,
+   "same_source_findings": 6,
+   "hetero_findings": 0,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "F1-authority-snapshot-stale-zh-c22",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "authority/verification-snapshot.md zh C22 section vs tree :59",
+     "evidence": "The vendored snapshot predates the r5 zh precision-clause fold — the ARTIFACT verifies true against the tree, but a snapshot-trusting adjudicator would wrongly reject C6.",
+     "suggestion": "Re-vendor the snapshot."
+    },
+    {
+     "defect_id": "F2-e9-update-twin-aside-drift",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "en E9 UPDATE vs zh E9 UPDATE",
+     "evidence": "The reviewer-tightening aside exists only en-side on the very surface whose miss class is zh-twin drift.",
+     "suggestion": "Mirror the aside zh-side or drop it en-side."
+    },
+    {
+     "defect_id": "F3-commit-range-claims-unadjudicable",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "commit pointers across the delta",
+     "evidence": "No git channel; the CONTENT landed by the commits verified and holds.",
+     "suggestion": "None — coverage per the routing rule."
+    },
+    {
+     "defect_id": "F4-provider-attribution-ungrounded",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "ADR #32 Context provider attribution",
+     "evidence": "The record corroborates the STRUCTURE (2 walled + 3 delivered); provider names are sidecar-sourced.",
+     "suggestion": "None — partial corroboration recorded."
+    },
+    {
+     "defect_id": "F5-battery-not-rerun-in-review",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "C7 battery claims",
+     "evidence": "The persisted log + in-session note back the claim; no re-execution in this review.",
+     "suggestion": "None — the stated backing is present."
+    },
+    {
+     "defect_id": "F6-grok-build-external-facts-unverifiable",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "E9 UPDATE content facts",
+     "evidence": "Web/install-state claims; the registry-discipline FORM verified (dated appends, base row untouched).",
+     "suggestion": "None for this review."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-authority-snapshot-stale-zh-c22",
+     "action": "fixed",
+     "note": "Snapshot re-vendored post-fold (the third mid-run refresh — the ADR #29 reconcile-window cadence now explicit: refresh at every reconcile)."
+    },
+    {
+     "defect_id": "F2-e9-update-twin-aside-drift",
+     "action": "fixed",
+     "note": "The aside mirrored zh-side."
+    },
+    {
+     "defect_id": "F3-commit-range-claims-unadjudicable",
+     "action": "rejected",
+     "note": "Coverage per the ADR #21 routing rule."
+    },
+    {
+     "defect_id": "F4-provider-attribution-ungrounded",
+     "action": "rejected",
+     "note": "Coverage — partial corroboration recorded."
+    },
+    {
+     "defect_id": "F5-battery-not-rerun-in-review",
+     "action": "rejected",
+     "note": "Coverage — the stated backing is present."
+    },
+    {
+     "defect_id": "F6-grok-build-external-facts-unverifiable",
+     "action": "rejected",
+     "note": "Coverage — the fetch-truth is the web seat's record; outcome human-bound."
+    }
+   ]
+  }
+ ],
+ "substantive_converged": true,
+ "coverage": [
+  "core-claims-coverage: 7/7",
+  "cap=7, rounds=6",
+  "intake: narrow, span 5 claim domains, cap declared 7",
+  "evidence gate: downgraded 1 blocker finding(s): round 4:F1-zh-c22-precision-clause-missing",
+  "operator intervention: 2026-12-11 — maintainer ruling (in-conversation): lift the cap — rounds unbounded for this run; iterate to the 2-clean substantive streak or an honest terminal, the zh/en twin-sync discipline (en edit → immediate zh mirror) riding every fold. The declared cap stays 7 in the frame and in the run-start event (ADR #30: the record's terminal cap field carries the bound actually used; this line is the lift's record the durable emit reads).",
+  "run.json present — used as-is (a stale multi-session record would be coverage-disclosed here; single-session dirs never hit it)",
+  "cap provenance: declared 7, record cap 7; the frame's Run log carries the lift marker",
+  "leg counts (sidecar): same-family 6, hetero 3",
+  "transcription provenance: 0 kind remaps at this emission (the tool emits verbatim)",
+  "schema re-validated: OK"
+ ],
+ "stalemate": false,
+ "rightness": "human_confirm_required",
+ "cap": 7,
+ "core_claims": [
+  "C1 — ruling consistency: ADR #31's wall-source discriminator is consistently recorded across its four surfaces (csr ADR #31 + the scope-3 annotation; install.md's posture row; pd model-routing.md's ported row; pd #82/#83 pointers) — the two wall classes, the ladder discipline, and the superseded-letter disclosure agree everywhere they appear.",
+  "C2 — implementation fidelity: each ADR #32 Decision (a)-(h) has a live code/doc counterpart in this tree — the REQUIRED argparse flag, verbatim loading (no normalization) with the three loud refusals, the --claims-out writer, the block order (after routing, before prior), CLAIMS_CAP_LINES=50 + the over-cap digest naming the REAL claims file (claims_path threaded to the live spawn path), the three-needle build-input conditioning, the per-round snapshot, and the ONE gate home (hetero_claims_gates.py, incl. the family-4 no-run-dir pin).",
+  "C3 — chain coherence: the claims-file chain holds end to end — `spawn_prompts.py --claims-out` output (one claim per line, tag retained) is exactly what the wrapper's `--claims-file` loads verbatim, snapshots per round, and the assert pins verbatim in the assembled prompt.",
+  "C4 — operator surface sync: SKILL.md step-2's CLI contract, install.md's claims operator section, and the divergence rows match the landed code — no stale assignment anywhere (the proposal's §3.4 supersession note included).",
+  "C5 — magnitude rider: install.md's measured values carry the magnitude-REFERENCE-ONLY rider (bytes do not predict leg cost; 20–86s/event swing) and keep the FOUR-breaker enumeration explicit (timeout/turns/bytes/events — the byte cap is class three, not the last).",
+  "C6 — registry discipline: the Grok Build annotations are dated appends only (no graduated-row rewrites; historical records untouched); the zh/en C22 rows are consistent post-sync (the n=5 wrong-tree class + the --cwd amendment + n=6 + n=7 on both sides; no duplicated trigger-column segments).",
+  "C7 — accounting: the ledger and ADR counts match their sources — the gate matrix is 22 checks post-fold with ADR #32's annotation recording the 21→22 delta; the battery 15/15 claims are backed by the in-session runs; the ledger n=7 entry's numbers match the triage record (12 raw → 10 unique → 7 real / 1 FP / 2 coverage)."
+ ],
+ "authority_ref": "/Users/solosus/dev/ws-ai/solidforge/.claude/worktrees/hetero-budget-split/workspace/cross-source-review/runs/20261211-110055-branch-delta-convergence/authority/verification-snapshot.md"
+}

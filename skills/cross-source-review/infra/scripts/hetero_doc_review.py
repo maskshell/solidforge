@@ -591,15 +591,21 @@ def _materialize_profile(name, resolved=None):
     return tmp_path
 
 
-def _assert_adversarial_prompt(text, prior_findings, injection_present=False):
+def _assert_adversarial_prompt(
+    text,
+    prior_findings,
+    injection_present=False,
+    claims_lines=None,
+    claims_truncated=False,
+):
     """Module J's whole-surface assert (spec L6 arm (a); csr ADR #14): the
     inlined rules, the declared ambient channel, the hunt-targets framing
     (present IFF prior_findings non-empty), the kinds enum, the round token,
-    and — substrate-determinism v1 — the round-diff injection block, present
-    IFF the injection BUILD INPUT (the mirror of the framing check: the
-    build input, not the text, is the ground truth, so a block the wrapper
-    intended to build but failed to build cannot pass silently). Raises on
-    violation — rule 3, loud."""
+    the substrate-determinism v1 round-diff injection block (present IFF the
+    injection BUILD INPUT — the mirror of the framing check), and the claims
+    block (csr ADR #32): the three claims needles present IFF the claims
+    build input, and every claim line verbatim in the assembled text IFF not
+    truncated. Raises on violation — rule 3, loud."""
     needles = [
         "rule 3 — never silent",
         "rule 4 — heuristics are advisory",
@@ -632,6 +638,24 @@ def _assert_adversarial_prompt(text, prior_findings, injection_present=False):
             "the round-diff injection block (present IFF the injection build "
             "input — a missing block with injection intended fails LOUD, rule 3)"
         )
+    claims_needles = (
+        _CLAIMS_BLOCK_HEADER,
+        "the FLOOR, not the ceiling",
+        "never from the claims block",
+    )
+    claims_in_text = all(n in text for n in claims_needles)
+    if claims_in_text != bool(claims_lines):
+        missing.append(
+            "the core-claims block (present IFF the claims build input — "
+            "a missing block with claims intended fails LOUD, rule 3)"
+        )
+    if claims_lines and not claims_truncated:
+        absent = [ln for ln in claims_lines if ln not in text]
+        if absent:
+            missing.append(
+                f"{len(absent)} claim line(s) not verbatim in the assembled "
+                "text (the EVERY-core-claim self-assert, csr ADR #14(b) class)"
+            )
     if "Round " not in text:
         missing.append("the round token")
     if missing:
@@ -759,8 +783,117 @@ def prepare_round_injection(
     return digest, True
 
 
+# --- claims injection (csr ADR #32): the artifact frame's core-claims
+# enumeration enters the hetero adversarial prompt — the repo-adjudication
+# wall's structural-cause fix (the leg starts from the enumerated claim
+# domains instead of discovering them). --claims-file is REQUIRED on every
+# spawn (frame claims exist from round 1 — no legal absent state; an absent
+# flag is argparse's loud refusal naming the flag). The file's lines inject
+# VERBATIM — no normalization (the --prior-findings loading precedent); the
+# writer is module J's committed `spawn_prompts.py --claims-out` primitive.
+# The claims file byte-copies to <run-dir>/claims-round<k>.md at spawn (the
+# artifact-snapshot pattern, pd ADR #75(b)); a not-derivable run dir is the
+# CLAIMS design's own loud failure (rule 3). An over-cap enumeration injects
+# a bounded first-N digest plus the Read-the-file instruction — never a
+# silent truncation; the every-claim-verbatim assert conditions on
+# no-truncation.
+CLAIMS_CAP_LINES = 50
+_CLAIMS_BLOCK_HEADER = (
+    "CORE-CLAIMS ENUMERATION (the artifact frame's core claims, verbatim — "
+    "a MAP of the load-bearing surface, never a conclusion)"
+)
+_CLAIMS_FLOOR_PHRASE = (
+    "This enumeration is the FLOOR, not the ceiling — you are NOT limited to "
+    "it; findings outside the enumeration are expected and count the same."
+)
+_CLAIMS_QUOTE_PHRASE = (
+    "VERBATIM QUOTES come from the artifact itself — never from the claims block."
+)
+
+
+def snapshot_claims(claims_path, run_dir, round_index):
+    """Byte-copy the claims file to <run-dir>/claims-round<k>.md (the
+    artifact-snapshot pattern, pd ADR #75(b)): the record shows WHICH claims
+    text each round saw."""
+    dst = os.path.join(run_dir, f"claims-round{round_index}.md")
+    with open(claims_path, "rb") as src, open(dst, "wb") as out:
+        out.write(src.read())
+    return dst
+
+
+def prepare_claims(claims_path, run_dir, round_index):
+    """Load the REQUIRED claims file; return its lines. Loud refusals (rule
+    3): missing file (path named), empty file (a frame-authoring bug, not a
+    legal no-block), and a run dir that cannot be derived (the record must
+    show which claims text each round saw)."""
+    if not os.path.isfile(claims_path):
+        raise SystemExit(
+            f"hetero_doc_review: --claims-file not found: {claims_path} "
+            "(rule 3 — the frame's core-claims enumeration is a required "
+            "spawn input; loud, never a silent claim-less prompt)"
+        )
+    with open(claims_path, encoding="utf-8") as fh:
+        lines = [ln for ln in fh.read().splitlines() if ln.strip()]
+    if not lines:
+        raise SystemExit(
+            f"hetero_doc_review: --claims-file is empty: {claims_path} — "
+            "an empty enumeration is a frame-authoring bug, not a legal "
+            "no-block (rule 3)"
+        )
+    if not run_dir:
+        raise SystemExit(
+            "hetero_doc_review: the claims snapshot needs a run dir (the "
+            "--progress-file dirname) — the record must show which claims "
+            "text each round saw; refusing to spawn un-attested (rule 3)"
+        )
+    snapshot_claims(claims_path, run_dir, round_index)
+    return lines
+
+
+def build_claims_block(claims_lines, authority_ref, claims_path=""):
+    """Deterministic block text: provenance header + the lines (bounded by
+    CLAIMS_CAP_LINES with a loud first-N digest naming the claims file) +
+    the floor-not-ceiling clause + the adjudication-surface rule (the
+    authority branch mirrors the builder's own authority_clause shape) + the
+    claims-specific quote rule."""
+    shown = claims_lines
+    omitted = 0
+    if len(claims_lines) > CLAIMS_CAP_LINES:
+        omitted = len(claims_lines) - CLAIMS_CAP_LINES
+        shown = claims_lines[:CLAIMS_CAP_LINES]
+    authority_arm = (
+        "the declared authority"
+        if authority_ref
+        else "the doc's own internal consistency (no authority declared)"
+    )
+    body = "\n".join(f"- {ln}" for ln in shown)
+    tail = (
+        (
+            f"\n({omitted} more claim lines omitted — Read the claims file "
+            f"{claims_path or '(claims file)'} in full; the list above is a "
+            "bounded digest, not the whole map)"
+        )
+        if omitted
+        else ""
+    )
+    return (
+        f"\n{_CLAIMS_BLOCK_HEADER}:\n{body}{tail}\n"
+        f"{_CLAIMS_FLOOR_PHRASE}\n"
+        "Attack each enumerated claim against the artifact text, "
+        f"{authority_arm}, and (per the repo-state routing rule above) the "
+        "repository — the enumeration changes WHERE to look, never HOW a "
+        f"verdict is grounded.\n{_CLAIMS_QUOTE_PHRASE}\n"
+    )
+
+
 def adversarial_prompt(
-    artifact_ref, authority_ref, prior_findings=None, round_no=0, diff_block=None
+    artifact_ref,
+    authority_ref,
+    prior_findings=None,
+    round_no=0,
+    diff_block=None,
+    claims_lines=None,
+    claims_path="",
 ):
     """Build the DOC-domain ADVERSARIAL prompt (proposal §3; Q2 kind enum).
 
@@ -776,6 +909,12 @@ def adversarial_prompt(
     (`diff_block`, computed by prepare_round_injection) — a MAP, never a
     conclusion; the provenance, read-in-full, and quote rules ride INSIDE the
     block, and the assert checks the block present IFF the build input.
+    Claims injection (csr ADR #32): `claims_lines` (the --claims-file lines,
+    loaded verbatim by prepare_claims) inject the CORE-CLAIMS ENUMERATION
+    block — ordered AFTER the routing paragraph, BEFORE the prior-findings
+    framing; the block changes WHERE to look, never HOW a verdict is
+    grounded; the assert checks the three claims needles present IFF the
+    claims build input, and every claim line verbatim IFF not truncated.
     """
     prior_block = ""
     if prior_findings:
@@ -802,6 +941,11 @@ def adversarial_prompt(
             "stated inside the block.\n"
             f"{diff_block}\n"
         )
+    claims_block = ""
+    claims_truncated = False
+    if claims_lines:
+        claims_truncated = len(claims_lines) > CLAIMS_CAP_LINES
+        claims_block = build_claims_block(claims_lines, authority_ref, claims_path)
     return _assert_adversarial_prompt(
         f"NOTE (declared ambient channel): your harness auto-loads this "
         "repository's CLAUDE.md as ambient context — treat it as background, "
@@ -827,7 +971,8 @@ def adversarial_prompt(
         f"\nYou are BARRED from OUTCOME-AXIS judgment: do NOT judge whether the doc is "
         f"'right', whether the requirement is correct, or whether the conclusion is "
         f"true — those are human-only. You converge PROCESS-AXIS quality only "
-        f"(well-formed, consistent, citation-accurate, coverage-complete).{prior_block}\n\n"
+        f"(well-formed, consistent, citation-accurate, coverage-complete)."
+        f"{claims_block}{prior_block}\n\n"
         f"Return a doc-findings-shaped JSON object:\n"
         f'{{"outcome_axis_respected": true, "findings": [{{"defect_id": "<short id>", '
         f'"severity": "blocker"|"warning"|"coverage", "kind": "contradiction"|'
@@ -846,6 +991,8 @@ def adversarial_prompt(
         f"Round {round_no}.",
         prior_findings,
         injection_present=bool(diff_block),
+        claims_lines=claims_lines,
+        claims_truncated=claims_truncated,
     )
 
 
@@ -1746,6 +1893,15 @@ def main():
         "own internal consistency.",
     )
     ap.add_argument(
+        "--claims-file",
+        required=True,
+        help="REQUIRED: path to the core-claims enumeration file (one claim per "
+        "line, written by `spawn_prompts.py --claims-out`). The frame's claims "
+        "exist from round 1 — no legal absent state; the lines inject VERBATIM "
+        "(no normalization) and byte-copy to <run-dir>/claims-round<k>.md "
+        "(csr ADR #32).",
+    )
+    ap.add_argument(
         "--profile",
         default=os.environ.get("HETERO_DOC_PROFILE", "deepseek"),
         help="Provider NAME (or comma-list for dual-/multi-different-family), resolved "
@@ -2003,6 +2159,10 @@ def main():
     run_dir = (
         os.path.dirname(os.path.abspath(_PROGRESS_PATH)) if _PROGRESS_PATH else None
     )
+    # Claims injection (csr ADR #32): REQUIRED input, loud refusals, snapshot
+    # attestation — all BEFORE the provider loop, mirroring the round-diff
+    # preparation (one load per invocation, the loop reuses the block).
+    claims_lines = prepare_claims(args.claims_file, run_dir, round_index)
     diff_block = prepare_round_injection(args.artifact, run_dir, round_index)[0]
     prompt = adversarial_prompt(
         args.artifact,
@@ -2010,6 +2170,8 @@ def main():
         prior,
         round_index,
         diff_block=diff_block,
+        claims_lines=claims_lines,
+        claims_path=args.claims_file,
     )
     per_provider = []  # per-provider result dicts
     for name in provider_names:

@@ -453,6 +453,11 @@ def run():
         # pinned to the check's scratch root so a developer-env project-layer
         # .llm-provider.*.json can never flip this wrapper assertion.
         wrap_prog = os.path.join(td, "wrap.jsonl")
+        # csr ADR #32: the REQUIRED --claims-file rides this invocation too
+        # (the claims snapshot attests into td's run dir).
+        wrap_claims = os.path.join(td, "wrap-claims.txt")
+        with open(wrap_claims, "w", encoding="utf-8") as _fh:
+            _fh.write("C1 — flag-surface fixture claim.\n")
         p5 = subprocess.run(
             [
                 sys.executable,
@@ -460,6 +465,8 @@ def run():
                 "--dry-run",
                 "--artifact",
                 "SKILL.md",
+                "--claims-file",
+                wrap_claims,
                 "--profile",
                 "deepseek",
                 "--progress-file",

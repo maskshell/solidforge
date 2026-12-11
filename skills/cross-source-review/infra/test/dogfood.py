@@ -70,11 +70,15 @@ def _run_live(findings, coverage):
     A single different-family leg pass (NOT the full multi-round loop; the full loop is
     CSR-I6). Findings on the doc are NORMAL — do not fail the gate on them. Fail
     ONLY on substrate malformation (result.malformation != "")."""
+    # csr ADR #32: the REQUIRED --claims-file rides this invocation too (the
+    # fixture + the run dir the snapshot attests into live in the scratch root).
     argv = [
         sys.executable,
         HETERO,
         "--artifact",
         "SKILL.md",
+        "--claims-file",
+        None,  # replaced below (scratch exists after mkdtemp)
         "--profile",
         "deepseek",
     ]
@@ -88,6 +92,13 @@ def _run_live(findings, coverage):
     # mkdtemp (not a with-block) keeps the try/except below at its original
     # nesting; the throwaway empty dir is the same idiom pd's wiring tests use.
     scratch = tempfile.mkdtemp()
+    claims_path = os.path.join(scratch, "claims.txt")
+    with open(claims_path, "w", encoding="utf-8") as fh:
+        fh.write(
+            "C1 — dogfood fixture claim (the REQUIRED --claims-file ripple, csr ADR #32).\n"
+        )
+    argv[argv.index(None)] = claims_path
+    argv += ["--progress-file", os.path.join(scratch, "progress.jsonl")]
     try:
         proc = subprocess.run(
             argv,

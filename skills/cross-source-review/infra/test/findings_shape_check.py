@@ -129,7 +129,23 @@ def run():
     # the unpacked findings list. So the contract is: envelope well-formed AND
     # each findings[i] is $defs/finding-valid. Mirrors pd's
     # check_wrapper_returns_typed_findings (hetero_review_wiring.py).
-    dry_args = ["--dry-run", "--artifact", "SKILL.md", "--profile", "deepseek"]
+    # csr ADR #32: the REQUIRED --claims-file + the run dir its snapshot
+    # attests into ride this invocation.
+    shape_claims = os.path.join(tempfile.mkdtemp(prefix="fsc-claims-"), "claims.txt")
+    with open(shape_claims, "w", encoding="utf-8") as _fh:
+        _fh.write("C1 — shape-check fixture claim.\n")
+    shape_prog = os.path.join(os.path.dirname(shape_claims), "progress.jsonl")
+    dry_args = [
+        "--dry-run",
+        "--artifact",
+        "SKILL.md",
+        "--claims-file",
+        shape_claims,
+        "--progress-file",
+        shape_prog,
+        "--profile",
+        "deepseek",
+    ]
     rc, out, err = _run_wrapper(dry_args)
     if rc != 0:
         findings.append(
@@ -216,6 +232,10 @@ def run():
             "--dry-run-malform",
             "--artifact",
             "SKILL.md",
+            "--claims-file",
+            shape_claims,
+            "--progress-file",
+            shape_prog,
             "--profile",
             "deepseek",
         ]

@@ -117,6 +117,9 @@ REQUIRED_FILES = {
     "infra/test/hetero_round_diff_gates.py": (
         "substrate-determinism v1: the round-diff injection builder's test matrix (pd ADR #75 / csr ADR #18)"
     ),
+    "infra/test/hetero_claims_gates.py": (
+        "claims injection: the --claims-file surface + block builder + assert conditioning test matrix (csr ADR #32)"
+    ),
     "infra/test/assemble_run_gates.py": (
         "MC3: the frame/classifier/envelope test file"
     ),

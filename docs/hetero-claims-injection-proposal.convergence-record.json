@@ -1,0 +1,574 @@
+{
+ "artifact": "/Users/solosus/dev/ws-ai/solidforge/.claude/worktrees/hetero-budget-split/docs/hetero-claims-injection-proposal.md",
+ "rounds": [
+  {
+   "round": 1,
+   "same_source_findings": 4,
+   "hetero_findings": 10,
+   "hetero_degraded": false,
+   "blockers": 2,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "F1-short-by-construction-unsupported-no-cap",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "/Users/solosus/dev/ws-ai/solidforge/.claude/worktrees/hetero-budget-split/docs/hetero-claims-injection-proposal.md §5 Cost + §3.2",
+     "evidence": "Doc: 'the prompt grows by the claims text (bounded — the frame's enumeration is short by construction)'. The frame's CLAIMS grammar bounds only EMPTINESS, not size — assemble_run.py:167-171: 'zero `- C` claim bullets between the headings — an empty claims list makes the coverage prong vacuous'; no count or size bound exists anywhere in the skill (grep for a claims-count bound returned none). The doc's own §3 heading demands 'Design (mirror the closest exemplars)', and the closest injection exemplar caps its block — pd ADR #75(b): 'under a DETERMINISTIC SIZE CAP (`DIFF_CAP_LINES = 400`) — an over-cap diff injects a bounded hunk-header digest + the loud fallback instruction to Read both snapshots' — while §3.2's claims block specifies no cap and no over-cap fallback.",
+     "suggestion": "Add a deterministic size cap plus a loud over-cap fallback instruction to Read the claims file (the DIFF_CAP_LINES pattern), or replace 'short by construction' with the honest statement that the block is unbounded and justify the omission."
+    },
+    {
+     "defect_id": "F2-wrapper-parses-nothing-tension",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "/Users/solosus/dev/ws-ai/solidforge/.claude/worktrees/hetero-budget-split/docs/hetero-claims-injection-proposal.md §3.1 Input surface",
+     "evidence": "Doc: 'Module J's parse_frame stays the ONE parser (csr ADR #14(a)); the wrapper parses nothing — it receives the claims text, like it receives `--prior-findings`' — yet the same section assigns the wrapper a normalization grammar: 'leading `- ` bullets tolerated and stripped (`lstrip(\"- \")`, the shared frame-claims convention), blank lines skipped'. That is a looser filter than parse_frame's own ('bullets starting `- C`', assemble_run.py:165) and unlike --prior-findings, which is loaded with no normalization ('Load prior-findings context: JSON string, `@file` path, or '' → None', hetero_doc_review.py:307). The author of the claims file is never named, and module J's claims source is TWO-entry — run.json core_claims FIRST, parse_frame fallback (_load_claims, spawn_prompts.py:234-243) — which 'The orchestrator extracts the block from the frame's CLAIMS grammar' elides.",
+     "suggestion": "Name who writes the claims file and pin its exact grammar; if the wrapper strips/skips lines, declare that as a named second normalization site — or ship parse_frame output verbatim and drop the wrapper-side lstrip."
+    },
+    {
+     "defect_id": "F3-quote-rule-needle-asymmetry",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "/Users/solosus/dev/ws-ai/solidforge/.claude/worktrees/hetero-budget-split/docs/hetero-claims-injection-proposal.md §3.3 Assert surface",
+     "evidence": "Doc: 'Needles, present iff `claims_present`: the provenance phrase; the floor-not-ceiling phrase.' The block's own §3.2 quote rule — 'verbatim quotes come from the artifact itself' — is left unpinned, while the closest exemplar pins exactly that rule: _assert_adversarial_prompt's injection needles include 'never from the diff rendering' (hetero_doc_review.py:65-69), added because decorated-rendering quotes break the evidence gate's verbatim window (pd ADR #75(b) anti-anchoring clause) — the same failure class applies to quotes lifted from the claims block instead of the artifact body.",
+     "suggestion": "Add the quote-rule phrase to the claims needle set, or state why the asymmetry with the injection needles is accepted."
+    },
+    {
+     "defect_id": "F4-run-dir-locality-smoke-channel",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "/Users/solosus/dev/ws-ai/solidforge/.claude/worktrees/hetero-budget-split/docs/hetero-claims-injection-proposal.md §2 Evidence",
+     "evidence": "Disclosure, not an artifact defect: the run dir named in §2 does not exist inside the hetero-budget-split worktree this doc lives in (glob: directory absent) — the gitignored machine-local fixture class csr ADR #20 records. Ledger verified against csr ADR #31's durable copy plus spot-checks against the live copy in the sibling flow-patterns-proposal worktree (timeout kill 54 assistant_events / 46133188 bytes at 1500.2s; connect-stall kill at 448.6s with 0 assistant events; 59 events / 45203516 bytes at 1500.4s; leg-end 2147.3s malformed; leg-end ok 13 findings at 2400.8s; provider opendesign-deepseek model deepseek-v4.1-flash). The smoke-control row (46ev/34MB/1100s) was verifiable only against ADR #31's transcription — its run dir was not located.",
+     "suggestion": "No doc change required — the doc already labels the run dir machine-local; the smoke row's verification channel is the ADR's durable copy."
+    },
+    {
+     "defect_id": "het-novel-1-claims-writer-has-no-mechanism",
+     "severity": "blocker",
+     "kind": "structural-gap",
+     "location": "docs/hetero-claims-injection-proposal.md §3.1 Input surface, bullet 2 (lines 47-50) + §6 Landing checklist (lines 120-125)",
+     "evidence": "Doc §3.1: \"The AUTHOR is the orchestrator: it writes the file from module J's own two-entry claims source (`_load_claims`: the built record's `core_claims` first, `parse_frame` fallback — the same source `same_family_prompt` consumes), so the one-parser rule (csr ADR #14(a)) holds by construction and the wrapper stays parse-free.\" Source: `_load_claims` is module-private (spawn_prompts.py:234 `def _load_claims(run_dir):`) and its only caller is `main()`, whose entire CLI is spawn_prompts.py:263-265 — `ap.add_argument(\"run_dir\", help=\"the run dir (run.json | frame.md)\")`, `ap.add_argument(\"--round\", type=int, default=1, help=\"the round number\")`, `ap.add_argument(\"--artifact\", default=\"\", help=\"override the artifact path\")` — no flag emits the claims to a file; the orchestrator's protocol is SKILL.md:41 \"the legs are INVOKED, not read\". §6 lists no writer (\"`adversarial_prompt(..., claims_block=None)` + the block builder (rule 15: deterministic in-code construction)\", \"`--claims-file` CLI + run-dir snapshot + the two loud refusals\"). As designed, the only way to produce the file is a hand transcription by the orchestrator, which is a second parser — so the property the sentence claims \"holds by construction\" has no mechanism behind it.",
+     "suggestion": "Add a deterministic writer to §6 (e.g. `spawn_prompts.py --claims-out <path>` calling `_load_claims`) and pin the claims file's location and snapshot name; until then drop \"holds by construction\"."
+    },
+    {
+     "defect_id": "het-novel-2-claims-flag-requiredness-undefined",
+     "severity": "blocker",
+     "kind": "structural-gap",
+     "location": "docs/hetero-claims-injection-proposal.md §3.1 bullets 1/3/4 (lines 44-54), §3.4 bullet 2 (lines 88-90), §6 (lines 120-125)",
+     "evidence": "Doc §3.1: \"Missing file → loud refusal naming the path (rule 3). Empty file → loud refusal (an empty enumeration is a frame-authoring bug, not a legal no-block).\" Doc §3.4: \"bidirectional conditional-needle check (claims-present with block-in-text, claims-absent with no-block, both directions loud)\". The doc never says who passes `--claims-file` or under what condition its absence is legal. The only documented invocation is SKILL.md:50 — \"launch `python3 \"${CLAUDE_PLUGIN_ROOT}/skills/cross-source-review/infra/scripts/hetero_doc_review.py\" --artifact <doc> --authority <ref-or-empty> --prior-findings <round-json> --round-index <k> --progress-file <run-dir>/progress.jsonl\" — which carries no `--claims-file` and is not in §6's checklist. With the flag omitted, `claims_present=False` and no block is the consistent state, so the \"claims-absent with no-block\" direction passes silently and the leg spawns without the enumeration — the §1 gap itself. The exemplar it mirrors makes absence illegal where it matters: `prepare_round_injection` refuses with \"refusing to spawn silently injection-less (rule 3)\". The snapshot bullet has the same hole: the wrapper's run dir is `run_dir = (os.path.dirname(os.path.abspath(_PROGRESS_PATH)) if _PROGRESS_PATH else None)`, and the doc says nothing about a spawn with no `--progress-file`.",
+     "suggestion": "Declare the flag required for every hetero spawn (or the exact condition under which it may be omitted) with a loud refusal otherwise, define the no-run-dir snapshot behavior, and add the SKILL.md step-2 invocation amendment to §6."
+    },
+    {
+     "defect_id": "het-novel-3-per-claim-assert-lacks-build-inputs",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "docs/hetero-claims-injection-proposal.md §3.3 bullet 3 (lines 81-82) + §6 bullet 2 (line 122)",
+     "evidence": "Doc §3.3: \"Every claim line verbatim in the assembled text IFF the block was NOT truncated (the build input knows; module J's \"EVERY core claim verbatim\" self-assert, csr ADR #14(b)).\" Doc §6: \"`_assert_adversarial_prompt(..., claims_present=False)` + the needle pair.\" Source: the assert's whole input surface is hetero_doc_review.py:594 `def _assert_adversarial_prompt(text, prior_findings, injection_present=False):` — text plus booleans. Module J's precedent works only because the claims are an argument: csr ADR #14(a) \"The claims source: an ARGUMENT\". A per-line check needs the claim lines and the truncated state as inputs; the doc names neither, and \"the build input knows\" is the only gesture at them.",
+     "suggestion": "Name the two build inputs (e.g. `claims_lines`, `claims_truncated`) in §3.3 and in §6's signature."
+    },
+    {
+     "defect_id": "het-novel-4-quote-needle-collides-with-diff-header",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "docs/hetero-claims-injection-proposal.md §3.3 bullet 2 (lines 77-80)",
+     "evidence": "Doc: \"the quote-rule phrase (\"verbatim quotes come from the artifact itself\" — the injection needles pin exactly this rule: quotes lifted from a rendering instead of the artifact body break the evidence gate's verbatim window, pd ADR #75(b)).\" Source: the injection needles are `(\"wrapper-computed by hetero_doc_review.py\", \"must still read the artifact in full\", \"never from the diff rendering\")` — the diff-specific prohibition, not the doc's phrase. And the assembled prompt on rounds >= 2 already carries the sentence in `_DIFF_BLOCK_HEADER` (hetero_doc_review.py:652-657): \"you must still read the artifact in full. VERBATIM QUOTES come from the artifact itself — never from the diff rendering\". The check is a case-sensitive substring test (`missing = [n for n in needles if n not in text]`), so the lowercase needle is safe only while nobody reuses the header's wording — which §3.2's \"the anti-anchoring + quote-hygiene clause (pd ADR #75)\" invites. The needle's discriminating power on rounds >= 2 is unpinned.",
+     "suggestion": "Pin the needle's exact casing and make it claims-specific (name the claims block in the phrase), or state that the case difference is the guard."
+    },
+    {
+     "defect_id": "het-novel-5-gate-homes-and-registration-referent",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "docs/hetero-claims-injection-proposal.md §3.4 Gates and registration (lines 86-92)",
+     "evidence": "Doc: \"`hetero_doc_guards.py`: the `--claims-file` checks (missing-file and empty-file refusals, named).\" and \"`spawn_prompt_gates.py`: new families — claims-verbatim probe; bidirectional conditional-needle check (claims-present with block-in-text, claims-absent with no-block, both directions loud); empty-file refusal; floor-not-ceiling presence.\" and \"Registration in BOTH enumerations: the SKILL.md Self-Checks battery + `disconnect_check.py` REQUIRED_FILES\". Source: spawn_prompt_gates.py is \"module J's test matrix: the two PINNED spawn prompts' builders + self-asserts\" and loads only spawn_prompts.py, while the claims block is built in hetero_doc_review.py. The closest exemplar for a wrapper-injected block has its own gate file — hetero_round_diff_gates.py, \"the per-round artifact snapshot + round-diff injection builder's test matrix\" — registered as `\"infra/test/hetero_round_diff_gates.py\"` in REQUIRED_FILES. The empty-file refusal is assigned to two files with no split of responsibility, and \"registration in BOTH enumerations\" names no new file to register: both named files are already in REQUIRED_FILES and the SKILL.md battery.",
+     "suggestion": "Route the claims-block families to a hetero-side gate (a new `hetero_claims_*_gates.py` registered in both enumerations), or state that they extend existing files and drop the registration step."
+    },
+    {
+     "defect_id": "het-novel-6-pd-side-commitment-unsupported",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "docs/hetero-claims-injection-proposal.md §6 bullet 6 (lines 126-128)",
+     "evidence": "Doc: \"`hetero_doc_review.divergence.md` row: pd's CODE-shaped prompt takes the same block at its own next change (the csr ADR #14(c) expiry pattern) — csr-first landing, pd side disclosed, never assumed.\" Source: csr ADR #14(c) says only \"the divergence logged in `hetero_doc_review.divergence.md` (pd's counterpart still carries the bare form — its own arm-(c) expiry applies on its next change)\" — the expiry covers pd's two debt items (bare rule 3/4 citation, undeclared ambient channel), not csr's injected blocks. The closest exemplar's divergence row records the opposite: \"pd takes NO counterpart: its leg input IS a diff (`adversarial_prompt(diff_ref, blueprint_ref, ...)`) — the mechanical artifact is inherent to the code domain; this row is the recorded asymmetry (pd ADR #75's Decision (b) \"pd zero-change\")\". pd's own log (pd ADR #82 pointer) records \"pd's `hetero_review.py` gains NO code change from the ruling itself\", and pd's wrapper has no core-claims or frame surface to build \"the same block\" from. \"never assumed\" is in tension with \"takes the same block at its own next change\".",
+     "suggestion": "Record the pd side as an open question or asymmetry row (the round-diff form) unless a pd claims source is named."
+    },
+    {
+     "defect_id": "het-novel-7-block-order-contradiction",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "docs/hetero-claims-injection-proposal.md §4 bullet 4 (lines 103-105) vs §3.2 heading (line 56) and bullet 4 (lines 66-68)",
+     "evidence": "Doc §4: \"The claims block is the artifact's core claims (where to look); the routing paragraph governs repo-state claims (how to ground). The prompt carries both, in that order.\" Doc §3.2: \"Prompt block (between the routing paragraph and the prior-findings framing)\" and \"attack it against the artifact text, the authority, and (per the repo-state routing rule above) the repository\". \"In that order\" reads claims-block-then-routing; §3.2 places the routing paragraph first, and the block's own text points to it as \"above\". The source order in `adversarial_prompt` is NOTE, then \"Repo-state routing (csr ADR #21)\", then the reviewer framing, then the prior-findings block.",
+     "suggestion": "Say \"routing paragraph first, then the claims block\" in §4."
+    },
+    {
+     "defect_id": "het-novel-8-needle-count-stale",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "docs/hetero-claims-injection-proposal.md §6 bullet 2 (line 122) vs §3.3 bullet 2 (lines 77-80)",
+     "evidence": "Doc §3.3: \"Needles, present iff `claims_present`: the provenance phrase; the floor-not-ceiling phrase; the quote-rule phrase\" — three needles. Doc §6: \"`_assert_adversarial_prompt(..., claims_present=False)` + the needle pair\" — two. The checklist item is stale against the three-needle list it implements.",
+     "suggestion": "Change §6 to \"the three needles\"."
+    },
+    {
+     "defect_id": "het-novel-9-empty-authority-variant-absent",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "docs/hetero-claims-injection-proposal.md §3.2 bullet 4 (lines 66-68)",
+     "evidence": "Doc: \"Adjudication-surface rule: each enumerated claim names a claim-domain; attack it against the artifact text, the authority, and (per the repo-state routing rule above) the repository.\" Source: the builder already handles an absent authority explicitly — `authority_clause = (f\" against the authoritative reference `{authority_ref}`\" if authority_ref else (\" (the doc is self-contained — verify claims against the doc's own internal consistency)\"))` — and the documented invocation passes `--authority <ref-or-empty>` (SKILL.md:50). The block text names \"the authority\" unconditionally, and the design has no self-contained variant.",
+     "suggestion": "Add the empty-authority branch to the adjudication-surface rule, or state that the block reuses `authority_clause`'s shape."
+    },
+    {
+     "defect_id": "het-novel-10-r1-a2-envelope-vs-adr31",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "docs/hetero-claims-injection-proposal.md §2 Evidence table, rows r1-a2 and r2 (lines 30-31)",
+     "evidence": "Doc: \"| r1-a2 | default | provider transient (connect-stall 448s, 0ev) |\" and \"| r2 | default + `CLAUDE_CODE_EFFORT_LEVEL=low` | 59ev / 45MB — wall-clock kill |\". Cited source csr ADR #31: \"default envelope (60 turns × 1500s wall, ~67MB stream-byte cap) killed three attempts — 54ev/46MB wall-clock, one provider transient, 59ev/45MB wall-clock (with `CLAUDE_CODE_EFFORT_LEVEL=low` riding from the second attempt; a request-axis dial, not a wrapper knob)\". Under the doc's own naming the second attempt is r1-a2, so the ADR says the dial rode on r1-a2 as well, while the table starts it at r2. The live run record's progress.jsonl confirms every counter and kill reason in the five rows (timeout 1500.2s/54ev, connect-stall 448.6s/0ev, timeout 1500.4s/59ev, bytes-cap 2147.3s/94ev, ok 2400.8s/82ev/13 findings with 2 blockers) but does not capture the envelope, so the discrepancy could not be settled from the run dir.",
+     "suggestion": "Pin which attempt the dial started on, or mark r1-a2's envelope \"default + EFFORT_LEVEL=low\" if the ADR's reading is intended."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-short-by-construction-unsupported-no-cap",
+     "action": "fixed",
+     "note": "§3.2 gains the deterministic size cap (CLAIMS_CAP_LINES, value pinned at landing; the pd ADR #75(b) DIFF_CAP_LINES pattern: over-cap = bounded first-N digest + LOUD Read-the-file instruction, never silent truncation, rule 3); §3.3's every-claim-verbatim assert now conditions on no-truncation (the build input knows); §5's 'short by construction' replaced by the honest grammar-unbounded statement — the cap IS the bound."
+    },
+    {
+     "defect_id": "F2-wrapper-parses-nothing-tension",
+     "action": "fixed",
+     "note": "§3.1 rewritten: the wrapper takes --claims-file VERBATIM (no normalization — the --prior-findings loading precedent); the second normalization site is deleted, not declared; the AUTHOR is named — the orchestrator writes the file from module J's two-entry claims source (_load_claims: built record's core_claims first, parse_frame fallback, the same source same_family_prompt consumes), so the one-parser rule holds by construction."
+    },
+    {
+     "defect_id": "F3-quote-rule-needle-asymmetry",
+     "action": "fixed",
+     "note": "§3.3's needle set gains the THIRD needle — the quote-rule phrase (verbatim quotes come from the artifact itself) — mirroring the injection needles' pin of the same rule (hetero_doc_review.py 'never from the diff rendering'); the asymmetry is closed, not justified."
+    },
+    {
+     "defect_id": "F4-run-dir-locality-smoke-channel",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect — the doc already labels the run dir machine-local (csr ADR #20 class) and names ADR #31's durable copy as the ledger channel; the leg's own telemetry spot-checks against the sibling worktree's live copy confirmed the transcription. Carried in the record's coverage notes."
+    },
+    {
+     "defect_id": "het-novel-1-claims-writer-has-no-mechanism",
+     "action": "fixed",
+     "note": "Verified: spawn_prompts.py exposes no claims-output path today (module-private _load_claims). §3.1's WRITER bullet now names the committed mechanism — spawn_prompts.py --claims-out <path> calling _load_claims — and 'holds by construction' is reworded to name WHY it holds (the claims text only ever comes from module J's loader); §6 gains the writer item."
+    },
+    {
+     "defect_id": "het-novel-2-claims-flag-requiredness-undefined",
+     "action": "fixed",
+     "note": "Verified: the doc never declared the flag's requiredness or the snapshot's no-run-dir behavior. §3.1 now declares --claims-file REQUIRED on every hetero spawn (frame claims exist from round 1 — no legal absent state; absent = loud refusal naming the flag) and pins the snapshot to the pd ADR #75(b) mechanism (run dir from --progress-file dirname, loud refusal when not derivable); §6 adds the SKILL.md step-2 ripple."
+    },
+    {
+     "defect_id": "het-novel-3-per-claim-assert-lacks-build-inputs",
+     "action": "fixed",
+     "note": "Verified: the assert's current input surface (text, prior_findings, injection_present) cannot drive a per-claim verbatim check off a single boolean. §3.3 + §6 renamed to claims_lines + claims_truncated (bool); the verbatim assert conditions on claims_truncated is false."
+    },
+    {
+     "defect_id": "het-novel-4-quote-needle-collides-with-diff-header",
+     "action": "fixed",
+     "note": "Verified: the injection needle set ('never from the diff rendering') and a shared quote-rule phrase would be mutually satisfiable. §3.3 pins the claims quote needle as CLAIMS-SPECIFIC text (not satisfiable by the diff block's wording, and vice versa; exact casing pinned at landing)."
+    },
+    {
+     "defect_id": "het-novel-5-gate-homes-and-registration-referent",
+     "action": "fixed",
+     "note": "Verified: spawn_prompt_gates.py is module J's matrix for the TWO PINNED same-family prompts (SKILL.md:107) and the hetero prompt's content-assert exemplar home is the hetero-side hetero_round_diff_gates.py (pd ADR #75 Tests). §3.4 + §6 rerouted: guards keep the CLI refusals; the prompt families go to the hetero-side gate home (extend round-diff gates or new hetero_claims_gates.py — decided at landing, ONE home); registration binds whichever file lands."
+    },
+    {
+     "defect_id": "het-novel-6-pd-side-commitment-unsupported",
+     "action": "fixed",
+     "note": "Verified: ADR #14(c) covers the DOC-shaped surface's expiry; pd's hetero prompt is CODE-shaped and diff-based (pd ADR #75), so 'takes the same block at its own next change' was an unsupported transfer. §6's pd row is now an OPEN asymmetry question, never silently assumed."
+    },
+    {
+     "defect_id": "het-novel-7-block-order-contradiction",
+     "action": "fixed",
+     "note": "Verified: §4's 'in that order' was ambiguous against §3.2's routing-first placement. §4 now states: routing paragraph FIRST, then the claims block."
+    },
+    {
+     "defect_id": "het-novel-8-needle-count-stale",
+     "action": "fixed",
+     "note": "Verified: §6 said 'needle pair' after round-1 reconcile already made it three. §6 updated to 'the THREE needles' — the round-1 edit missed the cross-section echo; the leg caught the desync."
+    },
+    {
+     "defect_id": "het-novel-9-empty-authority-variant-absent",
+     "action": "fixed",
+     "note": "Verified: the builder already branches on absent authority (authority_clause's self-contained form). §3.2's adjudication-surface rule now carries the empty-authority branch by reusing authority_clause's shape."
+    },
+    {
+     "defect_id": "het-novel-10-r1-a2-envelope-vs-adr31",
+     "action": "fixed",
+     "note": "Verified: csr ADR #31's parenthetical '(with CLAUDE_CODE_EFFORT_LEVEL=low riding from the second attempt)' makes r1-a2 (the second attempt) a dialed attempt. §2's r1-a2 row corrected to 'default + CLAUDE_CODE_EFFORT_LEVEL=low'; r1-a1 (first attempt) stays default."
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "same_source_findings": 2,
+   "hetero_findings": 11,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "F1-cost-line-undercounts-cli-flags",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "/Users/solosus/dev/ws-ai/solidforge/.claude/worktrees/hetero-budget-split/docs/hetero-claims-injection-proposal.md — §5 Cost line vs §3.1 and §6 checklist",
+     "evidence": "§5 says \"Cost: one CLI flag + one block + conditional needles\" — but the doc's own design adds TWO new CLI flags on two CLIs: §3.1 \"New wrapper CLI flag `--claims-file <path>`\" and §3.1 \"`spawn_prompts.py --claims-out <path>` (new flag; it calls module J's own `_load_claims`\", and §6's checklist lands both (\"`spawn_prompts.py --claims-out <path>`\" plus \"`--claims-file` REQUIRED CLI flag (absent = loud refusal)\"). The cost summary conflicts with the design it summarizes, undercounting the CLI surface by one flag.",
+     "suggestion": "Restate the cost line as two CLI flags (wrapper-side --claims-file, spawn_prompts-side --claims-out), or scope it explicitly to the wrapper surface only."
+    },
+    {
+     "defect_id": "F2-coverage-verification-extent",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "/Users/solosus/dev/ws-ai/solidforge/.claude/worktrees/hetero-budget-split/docs/hetero-claims-injection-proposal.md — §2 Evidence table; verification-extent disclosure, not an artifact defect",
+     "evidence": "The per-attempt ev/MB figures (54ev/46MB, 59ev/45MB, 94ev/67MB, 82ev/71.5MB, smoke 46ev/34MB) were adjudicated against csr ADR #31's durable transcription (design-decisions.md:240) only; the leg-end events in the run dir's progress.jsonl carry elapsed_s/outcome/findings, which I matched directly (1500.2 / connect-stall 448.6 / 1500.4 / 2147.3 / 2400.8 with outcome ok and 13 findings), but I did not enumerate the heartbeat/stream events backing the ev/bytes values, and the smoke attempt's raw telemetry dir was not located in this environment. Adjudication was static Read/Grep/Glob throughout; no script or gate was executed.",
+     "suggestion": "No doc change required — the transcription claim is grounded against ADR #31 and the leg-end telemetry; this records what was and was not directly matched."
+    },
+    {
+     "defect_id": "het-r2-novel-1-required-flag-battery-callers",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "docs/hetero-claims-injection-proposal.md §3.1 Input surface bullet 2 (lines 47-51) + §6 Landing checklist bullets 3-5 (lines 142-147)",
+     "evidence": "Doc: \"The flag is REQUIRED on every hetero spawn: the frame's claims exist from round 1 (authored at Frame), so there is no legal absent state — an absent `--claims-file` is a LOUD refusal naming the flag (rule 3)\" and §6 \"Registration in both enumerations; full csr battery green (workspace rule 1).\" Four battery files invoke the wrapper today without any claims flag: findings_shape_check.py:132 `dry_args = [\"--dry-run\", \"--artifact\", \"SKILL.md\", \"--profile\", \"deepseek\"]`; csr_progress_gates.py:458-466 `[sys.executable, HETERO, \"--dry-run\", \"--artifact\", \"SKILL.md\", \"--profile\", \"deepseek\", \"--progress-file\", wrap_prog]`; hetero_doc_guards.py:799 `[\"--artifact\", \"SKILL.md\", \"--profile\", \"deepseek\"],  # NON-dry-run` (plus many `--dry-run --artifact SKILL.md` probes, e.g. line 531); dogfood.py:73-79 `[sys.executable, HETERO, \"--artifact\", \"SKILL.md\", \"--profile\", \"deepseek\"]`. The wrapper's prompt build and assert run on the offline path too (hetero_doc_review.py:2007 `prompt = adversarial_prompt(` precedes the provider loop; `--dry-run` is documented at 1875 as \"Offline mode: emit a canned doc-findings return, no claude call\"). The checklist names only the NEW `hetero_doc_guards.py` checks; it neither enumerates these existing callers nor says whether the offline `--dry-run` path is exempt from the refusal or where the refusal fires — so \"full csr battery green\" carries an unlisted prerequisite.",
+     "suggestion": "Add a §6 row for the four caller files (pass a claims file, or state the dry-run exemption) and state whether the absent-flag refusal is argparse-level or a pre-loop check."
+    },
+    {
+     "defect_id": "het-r2-novel-2-adr75b-refusal-attribution",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "docs/hetero-claims-injection-proposal.md §3.1 Input surface bullet 2 (lines 49-51)",
+     "evidence": "Doc: \"The snapshot lands in the run dir located from `--progress-file`'s dirname — the pd ADR #75(b) mechanism verbatim, including its loud refusal when the run dir is not derivable.\" pd ADR #75(b) (authority snapshot) names no such refusal; its only loud failure is \"a round >= 2 with a MISSING k-1 snapshot fails LOUD pre-spawn (rule 3 — the silent-skip / undeclared-degradation class is what rule 3 forbids\". The run-dir refusal lives in the csr wrapper and is round-scoped: hetero_doc_review.py:688-693 `if not run_dir: raise SystemExit(\"hetero_doc_review: round >= 2 requires a run dir for the round-diff injection — pass --progress-file (the run dir is its dirname); refusing to spawn silently injection-less (rule 3)\")`, while round 1 skips without a word: lines 684-687 `if round_index < 2: if run_dir: snapshot_artifact(artifact_path, run_dir, round_index) return \"\", False`. The claims snapshot is specified \"at spawn\" for EVERY round (the flag is REQUIRED from round 1), so \"verbatim\" either refuses a round-1 spawn without `--progress-file` — a new requirement the doc never states — or leaves the round-1 claims snapshot with nowhere to land.",
+     "suggestion": "Cite the wrapper code or divergence log for the refusal, scope it as the source scopes it (rounds >= 2), and state the round-1 behavior when no run dir is derivable."
+    },
+    {
+     "defect_id": "het-r2-novel-3-absent-state-scope",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "docs/hetero-claims-injection-proposal.md §3.1 bullet 2 (lines 47-49) vs §3.4 bullet 2 (lines 100-101) and §6 bullet 1 (lines 137-139)",
+     "evidence": "§3.1: \"so there is no legal absent state — an absent `--claims-file` is a LOUD refusal naming the flag (rule 3)\". §3.4 still specifies a gate direction for that state: \"bidirectional conditional-needle check (block built with needles-in-text / no-block with needles-absent, both directions loud)\", and §6 makes the absent state the builder's default: \"`adversarial_prompt(..., claims_block=None)`\". The no-block state is reachable by design through library callers that bypass the CLI — e.g. hetero_round_diff_gates.py:99 `text = mod.adversarial_prompt(a2, \"\", None, 1, diff_block=diff_block)`. The \"no legal absent state\" claim therefore holds only for CLI spawns, a scope the doc does not state.",
+     "suggestion": "Scope the claim to CLI spawns and say what `claims_block=None` means for library callers (and which build inputs the no-block direction uses)."
+    },
+    {
+     "defect_id": "het-r2-novel-4-block-placement-not-a-position",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "docs/hetero-claims-injection-proposal.md §3.2 heading (line 63) + §4 bullet 4 (lines 118-121)",
+     "evidence": "§3.2 heading: \"### 3.2 Prompt block (between the routing paragraph and the prior-findings framing)\"; §4: \"The prompt carries both — routing paragraph FIRST, then the claims block (§3.2's placement).\" In the builder those two anchors are not adjacent (hetero_doc_review.py:809-830): between \"Repo-state routing (csr ADR #21):\" and `{prior_block}` sit the role sentence \"You are an ADVERSARIAL doc reviewer on a different model family than the primary reviewer\", the six-kind enum \"Hunt for these defect kinds and NOTHING else:\", and the outcome-axis bar \"You are BARRED from OUTCOME-AXIS judgment\". The placement names a span with several insertion points, and §4's \"routing paragraph FIRST, then the claims block\" reads as an adjacency the builder does not have.",
+     "suggestion": "Name the exact anchor (for example, immediately before the prior-findings framing, after the outcome-axis bar) instead of a span between two non-adjacent paragraphs."
+    },
+    {
+     "defect_id": "het-r2-novel-5-gate-home-mislabel",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "docs/hetero-claims-injection-proposal.md §3.4 Gates and registration bullet 2 (lines 97-100)",
+     "evidence": "Doc: \"NOT in module J's `spawn_prompt_gates.py`, which is the TWO PINNED same-family prompts' matrix\". The registration site the doc itself names reads \"the two PINNED spawn prompts' builders + self-asserts\" (SKILL.md:107, quoted in the authority snapshot), and csr ADR #14(a) defines the two as \"`same_family_prompt(core_claims, artifact_path, authority_ref_or_clause, exclusion_corpus)`\" and \"`web_verifier_prompt(finding)`\" — one same-family reviewer prompt plus the web-claim-verifier prompt, not two same-family prompts. The same sentence attributes the gate home to \"the pd ADR #75 precedent: the hetero prompt's content asserts live on the hetero side\"; pd ADR #75(d) names only the wrapper-side \"`_assert_adversarial_prompt`'s needles list\", while the gate file is csr ADR #18's residue: \"the NEW gate `infra/test/hetero_round_diff_gates.py` (20 checks, eight families — the authority_snapshot_gates mirror)\".",
+     "suggestion": "Restate as module J's matrix for the two PINNED spawn prompts (same-family + web-claim-verifier) and cite csr ADR #18 for the gate file."
+    },
+    {
+     "defect_id": "het-r2-novel-6-family-list-overlap",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "docs/hetero-claims-injection-proposal.md §3.4 bullet 2 (lines 100-102) vs §3.3 bullets 2-3 (lines 86-91)",
+     "evidence": "§3.4 lists four families: \"claims-verbatim probe; bidirectional conditional-needle check (block built with needles-in-text / no-block with needles-absent, both directions loud); truncation fallback + the conditional verbatim assert; floor-not-ceiling presence.\" §3.3 defines two assertions behind them: the three needles (\"Needles, present iff the block was built: the provenance phrase; the floor-not-ceiling phrase; the quote-rule phrase\") and the per-line assert (\"Every claim line verbatim in the assembled text IFF `claims_truncated` is false\"). \"floor-not-ceiling presence\" is one of the three needles the bidirectional check already covers; \"claims-verbatim probe\" and \"the conditional verbatim assert\" name the same per-line assert; and no family is named for the writer flag \"`spawn_prompts.py --claims-out <path>`\" that §3.1 and §6 add to module J. The family list does not map one-to-one onto assertions, which leaves the registration count in §3.4 bullet 3 ambiguous.",
+     "suggestion": "Define each family by the assertion it makes (needle presence; per-line verbatim under no truncation; digest plus loud instruction under truncation; writer output) and name the gate for the writer."
+    },
+    {
+     "defect_id": "het-r2-novel-7-install-md-operator-surface",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "docs/hetero-claims-injection-proposal.md §6 Landing checklist bullet 4 (lines 144-146)",
+     "evidence": "The checklist names \"SKILL.md step-2 text gains the flag (the spawn contract's decision-point doc)\" but no operator-facing reference. The precedent for this exact mechanism put it there: csr ADR #18's residue is \"the operator-facing round-diff injection section in `references/install.md`\", and that section (references/install.md:295-301) reads \"## The round-diff injection (substrate-determinism v1 — pd ADR #75)\" ... \"Operator-visible surface:\" ... \"NO new CLI flags; `HETERO_DOC_PROFILE` / timeout / guards env vars are unchanged\". A REQUIRED `--claims-file` on every spawn is a new operator-visible flag that makes that line stale, and the doc's ripple list does not include install.md.",
+     "suggestion": "Add a §6 row for `references/install.md`: the operator surface for the new flag plus the round-diff section's \"NO new CLI flags\" line."
+    },
+    {
+     "defect_id": "het-r2-novel-8-divergence-log-rows",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "docs/hetero-claims-injection-proposal.md §6 bullet 6 (lines 148-151)",
+     "evidence": "The only divergence-log item is the pd-side question: \"`hetero_doc_review.divergence.md` asymmetry row: whether pd's CODE-shaped, diff-based prompt takes a claims block at all is an OPEN question\". The log's stated purpose is wider: \"list EVERY intentional divergence from `parallel-development`'s `infra/scripts/hetero_review.py` (the copy-pattern source — rule 7) and ASSERT the preserved function-signature contract\". It enumerates the csr-only surface this landing changes: \"### Change 1 — CLI surface (doc-domain: a doc has no diff/blueprint)\" and the additive-kwarg row \"`adversarial_prompt` extended ADDITIVELY (trailing `diff_block=None` kwarg — the ADR #52 trailing-kwarg precedent); `_assert_adversarial_prompt` extended ADDITIVELY (trailing `injection_present=False`)\". The landing adds a csr-only REQUIRED flag plus the `claims_block` / `claims_lines` / `claims_truncated` kwargs (§6 bullets 1-2); none of those rows is in the checklist.",
+     "suggestion": "Extend the §6 divergence-log item with the csr-only rows (CLI surface, additive kwargs, the now-false \"NO new CLI flags\" operator line) beside the pd asymmetry row."
+    },
+    {
+     "defect_id": "het-r2-novel-9-expiry-pattern-dangling",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "docs/hetero-claims-injection-proposal.md §6 bullet 6, last clause (lines 150-151)",
+     "evidence": "Doc: \"the csr ADR #14(c) expiry pattern applies to the DOC-shaped surface only.\" csr ADR #14(c) defines the pattern as pd's deferred debt: \"the divergence logged in `hetero_doc_review.divergence.md` (pd's counterpart still carries the bare form — its own arm-(c) expiry applies on its next change)\". The DOC-shaped surface has nothing deferred — it takes the block in this landing — and the pd side is declared an OPEN question in the same sentence, so the clause names no obligation on either surface. A reader cannot tell what the pattern requires of the DOC-shaped surface.",
+     "suggestion": "Gloss the obligation (which grandfathered debt, if any, the csr wrapper's change expires) or drop the clause."
+    },
+    {
+     "defect_id": "het-r2-novel-10-claims-file-format",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "docs/hetero-claims-injection-proposal.md §3.1 bullets 1 and 3 (lines 44-46, 52-57) + §3.3 bullets 1 and 3 (lines 83-85, 90-91)",
+     "evidence": "§3.1 defines the reader (\"the file's lines are injected VERBATIM — the wrapper normalizes nothing\") and the writer (\"`spawn_prompts.py --claims-out <path>` (new flag; it calls module J's own `_load_claims`\"), but never the file's format — what the writer emits per claim. The format is load-bearing for §3.3's \"`claims_lines` (the file's lines)\" and \"Every claim line verbatim in the assembled text IFF `claims_truncated` is false\" (cited as \"module J's \\\"EVERY core claim verbatim\\\" self-assert, csr ADR #14(b)\") and for §3.2's \"`CLAIMS_CAP_LINES`\": all three equate one line with one claim. The run's own frame claim C3 carries the format (\"one claim per line\"), and the round-1 reconcile superseded only the normalization half (\"C3's lstrip/blank-skip clause is SUPERSEDED — the wrapper now takes `--claims-file` VERBATIM (no normalization, the --prior-findings precedent)\"); the artifact keeps neither half.",
+     "suggestion": "State the format in §3.1 (one claim per line, the loader's claim string unmodified) and what the block renders per line."
+    },
+    {
+     "defect_id": "het-r2-coverage-1-verification-extent",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "docs/hetero-claims-injection-proposal.md §2 Evidence table (lines 27-34) — verification-extent disclosure, not an artifact defect",
+     "evidence": "The five hetero rows were matched directly against the sidecar heartbeats in the flow-patterns worktree's run dir (.claude/worktrees/flow-patterns-proposal/workspace/cross-source-review/runs/20261209-154959-flow-patterns-proposal/progress.jsonl). Last heartbeat per attempt: assistant_events 54 / stream_bytes 46133188 / killed timeout; 0 events / killed connect-stall at 448.6s; 59 / 45203516 / timeout; 94 / 67115454 / bytes-cap at 2147.3s; 82 / 71520535, leg-end ok with 13 findings at 2400.8s. Not verifiable here: the envelope column — the `CLAUDE_CODE_EFFORT_LEVEL=low` dial on r1-a2, \"timeout raised to 3600\", \"timeout 3600 / turns 150 / bytes 256MB\" — is absent from the sidecar and wrapper.stderr and rests on ADR #31's prose alone, including \"riding from the second attempt\", which the r1-a2 row resolves one way; and the smoke row \"| smoke | 2-claim trivial artifact, default | 46ev / 34MB / 1100s — rc=0 pass |\" has no telemetry in this environment. Adjudication was static Read/Grep plus one read-only parse of the sidecar; no gate, wrapper or test was executed.",
+     "suggestion": "No doc change required — records what was matched directly and what rests on ADR #31's transcription."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-cost-line-undercounts-cli-flags",
+     "action": "fixed",
+     "note": "§5's cost line recounted: TWO CLI flags (wrapper --claims-file + spawn_prompts.py --claims-out) + one block + conditional needles. The undercount was introduced by the round-1 novel-1 fix (the writer flag) and not propagated to §5 — the same cross-section echo class novel-8 caught in round 1."
+    },
+    {
+     "defect_id": "F2-coverage-verification-extent",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect: the verification-extent statement (leg-end events matched directly; heartbeat-level ev/bytes enumeration not performed; smoke raw telemetry machine-locally absent) is recorded in the record's coverage notes. The transcription claim's standing channel remains csr ADR #31's durable copy."
+    },
+    {
+     "defect_id": "het-r2-novel-1-required-flag-battery-callers",
+     "action": "fixed",
+     "note": "Verified: the REQUIRED flag breaks existing battery callers that invoke the wrapper CLI without it. §3.1's refusal bullet + §6's registration bullet now carry the caller ripple (every test/fixture invoking the CLI gains the flag or exercises a refusal)."
+    },
+    {
+     "defect_id": "het-r2-novel-2-adr75b-refusal-attribution",
+     "action": "fixed",
+     "note": "Verified: pd ADR #75(b)'s snapshot mechanism names no not-derivable-run-dir refusal — that loud failure belongs to the round-diff path and to THIS design. §3.1 reworded: the snapshot MIRRORS the ADR #75(b) pattern; the refusal is the claims design's own (rule 3), not quoted from the ADR."
+    },
+    {
+     "defect_id": "het-r2-novel-3-absent-state-scope",
+     "action": "fixed",
+     "note": "Verified: with the flag REQUIRED, a no-block state at build time is unreachable via absent-flag (refused pre-build) — §3.4's bidirectional check rescored as the build-input divergence guard (an intended-but-failed build), the pd ADR #75(d) class, stated explicitly."
+    },
+    {
+     "defect_id": "het-r2-novel-4-block-placement-not-a-position",
+     "action": "fixed",
+     "note": "Verified: in the builder the routing paragraph and prior-findings framing are not adjacent anchors. §3.2's heading now states an ORDER constraint (after routing, before prior-findings; other blocks may sit between), not adjacency."
+    },
+    {
+     "defect_id": "het-r2-novel-5-gate-home-mislabel",
+     "action": "fixed",
+     "note": "Verified: SKILL.md:107's own vocabulary is 'the two PINNED spawn prompts' builders + self-asserts' — §3.4 now quotes the battery row's exact text instead of the 'same-family prompts' matrix' paraphrase."
+    },
+    {
+     "defect_id": "het-r2-novel-6-family-list-overlap",
+     "action": "fixed",
+     "note": "Verified: §3.4's family list overlapped the round-diff matrix's existing families without marking the delta. The list is now explicitly 'the NEW families, additive to the existing eight (never a re-list of them)'."
+    },
+    {
+     "defect_id": "het-r2-novel-7-install-md-operator-surface",
+     "action": "fixed",
+     "note": "Verified: csr ADR #18's residue put the operator-facing round-diff surface in install.md — the claims flag's operator row was missing from §6. Added: install.md operator-facing row (the ADR #18 precedent)."
+    },
+    {
+     "defect_id": "het-r2-novel-8-divergence-log-rows",
+     "action": "fixed",
+     "note": "Verified: the divergence log's charter is EVERY intentional divergence, not only the pd question. §6 generalized: rows for every divergence the landing introduces (at minimum the pd OPEN question + the csr-only --claims-out writer flag)."
+    },
+    {
+     "defect_id": "het-r2-novel-9-expiry-pattern-dangling",
+     "action": "fixed",
+     "note": "Verified: with the pd row an open question, the 'expiry pattern applies to the DOC-shaped surface only' clause dangled. §6 restates the pattern as the FORM the pd-side row follows (pd's counterpart debt defers to its own next change)."
+    },
+    {
+     "defect_id": "het-r2-novel-10-claims-file-format",
+     "action": "fixed",
+     "note": "Verified: reader (verbatim lines) and writer (_load_claims) were defined but the file FORMAT was not pinned. §3.1 gains: one claim per line, the frame's claim text with its C<n> tag retained (module J's claims convention); --claims-out emits exactly the lines same_family_prompt would receive."
+    },
+    {
+     "defect_id": "het-r2-coverage-1-verification-extent",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect: the hetero rows' verification extent (sidecar heartbeats matched directly in the flow-patterns worktree's live run dir; last-heartbeat values per attempt) recorded in the record's coverage notes."
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "same_source_findings": 4,
+   "hetero_findings": 8,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "F1-round-diff-family-count-basis",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "doc §3.4 Gates and registration (\"additive to the round-diff matrix's existing eight\") vs skills/cross-source-review/infra/test/hetero_round_diff_gates.py docstring",
+     "evidence": "Doc: \"The NEW families, additive to the round-diff matrix's existing eight (never a re-list of them)\". The gate file's own docstring enumerates SIX: \"1. determinism … 2. conformance (round 1) … 3. conformance (round ≥ 2) … 4. refusals … 5. size-cap loud fallback … 6. assert IFF\", with sections \"family 5b\" and \"family 5c\" labeled as sub-variants of 5. csr ADR #18 records \"20 checks, eight families\" — so the doc's count matches its ADR anchor but conflicts with the gate file's self-enumeration a landing executor reads first. The count basis (labeled sections vs docstring families) is never pinned.",
+     "suggestion": "Drop the numeric count in §3.4 (\"additive to the round-diff matrix's existing families, never a re-list\") or pin the count basis at landing alongside the casing/cap pins the doc already defers."
+    },
+    {
+     "defect_id": "F2-three-needles-vs-single-needle-letter",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "doc §3.3 Assert surface (three needles) vs pd ADR #75(d) as quoted in the authority snapshot",
+     "evidence": "Doc §3.3: \"Needles, present iff the block was built: the provenance phrase; the floor-not-ceiling phrase; the quote-rule phrase\". pd ADR #75(d): \"single needle on the assembled text — a second component-level copy adds redundancy, not invariant strength\". The doc cites #75(d) for the build-input conditioning pattern but plans THREE needles without reconciling the precedent's single-needle letter, and §6's divergence list carries only two rows (the pd-side open question and the --claims-out writer flag). The current code's inj_needles is already a 3-tuple (hetero_doc_review.py:624-628), so the doc mirrors code over the ADR's letter — but that basis is nowhere stated.",
+     "suggestion": "State the three-needle basis in §3.3 or §6 (it mirrors the existing inj_needles 3-tuple; distinct phrases, not duplicate copies) or record it as a third divergence row in hetero_doc_review.divergence.md."
+    },
+    {
+     "defect_id": "F3-r1a2-connect-stall-detail-ungrounded",
+     "severity": "coverage",
+     "kind": "citation-error",
+     "location": "doc §2 Evidence table, r1-a2 row: \"provider transient (connect-stall 448s, 0ev)\"",
+     "evidence": "The doc's cited transcription source (csr ADR #31 Context) records only \"one provider transient\" for that attempt — no 448s, no 0ev. The run dir \"20261209-154959-flow-patterns-proposal\" the doc names is gitignored machine-local (the doc's own ADR #20 class disclosure) and is ABSENT from this worktree (glob over workspace/cross-source-review/runs returns nothing), so the 448s/0ev specifics cannot be grounded in any repo surface with Read/Grep/Glob. Not shown wrong — shown unverifiable.",
+     "suggestion": "Cite ADR #31's \"provider transient\" only, or vendor the telemetry line into the landing ADR so the durable copy carries the specifics."
+    },
+    {
+     "defect_id": "F4-branch-topology-not-adjudicable",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "doc Status header: \"topic `hetero-budget-split` (branch `worktree-hetero-budget-split`, base `main` @ 436c54e)\"",
+     "evidence": "The header asserts branch and base-commit topology. Per the ADR #21 routing this toolset operates under, a commit-range/topology claim \"is NOT adjudicable from current state alone, and this toolset has no git channel: it takes a coverage note … never a verdict\" — Read/Grep/Glob cannot confirm the worktree's branch name or that its base is 436c54e. Everything else in the doc that claims repo CONTENT was verified; this one claim class was not.",
+     "suggestion": "Restate the base sha inside the landing ADR (where the git channel exists) and treat the header value as provenance, not a verified claim."
+    },
+    {
+     "defect_id": "het-novel-writer-gate-home-unassigned",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§3.4 Gates and registration (first two bullets) vs §6 Landing checklist (writer bullet, gates bullet)",
+     "evidence": "Doc §3.4 assigns exactly two gate homes: \"`hetero_doc_guards.py`: the `--claims-file` checks (absent-flag, missing-file, empty-file refusals, named)\" and \"The prompt-content families go to the HETERO-side gate home — `hetero_round_diff_gates.py` ... A new `hetero_claims_gates.py` if the round-diff file's scope stays diff-only — decided at landing, ONE home either way.\" §6 repeats only those two (\"`hetero_doc_guards.py` CLI checks + the hetero-side prompt gate home\") and lists the writer with no gate: \"`spawn_prompts.py --claims-out <path>` (the claims WRITER — the committed primitive calling module J's `_load_claims`)\". The writer is a module-J CLI surface whose behaviours (record-first / parse_frame-fallback claims source, the neither-source refusal, emitting the exact lines) get no gate anywhere in the doc. The precedent gates exactly those behaviours in module J's own file — csr ADR #14(d) (skills/cross-source-review/docs/design-decisions.md:107): \"the gates file `infra/test/spawn_prompt_gates.py` (14 families incl. ... both claims-source branches against a known-good claims literal ...)\" — and the scope row the doc itself quotes for that file (\"the two PINNED spawn prompts' builders + self-asserts\", SKILL.md:107) does not name a writer flag either.",
+     "suggestion": "Assign the writer's gate home in §3.4/§6 (spawn_prompt_gates.py families for --claims-out, or an explicit statement of why the writer rides ungated), keeping ONE home per surface."
+    },
+    {
+     "defect_id": "het-novel-frameless-live-caller",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§3.1 Input surface, REQUIRED-flag bullet and its battery-ripple sentence",
+     "evidence": "Doc §3.1: \"The flag is REQUIRED on every hetero spawn: the frame's claims exist from round 1 (authored at Frame), so there is no legal absent state — an absent `--claims-file` is a LOUD pre-build refusal naming the flag (rule 3). ... The refusals ripple to the battery's existing wrapper callers (every test/fixture invoking the CLI gains the flag or exercises a refusal).\" The premise fails for a live battery caller that has no frame: skills/cross-source-review/infra/test/dogfood.py:73-80 runs `argv = [sys.executable, HETERO, \"--artifact\", \"SKILL.md\", \"--profile\", \"deepseek\"]` (no run dir, no frame.md, no --progress-file). The doc's only claims source is the writer, whose loader refuses when neither source exists — spawn_prompts.py:254-257: `raise SpawnPromptError(f\"no core_claims in {record} nor in frame.md — nothing to build from\")`. So for dogfood \"gains the flag\" needs a frame that does not exist, and \"exercises a refusal\" replaces the live leg the gate exists to run. The offline `--dry-run` callers (hetero_doc_guards.py:611 `[\"--dry-run\", \"--artifact\", \"SKILL.md\", \"--profile\", \"deepseek\"]`, findings_shape_check.py, csr_progress_gates.py:457-467) are in the same class: a pre-build refusal pre-empts the canned path they exercise unless each gains a real claims fixture. The doc neither exempts frame-less invocations nor gives them a sanctioned claims source.",
+     "suggestion": "State what frame-less callers do under the REQUIRED rule (a sanctioned fixture claims file, or an explicit exemption), and name dogfood.py's live leg as the caller that cannot take the writer path."
+    },
+    {
+     "defect_id": "het-novel-progress-file-hard-requirement",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§3.1 Input surface, snapshot sentence (with §5 cost line and §6 REQUIRED-flag bullet)",
+     "evidence": "Doc §3.1: \"The snapshot lands in the run dir located from `--progress-file`'s dirname, mirroring the pd ADR #75(b) snapshot pattern; the not-derivable-run-dir case is the CLAIMS design's own loud failure (rule 3), not a refusal quoted from that ADR.\" §5 counts \"TWO CLI flags (wrapper `--claims-file`; `spawn_prompts.py --claims-out`)\" and the ripple sentence names only the `--claims-file` flag. `--progress-file` is optional and best-effort today — hetero_doc_review.py:1850-1855: \"Best-effort — an unwritable path warns once and never fails the review\"; hetero_doc_review.divergence.md:189: \"BEST-EFFORT by contract: OSError caught, warned once on stderr, never fails the review (observability must not become a new failure axis)\" — and round 1 without a run dir is a pinned legal shape (hetero_round_diff_gates.py:158-163: \"round 1 with no run dir: no injection, no failure\"). A mandatory snapshot at every spawn makes that flag a third required input on every spawn (including round 1 and the dry-run gates), and leaves the unwritable-run-dir case undefined against a contract that says the path must never fail the review: if the snapshot fails the review, the progress path becomes a failure axis; if it is best-effort, \"so the record shows which claims text each round saw\" is weakened.",
+     "suggestion": "Say explicitly that `--progress-file` becomes required on every spawn (and add it to the ripple), and pin the unwritable-run-dir case against the flag's never-fail contract."
+    },
+    {
+     "defect_id": "het-novel-builder-signature-drops-assert-inputs",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§3.3 Assert surface (build-input bullet) vs §6 Landing checklist (builder and assert signature bullets)",
+     "evidence": "Doc §3.3: \"New build inputs `claims_lines` (the file's lines) + `claims_truncated` (bool), mirroring `injection_present`'s build-input conditioning — the pd ADR #75(d) pattern: the TEXT is checked against the BUILD INPUT, so an intended-but-failed build cannot pass silently.\" Doc §6: \"`adversarial_prompt(..., claims_block=None)` + the block builder (rule 15: deterministic in-code construction)\" and \"`_assert_adversarial_prompt(..., claims_lines, claims_truncated)` + the THREE needles\". The builder signature gains only `claims_block`, yet in the live code the builder is the assert's sole in-wrapper caller and supplies its build input itself — hetero_doc_review.py:805-848: `return _assert_adversarial_prompt(` ... `prior_findings,` `injection_present=bool(diff_block),`. Nothing in §6 says how the file's lines and the truncation flag reach the assert through `claims_block` (extra builder kwargs, or a structured block object carrying text + lines + truncated), so the two signatures as written cannot both be implemented, and the existing library callers the doc's named gate home makes (hetero_round_diff_gates.py:99-100, 130-131, 234-236, 247, 252 call `mod.adversarial_prompt(...)` and `mod._assert_adversarial_prompt(text, None, injection_present=...)` with no claims) have no defined values for the two new assert parameters.",
+     "suggestion": "Pin the carrier in §6 (e.g. `adversarial_prompt(..., claims_block=None, claims_lines=(), claims_truncated=False)` or a structured block) and state what the no-claims library call passes."
+    },
+    {
+     "defect_id": "het-novel-claims-file-is-not-block-content",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§3.1 Input surface, file-format bullet",
+     "evidence": "Doc §3.1: \"File format: one claim per line, the frame's claim text with its `C<n>` tag retained (module J's own claims convention — the tag rides); `--claims-out` emits exactly the lines `same_family_prompt` would receive, so the file IS the verbatim block content.\" What `same_family_prompt` receives is the `core_claims` list; what it renders is a bulleted block under a header — spawn_prompts.py:103-105: `\"- The core claims under adjudication:\",` then `lines.extend(f\"  - {c}\" for c in claims)`. So the file is the builder's input, not its block content, and whether `--claims-out` writes the raw claim line or the `  - `-prefixed line is unpinned. The two readings give different bytes for the sibling clauses \"the file's lines are injected VERBATIM — the wrapper normalizes nothing\" and §3.3's every-claim-line verbatim assert, and for whether the hetero block renders like module J's.",
+     "suggestion": "State which bytes `--claims-out` writes (raw claim text vs the `  - {claim}` rendering) and drop or qualify \"the file IS the verbatim block content\"."
+    },
+    {
+     "defect_id": "het-novel-writer-no-authority-frame",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§3.2 Prompt block, adjudication-surface rule (empty-authority branch) vs §6 writer bullet",
+     "evidence": "Doc §3.2 gives the block a no-authority branch: \"the authority when one is declared (the block reuses the builder's `authority_clause` shape: no authority → \\\"verify claims against the doc's own internal consistency\\\")\", matching the wrapper's own `--authority` default (hetero_doc_review.py:1744-1746: \"Empty (default) = the doc is self-contained; verify against its own internal consistency\"). The writer is module J's CLI, which refuses a frame with no Authority line before it builds anything — spawn_prompts.py:288-293: `if not artifact or not authority:` `print(\"error: frame.md must carry - Artifact: and - Authority: lines\", file=sys.stderr)` `return 2` — although the one parser calls that frame legal (assemble_run.py:123: \"absent Authority legal (empty string)\"). The doc does not say whether `--claims-out` emits before that gate, so the self-contained mode the block explicitly supports has no defined writer path.",
+     "suggestion": "State that `--claims-out` writes the claims file right after `_load_claims` (before the Artifact/Authority gate), or name the no-authority frame as a refusal the design accepts."
+    },
+    {
+     "defect_id": "het-novel-claims-staleness-across-rounds",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§3.1 (claims authored at Frame; per-round snapshot purpose), §3.2 provenance line, §4 Independence tension",
+     "evidence": "Doc §3.2: \"Provenance line: the artifact frame's core-claims enumeration, carried verbatim — a MAP of the load-bearing surface, never a conclusion.\" §3.1: \"the frame's claims exist from round 1 (authored at Frame)\" and \"snapshotted into the run dir at spawn ... so the record shows which claims text each round saw\". §4 names only the fencing risk: \"the author's claim taxonomy could fence the leg's attention.\" The enumeration is not kept in sync with the artifact: this run's own frame.md still carries \"- C6 — assert surface: `claims_present` mirrors `injection_present` ... needles present iff claims_present\" and \"- C7 — gates & registration: the named families (hetero_doc_guards checks; spawn_prompt_gates families) register in BOTH enumerations\", while the round-3 artifact says \"New build inputs `claims_lines` (the file's lines) + `claims_truncated` (bool)\" and \"NOT in module J's `spawn_prompt_gates.py`\" (the supersessions are recorded only in the frame's appended AMENDED notes, outside the claim bullets parse_frame reads). Who re-authors the claims file between rounds, what the block says about superseded claims, and the snapshot's naming (round-indexed or single) are all undefined — the snapshot's stated purpose presumes per-round variation that the doc's own Frame premise does not provide.",
+     "suggestion": "Add one bullet: the claims enumeration's lifecycle across rounds (frozen at Frame vs re-authored on amendment), what a superseded claim does in the block, and the snapshot's per-round naming."
+    },
+    {
+     "defect_id": "het-novel-overcap-digest-undefined",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§3.2 Prompt block, size-cap bullet",
+     "evidence": "Doc §3.2: \"over-cap injects a bounded first-N digest + the LOUD instruction to Read the claims file in full — never a silent truncation (rule 3)\", offered as \"the pd ADR #75(b) `DIFF_CAP_LINES` pattern\". The pattern's digest is structural and content-free — hetero_doc_review.py:648-649: \"An over-cap diff injects a bounded hunk-header digest plus the Read-both-snapshots instruction — never a silent truncation\"; hetero_round_diff_gates.py:216-221 pins \"digest leaks no +/- content lines (structural)\". \"first-N digest\" names no unit (the first N claim lines verbatim, or a header-style summary), and the Read instruction names no path, while the precedent's block names both snapshot paths. The composition is load-bearing because §3.1 says \"the wrapper normalizes nothing\" and §3.3 conditions the every-claim verbatim assert on `claims_truncated`.",
+     "suggestion": "Pin what the digest contains (first N claim lines verbatim vs a content-free summary) and that the block names the absolute claims-file path the leg must Read."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-round-diff-family-count-basis",
+     "action": "fixed",
+     "note": "The numeric count dropped — §3.4 now reads 'additive to the round-diff matrix's existing families, never a re-list'. The count's two bases (ADR #18's 'eight' labeled sections vs the gate docstring's six families) are a landing-time pin alongside the already-deferred casing/cap pins, not a proposal-stage claim."
+    },
+    {
+     "defect_id": "F2-three-needles-vs-single-needle-letter",
+     "action": "fixed",
+     "note": "The three-needle BASIS now stated in §3.3: the #75(d) 'single needle' letter targets duplicate copies of one invariant; the three needles are DISTINCT pinning phrases mirroring the live inj_needles 3-tuple (hetero_doc_review.py) — the doc mirrors code over the ADR's letter, now on the record instead of implicit."
+    },
+    {
+     "defect_id": "F3-r1a2-connect-stall-detail-ungrounded",
+     "action": "fixed",
+     "note": "Precision-first: the specifics kept, the CHANNEL named — §2's r1-a2 row now reads '(connect-stall 448s, 0ev — machine-local telemetry; ADR #31's durable copy records \"one provider transient\" without specifics)'. Dropping the facts would lose them; naming the channel keeps the citation honest."
+    },
+    {
+     "defect_id": "F4-branch-topology-not-adjudicable",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect: the Status header's branch/base value is provenance (the authoring session's git channel), not a repo-content claim; the landing ADR restates it where the git channel exists. Recorded in the record's coverage notes."
+    },
+    {
+     "defect_id": "het-novel-writer-gate-home-unassigned",
+     "action": "rejected",
+     "note": "Landing-time pin deferred: the --claims-out writer's own gate/test home joins the §3.4 landing pins (the prompt-side homes are assigned; the writer-side home is decided with the casing/cap pins). Advisory residue — does not block convergence (workspace rule 4); the landing executor picks this up with the disposition record."
+    },
+    {
+     "defect_id": "het-novel-frameless-live-caller",
+     "action": "rejected",
+     "note": "Landing-time pin deferred: _load_claims's input contract (run.json | frame.md) means a --claims-out caller needs a run dir or frame — the writer flag's own refusal shape for a frameless invocation is pinned at landing with the other loud refusals."
+    },
+    {
+     "defect_id": "het-novel-progress-file-hard-requirement",
+     "action": "rejected",
+     "note": "Landing-time pin deferred: the claims snapshot derives the run dir from --progress-file's dirname (the pd ADR #75(b) mechanism) — the step-2 contract already passes --progress-file on every invocation, so the hard requirement is contract-true today; its refusal text is a landing pin."
+    },
+    {
+     "defect_id": "het-novel-builder-signature-drops-assert-inputs",
+     "action": "rejected",
+     "note": "Landing-time pin deferred: §6's builder signature shows the block input; the assert inputs (claims_lines, claims_truncated) are COMPUTED by the builder and passed to _assert_adversarial_prompt — the exact function boundary is implementation detail the landing ADR pins."
+    },
+    {
+     "defect_id": "het-novel-claims-file-is-not-block-content",
+     "action": "rejected",
+     "note": "Landing-time wording precision: §3.1's 'the file IS the verbatim block content' means the LINES are injected verbatim; the block adds the provenance/floor/quote framing around them. The landing executor reads this disposition beside §3.2's block layout."
+    },
+    {
+     "defect_id": "het-novel-writer-no-authority-frame",
+     "action": "rejected",
+     "note": "Landing-time pin deferred: _load_claims's two-entry source (record first, frame fallback) is independent of the authority surface — the writer needs no authority input; the disposition records the reading so the landing executor does not add one."
+    },
+    {
+     "defect_id": "het-novel-claims-staleness-across-rounds",
+     "action": "rejected",
+     "note": "Covered by the existing design: the claims file snapshots per round into the run dir (the pd ADR #75(b) mechanism), so the record shows WHICH claims text each round saw — a mid-run frame amendment rides the same disclosed-change discipline as the authority (csr ADR #29 practices). Recorded in coverage notes."
+    },
+    {
+     "defect_id": "het-novel-overcap-digest-undefined",
+     "action": "rejected",
+     "note": "Landing-time pin deferred: the over-cap 'bounded first-N digest' is pinned at landing with CLAIMS_CAP_LINES's value and the needles' casing (the pd ADR #75(b) hunk-header digest is the exemplar shape). §3.2 already names the loud Read-the-file fallback; the digest's exact form is implementation."
+    }
+   ]
+  }
+ ],
+ "substantive_converged": true,
+ "coverage": [
+  "core-claims-coverage: 10/10",
+  "cap=7, rounds=3",
+  "intake: narrow, span 6 claim domains, cap declared 7",
+  "run.json present — used as-is (a stale multi-session record would be coverage-disclosed here; single-session dirs never hit it)",
+  "leg counts (sidecar): same-family 3, hetero 5",
+  "transcription provenance: 0 kind remaps at this emission (the tool emits verbatim)",
+  "schema re-validated: OK"
+ ],
+ "stalemate": false,
+ "rightness": "human_confirm_required",
+ "cap": 7,
+ "core_claims": [
+  "C1 — gap: the hetero adversarial prompt carries no core-claims enumeration (the builder signature `adversarial_prompt(artifact_ref, authority_ref, prior_findings, round_no, diff_block)` has no claims parameter), while the same-family leg gets exactly that via module J (csr ADR #14).",
+  "C2 — evidence: the proposal's attempt table faithfully transcribes csr ADR #31's ledger (default kills 54ev/46MB and 59ev/45MB, byte-cap kill 94ev/67MB, ladder delivery 82ev/71.5MB/2401s, smoke 46ev/34MB/1100s), and its discovery-read reading matches ADR #31's repo-adjudication wall class.",
+  "C3 — input surface: `--claims-file` (one claim per line, `lstrip(\"- \")` tolerance, blank lines skipped; the orchestrator extracts via module J's parse_frame — the ONE parser; the wrapper parses nothing) is consistent with the step-2 CLI contract and module J's claims-source argument.",
+  "C4 — snapshot + refusals: the claims file snapshots into the run dir at spawn, mirroring the artifact-snapshot pattern (pd ADR #75(b)); missing and empty files are LOUD refusals (rule 3) — an empty enumeration is a frame-authoring bug, not a legal no-block.",
+  "C5 — prompt block: provenance line + floor-not-ceiling clause + adjudication-surface rule + quote rule mirror the pd ADR #75 anti-anchoring clause; the block changes WHERE to look, never HOW a verdict is grounded (the csr ADR #21 repo-state routing paragraph stays the grounding oracle).",
+  "C6 — assert surface: `claims_present` mirrors `injection_present` (the pd ADR #75(d) conditional-needle pattern: text checked against the BUILD INPUT); needles present iff claims_present; every-claim-verbatim mirrors module J's self-assert (csr ADR #14(b)).",
+  "C7 — gates & registration: the named families (hetero_doc_guards checks; spawn_prompt_gates families) register in BOTH enumerations (SKILL.md battery; disconnect_check REQUIRED_FILES — the registry, never the checker, workspace rule 2).",
+  "C8 — independence tension: honestly stated — prior findings already fed (the seat leg is additive, not blind); claims add a second anchoring surface; mitigations = floor-not-ceiling + the different-family taxonomy + the rule-4 honest limit; no conflation with the ADR #21 routing (where-to-look vs how-to-ground).",
+  "C9 — verdict coherence: GO-with-mitigations is consistent with its own caveats — NOT a wall guarantee, the substrate floor stands, the ADR #31 knob ladder remains bridge and fallback — and with ADR #31(b)'s assignment of the durable remedy.",
+  "C10 — landing checklist: csr-first landing + pd side via the divergence row (the csr ADR #14(c) expiry pattern — pd's CODE-shaped prompt takes the block at its own next change, never silently assumed) + landing ADR with the pd ADR #75 and csr ADR #21 cross-refs (workspace rule 6 dual-log)."
+ ],
+ "authority_ref": "/Users/solosus/dev/ws-ai/solidforge/.claude/worktrees/hetero-budget-split/workspace/cross-source-review/runs/20261210-223144-claims-injection-proposal/authority/verification-snapshot.md"
+}
