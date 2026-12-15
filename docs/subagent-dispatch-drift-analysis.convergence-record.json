@@ -1,0 +1,1714 @@
+{
+ "artifact": "/Users/solosus/dev/ws-ai/solidforge/workspace/cross-source-review/runs/20261215-subagent-dispatch-drift/artifact-subagent-dispatch-drift.md",
+ "rounds": [
+  {
+   "round": 1,
+   "same_source_findings": 9,
+   "hetero_findings": 13,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "F1-tools-star-misquote",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "artifact §3.3 (line 69) and conclusion bullet 4; C7",
+     "evidence": "Artifact says '这些开发类 agent 的工具都是 `Tools: *`，与 `general-purpose` 相同' and the conclusion repeats '同为 `Tools: *`'. The cited authority/herdr-session-evidence.md lines 56-61 shows `general-purpose` and `claude` as '(Tools: *)' but solidforge agents as '(Tools: All tools)' (e.g. line 58 solidforge:backend-developer). agents/backend-developer.agent.md, frontend-developer.agent.md and documentation-writer.agent.md have no `tools:` frontmatter field (all tools), so the listing label is misquoted even though unrestricted tool access is materially the same.",
+     "suggestion": "Quote the listing label as '(Tools: All tools)' or state 'no tools restriction in agent frontmatter'; reserve 'Tools: *' for the built-in rows."
+    },
+    {
+     "defect_id": "F2-model-uniformity-evidence-gap",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "artifact §3.3 (line 69) and conclusion bullet 4; C4/C7",
+     "evidence": "Artifact claims 'herdr 会话里所有子代理都是同一 `GLM-5.3-Flash[1M]`，编排器可观测层面没有功能差别'. The vendored authority/herdr-session-evidence.md lines 85-94 contains metadata samples for only 2 of 37 subagents (agent-a302a24fce9caf6a9 and agent-a86f2a9d35c8834c5), both agentType general-purpose, with model 'GLM-5.3-Flash[1m]'; no specialist subagent meta sample is vendored, and the spelling differs from `[1M]`. Repo agent files have no `model:` frontmatter (checked agents/*.agent.md), which supports the uniform-default inference, but the artifact cites neither that fact nor specialist metadata.",
+     "suggestion": "Add specialist metadata samples (or cite the absence of model overrides in agent frontmatter plus the configured default) and fix the `[1m]`/`[1M]` casing."
+    },
+    {
+     "defect_id": "F3-compaction-config-inference",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "artifact §2.1 (line 45) and §3.2 (line 68)",
+     "evidence": "Artifact states '05:28:48Z 触发一次 `compact_boundary`；此前的 `claude` 用法被压缩掉，之后模型改用 `general-purpose`；期间无配置变化。' and §3.2 '压缩还会抹掉此前的命名先例（herdr 的 `claude`→`general-purpose` 切换就在压缩之后）'. authority/herdr-session-evidence.md line 83 records only 'system compact_boundary 2026-12-15T05:28:48.706Z', and lines 23-35 show claude calls 04:00-04:31 and general-purpose calls 05:45-08:59. There is no config-change check and no content-level evidence that compaction erased type precedent; the attributed cause and the 'no config change' assertion are not supported by the cited evidence.",
+     "suggestion": "Label the compaction explanation as a hypothesis/correlation, or add config-diff and compacted-content evidence to the authority snapshot."
+    },
+    {
+     "defect_id": "F4-corpus-totals-missing-other-typed",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "artifact §2.3 (lines 58-61)",
+     "evidence": "Artifact states '共 903 次唯一 Agent 调用' then '`solidforge:*` 有类型 801 次；内置/空类型 79 次（8.7%）'. authority/local-corpus-evidence.md lines 9, 27 and 64-66 give 903 total, 801 typed-solidforge, 79 generic/empty, and 'other-typed : 23' (top values include Explore 12, claude-code-guide 6, fork 3 plus 2 unlisted types). 801 + 79 = 880, leaving 23 other-typed calls unaccounted in the artifact's type breakdown and project split (which sums to 79).",
+     "suggestion": "Disclose the 23 other-typed calls (Explore 12, claude-code-guide 6, fork 3, 2 others) or state explicitly that the 903 total includes a third category so the split sums correctly."
+    },
+    {
+     "defect_id": "F5-dogfood-enumeration-omits-t3",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "artifact §2.2 (line 53)",
+     "evidence": "Artifact describes the 14 omitted-subagent_type calls as 'T1/T2/T4 实现，T1–T5 各轮 review-fix 与 consolidated fixes，以及 boundary memo 修复。' authority/dogfood-session-evidence.md lines 20-33 lists among the same 14 calls '2026-11-07T04:05 | model=GLM-5.3 | subagent_type=None | T3 dumb driver loop' (an implementation call) and '2026-11-09T04:29 ... apply boundary amendment to proposal'. The artifact's enumeration omits the T3 implementation call from the implementation list and does not clearly account for the proposal-amendment call.",
+     "suggestion": "Align the enumeration with the 14-row evidence list (T1/T2/T3/T4 implementations plus the named fix and boundary entries)."
+    },
+    {
+     "defect_id": "F6-hook-rowmatch-binding-undefined",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "artifact §5 recommendations 1 and 2 (lines 85, 88)",
+     "evidence": "Artifact proposes '对 `general-purpose` / `claude` 配实现/测试/文档类描述时，发警告或以确定性 row-match（如 plan-queue item 的平台/DoD）为准拒绝' and '平台、DoD 可从 queue/plan-model 推导'. The actual queue format in skills/parallel-development/references/plan-driven-mode.md §Queue format (lines 22-26, 107-141) has fields item_id/seq/scope/source_location/depends_on/dod_ref/blueprint_subset/parallel_group and no platform or DoD-shape field; step 4 (line 167) says platform is derived from PROJECT auto-detection and DoD shape is derived via the semantic dispatch rows. No deterministic binding is defined from Agent tool_input (description/prompt) to a queue item, platform, or DoD shape, and classifying a description as implementation/test/docs is heuristic — the same description-as-router approach §3.3 argues does not work.",
+     "suggestion": "Specify the deterministic input/binding (e.g. require item id/platform/DoD-shape metadata in the dispatch payload or restrict hard deny to missing subagent_type) and downgrade description-based classification to advisory/warning."
+    },
+    {
+     "defect_id": "F7-trigger-match-overbroad",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "artifact §3.3 (line 69)",
+     "evidence": "Artifact claims '实际任务“写 rig 测试钉”“在 gpui-kit JS mod 里重排 poolFamilyFit”“T1 schema subset + shape gate”不匹配任何触发词。' The vendored authority/herdr-session-evidence.md line 61 gives solidforge:tester 'Use when: (1) Implementing new features that need test coverage, (2) Adding unit, integration, or E2E tests, (3) Improving insufficient test coverage, (4) Designing test strategies and test plans, or (5) Fixing bugs that need regression tests (Tools: All tools)'. '写 rig 测试钉' (Write RED rig pins) plausibly falls under trigger (2)/(3); the universal '不匹配任何触发词' is therefore contradicted by the cited description, and JS/UI work could also touch frontend triggers.",
+     "suggestion": "Qualify the examples (or replace with a task clearly outside all trigger lists); the stronger observation is that the orchestrator did not consult/route via descriptions even where a trigger could apply."
+    },
+    {
+     "defect_id": "F8-git-commit-claims-unchecked",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "artifact §1 table (lines 17-21) and C1 commits",
+     "evidence": "Artifact asserts commit hashes/dates and change attribution: '095e032' 2026-06-25, '5d0b493' 2026-08-24, 'dbbce21' and '082bc7b' 2026-08-24, '85dc889' and '5d3a50a' 2026-09-23/24, plus what each commit changed. This leg has Read/Grep/Glob only and no git channel, so hash existence, dates, and commit-range/touch claims could not be independently re-derived; they rest only on the vendored authority/commit-log-evidence.md lines 8-13. Not a verdict on the claims — an unchecked area.",
+     "suggestion": "Keep as a coverage note; verify against git log in a channel that has git before treating the commit provenance as confirmed."
+    },
+    {
+     "defect_id": "F9-remote-herdr-and-harness-claims-unverified",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "artifact §2.1, §3.1-3.3, §6",
+     "evidence": "Several claims about the remote herdr session and harness behavior have no supporting record in the vendored snapshot and cannot be checked with Read/Grep/Glob: '在 gpui-kit JS mod 里重排 poolFamilyFit' appears nowhere under authority/ (grep returns only the artifact); no specialist subagent metadata samples are vendored (only 2 general-purpose samples); '期间无配置变化' is not recorded; and harness claims '没有校验、没有提示、没有回执告诉模型用了通用类型' and '子代理照样产出能过测的结果' have no supporting tool-result or test-outcome evidence in the snapshot. The remote transcript remains on solosus-wks.",
+     "suggestion": "Vendor the supporting remote excerpts (the cited task description, specialist meta samples, tool-result shape, test outcome) or mark these specifics as unverified in §6."
+    },
+    {
+     "defect_id": "het-novel-1",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "§3 失效机制 第 3 条（artifact 第 69 行），与 §2.2（第 50、53 行）",
+     "evidence": "第 69 行把 dogfood 会话的任务写成编排器自造：“`T1 schema subset + shape gate`、`T4 worktree ops + merge-back` 这类编排器自造任务不在覆盖面向内”，同句的证据“（thinking 0 次、references 未读）”只来自 herdr（herdr-session-evidence.md：“assistant thinking blocks containing subagent_type / general-purpose / general purpose: 0”）。但 §2.2 第 50 行自述“该会话处于 plan-driven 模式（Skill 调用参数写明 `plan-driven mode: implement the frozen queue …`”，dogfood-session-evidence.md 的 Skill args 原文是“plan-driven mode: implement the frozen queue /Users/solosus/dev/ws-ai/solidforge-wt-dispatch-remote/docs/dispatch-tracer-iteration-plan.queue.md”，并记录“6 项、波次 1 = T1/T2/T4 并行（文件集互斥）”。T1/T4 是冻结队列的 item，不是编排器自造的步骤；该句把 dogfood 的例子和 herdr 的测量拼成了一条论据。",
+     "suggestion": "把 T1/T4 改标为 plan-driven 冻结队列 item（其决策点是未被打开的 plan-driven-mode.md 第 4 步），自造任务只用 herdr 的 RED/GREEN 例子，并分开标注两个会话的证据。"
+    },
+    {
+     "defect_id": "het-novel-2",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§3 失效机制 第 4 条（artifact 第 70 行），与第 3 条（第 69 行）",
+     "evidence": "第 70 行：“而模型自行编排出的阶段名（RED pins、GREEN、修复轮、文档轮）不在该表任何阶段名下，不会触发查表”。但被注入的 SKILL.md 自己定义了这两个阶段名（skills/parallel-development/SKILL.md:12-13：“1. RED - Write tests first (expect failure)”“2. GREEN - Implement minimum code (make tests pass)”），第 69 行也承认“即便“写 RED rig 测试钉”部分贴近 `tester` 的第 (2)/(3) 条触发词”。role-agent-mapping.md 按角色而非阶段名组织，触发词覆盖这些任务：Backend Developer 行“English: \"implement\", \"create\", \"build\", \"develop\", \"backend\", \"api\", \"server\", \"rust\", \"cargo\", \"python\"”；Test Engineer 行“English: \"write tests\", \"test coverage\", \"create test cases\", \"unit test\", \"integration test\"”。“不会触发查表”因此与该表的键控方式和第 69 行的让步冲突；证据只显示模型没有查表，不显示表不会匹配。",
+     "suggestion": "把论断收窄为“模型未查表”，并说明 RED/GREEN 是注入 SKILL.md 的 TDD Default 阶段名、role 表按触发词匹配。"
+    },
+    {
+     "defect_id": "het-novel-3",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§3 失效机制 第 4 条（artifact 第 70 行）与结论第 4 点（第 10 行），对照 §2.1（第 44 行）、§2.2（第 54 行）、§3 第 5 条（第 71 行）",
+     "evidence": "第 70 行：“被步骤逐字点名的 leg 才稳定命中”；结论第 10 行：“只有技能步骤逐字写出 agent 名的 leg 才稳定命中”。但 §2.1 第 44 行记录注入文本里“`solidforge:frontend-developer` 出现 4 次（示例）”，§2.2 第 54 行记录“`solidforge:backend-developer` 出现 3 次（示例）”；这些 token 就在 SKILL.md 的 GREEN 示例里（SKILL.md:313-318：“TaskCreate: Implement AppHeader → files: [AppHeader.ts], agent: solidforge:frontend-developer”），而 herdr 的 GREEN 实现派发全部落到通用类型（herdr-session-evidence.md：“2026-12-15T05:53 | `general-purpose` | GREEN implement debts round”）。第 71 行又把 SKILL.md 定为“真实决策上下文是 `SKILL.md` + 工具 schema + 工具回执”。按文档自己的数据，命中与未命中的 leg 在“上下文里有字面 token”这一点上没有区别，文档没有给出区分步骤点名、示例、agent 列表的判据。",
+     "suggestion": "定义“逐字点名”的层级（注入的步骤文本、示例、agent 列表描述），或把机制改写为“流程步骤点名”并解释 GREEN 示例为何未命中。"
+    },
+    {
+     "defect_id": "het-novel-4",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§3 失效机制 第 4 条（artifact 第 70 行）；证据范围见 §2.1（第 44 行）与 §6（第 99 行）",
+     "evidence": "第 70 行：“psv 写 `claim-extractor` / `claim-verifier`，csr 写 `doc-reviewer`，pd 写 `code-reviewer`——这些名字在流程步骤里是字面 token，模型直接复制”。仓库里 psv 的 SKILL.md 步骤不含这两个名字（SKILL.md:48 只写“**Claim extraction** (PSV-I2) — a claim-extraction agent reads the artifact and enumerates”），字面 token 在拉取式参考里：skills/primary-source-verification/references/install.md:43 “1. spawn `solidforge:claim-extractor` (fresh context) → claim list.”、:46 “3. spawn `solidforge:claim-verifier` per claim (given the claim + fetched text) → verdict.”。herdr 证据只测了 pd 的六个参考文件（“tool_use inputs mentioning role-agent-mapping.md: 0”等）和一次 Skill 注入（“## Skill content injection (line 766)”），没有 psv/csr 的 Skill 注入与 install.md 读取记录。herdr 24 个专用 leg 中 15 个（claim-verifier 12、claim-extractor 3）的命名来源因此未验证。",
+     "suggestion": "补 vendored 的 psv/csr Skill 注入与 install.md 读取计数，或把 agent 列表描述列为备选命名来源，并相应收窄第 4 条机制。"
+    },
+    {
+     "defect_id": "het-novel-5",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "§3 失效机制 第 6 条（artifact 第 72 行）",
+     "evidence": "第 72 行：“观察到的编排器模型是 GLM-5.3 / GLM-5.3-Flash / deepseek，不是 Claude。”证据里 GLM-5.3-Flash 只出现在子代理 meta 的 model 字段（herdr-session-evidence.md：“## Model distribution across all subagent metas”，各行 model 为 `GLM-5.3-Flash[1m]`、`modelNotNamed: True`），即被派发方的模型；herdr 编排器自身的模型没有任何记录。本机语料的“models among generic/empty: {'GLM-5.3': 58, 'deepseek-v4.1-flash': 5, 'deepseek-flash': 16}”是调用方模型（本腿在 45bedd10 transcript 复核：assistant 消息 model=GLM-5.3，Agent input.model=None），且只覆盖 79 次 generic/empty 调用，不含 801 次专用 leg 的编排器模型。",
+     "suggestion": "把 GLM-5.3-Flash 标为子代理模型，herdr 编排器模型列为未记录；或补 vendored 的编排器侧模型证据。"
+    },
+    {
+     "defect_id": "het-novel-6",
+     "severity": "warning",
+     "kind": "scope-creep",
+     "location": "§3 失效机制 第 6 条（artifact 第 72 行）",
+     "evidence": "第 72 行：“solidforge 自己的 L6 规则要求“Assume a different-family consumer by default”，但 agent 路由仍依赖同源模型的隐式习惯。”L6 的适用范围是 wrapper 在调用时组装的提示文本（docs/prompt-content-spec.md:14：“runtime-assembled prompt: prompt text a script composes at invocation time (wrapper prompt templates, per-round state injection”；CLAUDE.md 规则 15 同），不是 Agent 工具的 subagent_type 路由。“仍依赖同源模型的隐式习惯”在文档内无证据：§2.1 第 41 行“全部 24 次流程专用 leg 都按名命中”、§2.2 第 52 行“40 次专用 leg 全部正确”显示异源编排器在点名 leg 上全部命中。",
+     "suggestion": "引用 L6 时标明其域是 runtime-assembled prompt；把“依赖同源隐式习惯”改为有证据的表述，或删除。"
+    },
+    {
+     "defect_id": "het-novel-7",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§5 建议 1（artifact 第 85、88 行），对照 §2.3（第 61 行）与 §5 建议 3（第 91 行）",
+     "evidence": "第 85 行把缺省硬拒称为零误报：“（schema 允许省略且默认 `general-purpose`，这是零误报的机械缺口）”，第 88 行又要“给研究类 general-purpose 留显式例外（如任务声明为 research 时只告警或放行）”。§2.3 第 61 行显示 79 次 generic/empty 中 59 次不在 solidforge 仓（“iRead 调研 22、solidforge 本仓 20（其中 14 次是上述 dogfood 会话省略 `subagent_type` 的 Coder/修复调用，6 次是 2026-10-13 的 Panel 评审批次）、car-ai-cam 研究 4、sb-runs campaign 沙箱测试运行 32、零散 1”），19 次省略中有 5 次不在 dogfood 会话；这些调用没有显式类型，不在“研究类 general-purpose”例外的字面范围内。§5 建议 3 把规则限定在“solidforge 流程内禁止省略或用 `general-purpose` / `claude` 顶替实现/测试/文档/评审步骤”，但 §5 建议 1 的钩子没有说明在何处注册、如何判定当前派发属于 solidforge 流程。",
+     "suggestion": "把“零误报”限定为检测器的机械精确性，另行说明钩子的注册层级与生效范围，以及省略型 research/sandbox 调用的处理。"
+    },
+    {
+     "defect_id": "het-novel-8",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§4 对 ADR #55 的评估（artifact 第 77 行）与 §5 建议 1、2（第 86、89 行）",
+     "evidence": "第 86 行：“若要做确定性拒绝，需要先落一个显式绑定输入：例如扩展 queue 元数据或在 dispatch 载荷携带 item_id + platform / DoD-shape 元数据，`plan_queue.py next-item/claim` 据此计算并回显期望的 `subagent_type`”；第 89 行的备选同样以“扩展 queue 元数据后”为前提。ADR #55 已把同一机制记为被拒方案：“Rejected: (b) add an `agent_type` field to the plan-driven Queue Format and derive per item from the queue — schema change to a frozen format plus the plan interpreter would need to author the field; the table is cheaper and keeps the queue format unchanged.”§4 第 77 行评估 ADR #55 时只提“(a) 信任现有加载链”，没有提 (b) 及其记录的理由（冻结格式、plan interpreter 需自造字段）。",
+     "suggestion": "在 §4 或 §5 注明这是 ADR #55 被拒项 (b) 的重新提案，并说明为何现在接受或如何回应其记录的理由。"
+    },
+    {
+     "defect_id": "het-novel-9",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "§3 失效机制 第 1 条（artifact 第 67 行）；证据范围见 §6（第 99 行）",
+     "evidence": "第 67 行：“该会话的 Agent 工具回执只有启动确认（见证据文件），没有类型回显或纠偏提示——编排器收不到反馈信号。”所引证据只有一条，且标明是首次调用：herdr-session-evidence.md “## Agent tool result excerpt (first Agent call, line 520)”，内容为“Async agent launched successfully.”。从 1 条摘录推及 37 次调用是单样本泛化；§6 第 99 行也只声称 vendored 了“Agent 工具回执摘录”。",
+     "suggestion": "改为“首条回执无类型回显”，或补其余调用（尤其通用类型调用）的回执摘录。"
+    },
+    {
+     "defect_id": "het-novel-10",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "结论第 5 点（artifact 第 11 行）与 §5 建议 1（第 86 行）",
+     "evidence": "结论第 11 行：“对实现/测试/文档类 `general-purpose` 按确定性 row-match 警告或拒绝”。§5 第 86 行则说当前没有确定性输入：“对 `general-purpose` / `claude` 的判断目前只能是启发式（description/prompt 关键词接近 description-as-router；`plan-driven-mode.md` 的 Queue format 现行字段没有 platform / DoD-shape），因此默认只发 advisory warning，不硬拒（rule 4）。若要做确定性拒绝，需要先落一个显式绑定输入”。摘要把尚不存在的确定性 row-match 写成了可用的拒绝依据。",
+     "suggestion": "摘要改为“当前启发式告警；补显式绑定后才可确定性拒绝”。"
+    },
+    {
+     "defect_id": "het-novel-11",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§5 建议 3（artifact 第 93 行）",
+     "evidence": "第 93 行：“让专用 agent 具有可观测差异（工具限制、输出契约、模型/效度配置），减少与 `general-purpose` 的等价感。”工作区约定（~/.claude/CLAUDE.md “Agent Definition Conventions”，项目 CLAUDE.md 声明两者同时适用）规定：“Do not hardcode `model` or `max_turns`. Omit to inherit from parent agent or framework defaults, maintaining flexibility. Only set explicitly when the task has a hard dependency on specific model capabilities.”文档没有说明“模型/效度配置”落在 agent 定义 frontmatter 还是派发调用参数，也没有引用该约定及其例外条件。",
+     "suggestion": "标明配置位置；若指 agent frontmatter，需引用 Agent Definition Conventions 并说明硬依赖条件。"
+    },
+    {
+     "defect_id": "het-novel-12",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§5 建议 1（artifact 第 85 行）与 §6（第 99-101 行）",
+     "evidence": "第 85 行把硬拒建立在 PreToolUse 钩子能力上：“`Agent`/`Task` 的 `tool_input` 缺 `subagent_type` 时直接 deny”。该能力的来源是 Claude Code 的 hooks 文档（docs/claude-mods-impact-assessment.md:46：“a classic PreToolUse hook with matcher `Task` receives `tool_input` on stdin and can block the call today — via exit code 2 or `hookSpecificOutput.permissionDecision: \"deny\"` (hooks-guide.md, fetched this session”），而漂移现场是 herdr 机器上的 FleetView 环境（herdr-session-evidence.md：“FleetView's default when no agent name is typed.”）。证据里没有该环境是否执行 PreToolUse 钩子、是否认 exit 2 或 permissionDecision 的记录，本腿无法访问 solosus-wks 核实；§6 未披露这一点。",
+     "suggestion": "在 §6 增加一条未验证项：herdr/FleetView 环境的 PreToolUse 钩子能力。"
+    },
+    {
+     "defect_id": "het-novel-13",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§2.1（artifact 第 27-46 行）与 §3 第 1-3 条（第 67-69 行）",
+     "evidence": "herdr 原始 transcript 在远程机器上（§6 第 101 行：“原始 transcript 仍在 `solosus-wks`”），本腿无法访问。§2.1 的 37 次调用与类型分布、thinking 0 次、Skill 注入 39,603 字符、compact_boundary 05:28:48Z、37 个 meta 的模型分布，以及 §3 第 1-3 条引用的 herdr 事实，都只对照了 vendored 的 authority/herdr-session-evidence.md，没有独立复算。",
+     "suggestion": "保留为覆盖披露；需要独立复核时，在有 SSH 通道的 leg 重跑抽取。"
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-tools-star-misquote",
+     "action": "fixed",
+     "note": "Quoted listing label corrected: solidforge developer agents show `(Tools: All tools)` with no `tools:` frontmatter; `(Tools: *)` reserved for the built-in claude/general-purpose rows. Frontmatter checks appended to authority/commit-log-evidence.md and the herdr listing excerpt remains in authority/herdr-session-evidence.md."
+    },
+    {
+     "defect_id": "F2-model-uniformity-evidence-gap",
+     "action": "fixed",
+     "note": "Added model distribution across all 37 subagent metas (all `GLM-5.3-Flash[1m]`, launchedWithDefaults=true, modelNotNamed=true), specialist metadata samples, and the `grep '^model:' agents/*.agent.md` = 0 check to the evidence files; artifact casing aligned to the literal meta spelling."
+    },
+    {
+     "defect_id": "F3-compaction-config-inference",
+     "action": "fixed",
+     "note": "Compaction explanation downgraded to a temporal correlation/hypothesis; removed the unsupported 'no config change' assertion and the causal claim that compaction erased the precedent. Evidence records only the boundary timestamp and the claude/general-purpose timestamp split."
+    },
+    {
+     "defect_id": "F4-corpus-totals-missing-other-typed",
+     "action": "fixed",
+     "note": "Added the third category to §2.3 and C6: 23 other-typed calls (Explore 12, claude-code-guide 6, fork 3, bare code-reviewer 2); 801 + 79 + 23 = 903; reconciliation note appended to authority/local-corpus-evidence.md."
+    },
+    {
+     "defect_id": "F5-dogfood-enumeration-omits-t3",
+     "action": "fixed",
+     "note": "Enumeration now matches the 14 evidence rows: T1/T2/T4 wave-1 implementations, T3 implementation, T1–T5 review-fix rounds + consolidated fixes, boundary memo 13-finding fix, and apply boundary amendment to proposal."
+    },
+    {
+     "defect_id": "F6-hook-rowmatch-binding-undefined",
+     "action": "fixed",
+     "note": "Hard deny narrowed to the deterministic gap (missing subagent_type); generic-on-implementation/test/docs downgraded to advisory warning because description/prompt classification is heuristic and the current Queue format has no platform/DoD-shape field. Deterministic rejection now explicitly requires an added metadata binding (extended queue metadata / dispatch payload echoed by plan_queue.py). Alternative similarly conditioned; C8 updated."
+    },
+    {
+     "defect_id": "F7-trigger-match-overbroad",
+     "action": "fixed",
+     "note": "Removed the universal 'matches no trigger' claim; kept the narrower task-shape examples that are outside the trigger lists and the stronger observation that the orchestrator never consulted the descriptions (0 thinking mentions, 0 reference opens); noted tester triggers may partially overlap 'Write RED rig pins'."
+    },
+    {
+     "defect_id": "F8-git-commit-claims-unchecked",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect: the same-family leg ships Read/Grep/Glob only by design; commit hashes/dates were verified orchestrator-side with git and vendored in authority/commit-log-evidence.md; carried in the convergence-record coverage notes."
+    },
+    {
+     "defect_id": "F9-remote-herdr-and-harness-claims-unverified",
+     "action": "rejected",
+     "note": "Coverage disclosure with fixes applied where possible: vendored all-37 meta model distribution, specialist samples, and the Agent tool-result excerpt; removed the unverified gpui-kit/poolFamilyFit example; narrowed the harness-feedback sentence to schema + tool-result-grounded wording. The remote transcript remains on solosus-wks and is disclosed."
+    },
+    {
+     "defect_id": "het-novel-1",
+     "action": "fixed",
+     "note": "Verified: T1/T4 are frozen plan-driven queue items, not ad-hoc orchestrator steps. §3.3 now keeps T1/T4 as plan-driven queue items (decision point = the unopened plan-driven-mode.md step 4) and uses only herdr ad-hoc tasks (Write RED rig pins for debts, GREEN implement debts round, Write debts-round docs) for the self-orchestration claim."
+    },
+    {
+     "defect_id": "het-novel-2",
+     "action": "fixed",
+     "note": "Verified: role-agent-mapping is trigger-keyed and SKILL.md defines RED/GREEN; evidence only shows no lookup occurred. §3.4 narrowed to 'the model did not consult the table' (0 tool opens of role-agent-mapping.md) and explicitly notes the table is organized by role/triggers, not by RED/GREEN phase name."
+    },
+    {
+     "defect_id": "het-novel-3",
+     "action": "fixed",
+     "note": "Verified: SKILL.md GREEN examples carry solidforge:frontend-developer x4 yet the GREEN dispatch was general-purpose. §3.4 and conclusion now distinguish actionable spawn instructions from example tokens and state the GREEN example counter-example explicitly."
+    },
+    {
+     "defect_id": "het-novel-4",
+     "action": "fixed",
+     "note": "Verified: psv SKILL.md does not carry claim-extractor/claim-verifier; those names live in references/install.md:43,46 and the agent-list descriptions. §3.4 corrected and the citation checks are vendored in authority/commit-log-evidence.md."
+    },
+    {
+     "defect_id": "het-novel-5",
+     "action": "fixed",
+     "note": "Verified: herdr's orchestrator model is not recorded; only subagent metas show GLM-5.3-Flash[1m]. §3.6 now states caller models per corpus (GLM-5.3 / deepseek-flash / deepseek-v4.1-flash), dogfood orchestrator GLM-5.3, herdr orchestrator model unrecorded."
+    },
+    {
+     "defect_id": "het-novel-6",
+     "action": "fixed",
+     "note": "Verified: L6 / rule 15 governs runtime-assembled prompts, not agent-list routing. §3.6 now says the L6 reference is only an extrapolation, not a current requirement."
+    },
+    {
+     "defect_id": "het-novel-7",
+     "action": "fixed",
+     "note": "Verified: 19 omitted calls include 5 outside the dogfood session (research/sandbox). §5 item 1 and the conclusion now scope the hard-deny to solidforge-active/opt-in registration, add research/sandbox exemptions, and limit 'zero false positives' to the detector's mechanical exactness."
+    },
+    {
+     "defect_id": "het-novel-8",
+     "action": "fixed",
+     "note": "Verified: ADR #55 rejected (b) is adding an agent_type field to the queue format. §4 and §5 item 1/2 now mark the extended-queue-metadata proposal as a re-proposal requiring that ruling to be reopened with rationale and migration cost."
+    },
+    {
+     "defect_id": "het-novel-9",
+     "action": "fixed",
+     "note": "Verified and strengthened: appended an all-Agent tool-result scan to authority/herdr-session-evidence.md (56 entries, all start with 'Async agent launched successfully.', 0 contain subagent_type); §3.1 now cites all 56 rather than one sample."
+    },
+    {
+     "defect_id": "het-novel-10",
+     "action": "fixed",
+     "note": "Conclusion bullet 5 realigned with §5: deterministic deny only for missing subagent_type (within scope), advisory/heuristic for generic implementation/test/docs until an explicit platform/DoD binding exists."
+    },
+    {
+     "defect_id": "het-novel-11",
+     "action": "fixed",
+     "note": "§5 item 3 now defers to the workspace Agent Definition Conventions (no hardcoded model/max_turns; only with a hard dependency on specific model capabilities) and requires stating whether config lives in frontmatter or dispatch args."
+    },
+    {
+     "defect_id": "het-novel-12",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect: §6 now explicitly lists the unverified herdr/FleetView PreToolUse Task-matcher hook capability and requires on-environment verification before implementation; the hook-capability claim stays scoped to the Claude Code hooks doc citation."
+    },
+    {
+     "defect_id": "het-novel-13",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect: §6 now states the external leg cannot access the remote transcript and can only check vendored evidence; independent recomputation requires an SSH-capable leg. The remote transcript remains on solosus-wks."
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "same_source_findings": 6,
+   "hetero_findings": 14,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "F1-context-inventory-omits-injected-listing",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "artifact §3.3 and §3.5 (description-as-router / progressive disclosure)",
+     "evidence": "Artifact §3.3 says `模型也从未查询这些描述（thinking 0 次、references 未读）` and §3.5 says `真实决策上下文是 SKILL.md + 工具 schema + 工具回执`; but authority/herdr-session-evidence.md records `Agent listing excerpts (from system-injected listing, line 1359)` containing the solidforge:backend-developer/frontend-developer/tester descriptions that the artifact itself cites in §3.3 (第 (2)/(3) 条触发词) and §3.6 (agent 列表描述 / FleetView 的 agent 列表). The descriptions were injected into context, not fetched; the 0-thinking count measures only mentions of subagent_type/general-purpose, so `从未查询` and a context inventory that omits the system-injected listing misstate what the evidence shows.",
+     "suggestion": "Include the system-injected agent listing in §3.5's decision-context inventory and rephrase §3.3 as descriptions were present in the injected listing but no thinking block referenced subagent_type/general-purpose."
+    },
+    {
+     "defect_id": "F2-agent-matcher-unsourced",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "artifact §4 (钩子边界) and §5 recommendation 1",
+     "evidence": "Artifact §4 claims `PreToolUse 的 Task/Agent matcher 是今天唯一能看见每一次派发、并拒绝缺省字段的确定性表面` and §5 says `Agent/Task 的 tool_input 缺 subagent_type 时直接 deny`; the cited source docs/claude-mods-impact-assessment.md:46 states only `a classic PreToolUse hook with matcher Task receives tool_input on stdin and can block the call today`. The `Agent` matcher name is not attested in the cited source (the herdr transcript and local corpus call the tool `Agent`, but that is the tool name, not the hook matcher); §5 discloses only that herdr/FleetView hook execution is unverified, not that the Agent matcher itself is unverified.",
+     "suggestion": "Cite a current hooks source or the herdr/FleetView probe for the Agent matcher name, or scope the capability claim to matcher Task and flag the Agent tool-name-to-matcher mapping as unverified."
+    },
+    {
+     "defect_id": "F3-roles-md-line-citation",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "artifact §3.5 (progressive disclosure)",
+     "evidence": "Artifact §3.5 says `SKILL.md:77 的“Assign roles → references/roles.md”也只是个一行指针文件（roles.md:1）`; in skills/parallel-development/references/roles.md line 1 is the heading `# AI Agent Role Definitions`, line 2 is blank, and the pointer `See [role-agent-mapping.md](role-agent-mapping.md) for complete role definitions, trigger keywords, and agent mappings.` is line 3 (the file is 3 lines, not one).",
+     "suggestion": "Cite roles.md:3 and describe it as a three-line heading-plus-pointer file."
+    },
+    {
+     "defect_id": "F4-omitted-five-classification-unsupported",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "artifact §5 recommendation 1 (生效范围)",
+     "evidence": "Artifact §5 says `本机语料 19 次省略中 14 次在 dogfood 会话，另 5 次为 research / sandbox 调用`; the vendored authority/local-corpus-evidence.md gives only the type split `{'general-purpose': 59, 'claude': 1, None: 19}` and project totals (iRead 22, solidforge 20, car-ai-cam 4, sb-runs campaign 32, pf-anchors 1), with no cross-tab of the 19 omitted calls by project, so the attribution of the remaining five to research/sandbox (rather than car-ai-cam or pf-anchors) is not derivable from the cited evidence.",
+     "suggestion": "Add the per-project breakdown of the 19 omitted calls to local-corpus-evidence.md, or soften the claim to say the remaining five lie outside the solidforge repo."
+    },
+    {
+     "defect_id": "F5-commit-history-coverage",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "artifact §1 table and §6",
+     "evidence": "The §1 table's commit-history/attribution claims (2026-06-25 095e032 ADR #29; 2026-08-24 5d0b493 ADR #55; dbbce21, 082bc7b; 2026-09-23/24 85dc889, 5d3a50a) are commit-date/change-attribution claims; this leg has only Read/Grep/Glob and no git channel, so they are not independently adjudicable from current repo state. I could only confirm that the vendored authority/commit-log-evidence.md reproduces the same commit list (itself a working-tree snapshot), not the git history; the artifact discloses this in §6.",
+     "suggestion": "Keep the §6 coverage disclosure; independent verification requires a git-enabled leg or the raw commit objects."
+    },
+    {
+     "defect_id": "F6-corpus-extraction-coverage",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "artifact §2.1, §2.2, §2.3",
+     "evidence": "The herdr-session statistics (37 unique calls, 56 tool results, 39,603-char Skill text, 0 thinking mentions, 05:28:48Z compaction, 37 metas), dogfood-session statistics (54 calls, 14 omitted, 39,952-char Skill text) and local-corpus statistics (903 calls, 801/79/23 split, project/monthly shares) come from vendored extraction files (authority/herdr-session-evidence.md, dogfood-session-evidence.md, local-corpus-evidence.md). I did not re-run the SSH transcript extraction or rescan ~/.claude/projects/*.jsonl, so the underlying per-call counts were not independently recomputed. Directly verified repo-state facts: the cited doc anchors, SKILL.md/marker counts (subagent_type 0, solidforge:frontend-developer 4, solidforge:backend-developer 3, role-agent-mapping.md 8 occurrences, plan-driven-mode.md 2 markers), plan-driven table rows (8) and lines (:167 step 4), platforms.json has no dispatch mapping, agent frontmatter has 0 model overrides and developer agents have no tools: restriction, and /Users/solosus/.claude/skills/solidforge/skills/parallel-development/references/plan-driven-mode.md resolves through the skill path (symlink-ness itself is not testable with Read/Grep/Glob).",
+     "suggestion": "Keep the §6 provenance notes; a leg with SSH access or a raw-corpus rescan should recompute the vendored counts."
+    },
+    {
+     "defect_id": "het-novel-1-example-token-counterexample-post-compaction",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "结论 第 3 条（artifact 第 10 行）与 §3 失效机制 第 4 条（第 70 行）；对照 §2.1（第 45 行）",
+     "evidence": "Artifact 结论：“仅在示例文本里出现 token 不够（SKILL.md GREEN 示例 4 次出现 `solidforge:frontend-developer`，同轮 GREEN 派发仍是 `general-purpose`）”；§3.4：“相反，`SKILL.md` 的 GREEN 示例 4 次出现 `solidforge:frontend-developer`，但 herdr 的 GREEN 实现派发仍落到 `general-purpose`——示例 token 不等于动作指令。” Authority（herdr-session-evidence.md）只记录注入位置与计数 “## Skill content injection (line 766) … count(solidforge:frontend-developer) = 4”（无时间戳）与 “- system compact_boundary 2026-12-15T05:28:48.706Z”，而三次 GREEN 派发都在压缩之后：“2026-12-15T05:53 | `general-purpose` | GREEN implement debts round”（另两次 07:09、08:59）。Artifact §2.1 自述“这只是时间上的相关：未检视压缩内容，也未做配置 diff”，§3.2 又假设“压缩有可能抹掉此前的命名先例”。因此证据无法确立 05:53 时那 4 个示例 token 仍在上下文里，“同轮”是未被记录的桥接断言；这是全文区分“动作点名”与“示例 token”的唯一反例，§5.3 的建议依赖它。",
+     "suggestion": "把反例限定为“注入文本中出现过该 token；压缩内容未检视，无法确认 GREEN 派发时仍在上下文”，或补 vendored 的注入时间戳与压缩保留内容。"
+    },
+    {
+     "defect_id": "het-novel-2-adr33-scheduling-gloss",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§4 对既有设计决策的评估 — 钩子边界（第 80 行）；对照 §1 表第 4 行（第 20 行）",
+     "evidence": "Artifact：“校验一个可编码的元数据字段，是否真的等同于接管调度/裁定语义（ADR #14/#33 约束的是后者）”。ADR #33（skills/parallel-development/references/design-decisions.md:250）：“the loop's verdict dispatch (pass / rewrite / rollback / revision-channel) is a SEMANTIC model judgment … not code routing, so the loop cannot be reduced to a deterministic script; only its deterministic parts (gate→action, breaker counters, parallel scheduling) could be scripted”。Artifact 自己引用的 docs/pd-programmability-evaluation.md 同样写明：:36 “| P — concurrency scheduler (§3.2) | register | ADR #33-named scriptable part; conflict decisions become recorded artifacts | none |”、:54 “ADR #33 names \"parallel scheduling\" as a scriptable deterministic part.”。即 #33 保护的是 verdict dispatch（裁定），并把 parallel scheduling 列为可脚本化部分；把它并入“#14/#33 约束调度/裁定语义”与被引来源冲突。ADR #14（design-decisions.md:108）确把 scheduling 归 orchestrator，误并的是 #33。另：#14/#33 均未 vendored 进 authority/verification-snapshot.md，而这句裁定问题以它们为据。",
+     "suggestion": "把括号注改为“ADR #14 把 scheduling/dispatch 归 orchestrator 控制面；ADR #33 只把 verdict dispatch 判为语义裁定，并点名 parallel scheduling 可脚本化”，并把 #14/#33 相关行 vendored 进 authority。"
+    },
+    {
+     "defect_id": "het-novel-3-deny-message-resolver-undefined",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§5 建议 1 第 1 个子项（第 85 行）；对照第 2 个子项（第 86 行）与 §3 第 3 条（第 69 行）",
+     "evidence": "Artifact：“确定性硬拒只落在无歧义的表面：Agent 工具（声明中的 hook matcher `Task`；`Agent` matcher 名称未验证）的 `tool_input` 缺 `subagent_type` 时直接 deny（schema 允许省略且默认 `general-purpose`；检测器本身机械精确），deny 文本给出解析出的候选 `solidforge:*` 类型，让模型带正确字段重试。” 下一子项说唯一的确定性类型输入尚不存在：“对 `general-purpose` / `claude` 的判断目前只能是启发式（description/prompt 关键词接近 description-as-router；`plan-driven-mode.md` 的 Queue format 现行字段没有 platform / DoD-shape）……若要做确定性拒绝，需要先落一个显式绑定输入：例如扩展 queue 元数据或在 dispatch 载荷携带 item_id + platform / DoD-shape 元数据”。§3.3 论证按描述路由不覆盖编排器自造任务。因此硬拒路径里“解析出的候选”只能来自 prompt/description（启发式）或尚不存在且须重开 ADR #55 (b) 的 queue 绑定，文档没有说明是哪一种；建议标题是“强制 + 解析合一”，解析这一半在确定性路径上没有定义。这是第 1 轮同源 F6（generic 类型路径）修复后留在缺省路径上的残余。",
+     "suggestion": "写明缺省路径候选类型的来源：若用 prompt/description 启发式，就在 deny 文本里标为建议而非“解析出的”；否则把候选提示也以显式绑定为前提。"
+    },
+    {
+     "defect_id": "het-novel-4-hook-scope-predicate-undefined",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§5 建议 1 第 1、5 个子项（第 85、89 行）与建议 3 第 1 个子项（第 92 行）",
+     "evidence": "Artifact：“硬拒应注册在 solidforge 工作流激活范围（或 opt-in）并给研究/sandbox 声明留例外，否则会误伤”；“并给研究类 general-purpose 留显式例外（如任务声明为 research 时只告警或放行）”；§5.3：“solidforge 流程内禁止省略或用 `general-purpose` / `claude` 顶替实现/测试/文档/评审步骤”。文档没有定义钩子如何判定一次派发属于“solidforge 工作流激活范围”或“研究/sandbox 声明”：被引能力来源（claude-mods-impact-assessment.md:46）给钩子的输入只有 “receives `tool_input` on stdin”；语料里 19 次省略分布在三个项目（local-corpus-evidence.md：“19 omitted calls: solidforge repo 14 (dogfood session 45bedd10 T1-T5/fix/boundary), car-ai-cam 4 (research tasks), sb-runs/campaign3/spread-s0 1 (Probe Python execution ability)”）；而 §3.3 恰恰论证 description/prompt 关键词分类不覆盖编排器自造的 task shape。“opt-in”也没有落到具体载体（settings / env / 项目文件）。这是第 1 轮异源 novel-7 修复后留下的残余：范围被点名，判定谓词未定义。",
+     "suggestion": "给出生效范围的可判定信号（如项目级 opt-in + loop-state/plan-queue 状态文件存在性）与 research/sandbox 例外的声明载体（如 description 前缀或显式字段）。"
+    },
+    {
+     "defect_id": "het-novel-5-next-item-not-mandatory",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "§5 建议 2（第 90 行）；对照 §5 建议 1 第 2 个子项（第 86 行）",
+     "evidence": "Artifact：“把类型解析挂到本来就必经的 CLI 输出上——在扩展 queue 元数据（同上，须重开 ADR #55 (b)）后，`plan_queue.py next-item/claim` 返回该 item 应使用的 `subagent_type`”；§5.1：“`plan_queue.py next-item/claim` 据此计算并回显期望的 `subagent_type`”。SKILL.md:63 确实规定 “3. **Chain** — `plan_queue.py next-item` → `claim` → run steps 2–5 for that item's sub-scope → `complete`/`block`.”，但在文档实测的唯一 plan-driven 会话（45bedd10，§2.2）里 `next-item` 从未被调用：本腿重扫该 transcript，含 `next-item` 的 Bash 命令为 0 条，`claim` 出现在 4 条命令里（如 “for id in T1 T2 T4; do python3 skills/parallel-development/infra/scripts/plan_queue.py claim $id”）。vendored 的 dogfood-session-evidence.md 也没有 plan_queue 调用计数，所以“本来就必经”既不被 authority 也不被原始 transcript 支持（对 `next-item` 而言）。",
+     "suggestion": "把备选方案的挂点收窄为实测必经的 `claim`（或先说明 next-item 需成为强制步骤），并在 evidence 里补 plan_queue 调用计数。"
+    },
+    {
+     "defect_id": "het-novel-6-monthly-generic-share-conflates-non-workflow",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§2.3 第 3、4 个子项（第 62-63 行）",
+     "evidence": "Artifact：“月度 generic 占比：9 月 0/75（0%）、10 月 27/306（9%）、11 月 51/451（11%）、12 月 1/71（1%，样本小）。ADR #55 落地后漂移仍在发生。” 以及 “分工稳定：评审/核验 leg 几乎 100% 用专用 agent；实现/修复/文档/临时阶段滑向通用类型。” Authority（local-corpus-evidence.md）对同一批 79 次的说明是：“`iRead` calls are web-research tasks; `sb-runs/campaign3` are sandbox test-runner calls (not solidforge workflow).”，启发式分类标为 “Keyword-heuristic task classification (ADVISORY, not load-bearing)” 且最大一类是 “generic-research-like : 34”。本腿按同一方法重扫原始语料并按月×项目交叉：10 月 27 = solidforge 仓 6（Panel）+ iRead 21；11 月 51 = solidforge 仓 14（dogfood）+ sb-runs 32 + car-ai-cam 4 + 零散 1；12 月 1 = iRead 1。即 79 次里 59 次不在 solidforge 仓内，仓内 generic 占比是 10 月 6/306、11 月 14/451、12 月 0/71；把全语料 9%/11% 读作“ADR #55 落地后漂移”把研究/沙箱调用与 ADR #55 漂移类混为一谈。",
+     "suggestion": "月度数字后补仓内/仓外拆分，或把结论改为“仓内 plan-driven 会话仍有 14 次缺省漂移（11 月）；全语料 generic 率 mostly 来自非 solidforge 项目”。"
+    },
+    {
+     "defect_id": "het-novel-7-model-breakdown-without-denominator",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "§3 失效机制 第 6 条（第 72 行）",
+     "evidence": "Artifact：“本机语料中 generic/empty 调用的调用方模型为 GLM-5.3（58）、deepseek-flash（16）、deepseek-v4.1-flash（5）”，置于机制标题“不同家族编排器 + 两个内置 catch-all”之下。Authority 只给 generic 子集的模型计数（“models among generic/empty: {'GLM-5.3': 58, 'deepseek-v4.1-flash': 5, 'deepseek-flash': 16}”），没有全语料分母。本腿重扫同一语料得到全量调用方模型分布 GLM-5.3 597、deepseek-flash 165、GLM-5.3-Flash 71、deepseek-v4.1-flash 54、wg/zhipu/glm-5.3-flash 11、GLM-5.4 5；各模型 generic 率为 9.7% / 9.7% / 9.3%，GLM-5.3-Flash 为 0/71。即 58/16/5 只是语料模型分布的镜像，三种模型的 generic 率持平，语料内也没有 Claude 家族编排器可作对照；该统计支撑不了“不同家族编排器”这一机制项。",
+     "suggestion": "补全语料分母与各模型 generic 率，或把第 6 条改写为“两个内置 catch-all”并把模型分布标为背景。"
+    },
+    {
+     "defect_id": "het-novel-8-receipt-count-56-vs-37",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§3 失效机制 第 1 条（第 67 行）；对照 §2.1（第 29 行）",
+     "evidence": "Artifact：“37 次唯一 Agent 调用（按 tool_use id 去重；截至 2026-12-15T09:16Z 快照）” 与 “该会话 56 条 Agent 工具回执均以“Async agent launched successfully.”为首行、0 条含 `subagent_type`（见证据文件）”。Authority 同时记录 “Total unique Agent calls: 37” 与 “tool_result entries whose tool_use_id belongs to an Agent tool_use: 56 (39 distinct strings)”。37 次派发对应 56 条回执（且 distinct 字符串 39 > 37）在文档与证据里都没有计数规则解释；文档只给调用的去重规则。本腿重扫 dogfood 会话，回执与调用是 1:1（54 条 tool_result 对 54 个唯一 tool_use id），所以 56 不是 harness 固有特性，更可能是 transcript 重复行（调用本身也需按 id 去重），但文档把 56 当作“回执”数来支撑“没有类型回显”。",
+     "suggestion": "说明 56 是去重前的 tool_result 行数并给出 37 次调用对应的回执数，或把该句改为去重后的计数。"
+    },
+    {
+     "defect_id": "het-novel-9-thinking-keyword-inference",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "§2.1（第 42 行）与 §3 失效机制 第 2 条（第 68 行）；对照 §6",
+     "evidence": "Artifact：“在可检索的 assistant thinking 块中，`subagent_type` / `general-purpose` 出现 0 次；模型详细规划 prompt、文件所有权、验收条件，但从不把“类型”当作决策项。” 与 “thinking 从未出现类型权衡，类型字段由先验/习惯填上。” Authority 的全部依据是一行 “assistant thinking blocks containing subagent_type / general-purpose / general purpose: 0”：三词关键词计数，没有块数、没有摘录、也没有说明“可检索”排除了什么。该度量对换一种措辞的类型权衡不敏感：在文档实测的另一会话（45bedd10）里，同样三个词在 289 个 thinking 块中出现 0 次，但有 25 个块提到 `solidforge:` / “subagent” / “agent type”，其中 plan-driven 阶段就有 “Three parallel subagents.  Each brief needs: worktree path, the item's DoD (verbatim from the plan), the relevant proposal contracts”（2026-11-07T02:43:22Z）和 “Dispatch a fix agent (or do inline? The fixes are precise and bounded — a fix subagent keeps churn out of my context”（2026-11-07T02:57:12Z）。所以“0 次提及”与“思考过该派哪个 agent”并不矛盾，“从不把类型当作决策项”和因果性的“类型字段由先验/习惯填上”都不能由该计数推出；§6 也没有披露 thinking 块的覆盖范围。",
+     "suggestion": "把结论收窄为“可检索 thinking 中未出现这三个词”，补 thinking 块总数与检索词表，并把“由先验/习惯填上”标为假设。"
+    },
+    {
+     "defect_id": "het-novel-10-mechanism4-discriminator-undefined",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§3 失效机制 第 4 条（第 70 行）；对照第 3 条（第 69 行）与结论 第 3 条（第 10 行）",
+     "evidence": "Artifact §3.4：“流程动作明确点名（或 agent 列表描述直接命中）的 leg 才稳定命中；仅在示例里出现 token 不够。” 其依据是 csr SKILL.md:41,47 与 pd SKILL.md:157 的 spawn 句、psv 名字在 “拉取式 `references/install.md:43,46` 及 agent 列表描述里”，反例是 GREEN 示例 token。§3.3 却写：“这些描述也实际出现在系统注入的 agent 列表里（见证据文件）；但 thinking 块 0 次提及 `subagent_type` / `general-purpose`，也没有按描述路由的证据”。命中类与未命中类的名字都在上下文里出现过（SKILL.md 正文或注入的 agent 列表），文档没有给出区分“流程动作明确点名”“agent 列表描述直接命中”“示例 token”“描述在列表里但未路由”的可判定标准——例如列表里 “Spawn it as the extraction step (PSV-I2) of a psv run” 与 “Use when: (2) Adding unit, integration, or E2E tests” 同属注入描述。按现有措辞，第二个析取项使规则不可证伪（任何命中都可归因于“描述直接命中”）。这是第 1 轮异源 novel-3 要求定义层级后留下的残余；§5.3 “把规则绑定到“派发动作”而非阶段名”依赖该标准。",
+     "suggestion": "给出可判定的分层（如：注入 SKILL.md 中的祈使 spawn 句 + 流程步骤 ID > agent 列表中点名流程步骤的描述 > 触发词样例 / TaskCreate 示例），并说明每层的命中证据。"
+    },
+    {
+     "defect_id": "het-novel-11-listing-default-conflict-unreconciled",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§2.1（第 43 行）、§3 失效机制 第 1 条（第 67 行）与 §5 建议 1（第 85 行）；对照 §3 第 6 条（第 72 行）",
+     "evidence": "Artifact：“工具说明写明省略时默认 `general-purpose`” / “省略即 `general-purpose`” / “（schema 允许省略且默认 `general-purpose`；检测器本身机械精确）”，§3.6 又引用 “FleetView 的 agent 列表同时有 `claude` 和 `general-purpose` 两个 catch-all”。同一份 authority 的列表摘录对默认值的说法相反：“- claude: Catch-all for any task that doesn't fit a more specific agent. FleetView's default when no agent name is typed. (Tools: *)”。文档把工具说明版本当作 herdr/FleetView 会话的既定事实，而该会话没有任何省略型调用可观测（37 次全部显式带类型，13 次通用类型也是显式 `claude`/`general-purpose`），也没有指出列表里这句冲突。本腿在本会话（同一 FleetView 列表、同一默认子代理模型）做了一次省略 `subagent_type` 的探针，meta 为 `{\"agentType\":\"general-purpose\",\"isBuiltIn\":true,\"launchedWithDefaults\":true,…,\"model\":\"GLM-5.3-Flash[1m]\",\"modelNotNamed\":true}`——Artifact 的版本成立、列表文案有误导性，但这个消解既不在文档里也不在 authority 里。",
+     "suggestion": "在 §2.1/§3.6 注明注入列表对 `claude` 的描述与工具说明冲突，并记录一次省略型探针结果（general-purpose），让 §5.1 的理由落在该环境的观测上。"
+    },
+    {
+     "defect_id": "het-novel-12-hooks-doc-label-secondary-source",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§5 建议 1 第 4 个子项（第 88 行）；对照 §1 表 第 5 行（第 21 行）",
+     "evidence": "Artifact：“能力来源是 Claude Code hooks 文档（`claude-mods-impact-assessment.md:46`，其中只记录 matcher `Task`）”。被引的 docs/claude-mods-impact-assessment.md 不是 hooks 文档，而是本仓评估记录（commit c308191 “docs: claude-mods (function hooks) impact assessment — csr-converged + backlog row”），它自己把能力来源写成二手转述：“(hooks-guide.md, fetched this session; the top-level `decision: \"block\"` shape belongs to PostToolUse/Stop, NOT PreToolUse; `subagent_type` is the Task tool's input field per this workspace's own dispatch table)”。首选建议的能力依据因此是“评估文档对未 vendored 外部文档的转述”：hooks-guide.md 无 URL、无版本、不在 authority/ 里，本腿无法核对。§1 表第 5 行已正确称其为“评估记录”，两处措辞不一致。",
+     "suggestion": "改为“能力记录见 claude-mods-impact-assessment.md:46（转述 hooks-guide.md）”，并把 hooks-guide.md 的 URL/版本 vendored 进 authority，或标明该外部文档未核对。"
+    },
+    {
+     "defect_id": "het-novel-13-remote-herdr-unreachable",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§2.1、§3 第 1-3 条、§6 覆盖披露",
+     "evidence": "本腿尝试只读 SSH（solosus-wks@192.168.0.105，BatchMode，ConnectTimeout=6）返回 `ssh: connect to host 192.168.0.105 port 22: Operation timed out`，因此 §2.1 的 37/24/13 分布、56 条回执、39,603 字符注入、thinking 0 次、05:28:48Z 压缩、37 个 meta 的模型分布，以及 Skill 注入相对压缩边界的先后（见 novel-1）只能对照 authority/herdr-session-evidence.md，未独立复算；herdr/FleetView 是否执行 PreToolUse 钩子同样无法在此环境探测（不得改文件）。本腿独立核实并通过的部分：commit hash/日期/改动文件（git：095e032、5d0b493、dbbce21、082bc7b、85dc889、5d3a50a、c308191）；pd SKILL.md 的指纹计数与注入文本一致（role-agent-mapping.md 8、solidforge:frontend-developer 4、solidforge:backend-developer 3、subagent_type 0、platform-derived 0，且 SKILL.md 自 2026-08-25 未变）；plan-driven-mode.md:167-181 的 8 行表与 2 个 marker；roles.md 3 行；SKILL.md:59/63/77；csr SKILL.md:41/47/48；psv install.md:43,46；ADR #14/#29/#33/#55；platforms.json 无 dispatch 映射；agent frontmatter；本机语料 903→905（79 generic、59/19/1、项目与月度分布）；dogfood 54/40/14、14 次省略在 meta 中 agentType=general-purpose、54 条回执、0 次打开分派文档；tianwang-waf 目录确无 transcript。",
+     "suggestion": "保留 §6 披露；需要独立复核时由有 SSH 通道的 leg 重跑抽取。"
+    },
+    {
+     "defect_id": "het-novel-14-psv-csr-naming-source-not-in-authority",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§3 失效机制 第 4 条（第 70 行）",
+     "evidence": "Artifact：“psv 的 `claim-extractor` / `claim-verifier` 名字在拉取式 `references/install.md:43,46` 及 agent 列表描述里”。vendored 的 herdr 证据只记录一次 Skill 注入（“## Skill content injection (line 766)”，head 为 “/home/solosus/.claude/plugins/cache/solidforge/solidforge/da69128f/skills/parallel-development  # Parallel De”），列表摘录只有六个 agent（claude、general-purpose、backend-developer、documentation-writer、frontend-developer、tester），没有 claim-extractor/claim-verifier 行，没有 psv/csr 的 Skill 注入，也没有 install.md 的读取计数。因此 24 个命中 leg 中的 15 个（claim-verifier 12 + claim-extractor 3）的上下文命名来源无法对照 declared authority 核实；本腿只能确认本会话（同一插件）的 agent 列表确有 `solidforge:claim-extractor`（“Spawn it as the extraction step (PSV-I2) of a psv run”）与 `solidforge:claim-verifier` 描述，以及 psv SKILL.md:48 只写 “a claim-extraction agent reads the artifact”、无字面 agent 名。这是第 1 轮异源 novel-4 修复（补上“agent 列表描述”备选来源）后未 vendored 的 herdr 侧记录。",
+     "suggestion": "把 psv/csr 的 Skill 注入记录与 agent 列表中 claim-extractor/claim-verifier 两行 vendored 进 herdr-session-evidence.md，或在 §3.4 标注该命名来源未在 herdr 会话内验证。"
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-context-inventory-omits-injected-listing",
+     "action": "fixed",
+     "note": "§3.3 now says the descriptions are present in the system-injected agent listing but thinking blocks have 0 mentions of subagent_type/general-purpose and no description-routing evidence; §3.5's decision-context inventory now includes the system-injected agent listing alongside SKILL.md, tool schema, and tool results."
+    },
+    {
+     "defect_id": "F2-agent-matcher-unsourced",
+     "action": "fixed",
+     "note": "§4, §5 item 1, §6 and C8 now scope the attested capability to matcher `Task` per claude-mods-impact-assessment.md:46 and explicitly mark the Agent tool-name-to-matcher mapping as unverified (both for herdr/FleetView execution and matcher naming)."
+    },
+    {
+     "defect_id": "F3-roles-md-line-citation",
+     "action": "fixed",
+     "note": "§3.5 now cites roles.md:3 (three-line heading-plus-pointer file) and the pointer role; C7 aligned."
+    },
+    {
+     "defect_id": "F4-omitted-five-classification-unsupported",
+     "action": "fixed",
+     "note": "Added per-project breakdown of the 19 omitted calls to authority/local-corpus-evidence.md (solidforge 14, car-ai-cam 4 research, sb-runs sandbox probe 1) and §5 item 1 now cites the exact split with the evidence file."
+    },
+    {
+     "defect_id": "F5-commit-history-coverage",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect: the same-family leg has no git channel by design; commit hashes/dates were verified orchestrator-side with git and vendored in authority/commit-log-evidence.md, and §6 discloses this. Carried in coverage notes."
+    },
+    {
+     "defect_id": "F6-corpus-extraction-coverage",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect: extraction provenance is vendored in authority/herdr-session-evidence.md, dogfood-session-evidence.md, and local-corpus-evidence.md; §6 discloses that independent recomputation requires SSH/raw-corpus access. Carried in coverage notes."
+    },
+    {
+     "defect_id": "het-novel-1-example-token-counterexample-post-compaction",
+     "action": "fixed",
+     "note": "Verified: all GREEN dispatches are after the 05:28:48Z compaction and the GREEN example token injection was before it; persistence of the token at dispatch is unverified. Conclusion, §3.4 and C7 now treat the GREEN example as a coverage disclosure, not a counterexample."
+    },
+    {
+     "defect_id": "het-novel-2-adr33-scheduling-gloss",
+     "action": "fixed",
+     "note": "Verified: ADR #33 calls only verdict dispatch semantic and names parallel scheduling as scriptable; ADR #14 owns scheduling/dispatch in the orchestrator control plane. §4 hook-boundary gloss corrected, conclusion aligned, and ADR #14/#33 ranges added to authority/anchors.json + refreshed snapshot."
+    },
+    {
+     "defect_id": "het-novel-3-deny-message-resolver-undefined",
+     "action": "fixed",
+     "note": "Verified: no deterministic candidate-type source exists yet. §5 item 1 now says the deny message may carry a heuristic suggested type (labelled as suggestion) or only demand an explicit choice, with deterministic candidates premised on the explicit binding input."
+    },
+    {
+     "defect_id": "het-novel-4-hook-scope-predicate-undefined",
+     "action": "fixed",
+     "note": "§5 item 1 now names candidate decidable activation-scope signals (project-level opt-in / arm marker / `.claude/parallel-dev/loop-state.json` or frozen plan-queue file presence) and exception carriers (e.g. `[research]` description prefix or explicit field), and requires advisory-only when no such signal is available."
+    },
+    {
+     "defect_id": "het-novel-5-next-item-not-mandatory",
+     "action": "fixed",
+     "note": "Verified: dogfood session ran `plan_queue.py claim` 4 times and `next-item` 0 times (evidence appended to authority/dogfood-session-evidence.md). §5 item 1/2 now anchor to `claim`; next-item anchoring is conditioned on making next-item mandatory."
+    },
+    {
+     "defect_id": "het-novel-6-monthly-generic-share-conflates-non-workflow",
+     "action": "fixed",
+     "note": "Verified monthly project split (Oct = solidforge 6 + iRead 21; Nov = solidforge 14 + sb-runs 32 + car-ai-cam 4 + pf-anchors 1; Dec = iRead 1), appended to authority/local-corpus-evidence.md; §2.3 and C6 now qualify that the all-corpus generic rate is mostly non-solidforge and the in-repo drift is the 14 Nov dogfood omissions."
+    },
+    {
+     "defect_id": "het-novel-7-model-breakdown-without-denominator",
+     "action": "fixed",
+     "note": "Verified full distribution (597 GLM-5.3 / 165 deepseek-flash / 71 GLM-5.3-Flash / 54 deepseek-v4.1-flash / 11 wg-zhipu / 5 GLM-5.4; generic rates ~9.7%/9.7%/9.3%, GLM-5.3-Flash 0/71; no Claude control), appended to authority/local-corpus-evidence.md; §3.6 rewritten to 'two built-in catch-alls; model factor unproven' with the denominator and flat rates."
+    },
+    {
+     "defect_id": "het-novel-8-receipt-count-56-vs-37",
+     "action": "fixed",
+     "note": "Verified: the 56 came from duplicated api-request-blob tool_result entries. Snapshot-restricted (<=09:16Z) deduped count is 37 Agent calls / 37 tool_result entries (1:1), 0 containing subagent_type; evidence and §3.1 corrected, with later live-transcript growth (43) disclosed."
+    },
+    {
+     "defect_id": "het-novel-9-thinking-keyword-inference",
+     "action": "fixed",
+     "note": "Narrowed to keyword-only evidence: §2.1 states 214 thinking blocks through 09:16Z with 0 hits for the three literal keywords and does not exclude synonyms; §3.2 and conclusion label the type-selection inference as a hypothesis (weak evidence)."
+    },
+    {
+     "defect_id": "het-novel-10-mechanism4-discriminator-undefined",
+     "action": "fixed",
+     "note": "§3.4 rewritten descriptively: successful specialist legs have explicit flow naming clues (verbatim spawn sentences; injected agent-listing descriptions naming the PSV-I2/I3 steps, now vendored), failed implementation legs lack the role-table lookup; the unfalsifiable 'or description directly matched' disjunct and the unstable counterexample are removed."
+    },
+    {
+     "defect_id": "het-novel-11-listing-default-conflict-unreconciled",
+     "action": "fixed",
+     "note": "§3.1, §3.6 and C3 now state the tool-description default (general-purpose) conflicts with the injected listing's `claude` 'FleetView default' wording, and that herdr has no omitted-type sample; the tool-result/schema statement is scoped to the documented default and corpus observations."
+    },
+    {
+     "defect_id": "het-novel-12-hooks-doc-label-secondary-source",
+     "action": "fixed",
+     "note": "§4, §5 item 1, §6 and conclusion now call claude-mods-impact-assessment.md:46 an assessment that quotes hooks-guide.md (external doc not vendored/verified) and keep the matcher claim scoped to `Task`."
+    },
+    {
+     "defect_id": "het-novel-13-remote-herdr-unreachable",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect: §6 now states the external leg's read-only SSH attempt to solosus-wks timed out and that remote statistics rest on vendored evidence; pins remain unchanged at the 09:16Z snapshot."
+    },
+    {
+     "defect_id": "het-novel-14-psv-csr-naming-source-not-in-authority",
+     "action": "fixed",
+     "note": "Vendored the herdr line-1359 agent-listing excerpts for claim-extractor, claim-verifier, doc-reviewer, web-claim-verifier, code-reviewer into authority/herdr-session-evidence.md; §3.4 now cites the injected listing descriptions (+ references/install.md) for psv naming without claiming the model read install.md."
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "same_source_findings": 9,
+   "hetero_findings": 7,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "F1-git-history-unverified",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§1 history table rows 17-21 and §6 line 99 (artifact-subagent-dispatch-drift.md)",
+     "evidence": "The artifact asserts commit-specific history: “2026-06-25 `095e032`，ADR #29”, “2026-08-24 `5d0b493`，ADR #55”, “`dbbce21`、`082bc7b`”, “`85dc889`、`5d3a50a`” and says “commit hash / 日期 / 改动归属已由本仓 git 输出 vendored 到 `authority/commit-log-evidence.md`”. This review toolset has Read/Grep/Glob only and no git channel; I read the vendored snapshot but could not verify any commit hash, date, or commit-touch attribution against repository history.",
+     "suggestion": "Keep the vendored-git provenance disclosure; verify commit-range/touch claims only with a git-capable leg."
+    },
+    {
+     "defect_id": "F2-herdr-remote-evidence-unverified",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§2.1 (herdr section) and §6 line 102",
+     "evidence": "The herdr figures (37 unique Agent calls, 24 typed / 13 generic, 214 thinking blocks, 39,603-char Skill injection, 05:28:48Z compact_boundary, 37 metadata rows) rest on `authority/herdr-session-evidence.md`; §6 states “herdr 会话 transcript 经 SSH 只读访问；关键摘录与统计已 vendored 到本次 run 的 `authority/` 证据文件，原始 transcript 仍在 `solosus-wks`；外部评审腿无法访问该远程 transcript，只能核对 vendored 证据”. I checked the vendored file (its internal sums reconcile to 37), but I could not access or recompute the remote transcript.",
+     "suggestion": "Retain the coverage note; independent recomputation requires a leg with SSH access to solosus-wks."
+    },
+    {
+     "defect_id": "F3-local-corpus-unverified",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§2.2-2.3 and §6 lines 101-102",
+     "evidence": "The local corpus and dogfood statistics (903 unique calls, 801/79/23 split, monthly/project/model tables, 54 dogfood calls, 14 omitted, 0 reference opens, claim 4 / next-item 0) come from `~/.claude/projects/*/*.jsonl`; I verified only the vendored `authority/local-corpus-evidence.md` and `authority/dogfood-session-evidence.md`, not the raw transcripts; a Glob of the tianwang-waf project directory returned no `*.meta.json`.",
+     "suggestion": "Accept the vendored extraction or have a leg with local-transcript access recompute the aggregates."
+    },
+    {
+     "defect_id": "F4-external-hook-premise-unverified",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§1 row 21, §4 line 80, §5.1 lines 85-88, §6 line 103",
+     "evidence": "The PreToolUse hook premise depends on external documentation: the artifact says “该评估转述 `hooks-guide.md`；外部文档未 vendored/未核对” and “Agent 工具名是否同名 matcher 未验证”. Repo `skills/parallel-development/references/hooks-reference.md` confirms generic PreToolUse matcher/tool_input/permissionDecision mechanics, but not a `Task` or `Agent` matcher for the Agent tool; I could not fetch hooks-guide.md with this toolset.",
+     "suggestion": "Keep the pre-implementation verification requirement; test the matcher name and PreToolUse behavior in the actual herdr/FleetView environment or via a web-capable leg."
+    },
+    {
+     "defect_id": "F5-thinking-content-unsupported",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "§2.1 line 42 (repeated in §3.2 line 68)",
+     "evidence": "The artifact says of the 214 thinking blocks: “检索词 … 出现 0 次（关键词计数，不排除同义措辞）；模型详细规划 prompt、文件所有权、验收条件。” The only vendored source, `authority/herdr-session-evidence.md`, records only “total assistant thinking blocks (&lt;= cut): 214”, “assistant thinking blocks containing subagent_type / general-purpose / general purpose: 0”, and “(note: keyword-only count; synonyms are not excluded)”; it contains no thinking-content excerpt supporting the claim about prompt planning, file ownership, or acceptance criteria. §6 says external legs can only check vendored evidence.",
+     "suggestion": "Vendor a relevant thinking-block excerpt or mark the content characterization as unverified and remove the assertion of plan detail."
+    },
+    {
+     "defect_id": "F6-injection-before-compaction-unverified",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "§3.4 line 70 (and §3.2 line 68)",
+     "evidence": "The artifact states the Skill injection “发生在 05:28 压缩之前” and that the post-compaction GREEN dispatch was `general-purpose`. The vendored evidence provides only “Skill content injection (line 766)” and “system compact_boundary 2026-12-15T05:28:48.706Z”; it gives no timestamp or line position for the injection relative to the boundary. The order is load-bearing: if the injection post-dates the boundary and precedes the 05:45 GREEN call, the four `solidforge:frontend-developer` tokens could have been in context at dispatch, changing the counterexample analysis the artifact gives.",
+     "suggestion": "Vendor the injection timestamp or compact-boundary line number, or explicitly mark the ordering unverified and re-check the token-persistence argument."
+    },
+    {
+     "defect_id": "F7-psv-quote-not-verbatim",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§3.4 line 70 (psv agent-listing descriptions)",
+     "evidence": "The artifact presents in backticks the quote `Spawn it as the extraction/verdict step (PSV-I2/I3)` attributed to the herdr agent listing. The vendored listing contains two separate descriptions: claim-extractor says “Spawn it as the extraction step (PSV-I2) of a psv run.” and claim-verifier says “Spawn it per-claim as the verdict step (PSV-I3) of a psv run.” The merged slash form does not appear verbatim in either source.",
+     "suggestion": "Quote the two descriptions separately or label the compressed string as a paraphrase."
+    },
+    {
+     "defect_id": "F8-adr55-repo-root-deferred-conflict",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§1 table rows 18-19 vs skills/parallel-development/references/design-decisions.md:408",
+     "evidence": "Row 19 claims the naming sweeps covered the repo-root document: “命名 sweep：worked-example 的 agent 引用补 `solidforge:` 前缀，修正未注册的 `Task(developer)`；补 repo-root 文档”. Its cited authority ADR #55 at `design-decisions.md:408` still says “The repo-root review-plan doc remains deferred.” and does not mention `082bc7b`; current `docs/subagent-review-plan.md` does carry `solidforge:` prefixes (e.g. line 12). The artifact does not note that the ADR sentence is stale relative to the commit-log row and current file.",
+     "suggestion": "Add a reconciliation note that 082bc7b closed the deferred repo-root sweep while ADR #55's deferred sentence was not updated."
+    },
+    {
+     "defect_id": "F9-corpus-generalization-overbroad",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§2.3 line 63 vs authority/local-corpus-evidence.md",
+     "evidence": "The artifact concludes “分工稳定：评审/核验 leg 几乎 100% 用专用 agent；实现/修复/文档/临时阶段滑向通用类型。” The cited corpus report gives 79 generic/empty of 903 (8.7%), typed developer agents `solidforge:backend-developer` 30 / `solidforge:ios-developer` 22 / `solidforge:frontend-developer` 3, and heuristic task buckets generic-research-like 34, generic-test-run 18, generic-implementation-like 18, generic-other 9; the largest generic blocks are sb-runs campaign 32, iRead 22, car-ai-cam 4, and the implementation drift is specifically the 14 dogfood omitted calls (plus the 13 herdr calls). The corpus aggregate does not support the blanket implementation/fix/docs/temp-stage drift statement; §2.3 line 62 itself says full-corpus generic rate mainly comes from non-solidforge projects.",
+     "suggestion": "Restrict the conclusion to the two observed drift sessions or to the generic/empty calls, citing the corpus breakdown rather than asserting a general stage-level pattern."
+    },
+    {
+     "defect_id": "het-novel-1-docs-shape-inside-trigger-coverage",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "§3.3 第 3 条（artifact 第 69 行）；同一声明见结论第 10 行，与 §5.3 第 93 行冲突",
+     "evidence": "文档第 69 行：“`solidforge:backend-developer` / `frontend-developer` / `tester` 的描述是面向用户请求的样例列表（React/Vue、REST API、数据库、微服务、测试覆盖等）；herdr 自行编排的 `Write RED rig pins for debts`、`GREEN implement debts round`、`Write debts-round docs` 这类任务不在触发样例的正面覆盖里”；结论第 10 行把它概括为“专用 agent 描述是面向用户请求的触发词，不覆盖编排器自造的 task shape”。所引证据 `authority/herdr-session-evidence.md` 的注入 agent 列表写的是：“- solidforge:documentation-writer: Expert technical writer specializing in software documentation and communication. Use when: (1) Creating documentation, (2) Writing user guides and tutorials, (3) Developing architecture documentation, (4) Maintaining README files, or (5) Creating developer onboarding materials (Tools: All tools)”——`Write debts-round docs` 落在第 (1) 条 “Creating documentation” 的正面覆盖内。文档自己的 §5.3 第 93 行也写“文档编辑 → `solidforge:documentation-writer`”，§3.4 第 70 行又把失败归因于“缺的是一次查表/路由动作”，与“不覆盖”互斥。远程 transcript 快照后 09:45:31Z，编排器把 09:43:48Z 的同名任务 “Write binding round docs”（原为 `general-purpose`）改派 `solidforge:documentation-writer`。",
+     "suggestion": "把“不在触发样例的正面覆盖里”限定到 backend/frontend/tester 三个描述，或改成“描述覆盖得到但未被查询”；结论句与 §3.3 标题同步。"
+    },
+    {
+     "defect_id": "het-novel-2-post-snapshot-correction-undisclosed",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§2.1（第 29、41 行）、标题，以及 §6（第 102 行）",
+     "evidence": "文档把现象钉在快照上：第 29 行“37 次唯一 Agent 调用（按 tool_use id 去重；截至 2026-12-15T09:16Z 快照）”，第 41 行“全部 13 次实现/文档类派发都是内置通用类型”，标题称“稳定回落”。所引证据文件自己记有快照后的增长：“later observation (live transcript): 43 Agent calls / 43 tool_results after 09:16Z; pinned counts above stay at the snapshot”，正文与 §6 均未披露。本腿只读复算远程 transcript：快照后新增 8 次派发，其中 09:43:48Z `general-purpose` “Write binding round docs” 于 09:45:31Z 改派 `solidforge:documentation-writer`，10:11:36Z “RED rig pin for chip-follow fix” 派给 `solidforge:tester`，10:12:12Z 派 `solidforge:researcher`；09:45Z 的 thinking 块转述用户消息“pd 等 solidforge 流程应选取合适的 solidforge subagent 执行”，此后 thinking 才首次出现类型词（“Docs relaunched as solidforge:documentation-writer.”）。即快照恰好截止在用户纠正之前，“稳定”只在 04:00–08:59 窗口内成立。",
+     "suggestion": "§6 加一行披露快照后的增长（证据文件记 43 次，现为 45 次）及其性质（用户指令后同类任务改派专用 agent），或把标题与 §3 的机制表述限定在 09:16Z 之前。"
+    },
+    {
+     "defect_id": "het-novel-3-orchestrator-model-is-recorded",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§3.6 第 6 条（artifact 第 72 行）",
+     "evidence": "文档第 72 行：“herdr 会话只记录了子代理模型 `GLM-5.3-Flash[1m]`，编排器自身模型未记录（待核）”。远程 transcript 只读复算：794 条 assistant 记录的 `message.model` 全部为 `GLM-5.3-Flash`（其中 47 条携带 Agent tool_use），即编排器模型有记录，与“只记录了子代理模型”冲突。该值使 herdr（GLM-5.3-Flash 编排，13/37 generic）与本机语料同标签模型（GLM-5.3-Flash 71 次、0 generic）成为可直接对照的一组。",
+     "suggestion": "把“未记录（待核）”改为实测值 `GLM-5.3-Flash`，并决定 §3.6 是否纳入这组同模型对照。"
+    },
+    {
+     "defect_id": "het-novel-4-csr-skill-line-citation",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§3.4 第 4 条（artifact 第 70 行）",
+     "evidence": "文档第 70 行：“csr 的 `SKILL.md` 直接写 spawn `solidforge:doc-reviewer` / `solidforge:web-claim-verifier`（csr SKILL.md:41,47）”。本仓 `skills/cross-source-review/SKILL.md` 第 41、47 行写的是 spawn `solidforge:doc-reviewer`；spawn `solidforge:web-claim-verifier` 在第 48 行：“spawn `solidforge:web-claim-verifier` (fresh context, read-only; its contract is its own — do NOT open `agents/web-claim-verifier.agent.md`)”。所引 `authority/commit-log-evidence.md` 的 grep 输出本身列出 41、47、48 三行。",
+     "suggestion": "行号改为 csr SKILL.md:41,47,48（或 :47,48）。"
+    },
+    {
+     "defect_id": "het-novel-5-prompt-content-characterization-unvendored",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "§3.2 第 2 条（artifact 第 68 行）",
+     "evidence": "文档第 68 行：“主模型自行拆出阶段后，会为自己发明的步骤写一份自包含 prompt（角色、约束、文件边界、验收都写全）”。`authority/herdr-session-evidence.md` 只含 description、关键词计数、schema、列表与回执摘录，没有任何 prompt 文本；同源 F5 的处置记为“the prompt/ownership/acceptance-detail assertion is removed”，但同一断言仍留在此处。本腿远程直读 13 条 prompt：角色与边界确实存在（如 04:00 “You are doing a surgical re-port ... Fresh context; touch ONLY the files named below”），但 13 条中只有 5 条出现 accept/Acceptance 字样，“验收都写全”超出可核范围。",
+     "suggestion": "在证据文件补一段 prompt 摘录，或把“验收都写全”降为“角色、约束、文件边界写在 prompt 里”。"
+    },
+    {
+     "defect_id": "het-novel-6-red-pin-tasks-labeled-implementation-docs",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§2.1 第 41 行；同一标签另见结论第 9 行与 §2.3 第 63 行",
+     "evidence": "文档第 41 行：“全部 13 次实现/文档类派发都是内置通用类型”；结论第 9 行：“13 次自行编排的实现/文档 subagent 全部是内置通用类型”。但同一文档第 39 行表格把这 8 次写成“05:45–08:59 的 RED / GREEN / 修复 / 文档代理”，§3.3 第 69 行称“写 RED rig 测试钉”，§5.3 第 93 行映射“RED 测试钉 → `solidforge:tester`”，第 11 行用的又是“实现/测试/文档类 `general-purpose` 目前只能启发式 advisory”。所引证据的 13 条 description 中有 4 条是 RED 测试钉任务（04:07 `claude` “Write RED rig pins for fix round”；05:45、07:03、08:48 `general-purpose` “Write RED rig pins for debts” / “RED pins for gateway affordance” / “RED pins binding round”），按文档自己的分类属测试类。",
+     "suggestion": "统一为“实现/测试/文档类”（或“非流程 leg”），与第 39 行表格和 §5.3 的分类一致。"
+    },
+    {
+     "defect_id": "het-novel-7-remote-access-disclosure-stale",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§6 第 102、104 行",
+     "evidence": "文档第 102 行：“外部评审腿无法访问该远程 transcript，只能核对 vendored 证据，独立复算需有 SSH 通道的 leg”；第 104 行：“异源 leg 尝试只读 SSH 连接 `solosus-wks` 超时，未能独立复算远程统计；只核对了 vendored 证据”。本轮异源腿用 `ssh -o PKCS11Provider=none solosus-wks` 只读复算成功，快照数字全部吻合：37 次唯一调用（claim-verifier 12 / general-purpose 8 / claude 5 / doc-reviewer 5 / claim-extractor 3 / code-reviewer 3 / web-claim-verifier 1）；截至 09:16Z 的 214 个 thinking 块命中 0；37 条回执首行均为 “Async agent launched successfully.” 且 0 条含 `subagent_type`；六份 reference 文档的 tool_use 提及为 0；Skill 注入文本 39,603 字符（`subagent_type` 0 次、`solidforge:frontend-developer` 4 次）；全部 subagent meta 为 `GLM-5.3-Flash[1m]`。",
+     "suggestion": "§6 改为记录本轮异源腿已复算快照（注明 SSH 需 `PKCS11Provider=none`），把该覆盖项标为已关闭。"
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-git-history-unverified",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect: commit hashes/dates were verified orchestrator-side with git and vendored in authority/commit-log-evidence.md; the same-family leg has no git channel by design. Carried in coverage notes."
+    },
+    {
+     "defect_id": "F2-herdr-remote-evidence-unverified",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect: remote transcript is on solosus-wks; vendored evidence is the only channel for same-family legs; §6 discloses it. Carried in coverage notes."
+    },
+    {
+     "defect_id": "F3-local-corpus-unverified",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect: the corpus aggregates are vendored in authority/local-corpus-evidence.md and dogfood-session-evidence.md; §6 discloses recomputation requires local transcript access. Carried in coverage notes."
+    },
+    {
+     "defect_id": "F4-external-hook-premise-unverified",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect: §6 already requires herdr/FleetView verification of the hook behavior and matcher name before implementation; the secondary hooks-guide.md citation is disclosed. Carried in coverage notes."
+    },
+    {
+     "defect_id": "F5-thinking-content-unsupported",
+     "action": "fixed",
+     "note": "Verified: the vendored evidence only carries the keyword count, not the content characterization. §2.1 now states the keyword-only count and explicitly says thinking content was not audited block-by-block; the prompt/ownership/acceptance-detail assertion is removed."
+    },
+    {
+     "defect_id": "F6-injection-before-compaction-unverified",
+     "action": "fixed",
+     "note": "Verified and vendored: line 766 injection timestamp 2026-12-15T03:57:14.451Z is before compact_boundary at 2026-12-15T05:28:48.706Z (line 1332); evidence and §3.4 updated. Token persistence at post-compaction dispatch remains disclosed as unverified (not a counterexample)."
+    },
+    {
+     "defect_id": "F7-psv-quote-not-verbatim",
+     "action": "fixed",
+     "note": "§3.4 now quotes the two listing sentences separately verbatim: 'Spawn it as the extraction step (PSV-I2) of a psv run.' / 'Spawn it per-claim as the verdict step (PSV-I3) of a psv run.'"
+    },
+    {
+     "defect_id": "F8-adr55-repo-root-deferred-conflict",
+     "action": "fixed",
+     "note": "Verified: docs/subagent-review-plan.md carries solidforge: prefixes (line 12) while ADR #55's Rejected paragraph still says deferred. Added a reconciliation note in §1 row 19 and vendored the check in authority/commit-log-evidence.md; added an anchor for docs/subagent-review-plan.md:1-20."
+    },
+    {
+     "defect_id": "F9-corpus-generalization-overbroad",
+     "action": "fixed",
+     "note": "Verified: full-corpus generic calls are dominated by non-solidforge projects and developer agents also appear 55 times. §2.3 now restricts the stage split to the two observed sessions (herdr 24/24 specialist + 13/13 generic; dogfood 40/40 specialist + 14/14 omitted) and cites the corpus breakdown."
+    },
+    {
+     "defect_id": "het-novel-1-docs-shape-inside-trigger-coverage",
+     "action": "fixed",
+     "note": "Verified: documentation-writer's description covers documentation-writing tasks. §3.3 and the conclusion no longer claim all three tasks fall outside every trigger list; they scope the non-match to the backend/frontend/tester sample lists, note partial overlaps (tester (2)/(3), documentation-writer), and keep the grounded observation that descriptions are present in the injected listing yet no description routing evidence exists."
+    },
+    {
+     "defect_id": "het-novel-2-post-snapshot-correction-undisclosed",
+     "action": "fixed",
+     "note": "Verified via remote transcript: 48 unique Agent calls now, 11 after 09:16Z = 9 solidforge specialists + 2 general-purpose (09:43 docs re-dispatched at 09:45 to documentation-writer). Disclosed in §6, the intro, conclusion, evidence file, C3, and the title/scope now says snapshot-window; trigger cause not observed."
+    },
+    {
+     "defect_id": "het-novel-3-orchestrator-model-is-recorded",
+     "action": "fixed",
+     "note": "Verified: all 799 assistant records are GLM-5.3-Flash and all 48 Agent tool_use calls originate from it. §3.6 now records the herdr orchestrator model as GLM-5.3-Flash and adds the same-label 0/71 local contrast (different projects/workflows); evidence updated."
+    },
+    {
+     "defect_id": "het-novel-4-csr-skill-line-citation",
+     "action": "fixed",
+     "note": "Verified via repository grep: web-claim-verifier spawn is at csr SKILL.md:48. §3.4 and C7 now cite :41,47,48."
+    },
+    {
+     "defect_id": "het-novel-5-prompt-content-characterization-unvendored",
+     "action": "fixed",
+     "note": "Verified: the vendored evidence contains no prompt text. §3.2 now says roles/constraints/file boundaries are written in the prompt and explicitly marks acceptance-clause completeness as not verified per prompt."
+    },
+    {
+     "defect_id": "het-novel-6-red-pin-tasks-labeled-implementation-docs",
+     "action": "fixed",
+     "note": "Unified labels to 'implementation/testing/docs' across §2.1, §2.3, conclusion and C3, matching the RED-pin task rows and §5.3 mapping."
+    },
+    {
+     "defect_id": "het-novel-7-remote-access-disclosure-stale",
+     "action": "fixed",
+     "note": "Verified: round-3 hetero leg recomputed the snapshot via `ssh -o PKCS11Provider=none solosus-wks` and matched (37 calls, 24/13, 214 thinking 0 hit, 37 receipts, 39,603-char injection, 37 metas); §6 now records the successful recomputation and marks the coverage item closed, while retaining the r1/r2 timeout history."
+    }
+   ]
+  },
+  {
+   "round": 4,
+   "same_source_findings": 10,
+   "hetero_findings": 7,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "F1-green-trigger-coverage",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "artifact §3.3 (line 69) and conclusion (line 10); authority/herdr-session-evidence.md:63",
+     "evidence": "Artifact: '`GREEN implement debts round` 不在这三个描述的正面触发样例里'. Cited source: '- solidforge:tester: Expert QA engineer for comprehensive test design and automation. Use when: (1) Implementing new features that need test coverage, (2) Adding unit, integration, or E2E tests, (3) Improving insufficient test coverage, (4) Designing test strategies and test plans, or (5) Fixing bugs that need regression tests (Tools: All tools)'. Items (1) and (5) of the cited tester description are positive trigger examples that cover an implementation/fix round following RED test pins; the blanket non-match claim conflicts with the description the doc cites for those three agents.",
+     "suggestion": "Scope the non-match claim to backend/frontend, or rewrite it as partial overlap with tester items (1)/(5), matching the documentation-writer treatment in the same paragraph."
+    },
+    {
+     "defect_id": "F2-adr55-limitation-cell",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "artifact §1 table row 2 (line 18); ADR #55 at skills/parallel-development/references/design-decisions.md:406",
+     "evidence": "Decision cell: '补第 5 步安全评审 carve-out'; same row limitation cell: '只覆盖 plan-driven 链式循环的 Coder 步骤'. ADR #55: 'Step 5 gains a review-leg carve-out: security-semantic DoD (auth/authz, pre-production security, threat model) spawns `solidforge:security-specialist` instead of the code-reviewer; `record-outer` is unchanged.' The fix explicitly covers the step-5 review-leg dispatch too, so 'only covers the Coder step' is false as written.",
+     "suggestion": "Rewrite the limitation as 'covers step 4 Coder table + step 5 security carve-out; does not cover single-task / self-orchestration'."
+    },
+    {
+     "defect_id": "F3-post-snapshot-window-unsourced",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "artifact conclusion (line 9) and §6 (line 103); authority/herdr-session-evidence.md:138",
+     "evidence": "Artifact: '快照后（09:26–10:19Z）11 次派发中 9 次改为 solidforge 专用 agent' and '含 09:43 `Write binding round docs` 于 09:45 改派 `documentation-writer`'. Vendored source: 'later observation (live transcript, 2026-12-15 ~10:xx UTC): 48 unique Agent calls; 11 after 09:16Z = 9 solidforge specialists (code-reviewer x3, doc-reviewer x1, documentation-writer x1, tester x2, researcher x1, frontend-developer x1) + 2 general-purpose (Fix outer-review binding issues; Write binding round docs, re-dispatched at 09:45Z as documentation-writer).' The 09:26 and 10:19 endpoints and the 09:43 timestamp do not appear in the vendored authority file (09:43 appears only in the round3 hetero finding record); the precise window is presented without a vendored source.",
+     "suggestion": "Vendor the live-read timestamp list or state the window as approximate ('~10:xx UTC') as the evidence file does."
+    },
+    {
+     "defect_id": "F4-r1-ssh-timeout-claim",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "artifact §6 (line 102)",
+     "evidence": "Artifact: '异源 r1/r2 尝试 SSH 超时'. round1-minimax-m4.stream.jsonl records only local Read/Bash calls (no ssh), and round1-hetero.json:112-113 reports only '本腿无法访问' the remote transcript with no timeout; only round2-minimax-m4.stream.jsonl:21 shows the ssh attempt/timeout, and round3-minimax-m4.stream.jsonl:25 shows the successful ssh. Attributing an SSH-timeout attempt to r1 is not supported by the run record.",
+     "suggestion": "State that r1 could not access the remote transcript (no SSH attempt recorded), r2's SSH attempt timed out, and r3 succeeded."
+    },
+    {
+     "defect_id": "F5-trigger-cause-user-message",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "artifact §6 (line 103); round3-hetero.json:21",
+     "evidence": "Artifact: '后续反转的触发原因未核（未观察其间用户消息）'. The r3 leg whose 48-call read the same sentence cites records in round3-hetero.json:21: '09:45Z 的 thinking 块转述用户消息“pd 等 solidforge 流程应选取合适的 solidforge subagent 执行”，此后 thinking 才首次出现类型词（“Docs relaunched as solidforge:documentation-writer.”）'. The r3 leg did report observing a user message; the absolute '未观察其间用户消息' conflicts with the run record unless the doc states the observation is un-vendored/not independently verified.",
+     "suggestion": "Cite the r3 leg's reported 09:45Z user-message observation as the likely trigger with its un-vendored status disclosed, or drop the '未观察其间用户消息' parenthetical."
+    },
+    {
+     "defect_id": "F6-write-red-rig-pins-quote",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "artifact §3.3 (line 69); authority/herdr-session-evidence.md:24,28",
+     "evidence": "Artifact: '`Write RED rig pins` 部分贴近 `tester` 的第 (2)/(3) 条'. The vendored task descriptions are 'Write RED rig pins for fix round' and 'Write RED rig pins for debts'; the backticked string does not occur verbatim as a task name in the evidence.",
+     "suggestion": "Quote the full task description or mark the shortened label as shorthand."
+    },
+    {
+     "defect_id": "C1-git-history-unverified",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "artifact §1 table (lines 17-21) and §6 (line 99)",
+     "evidence": "The artifact asserts commit-specific history ('2026-06-25 `095e032`，ADR #29', '2026-08-24 `5d0b493`，ADR #55', '`dbbce21`、`082bc7b`', '`85dc889`、`5d3a50a`') and says 'commit hash / 日期 / 改动归属已由本仓 git 输出 vendored 到 `authority/commit-log-evidence.md`'. This toolset has Read/Grep/Glob only and no git channel; I read the vendored snapshot but could not verify commit hashes, dates, or commit-touch attribution against repository history.",
+     "suggestion": "Retain the vendored-git provenance disclosure; verify commit-range/touch claims only with a git-capable leg."
+    },
+    {
+     "defect_id": "C2-herdr-remote-unverified",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "artifact §2.1 and §6 (line 102)",
+     "evidence": "The herdr figures (37 unique Agent calls, 24 typed / 13 generic, 214 thinking blocks, 39,603-char Skill injection, 05:28:48Z compact_boundary, 37 metadata rows) rest on `authority/herdr-session-evidence.md`; I checked that the vendored file reconciles internally (24+13=37; 37 meta rows) but could not access or recompute the remote transcript on solosus-wks.",
+     "suggestion": "Retain the coverage note; independent recomputation requires a leg with SSH access to solosus-wks."
+    },
+    {
+     "defect_id": "C3-local-corpus-unverified",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "artifact §2.2-2.3 and §6 (line 101)",
+     "evidence": "The local corpus and dogfood aggregates (903 unique calls, 801/79/23 split, monthly/project/model tables, 54 dogfood calls, 14 omitted, claim 4 / next-item 0) come from `~/.claude/projects/*/*.jsonl`. I verified the vendored `authority/local-corpus-evidence.md` and `authority/dogfood-session-evidence.md` arithmetic (801+79+23=903; 79/903=8.7%; monthly splits sum to 75/306/451/71) but could not recompute the raw transcripts with this toolset (a Grep of ~/.claude/projects returned no matches).",
+     "suggestion": "Accept the vendored extraction or have a leg with local-transcript access recompute the aggregates."
+    },
+    {
+     "defect_id": "C4-hooks-guide-external-unverified",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "artifact §1 row 5, §4, §5.1, §6 (line 104)",
+     "evidence": "The PreToolUse hook premise depends on external documentation: the artifact says '该评估转述 `hooks-guide.md`；外部文档未 vendored/未核对' and 'Agent 工具名是否同名 matcher 未验证'. Repo `skills/parallel-development/references/hooks-reference.md` confirms generic PreToolUse matcher/tool_input/permissionDecision mechanics but not a `Task` or `Agent` matcher for the Agent tool; I could not fetch hooks-guide.md with this toolset.",
+     "suggestion": "Retain the pre-implementation verification requirement; test the matcher name and PreToolUse behavior in the actual herdr/FleetView environment or via a web-capable leg."
+    },
+    {
+     "defect_id": "het-novel-1-csr-skill-not-in-herdr-context",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "§3 失效机制 第 4 条（artifact 第 70 行）；对照 §3 第 5 条（第 71 行）",
+     "evidence": "Artifact: \"csr 的 `SKILL.md` 直接写 spawn `solidforge:doc-reviewer` / `solidforge:web-claim-verifier`（csr SKILL.md:41,47,48），pd 的 `SKILL.md:157` 直接写 `solidforge:code-reviewer`；psv 的 `claim-extractor` / `claim-verifier` 在拉取式 `references/install.md:43,46` 与 herdr 注入的 agent 列表描述中被点名\" — 该句为“成功的专用 leg 都有明确的流程命名线索”的证据。Verified against the remote transcript (read-only SSH recomputation by this leg, 2026-12-15): the herdr session's Skill tool_use records are exactly three — line 500 `2026-12-14T10:22:54.287Z solidforge:primary-source-verification`, line 719 `2026-12-15T03:55:50.873Z extending-provider-menu`, line 765 `2026-12-15T03:57:14.390Z solidforge:parallel-development`; no tool_use input contains the string `SKILL.md` and `hetero_doc_review` occurs 0 times. csr SKILL.md 因此从未进入 herdr 上下文，而 herdr 的 5 次 doc-reviewer + 1 次 web-claim-verifier 正在这 24 个“成功的专用 leg”之内。文档自己的 §3.5 写明“真实决策上下文是 `SKILL.md` + 系统注入的 agent 列表（静态描述）+ 工具 schema + 工具回执。”；按此规则，这 6 个 leg 的上下文线索是已 vendored 的列表行 “solidforge:doc-reviewer: ... Spawn it as the same-family (同源) leg of a cross-source doc-convergence loop.”，而 §3.4 只对 psv leg 引用了列表描述。dogfood 会话确实加载过 csr SKILL.md（本地 transcript 有 1 次 `solidforge:cross-source-review` Skill 调用），缺口仅在 herdr。",
+     "suggestion": "对 herdr 的 6 个 csr leg 改引注入列表里的 doc-reviewer / web-claim-verifier 描述作为上下文线索，或明示 csr SKILL.md 在 herdr 未被加载。"
+    },
+    {
+     "defect_id": "het-novel-2-precompaction-green-dispatch-omitted",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§3 失效机制 第 4 条（artifact 第 70 行）与结论第 3 条（第 10 行）；对照 §2.1（第 45 行）",
+     "evidence": "Artifact: \"`SKILL.md` 的 GREEN 示例中出现过 4 次 `solidforge:frontend-developer`，注入发生在 03:57:14Z（早于 05:28:48Z 压缩边界），压缩后的 GREEN 派发为 `general-purpose`；无法确认该 token 在派发时仍在上下文，故不构成反例（覆盖披露）。\" 结论第 3 条同样限定为“GREEN 示例 token 是否在压缩后仍在上下文未核实（不作反例）”。文档自己的证据文件在同一窗口内记有一次 GREEN 派发：“2026-12-15T04:20 | `claude` | GREEN: official legs in providers.js”，而 “## Skill content injection (line 766, timestamp 2026-12-15T03:57:14.451Z; compact_boundary at line 1332, timestamp 2026-12-15T05:28:48.706Z)” 且 “- count(solidforge:frontend-developer) = 4”；§2.1 也写“05:28:48Z 记录到一次 `compact_boundary`”。按文档自己的时间线，04:20 时注入的 SKILL.md（含 4 个 token）必在上下文内，而这次 GREEN 仍是通用类型——这是“示例 token 在上下文内是否足以路由”唯一可直接检验的样本，文档的示例-token 分析只检验了压缩后的三次 GREEN（05:53 / 07:09 / 08:59），未覆盖 04:00–04:31 的 5 次 `claude` 派发。",
+     "suggestion": "把 04:00–04:31 的 5 次 `claude` 派发（含 04:20 的 GREEN）作为“示例 token 在上下文内仍未路由”的直接样本写入 §3.4，并把覆盖披露收窄为压缩后的三次 GREEN。"
+    },
+    {
+     "defect_id": "het-novel-3-adr29-description-as-router-scope",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§4 对既有设计决策的评估 第 1 条（artifact 第 76 行）；对照 §1 表第 1 行（第 17 行）、§3 第 3 条（第 69 行）、§3 第 4 条（第 70 行）",
+     "evidence": "Artifact §4: \"**ADR #29（roster 补位）**：方向正确；但“description-as-router”只解释了用户侧 skill 路由，不覆盖编排器内部的自行派发。\" 同一文档 §1 表第 1 行写“假设调用方会按描述匹配角色”，§3.3 写“但描述都在系统注入的 agent 列表里（见证据文件）”，§3.4 更以注入列表描述解释编排器自己的成功派发（“`Spawn it as the extraction step (PSV-I2) of a psv run.` / `Spawn it per-claim as the verdict step (PSV-I3) of a psv run.`”）。被引 ADR #29（design-decisions.md:222）把该术语定义在 agent 描述上而非 skill 路由：“Why: description-as-router now triggers on Swift/iOS keywords”。因此 §4 这句与文档自身对列表描述的用法、以及 ADR #29 的原文口径冲突。",
+     "suggestion": "把 §4 改为“描述触发词解释的是按任务描述的路由；编排器自造步骤缺的是查表/绑定动作”，与 §1 / §3.3 / §3.4 口径一致。"
+    },
+    {
+     "defect_id": "het-novel-4-module-t-detail-line-range",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§1 历史决策与相关 commit 表 第 4 行（artifact 第 20 行）",
+     "evidence": "Artifact cites \"`docs/pd-programmability-evaluation.md:37,57-60`\" for “建议在 `platforms.json` 放映射，编排器查询而非记忆”. Verified in the repo: line 57 is the heading “### 3.3 T — `subagent_type` dispatch resolver”, line 59 the first bullet, line 60 blank, and line 61 carries the cited content: “A committed mapping consumed at dispatch time closes the class: the orchestrator queries, never remembers (this doc's proposal: house it in infra/test/platforms.json, the disconnect-checker registry ...)”. The run's declared anchor for this section is “pd programmability evaluation: module T detail ### docs/pd-programmability-evaluation.md:57-61”. The cited range stops one line short of the load-bearing line.",
+     "suggestion": "改为 `:37,57-61`。"
+    },
+    {
+     "defect_id": "het-novel-5-module-t-landing-relation-missing",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§5 建议 1 标题与子项（artifact 第 84-89 行）；对照 §1 表第 4 行（第 20 行）",
+     "evidence": "Artifact §1 表第 4 行把“与 ADR #55 内联表的关系未定”列为 module T 的局限，§5.1 随后直接采纳 module T：“**推荐：在工具调用边界强制 + 解析合一（module T 并入 PreToolUse 钩子）。**” 但 §5.1 的子项（硬拒 / advisory / 审计日志 / 能力记录 / 理由）没有一项说明 resolver 映射落在何处、ADR #55 的 `plan-driven-mode.md` 第 4 步内联表何去何从。被引来源把这一点写成落地前置条件：“landing T must state the relation (replace / derive-from / keep-with-sync) and add plan-driven-mode.md step 4 to its rule-5 audit”（docs/pd-programmability-evaluation.md:61）。",
+     "suggestion": "在 §5.1 增加一步：声明 resolver 映射与内联表的关系（replace / derive-from / keep-with-sync）及对应的 rule-5 audit 义务。"
+    },
+    {
+     "defect_id": "het-novel-6-claude-row-label-omits-test",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§2.1 herdr 表 `claude` 行（artifact 第 38 行）；对照同节第 41 行与 §3 第 3 条（第 69 行）",
+     "evidence": "Artifact table: \"| `claude`（内置 catch-all） | 5 | 04:00–04:31 的实现/修复代理 |\". The cited evidence lists among those five “2026-12-15T04:07 | `claude` | Write RED rig pins for fix round”, a RED test-pin task. The bullet directly under the table says “全部 13 次实现/测试/文档类派发都是内置通用类型”, and §3.3 treats the same task as a test task (“`Write RED rig pins for fix round` / `Write RED rig pins for debts` 部分贴近 `tester` 的第 (2)/(3) 条”). The cell is the one label the round-3 “implementation/testing/docs” unification did not reach.",
+     "suggestion": "改为“04:00–04:31 的实现/测试/修复代理”。"
+    },
+    {
+     "defect_id": "het-novel-7-verification-metric-not-enforced",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§5 建议 4（artifact 第 95 行）；对照 §5 建议 1 第 2 子项（第 86 行）",
+     "evidence": "Artifact §5.4: \"变更后用 GLM 与 deepseek 两种编排器各跑一轮 TDD 类任务，统计“实现类 Coder 派发缺省/通用类型 = 0”\". §5.1: \"对 `general-purpose` / `claude` 的判断目前只能是启发式（description/prompt 关键词接近 description-as-router；`plan-driven-mode.md` 的 Queue format 现行字段没有 platform / DoD-shape），因此默认只发 advisory warning，不硬拒（rule 4）\"，确定性拒绝需先落显式绑定输入。判据里“通用类型 = 0”的一半不是推荐变更本身能保证的。",
+     "suggestion": "把 §5.4 判据拆成“缺省 = 0（硬拒保证）”与“通用类型计数（advisory 下的观测指标）”。"
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-green-trigger-coverage",
+     "action": "fixed",
+     "note": "§3.3 now scopes the non-match to backend/frontend sample lists, notes tester items (1)/(5) can cover implementation/fix rounds, and keeps documentation-writer partial overlap; conclusion bullet 3 already says partial matches occur."
+    },
+    {
+     "defect_id": "F2-adr55-limitation-cell",
+     "action": "fixed",
+     "note": "§1 row 2 limitation now says it covers the step-4 Coder table + step-5 security carve-out and does not cover single-task/self-orchestration; the 'only Coder step' wording is removed."
+    },
+    {
+     "defect_id": "F3-post-snapshot-window-unsourced",
+     "action": "fixed",
+     "note": "Vendored the exact post-snapshot timestamp/type/description list (11 calls, 09:26–10:19Z) into authority/herdr-session-evidence.md and §6 now points at it."
+    },
+    {
+     "defect_id": "F4-r1-ssh-timeout-claim",
+     "action": "fixed",
+     "note": "§6 corrected: r1 could not access the remote transcript (no SSH attempt recorded); r2's SSH attempt timed out; r3 succeeded with `ssh -o PKCS11Provider=none solosus-wks`."
+    },
+    {
+     "defect_id": "F5-trigger-cause-user-message",
+     "action": "fixed",
+     "note": "Incorporated the maintainer's 2026-12-15 statement (human prompt correction caused the post-snapshot switch, not spontaneous) into §6 and the conclusion; also noted the r3 leg's reported 09:45Z thinking quote of the user message with its un-vendored status."
+    },
+    {
+     "defect_id": "F6-write-red-rig-pins-quote",
+     "action": "fixed",
+     "note": "§3.3 now quotes the full task descriptions: `Write RED rig pins for fix round` / `Write RED rig pins for debts`."
+    },
+    {
+     "defect_id": "C1-git-history-unverified",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect: commit provenance is vendored from local git in authority/commit-log-evidence.md and §6 discloses the same-family leg's lack of git channel."
+    },
+    {
+     "defect_id": "C2-herdr-remote-unverified",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect: remote evidence is vendored; round-3 hetero leg independently recomputed the snapshot; same-family leg has no SSH access. Carried in coverage notes."
+    },
+    {
+     "defect_id": "C3-local-corpus-unverified",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect: arithmetic reconciles in the vendored evidence; raw corpus recomputation was done orchestrator-side and by r2 hetero. Carried in coverage notes."
+    },
+    {
+     "defect_id": "C4-hooks-guide-external-unverified",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect: §6 already records hooks-guide.md as un-vendored/unverified and requires environment testing before implementation. Carried in coverage notes."
+    },
+    {
+     "defect_id": "het-novel-1-csr-skill-not-in-herdr-context",
+     "action": "fixed",
+     "note": "Verified: herdr invoked only psv, extending-provider-menu, and parallel-development Skills (csr SKILL.md not loaded). §3.4 and C7 now cite the injected agent-listing descriptions as the herdr-context naming clues (claim-extractor/verifier PSV-I2/I3 quotes; doc-reviewer/web-claim-verifier descriptions), while repo-side spawn sentences are marked as not loaded in herdr; evidence file records the 3 Skill invocations."
+    },
+    {
+     "defect_id": "het-novel-2-precompaction-green-dispatch-omitted",
+     "action": "fixed",
+     "note": "Verified: the 04:20 `claude` GREEN dispatch sits between the 03:57:14Z injection and the 05:28:48Z compaction, so it is the direct in-context non-routing sample. §3.4 and conclusion bullet 3 now use the 04:00–04:31 five claude dispatches for that point and narrow the coverage disclosure to the post-compaction three GREEN dispatches."
+    },
+    {
+     "defect_id": "het-novel-3-adr29-description-as-router-scope",
+     "action": "fixed",
+     "note": "§4 ADR #29 bullet now says description-as-router explains the task-description matching path while self-orchestrated steps lack a lookup/binding action — consistent with §1/§3.3/§3.4 and ADR #29's own agent-description usage."
+    },
+    {
+     "defect_id": "het-novel-4-module-t-detail-line-range",
+     "action": "fixed",
+     "note": "§1 row 4 citation corrected to docs/pd-programmability-evaluation.md:37,57-61 (the anchor range already covered 57-61)."
+    },
+    {
+     "defect_id": "het-novel-5-module-t-landing-relation-missing",
+     "action": "fixed",
+     "note": "§5.1 now carries the resolver↔ADR #55 inline-table relation requirement (replace / derive-from / keep-with-sync per docs/pd-programmability-evaluation.md:61) and the step-4 rule-5 audit obligation; C8 updated."
+    },
+    {
+     "defect_id": "het-novel-6-claude-row-label-omits-test",
+     "action": "fixed",
+     "note": "§2.1 herdr table `claude` row label now reads 04:00–04:31 implementation/testing/fix agents."
+    },
+    {
+     "defect_id": "het-novel-7-verification-metric-not-enforced",
+     "action": "fixed",
+     "note": "§5.4 now splits the criterion into deterministic missing-subagent_type=0 (hard-deny guarantee) and advisory generic-type count (observational metric, not guaranteed zero)."
+    }
+   ]
+  },
+  {
+   "round": 5,
+   "same_source_findings": 5,
+   "hetero_findings": 8,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "F1-pd-skill-md-was-loaded-in-herdr",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "结论 bullet 3; §3.4 item 4 (artifact line 70); §2.1 (artifact line 44)",
+     "evidence": "Artifact §3.4 says: 仓库文档侧（csr SKILL.md:41,47,48、pd SKILL.md:157、psv references/install.md:43,46）也都有字面 spawn 句，但这些 csr/pd 文档未在 herdr 会话内加载。 and 结论 bullet 3 says csr/pd SKILL.md 的 spawn 句未在 herdr 加载. But authority/verification-snapshot.md (herdr evidence) records the Skill invocation line 764 2026-12-15T03:57:14.390Z `solidforge:parallel-development` and Skill content injection with role: user ; extracted text length: 39603; the artifact's own §2.1 states 该轮 Skill 注入内容是完整 `SKILL.md`（提取文本长度 39,603 字符）, and the repo's skills/parallel-development/SKILL.md:157 (shown in the vendored commit-log evidence) is 'Spawn an independent `solidforge:code-reviewer` subagent to review the final Diff against the Intent Blueprint and the L1 Constitution.' The full pd SKILL.md — including its line-157 spawn sentence — was therefore injected in the herdr context, so the claim that the pd SKILL.md spawn sentence was not loaded is false and the attribution of all successful-leg naming clues solely to the injected agent listing is contradicted for code-reviewer.",
+     "suggestion": "Correct §3.4/结论: csr SKILL.md and psv references/install.md were not loaded, but pd SKILL.md was loaded via Skill injection at 03:57:14 and carries the code-reviewer spawn sentence at :157; re-evaluate the code-reviewer naming-clue attribution."
+    },
+    {
+     "defect_id": "F2-module-T-precondition-line-off-by-one",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§5 item 1 (artifact line 87), citing docs/pd-programmability-evaluation.md:61",
+     "evidence": "Artifact cites （`docs/pd-programmability-evaluation.md:61` 的落地前置条件）. In the current repo file line 61 is blank; the landing precondition sentence is on line 60: 'landing T must state the relation (replace / derive-from / keep-with-sync) and add plan-driven-mode.md step 4 to its rule-5 audit'. The §1 range citation ':37,57-61' also includes the empty line 61.",
+     "suggestion": "Point to docs/pd-programmability-evaluation.md:60 (or the 57-60 range) for the landing precondition."
+    },
+    {
+     "defect_id": "F3-generic-rate-list-misaligned",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§3.6 (artifact line 72)",
+     "evidence": "Artifact says 各模型 generic 率约 9.7% / 9.7% / 9.3%（GLM-5.3-Flash 0/71）, immediately after listing models in the order GLM-5.3 597, deepseek-flash 165, GLM-5.3-Flash 71, deepseek-v4.1-flash 54, wg/zhipu/glm-5.3-flash 11, GLM-5.4 5. The authority local-corpus-evidence.md table gives: GLM-5.3 597 calls / 58 generic / 9.7%; deepseek-flash 165 / 16 / 9.7%; GLM-5.3-Flash 71 / 0 / 0.0%; deepseek-v4.1-flash 54 / 5 / 9.3%; wg/zhipu/glm-5.3-flash 11 / 0 / 0.0%; GLM-5.4 5 / 0 / 0.0%. The unlabeled three-rate sequence pairs 9.3% positionally with the third listed model GLM-5.3-Flash, contradicting the same sentence's 0/71 (9.3% belongs to deepseek-v4.1-flash); the 0/11 and 0/5 rows are omitted from the rate statement.",
+     "suggestion": "Label every rate with its model: GLM-5.3 9.7%, deepseek-flash 9.7%, deepseek-v4.1-flash 9.3%, GLM-5.3-Flash 0/71, wg/zhipu/glm-5.3-flash 0/11, GLM-5.4 0/5."
+    },
+    {
+     "defect_id": "F4-commit-history-claims-coverage",
+     "severity": "coverage",
+     "kind": "citation-error",
+     "location": "§1 table (artifact lines 17-20) and 结论 (line 8) / §6 (line 100)",
+     "evidence": "The artifact states commit/date/touch claims: 2026-06-25 `095e032`, 2026-08-24 `5d0b493`, 2026-08-24 `dbbce21`、`082bc7b`, 2026-09-23/24 `85dc889`、`5d3a50a`, and attributes the plan-driven-mode.md step-4 change to 5d0b493 and naming-sweep completion to 082bc7b. These rest on the vendored authority/commit-log-evidence.md git output; this leg has no git channel (Read/Grep/Glob only), so commit hashes, dates, and per-commit touch attribution are not verifiable with Read/Grep/Glob. The content claims (ADR #29/#55 text, step-4 dispatch table, prefixed docs/subagent-review-plan.md) were verified against current repo state.",
+     "suggestion": "Coverage note only; no artifact defect if the vendored git output is accepted as the pin."
+    },
+    {
+     "defect_id": "F5-raw-herdr-and-corpus-evidence-coverage",
+     "severity": "coverage",
+     "kind": "citation-error",
+     "location": "§2.1 / §2.3 / §6 (herdr and local-corpus statistics)",
+     "evidence": "Artifact's herdr counts (37 unique calls; 24/13 split; 214 thinking blocks/0 hits; 37 tool results; 39,603-character injection; 37 metas) and local-corpus counts (903 calls; 79 generic/empty; 801/79/23; model rates) were verified only against the vendored authority/herdr-session-evidence.md and authority/local-corpus-evidence.md inside verification-snapshot.md. This leg did not read the remote solosus-wks transcript over SSH nor re-run the ~/.claude/projects/*/*.jsonl scan, so the raw underlying counts remain snapshot-trusted, not independently re-derived.",
+     "suggestion": "Coverage note only; raw transcript/corpus re-derivation was outside this leg's toolset."
+    },
+    {
+     "defect_id": "het-novel-1-red-dispatch-in-direct-sample",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§3.4 第 4 条（artifact 第 70 行）；同一主张见结论第 3 条（第 10 行）",
+     "evidence": "Artifact §3.4: 注入后、压缩前的 04:00–04:31 5 次 `claude` 派发（含 04:20 `GREEN: official legs in providers.js`）是“示例 token 在上下文内仍未路由”的直接样本 (结论: 04:00–04:31 的 5 次 `claude` 派发（含 04:20 GREEN）发生在 SKILL.md 注入之后、压缩之前，是“示例 token 在上下文内仍未路由”的直接样本). But one of the five is a RED-phase task — the authority's own generic-call list: 2026-12-15T04:07 | `claude` | Write RED rig pins for fix round — and the authority's SKILL.md TDD anchor shows the RED lines carry no agent token: TaskCreate: Write tests for AppHeader → files: [AppHeader.ts, AppHeader.test.ts] while only the GREEN lines name one: TaskCreate: Implement AppHeader → files: [AppHeader.ts], agent: solidforge:frontend-developer. This leg re-read the injected pd SKILL.md on solosus-wks (transcript line 767, 39,603 chars): every RED-phase TaskCreate example (Multi-Component / Full-Stack / iOS / Python) has no `agent:` field and all four `solidforge:frontend-developer` tokens sit on GREEN lines. For the 04:07 RED-pin dispatch there was therefore no in-context example token to follow, so counting it in the 'direct sample' overstates the sample by one.",
+     "suggestion": "Scope the direct sample to the implementation/GREEN dispatches (04:00, 04:20, 04:31 ×2) and state that the injected RED-phase examples name no agent, so the 04:07 RED-pin dispatch is not a token-in-context case."
+    },
+    {
+     "defect_id": "het-novel-2-brief-prompt-characterization-unvendored",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "§3.2 第 2 条（artifact 第 68 行）",
+     "evidence": "Artifact §3.2: 主模型自行拆出阶段后，会为自己发明的步骤写一份自包含 prompt（角色、约束、文件边界等写在 prompt 里；验收措辞未逐条核实）. The declared authority carries no Agent prompt text for any of the 13 generic dispatches — authority/herdr-session-evidence.md's only occurrence of the word is the schema field description \"prompt\": {\"description\": \"The task for the agent to perform\" — so '自包含 prompt' and '角色、约束、文件边界等写在 prompt 里' are unsourced in the authority, while the single qualifier ('验收措辞未逐条核实') covers a different sub-claim; the round-3 disposition for this point itself records: Verified: the vendored evidence contains no prompt text. This leg read the live transcript read-only: the 13 prompts are 2,397–5,459 chars and do open with role framing, constraints and file boundaries (e.g. You are the RED phase of a frozen TDD round. / touch ONLY the files named below), so the claim is substantively true — but only on the unvendored remote transcript, which is exactly what the authority chain lacks.",
+     "suggestion": "Vendor one prompt head per generic dispatch into authority/herdr-session-evidence.md, or reword §3.2 so the whole prompt characterization (not only acceptance wording) is marked unvendored."
+    },
+    {
+     "defect_id": "het-novel-3-omitted-default-asserted-while-contested",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§2.2（artifact 第 53 行）；对照 §3.1（第 67 行）与 §3.6（第 72 行）；另见 §5.1（第 85 行）",
+     "evidence": "Artifact §2.2 asserts the default as fact: 14 次 Coder / 修复 / 文档编辑调用全部**省略 `subagent_type`**（默认 `general-purpose`） (and §5.1: schema 允许省略且默认 `general-purpose`), while §3.1 states the two sources disagree and cannot be adjudicated: 注入的 agent 列表对 `claude` 的文案称其为 FleetView 默认，与工具说明冲突；本会话 37 次均显式带类型，无省略样本可判. The authority does not resolve it for the dogfood session either — authority/dogfood-session-evidence.md lists only `None` | 14 under Omitted-subagent_type calls (default general-purpose):. The dogfood session's own subagent metas do resolve it and are neither cited nor vendored: ~/.claude/projects/-Users-solosus-dev-ws-ai-solidforge/45bedd10-0f8a-42d1-8e48-9d72a34e588c/subagents/ holds 54 meta files, 14 of them {\"agentType\":\"general-purpose\",\"isBuiltIn\":true,\"launchedWithDefaults\":true,\"description\":\"apply boundary amendment to proposal\" (the rest: 26 doc-reviewer / 10 code-reviewer / 3 web-claim-verifier / 1 plan-reviewer).",
+     "suggestion": "Cite the 14 `agentType: general-purpose` metas (vendor the count into dogfood-session-evidence.md) so the asserted default is observed rather than inferred from the contested tool description, or carry the §3.1 conflict caveat into §2.2/§5.1."
+    },
+    {
+     "defect_id": "het-novel-4-psv-skill-injection-omitted-from-context-sources",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§3.4 第 4 条（artifact 第 70 行）；结论第 3 条（第 10 行）",
+     "evidence": "Artifact 结论: herdr 上下文内可见的是 pd SKILL.md 注入文本与注入的 agent 列表描述；csr SKILL.md 未加载, and §3.4 enumerates: 命名线索在上下文内的来源：pd SKILL.md 注入文本（03:57:14Z）含. The authority records a third Skill invocation whose SKILL.md was injected into the same context: line 499 2026-12-14T10:22:54.287Z `solidforge:primary-source-verification`. This leg read that injection on solosus-wks (transcript line 502, 12,712 chars): the psv SKILL.md text names `web-claim-verifier` once — skills/primary-source-verification/SKILL.md:59 For a SINGLE claim or fact-shaped question outside a full psv run, the plugin's `web-claim-verifier` agent is the shared building block. The enumeration of in-context naming-clue sources omits it, and whether that text survived the 05:28:48Z compaction (the same open question the doc raises for the pd tokens after compaction) is neither checked nor disclosed.",
+     "suggestion": "Add the psv SKILL.md injection (2026-12-14T10:22:54Z; names `web-claim-verifier` at :59) to §3.4's source list together with its compaction-persistence status."
+    },
+    {
+     "defect_id": "het-novel-5-reversal-window-precedes-correction",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "结论第 2 条（artifact 第 9 行）；§6（artifact 第 104 行）",
+     "evidence": "Artifact 结论: 快照后（09:26–10:19Z）11 次派发中 9 次改为 solidforge 专用 agent（tester / frontend-developer / documentation-writer / researcher / code-reviewer / doc-reviewer）；该反转由人工 prompt 纠正触发，并非模型自发（维护者 2026-12-15 说明，见 §6）. The authority's own timeline puts the first of those nine before the cited trigger: 2026-12-15T09:26 | `solidforge:code-reviewer` | Outer review binding round, then 2026-12-15T09:34 | `general-purpose` | Fix outer-review binding issues and 2026-12-15T09:43 | `general-purpose` | Write binding round docs, with the trigger only at r3 hetero leg reported a 09:45Z thinking block quoting the user message (round3-hetero.json:21; not separately vendored from the transcript). This leg read the raw turn on solosus-wks: the message is a user turn at 2026-12-15T09:44:59.350Z (transcript line 2578), followed by a second matching instruction at 09:46:15.948Z. So inside the stated 09:26–10:19Z window the switch to specialists begins with an outer-review leg 19 minutes before the correction and two generic dispatches still fall between; the doc neither dates the reversal's start nor separates pre- from post-correction dispatches.",
+     "suggestion": "Date the correction (09:44:59Z user turn, vendor it) and count the post-correction dispatches separately from the 09:26 outer-review leg."
+    },
+    {
+     "defect_id": "het-novel-6-panel-generic-review-legs-unaddressed",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§2.3（artifact 第 61、63 行）；对照 §5.1（artifact 第 85、90 行）与 §5.3（第 93 行）",
+     "evidence": "Artifact §2.3: 6 次是 2026-10-13 的 Panel 评审批次 and the non-extrapolation sentence: 全语料 generic 79 次主要来自非 solidforge 项目（sb-runs 32、iRead 22、car-ai-cam 4 等），且专用 developer agent 也有 55 次使用. The authority's project note identifies these six as in-repo review legs run on the generic type: 6 explicit `general-purpose` 'Panel leg batch 01-06' adjudication calls (2026-10-13). They are the corpus's only in-repo counterexample to the 评审/核验 leg 全部用专用 agent half of the stage law, yet the caution cites only out-of-repo generic calls and developer-agent counts; §5.1's exception design likewise enumerates only the 19 omitted calls (本机语料 19 次省略中 14 次在 dogfood 会话，另 5 次为 car-ai-cam 研究 4 次 + sb-runs sandbox probe 1 次) and 给研究类 general-purpose 留显式例外, never the six explicit `general-purpose` review legs that the proposed advisory rule would fire on inside the solidforge repo.",
+     "suggestion": "Name the Panel batch in the §2.3 caution and state whether an in-repo explicit-`general-purpose` review/adjudication leg needs an exception carrier under §5.1/§5.3."
+    },
+    {
+     "defect_id": "het-novel-7-empty-type-label-misnomer",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§2.3（artifact 第 60–61 行）",
+     "evidence": "Artifact §2.3: `solidforge:*` 有类型 801 次；内置/空类型 79 次（8.7%） then 空类型 79 次的分布：按显式类型 = `general-purpose` 59 / 省略 19 / `claude` 1. The second sentence drops the 内置/ qualifier, so all 79 are labelled 空类型 (empty type) although only 19 calls omitted the field; the authority's label is generic/empty total: 79 (8.7%) — explicit type split: {'general-purpose': 59, 'claude': 1, None: 19}. The doc's own later numbers depend on the distinction (本机语料 19 次省略中 14 次在 dogfood 会话).",
+     "suggestion": "Use one label for the 79-call category (内置通用/省略) and reserve 省略 for the 19."
+    },
+    {
+     "defect_id": "het-novel-8-binding-input-carrier-not-located",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§5.1 第 1、2 子项（artifact 第 85–86 行）",
+     "evidence": "Artifact §5.1: 研究/sandbox 例外的声明载体（例如 description 约定前缀 `[research]` 或显式字段） and 例如扩展 queue 元数据或在 dispatch 载荷携带 item_id + platform / DoD-shape 元数据，`plan_queue.py claim` 据此计算并回显期望的 `subagent_type`（dogfood 会话使用了 `claim`，未调用 `next-item`；若要把 `next-item` 当挂点需先强制该步骤），钩子再按该元数据校验. The hook's only input is `tool_input`, and the authority's vendored Agent schema closes it: \"required\": [\"description\", \"prompt\"], \"additionalProperties\": false. No `item_id` / `platform` / `DoD-shape` / exemption field exists there, so both 显式字段 and 在 dispatch 载荷携带 … 元数据 are unlocated as written: read as tool-input fields they are not part of the schema the doc cites, read as prompt text they are a model-mediated convention the hook must parse and the doc never specifies. The advisory→deterministic-deny upgrade path rests on this carrier.",
+     "suggestion": "Pin the carrier: either a machine-parsable header inside `tool_input.prompt`/`description` that the hook parses, or state that a harness schema change is a prerequisite; drop 显式字段 unless it means a queue-item field."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-pd-skill-md-was-loaded-in-herdr",
+     "action": "fixed",
+     "note": "Verified: pd SKILL.md was injected at 03:57:14Z (line 766, 39,603 chars) and contains the code-reviewer spawn sentence once (count=1); csr SKILL.md was not loaded, psv references/install.md was not read (0 tool_use). §3.4, conclusion bullet 3 and C7 corrected; evidence file vendored the injected spawn sentence and count."
+    },
+    {
+     "defect_id": "F2-module-T-precondition-line-off-by-one",
+     "action": "fixed",
+     "note": "Verified line 60 holds the landing precondition and line 61 is blank; §5.1 citation corrected to :60, §1 range corrected to :37,57-60, anchor range narrowed to 57-60 and snapshot refreshed."
+    },
+    {
+     "defect_id": "F3-generic-rate-list-misaligned",
+     "action": "fixed",
+     "note": "§3.6 and C6 now label every model with its count and generic rate: GLM-5.3 597/58/9.7%, deepseek-flash 165/16/9.7%, GLM-5.3-Flash 71/0/0%, deepseek-v4.1-flash 54/5/9.3%, wg/zhipu 11/0/0%, GLM-5.4 5/0/0%."
+    },
+    {
+     "defect_id": "F4-commit-history-claims-coverage",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect: commit provenance is vendored from local git in authority/commit-log-evidence.md; same-family leg has no git channel by design; §6 discloses it."
+    },
+    {
+     "defect_id": "F5-raw-herdr-and-corpus-evidence-coverage",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect: raw counts are vendored in the authority evidence files; r3 hetero leg independently recomputed the herdr snapshot; same-family leg has no SSH/corpus access. Carried in coverage notes."
+    },
+    {
+     "defect_id": "het-novel-1-red-dispatch-in-direct-sample",
+     "action": "fixed",
+     "note": "Verified: injected pd SKILL.md RED-phase TaskCreate examples carry no agent token (all four tokens are on GREEN lines). §3.4 and conclusion now scope the direct in-context sample to the 4 implementation claude dispatches (04:00, 04:20, 04:31x2) and state 04:07 RED-pin is excluded."
+    },
+    {
+     "defect_id": "het-novel-2-brief-prompt-characterization-unvendored",
+     "action": "fixed",
+     "note": "Vendored all 13 generic-dispatch prompt heads with timestamps/lengths into authority/herdr-session-evidence.md; §3.2 now cites lengths 2,397–5,459 chars and prompt heads with the evidence file."
+    },
+    {
+     "defect_id": "het-novel-3-omitted-default-asserted-while-contested",
+     "action": "fixed",
+     "note": "Vendored dogfood subagent meta counts (54 metas: general-purpose 14 from omitted calls, doc-reviewer 26, code-reviewer 10, web-claim-verifier 3, plan-reviewer 1); §2.2, §5.1 and C5 now cite the observed agentType=general-purpose metas rather than relying on the contested tool description."
+    },
+    {
+     "defect_id": "het-novel-4-psv-skill-injection-omitted-from-context-sources",
+     "action": "fixed",
+     "note": "Vendored the psv SKILL.md injection (line 501, 2026-12-14T10:22:54.303Z, 12,712 chars, web-claim-verifier count 1 at :59) into the evidence; §3.4 and conclusion now include it in context naming sources and disclose its post-compaction persistence as unverified."
+    },
+    {
+     "defect_id": "het-novel-5-reversal-window-precedes-correction",
+     "action": "fixed",
+     "note": "Vendored the correction user turns (09:44:59.350Z line 2577; 09:46:15.948Z line 2623); conclusion and §6 now split the 11 post-snapshot calls: before correction 3 = 1 code-reviewer + 2 general-purpose; after correction 8 = all solidforge specialists."
+    },
+    {
+     "defect_id": "het-novel-6-panel-generic-review-legs-unaddressed",
+     "action": "fixed",
+     "note": "§2.3 now names the 6 in-repo 2026-10-13 Panel adjudication calls (explicit general-purpose) as the in-repo exception to the specialist-review-leg split, and §5.1's exception carrier now covers explicit general-purpose Panel adjudication tasks."
+    },
+    {
+     "defect_id": "het-novel-7-empty-type-label-misnomer",
+     "action": "fixed",
+     "note": "§2.3 now uses the single label 内置通用/省略 for the 79-call category and reserves 省略 for the 19 omitted calls; C6 retains generic/empty in English."
+    },
+    {
+     "defect_id": "het-novel-8-binding-input-carrier-not-located",
+     "action": "fixed",
+     "note": "Pinned the carrier: given the closed Agent schema (required=[description,prompt], additionalProperties=false), §5.1/§5.2 now require a machine-parsable header in tool_input.prompt/description (with hook parsing rules) or state a harness schema change as prerequisite; '显式字段' is no longer left unlocated."
+    }
+   ]
+  },
+  {
+   "round": 6,
+   "same_source_findings": 3,
+   "hetero_findings": 7,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "F1-commit-history-coverage",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "C1 / §1 table (commit hashes, dates, change attribution) and §6 line 100",
+     "evidence": "Artifact asserts '2026-06-25 `095e032`，ADR #29（`design-decisions.md:219`）' and '2026-08-24 `5d0b493`，ADR #55（`design-decisions.md:403`）', plus naming sweeps `dbbce21` / `082bc7b` and 2026-09-23/24 `85dc889` / `5d3a50a`. This toolset has no git channel, so the commit hashes, dates and change attribution cannot be verified from current repo state with Read/Grep/Glob; they rest on the vendored `authority/commit-log-evidence.md` (the artifact itself discloses this at §6 line 100).",
+     "suggestion": "Keep as disclosed coverage; verify hashes/date attribution with a git-channel check if independent confirmation is required."
+    },
+    {
+     "defect_id": "F2-transcript-aggregate-coverage",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§2.1/§2.2/§2.3 measured counts and §6 lines 101-104",
+     "evidence": "Artifact reports herdr figures '37 次唯一 Agent 调用', '214 个 assistant thinking 块', '提取文本长度 39,603 字符', 'compact_boundary 05:28:48Z' and corpus/dogfood aggregates ('903 次唯一 Agent 调用', '79 次（8.7%）', '54 次唯一 Agent 调用', '14 次 ... 省略'). This pass could not independently re-read the remote `solosus-wks` transcript (no SSH channel) or recompute the aggregate transcript scans; the numbers were checked only for internal consistency against the vendored authority snapshot's evidence sections, not re-derived from raw transcripts.",
+     "suggestion": "Keep the §6 coverage disclosure; independent recomputation requires a channel to `solosus-wks` and a raw-transcript audit."
+    },
+    {
+     "defect_id": "F3-hooks-guide-external-coverage",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§4 hook boundary / §5.1 and §6 line 105",
+     "evidence": "Artifact relies on '经典 PreToolUse 钩子 matcher `Task` 今天就能读 `tool_input` 并拒绝调用' citing `docs/claude-mods-impact-assessment.md:46`, which itself cites an external `hooks-guide.md` 'fetched this session' but not vendored in authority/. This pass could not verify the external hooks-guide.md text or whether the herdr/FleetView environment executes PreToolUse hooks; the artifact discloses the latter at §6 line 105.",
+     "suggestion": "Keep the disclosed coverage; verify the hook matcher name and herdr/FleetView hook execution in that environment before implementing."
+    },
+    {
+     "defect_id": "het-novel-1-dogfood-session-window-mislabel",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "§2.2 标题与首段（artifact 第 48、50、52–53 行）；连带 结论第 2 条（第 9 行）与 §2.3 末条（第 63 行）",
+     "evidence": "Artifact：「### 2.2 solidforge 本仓 dogfood 会话（`45bedd10…`，2026-11-07/09，模型 `GLM-5.3`）」；「该会话处于 plan-driven 模式（Skill 调用参数写明 `plan-driven mode: implement the frozen queue …`、使用 `plan_queue.py claim`、按 wave 派发）。54 次唯一 Agent 调用：」；「- 40 次专用 leg 全部正确：`doc-reviewer` 26、`code-reviewer` 10、`web-claim-verifier` 3、`plan-reviewer` 1。」；「- 14 次 Coder / 修复 / 文档编辑调用全部**省略 `subagent_type`**（该会话 14 条省略调用的 subagent meta 均为 `agentType: general-purpose`，见证据文件）：T1/T2/T4 波次 1 实现、T3 实现、T1–T5 各轮 review-fix 与 consolidated fixes、boundary memo 13-finding 修复、以及 apply boundary amendment to proposal。」 Source — the transcript the doc's own evidence file names as provenance (/Users/solosus/.claude/projects/-Users-solosus-dev-ws-ai-solidforge/45bedd10-0f8a-42d1-8e48-9d72a34e588c.jsonl), re-read in this leg: sessionId 45bedd10… runs 2026-11-04T09:20:14.773Z → 2026-11-09T08:13:46.235Z. Recount by tool_use.id reproduces 54 / 40 / 14, but by date: 2026-11-04 = 17 `solidforge:doc-reviewer` described 「csr r1 same-family doc review」…「csr r18 same-family review」 (line 353, 2026-11-04T10:31:57.762Z); 2026-11-05 = 3 (「csr r21 same-family convergence」, line 2914, 2026-11-05T01:06:16.427Z); 2026-11-07 = 10 `solidforge:code-reviewer` + 1 `solidforge:plan-reviewer` + 12 omitted; 2026-11-09 = 3 `solidforge:web-claim-verifier` + 4 `solidforge:doc-reviewer` (「boundary memo adversarial review」「delta csr r1 same-family」…) + 2 omitted (「boundary memo 13-finding fix」「apply boundary amendment to proposal」). The same session invoked Skill `solidforge:cross-source-review` at 2026-11-04T10:28:32.270Z (args `docs/dispatch-remote-control-proposal.md`); `plan_queue.py aggregate` ran at 2026-11-07T07:34:36.047Z after `complete T6`, and no plan_queue command exists after it. Why it is a defect: the session is not a 2026-11-07/09 plan-driven session — at least 20 of the 40 typed legs are csr same-family legs of a 11-04/05 cross-source-review run, and 2 of the 14 omitted calls post-date the queue's aggregate, so 「该会话处于 plan-driven 模式…54 次」 and §2.3's 「评审/核验 leg 全部用专用 agent（herdr 24/24、dogfood 40/40）」/「dogfood 14/14 省略」 pool three activity windows (csr 11-04/05, plan-driven queue 11-07, csr delta 11-09) into one plan-driven observation.",
+     "suggestion": "把 §2.2 的窗口与计数限定到 plan-driven 段（2026-11-07 02:42–07:34Z：12 次省略 + 10 次 code-reviewer），其余调用标为同一 session 文件内的 csr 段（11-04/05 与 11-09），并相应拆分 §2.3 的 dogfood 40/40、14/14 与结论第 2 条。"
+    },
+    {
+     "defect_id": "het-novel-2-injected-example-token-inventory-partial",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§2.1（第 44 行）与 §3.4（第 70 行）；连带 §1 表第 3 行（第 19 行）与 §5.3（第 93–95 行）",
+     "evidence": "Artifact：「该轮 Skill 注入内容是完整 `SKILL.md`（提取文本长度 39,603 字符）：`subagent_type` 出现 0 次，`solidforge:frontend-developer` 出现 4 次（示例）」；「`SKILL.md` 的 GREEN 示例中出现过 4 次 `solidforge:frontend-developer`…（四个 token 都在 GREEN 示例行）」。Source — repo HEAD da69128 `skills/parallel-development/SKILL.md` (the version whose counts match the injected text: role-agent-mapping.md 8, solidforge:frontend-developer 4, solidforge:code-reviewer 1, subagent_type 0): the injected GREEN examples carry ten agent tokens, not four — 「TaskCreate: Create API → files: [src/auth/], agent: solidforge:backend-developer」 (:332, also :368–369) and 「TaskCreate: Implement LoginViewModel → files: [LoginViewModel.swift], agent: ios-developer (prompt: \"iOS SwiftUI developer — implement @Observable LoginViewModel with @MainActor\")」 (:349, same bare form at :350–351). `git log -S 'agent: ios-developer' -- skills/parallel-development/SKILL.md` → 095e032 (2026-06-25): the bare names entered with ADR #29 and were never touched by the 2026-08-24 naming sweeps (SKILL.md last changed b1e8f49). Why it is a defect: the in-context naming-clue inventory §3.4 rests on counts one token form only; three of the in-context example tokens are bare names that are not listed agent names (the listing has `solidforge:ios-developer`), which neither §2.1/§3.4 nor §5.3's example/roster fixes mention.",
+     "suggestion": "补全注入文本的示例 token 清单（solidforge:backend-developer ×3、裸 ios-developer ×3），并在 §5.3 的示例改造里点名修正 SKILL.md:349-351。"
+    },
+    {
+     "defect_id": "het-novel-3-panel-carrier-under-hard-deny-precondition",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§5.1 第 1 子项（第 85 行）；对照 §2.3 末条（第 63 行）、§5.1 第 2 子项（第 86 行）与末子项（第 90 行）、结论第 4 条（第 11 行）",
+     "evidence": "Artifact §5.1：「硬拒需要可判定的生效范围信号（例如项目级 opt-in 文件/arm 标记存在，或 `.claude/parallel-dev/loop-state.json` / 冻结 plan-queue 文件存在），以及研究/sandbox 与显式 `general-purpose` 评审/裁决（Panel 评审批次）的机读声明载体」…「没有这类信号前，钩子只能对缺省字段做 advisory warning 而非 deny」；下一子项：「对 `general-purpose` / `claude` 的判断目前只能是启发式（description/prompt 关键词接近 description-as-router；`plan-driven-mode.md` 的 Queue format 现行字段没有 platform / DoD-shape），因此默认只发 advisory warning，不硬拒（rule 4）」；末子项只写「给研究类 general-purpose 留显式例外」；载体示例只有「`[research]` 前缀或 `[dispatch: item_id=...; platform=...; dod=...]` 头」。Why it is a defect: the hard deny this bullet gates fires only on a missing `subagent_type`, which by definition is never an explicit `general-purpose`; the Panel adjudication carrier is thus made a precondition of a check that cannot trigger it, no carrier form is given for it, and the bullet that would actually need it (the advisory on explicit `general-purpose` / `claude`) does not mention it — the r5 fix for novel-6-panel-generic-review-legs-unaddressed landed in the wrong bullet.",
+     "suggestion": "把显式 `general-purpose` 评审/裁决的载体移到第 2 子项（advisory 抑制）并给出一个具体头格式；硬拒前置只保留生效范围信号与 research/sandbox 载体。"
+    },
+    {
+     "defect_id": "het-novel-4-zero-omission-criterion-unscoped",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§5.4（第 96 行）；对照 §5.1 第 1 子项（第 85 行）与结论第 4 条（第 11 行）",
+     "evidence": "Artifact §5.4：「把判据拆成两项——①“缺省 `subagent_type` = 0”（硬拒保证的确定性判据）；②“通用类型计数”（advisory 下的观测指标，不等于 0）」。对照 §5.1/结论：硬拒「仅限可判定的 solidforge 激活范围/opt-in，并配研究/sandbox 例外声明载体；无范围信号前只做 advisory」，且「本机语料 19 次省略中 14 次在 dogfood 会话，另 5 次为 car-ai-cam 研究 4 次 + sb-runs sandbox probe 1 次」。Why it is a defect: ① is stated as an absolute zero guaranteed by the hard deny, while the same doc scopes the deny to an opt-in activation range and exempts research/sandbox — its own corpus has 5 omitted calls that would stay omitted legitimately, so the audit log proposed at 第 88 行 would show a non-zero ① and the doc gives no rule to separate exempt/out-of-scope omissions from failures.",
+     "suggestion": "把 ① 限定为“生效范围内且未声明例外的缺省 = 0”，并写明审计日志如何标记范围外/豁免派发。"
+    },
+    {
+     "defect_id": "het-novel-5-claim-echo-output-shape-unspecified",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§5.2（第 91 行）",
+     "evidence": "Artifact：「把类型解析挂到本来就必经的 CLI 输出上——在扩展 queue 元数据（同上，须重开 ADR #55 (b)）后，`plan_queue.py claim` 返回该 item 应使用的 `subagent_type`…模型抄字面量」。Source — the dogfood transcript the doc relies on for this mount: every claim invocation is shaped as 「for id in T1 T2 T4; do python3 skills/parallel-development/infra/scripts/plan_queue.py claim $id 2>&1 | tail -1; done」 (line 3567, 2026-11-07T02:43:25.075Z) and 「plan_queue.py claim T3 2>&1 | tail -1」/「claim T5」/「claim T6」 (lines 4040, 4173, 4814) — 6 invocations in 4 commands, all truncated to the last line. Why it is a defect: the fallback's only observed usage truncates claim's stdout to one line, and the doc specifies neither where in the output the echo is emitted nor an output-shape contract, so 「模型抄字面量」 depends on an unstated ordering.",
+     "suggestion": "规定回显为 claim 输出的最后一行（或写明不截断的调用约定），并在文中点出这一输出形状依赖。"
+    },
+    {
+     "defect_id": "het-cov-1-remote-herdr-and-hooks-guide",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§2.1、§3.1–3.4、§6（第 103–105 行）",
+     "evidence": "This leg opened no SSH channel to solosus-wks, so the 37-call split, 214 thinking blocks, 37 receipts, 39,603-char injection, compaction boundary, 37 subagent metas, the post-snapshot 11 calls and the two correction turns (09:44:59Z / 09:46:15Z) were checked only against authority/herdr-session-evidence.md as vendored in verification-snapshot.md, not re-derived from the raw transcript; the external `hooks-guide.md` behind the `Task` matcher claim is not vendored and was not fetched. Verified in this leg instead: every §1 commit hash and date (git log for 095e032 / 5d0b493 / dbbce21 / 082bc7b / 85dc889 / 5d3a50a), every file:line anchor cited in §1/§3/§5 (design-decisions.md:105/219/247/403, plan-driven-mode.md:167, pd-programmability-evaluation.md:37/57-60, claude-mods-impact-assessment.md:46, SKILL.md:59/77/157, roles.md:3, csr SKILL.md:41/47/48, psv install.md:43/46, fast-gate-format-advisory.convergence.md:14/40), the local corpus recount (903 base calls; 79 generic = 59 `general-purpose` / 1 `claude` / 19 omitted; monthly 0/27/51/1; model table 597/165/71/54/11/5 — plus this review run's own doc-reviewer legs), and the tianwang-waf directory state (memory + sessions-index.json, 0 meta files).",
+     "suggestion": "无需改动；本条仅为本腿的核验范围披露。"
+    },
+    {
+     "defect_id": "het-cov-2-injected-skill-length-unreconciled",
+     "severity": "coverage",
+     "kind": "authority-chain-break",
+     "location": "§2.1（第 44 行）；结论第 2 条（第 9 行）",
+     "evidence": "Artifact：「该轮 Skill 注入内容是完整 `SKILL.md`（提取文本长度 39,603 字符）」。Source — repo HEAD da69128 `skills/parallel-development/SKILL.md` measures 40,141 chars whole and 39,073 after the frontmatter; adding the base-directory header the evidence quotes (~112 chars) gives ~39,185, so 39,603 is not reproducible from the repo by any simple composition — while the evidence's token counts do match HEAD exactly (role-agent-mapping.md 8, solidforge:frontend-developer 4, solidforge:code-reviewer 1, subagent_type 0). The injected text's identity with the repo SKILL.md is therefore supported by counts, but 「完整」 and the length figure could not be reconciled in this leg.",
+     "suggestion": "在证据文件里写明 39,603 的抽取口径，或把「完整 `SKILL.md`」改为「与仓内 SKILL.md 计数一致」。"
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-commit-history-coverage",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect: commit provenance is vendored from local git in authority/commit-log-evidence.md and §6 discloses the same-family leg's lack of git channel. Carried in coverage notes."
+    },
+    {
+     "defect_id": "F2-transcript-aggregate-coverage",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect: raw aggregates are vendored; r3 hetero leg recomputed the herdr snapshot; same-family leg lacks SSH/corpus access. Carried in coverage notes."
+    },
+    {
+     "defect_id": "F3-hooks-guide-external-coverage",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect: §6 discloses the un-vendored hooks-guide.md and the unverified herdr/FleetView hook execution. Carried in coverage notes."
+    },
+    {
+     "defect_id": "het-novel-1-dogfood-session-window-mislabel",
+     "action": "fixed",
+     "note": "Verified session segment split: 11-04 doc-reviewer 18; 11-05 doc-reviewer 3; 11-07 01:48 plan-reviewer 1; 11-07 02:42–07:34 plan-driven segment = 12 omitted + 10 code-reviewer; 11-09 = web-claim-verifier 3 + doc-reviewer 5 + 2 omitted. §2.2 heading/body, §2.3, conclusion bullet 2, C5 and evidence updated; whole-file 54 = 40 specialist + 14 omitted (12 plan-driven + 2 11-09)."
+    },
+    {
+     "defect_id": "het-novel-2-injected-example-token-inventory-partial",
+     "action": "fixed",
+     "note": "Verified injected SKILL.md token inventory: GREEN examples carry 10 agent tokens (solidforge:frontend-developer x4, solidforge:backend-developer x3, bare ios-developer x3 at repo lines 349-351); RED examples carry none. §3.4/C7 updated; §5.3 now names the bare ios-developer fix at SKILL.md:349-351; evidence appended."
+    },
+    {
+     "defect_id": "het-novel-3-panel-carrier-under-hard-deny-precondition",
+     "action": "fixed",
+     "note": "Moved the explicit general-purpose Panel adjudication carrier out of the hard-deny precondition into the advisory-suppression sub-bullet (with `[panel-adjudication]` header example); hard-deny precondition now only lists activation-scope signal + research/sandbox carrier."
+    },
+    {
+     "defect_id": "het-novel-4-zero-omission-criterion-unscoped",
+     "action": "fixed",
+     "note": "§5.4 criterion ① now reads '生效范围内且未声明例外的缺省 subagent_type = 0' and notes the audit log must label out-of-scope/exempt dispatches."
+    },
+    {
+     "defect_id": "het-novel-5-claim-echo-output-shape-unspecified",
+     "action": "fixed",
+     "note": "Verified dogfood claim invocations pipe `2>&1 | tail -1`; §5.1 now specifies the claim echo as the last output line (or an untruncated invocation convention) as a precondition of this mount."
+    },
+    {
+     "defect_id": "het-cov-1-remote-herdr-and-hooks-guide",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect: this leg had no SSH channel and no external fetch; §6 already discloses both; r3 hetero leg separately recomputed the snapshot. Carried in coverage notes."
+    },
+    {
+     "defect_id": "het-cov-2-injected-skill-length-unreconciled",
+     "action": "fixed",
+     "note": "Verified: extracted text is 39,603 chars, counts match repo HEAD SKILL.md (40,141 whole / 39,073 after frontmatter; counts: role-agent-mapping.md 8, frontend-developer 4, backend-developer 3, code-reviewer 1, subagent_type 0). §2.1 no longer calls it 'complete SKILL.md' and discloses the extraction basis not byte-aligned; evidence appends the counts and lengths."
+    }
+   ]
+  },
+  {
+   "round": 7,
+   "same_source_findings": 4,
+   "hetero_findings": 4,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "F1-green-red-token-split-evidence-pointer",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "artifact §3 失效机制 第 4 条（第 69 行）",
+     "evidence": "Artifact says 「SKILL.md 的 GREEN 示例行含 10 个 agent token（solidforge:frontend-developer ×4、solidforge:backend-developer ×3、裸 ios-developer ×3），RED 示例行不含 agent token（见证据文件）」. Checked authority/herdr-session-evidence.md:209-212: the token inventory records only aggregate counts ('solidforge:frontend-developer 4; solidforge:backend-developer 3; solidforge:code-reviewer 1; bare ios-developer 3 (repo lines 349-351); subagent_type 0; role-agent-mapping.md 8') and no GREEN/RED line attribution, no 10-token total, and no RED-line statement. The substantive claim holds in repo skills/parallel-development/SKILL.md (GREEN lines 315-317, 332-333, 349-351, 368-369 carry the 10 tokens; RED lines 307-309, 325-326, 341-343, 361-362 carry none), so the cited evidence pointer is wrong, not the fact.",
+     "suggestion": "Cite repo skills/parallel-development/SKILL.md line ranges (GREEN 315-317/332-333/349-351/368-369; RED 307-309/325-326/341-343/361-362) instead of (见证据文件), or add the GREEN/RED split to authority/herdr-session-evidence.md."
+    },
+    {
+     "defect_id": "F2-register-definition-citation-range",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "artifact §1 表 第 4 行（第 20 行）",
+     "evidence": "Row anchors `docs/pd-programmability-evaluation.md:37,57-60` and states 「verdict register = 记录为构建候选、不写代码不排期，build/no-build 属结果轴」. In the repo file, line 37 is the module-T table row and 57-60 are §3.3; the quoted definition is at line 31: '(verdict `register` = recorded in THIS doc as a build candidate; ... registering commits no code and no schedule; build/no-build stays outcome-axis, human)'. A verifier reading only the cited lines finds the word register but not the asserted definition.",
+     "suggestion": "Extend the anchor to `docs/pd-programmability-evaluation.md:31,37,57-60` or drop the definition clause from the table cell."
+    },
+    {
+     "defect_id": "F3-commit-history-not-verifiable",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "artifact §1（第 17-21 行）与 §6（第 101 行）",
+     "evidence": "Artifact states 「2026-06-25 095e032，ADR #29」「2026-08-24 5d0b493，ADR #55」「dbbce21、082bc7b」「2026-09-23/24 85dc889、5d3a50a」 and 「修 27 处前缀引用」. Commit ids, dates, and touch/attribution claims are not verifiable with Read/Grep/Glob (no git channel in this toolset); this leg could only confirm the artifact matches the vendored authority/commit-log-evidence.md lines 8-13, which itself records git output.",
+     "suggestion": "Keep the coverage note; git-accessing legs or a vendored git diff remain the verification path."
+    },
+    {
+     "defect_id": "F4-transcript-derived-counts-not-recomputed",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "artifact §2.1-§2.3（第 29-62 行）、§3（第 66-71 行）",
+     "evidence": "Artifact states 「37 次唯一 Agent 调用」「214 个 assistant thinking 块中…出现 0 次」「提取文本 39,603 字符」「共 903 次唯一 Agent 调用」「801 + 79 + 23 = 903」. These numbers were checked only against the vendored authority/herdr-session-evidence.md and authority/local-corpus-evidence.md (they match); this leg did not re-derive them from the raw herdr transcript (SSH unavailable in this Read/Grep/Glob toolset) nor re-scan the raw local ~/.claude/projects corpus. The r3 SSH recomputation is recorded only in round3-hetero.json, not re-run here.",
+     "suggestion": "Retain as coverage disclosure; independent re-extraction from the raw transcripts is the remaining check."
+    },
+    {
+     "defect_id": "het-novel-7-clue-inventory-blueprint-and-postcompaction-code-reviewer",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§3 失效机制 第 4 条（第 69 行）；连带 第 5 条（第 70 行）",
+     "evidence": "Artifact §3.4：「命名线索在上下文内的来源：pd SKILL.md 注入文本（03:57:14Z）含 `Spawn an independent \\`solidforge:code-reviewer\\` subagent to review the final Diff against the Intent Blueprint and the L1 Constitution.`（:157）」，并只对 psv token 标注「压缩后是否仍在上下文未核，与 pd token 同属覆盖披露」。该线索清单遗漏了 herdr 项目自己的 Intent Blueprint——正文引用的 generic prompt 摘录就把它称作权威：「TDD RED phase for the frozen blueprint `/home/solosus/dev/ws-ai/herdr-provider-menu/docs/audit-debts-fix.blueprint.md` — read it first; it is the authority.」（authority/herdr-session-evidence.md）。本腿经只读 SSH 复算（solosus-wks，2026-12-15）：首轮 blueprint `docs/official-cards-fix.blueprint.md` 由编排器自己于 03:59:58Z 写入（transcript 第 818 行 Write），其「## 调度(同文件互斥)」段第 50 行写明「stage0 → RED → T1 → (T2 ∥ T3) → 聚合(全 rig + 语法 + twin)→ 外环 code-reviewer(blueprint diff 双线)→ T4 → 分支提交。」——这是 04:41:42Z `solidforge:code-reviewer` leg（Outer-ring review of fix round）在上下文内的显式命名线索，正文未列。另两次 code-reviewer leg 在 06:07:52Z 与 07:14:19Z，均晚于 05:28:48Z 压缩边界，而对应 blueprint（audit-debts-fix / local-gateway-connect）没有调度段或 reviewer 行；正文对 :157 句子的压缩后残留没有像 psv token 那样标注未核。证据文件未记录 24 个专用 leg 的时间戳，读者无法判断该保留项适用于哪些 leg。",
+     "suggestion": "把 herdr blueprint 调度段补进 §3.4 的线索来源（并说明后三份 blueprint 无调度段），对 06:07:52Z / 07:14:19Z 两次 leg 的 :157 线索加压缩后残留未核的保留项，证据文件补记专用 leg 时间戳。"
+    },
+    {
+     "defect_id": "het-novel-8-skillmd-rule-vs-panel-carrier",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§5.3 第 1 子项（第 93 行）；对照 §2.3 末条（第 62 行）与 §5.1 第 2 子项（第 85 行）",
+     "evidence": "§5.3 第 1 子项拟写入 SKILL.md 的规则文本：「solidforge 流程内禁止省略或用 `general-purpose` / `claude` 顶替实现/测试/文档/评审步骤」，没有例外条款。§2.3 末条却把仓内显式 `general-purpose` 的评审/裁决列为需要保留的例外：「仓内还有 6 次 2026-10-13 的 Panel 评审批次（显式 `general-purpose`、仓内评审/裁决）——这是仓内“评审/核验 leg 全用专用”的例外；§5.1 的例外载体需覆盖此类显式 `general-purpose` 评审/裁决任务」，§5.1 第 2 子项据此设计 `[panel-adjudication]` 载体（「对显式 `general-purpose` 的评审/裁决任务（如仓内 2026-10-13 Panel 评审批次）的 advisory 抑制」）。两条建议对同一类派发给出相反指令：若 Panel 裁决发生在 solidforge 流程内，SKILL.md 规则禁止它，而钩子为它提供抑制载体；正文没有界定“solidforge 流程内”是否包含该批次，规则文本也没有与载体对应的 carve-out。",
+     "suggestion": "在拟议的 SKILL.md 规则文本里加与 `[panel-adjudication]` 对应的例外（如“显式声明的 Panel 裁决除外”），或把“评审步骤”限定为技能定义的评审 leg。"
+    },
+    {
+     "defect_id": "het-novel-9-oneoff-project-attribution-order-dependent",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "§2.3 第 2–3 条（第 60–61 行）",
+     "evidence": "§2.3 第 3 条：「11 月 = solidforge 14（dogfood 省略）+ sb-runs 32 + car-ai-cam 4 + pf-anchors 1」（出处 authority/local-corpus-evidence.md 的「- 1 : -private-etc-pf-anchors」）。本腿按正文自述方法（扫描 `~/.claude/projects/*/*.jsonl`、按 `tool_use.id` 全局去重、跳过 `api-request-blob`）重扫：总数与类型拆分、月度、模型分布全部复现（903 次，另加本次评审新增 7 次），但该零散 1 次归属到 `-Users-solosus-dev-ws-tools-gwf`，pf-anchors 为 0。原因：同一 session 文件 `696884e0-0e30-4374-8c7a-d0f7134161ad.jsonl` 同时存在于两个项目目录，61 个 Agent tool_use id 完全重合（含 `call_28b70123d3aa4beba7be59cb`，2026-11-11T16:02:54，`general-purpose`，Audit DNS fallback bypass paths）；全局去重把它记给先扫到的目录，按项目的归属随扫描顺序变化。正文把 pf-anchors 1 当作确定事实陈述，未披露该归属不稳定（总数与“非 solidforge 项目占多数”的结论不受影响）。",
+     "suggestion": "把第 61 行的 pf-anchors 1 改成“零散 1（同一 session 文件同时存在于 `-private-etc-pf-anchors` 与 `-Users-solosus-dev-ws-tools-gwf`，归属随扫描顺序）”，或在 §2.3 方法处注明去重跨项目目录全局进行。"
+    },
+    {
+     "defect_id": "het-cov-7-hooks-guide-external",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§5.1 末子项（第 89 行）与 §6（第 106 行）",
+     "evidence": "正文 §6 已披露：「未验证 herdr/FleetView 环境是否支持并执行 PreToolUse 钩子，也未验证 Agent 工具的 hook matcher 名称（能力记录转述自 `hooks-guide.md`，仅记录 matcher `Task`）」。本腿同样无法核对外部 `hooks-guide.md`（未联网抓取），因此第一建议的“matcher `Task` 能拦截 Agent 派发”仍停留在 `docs/claude-mods-impact-assessment.md:46` 的转述层面。本腿对 herdr 原始 transcript（37 次调用、24/13 拆分、214 个 thinking 块、39,603 字符注入计数、工具回执、subagent meta 标志）、本机 903 次语料、dogfood session 54 次调用与全部 commit hash 均已独立复算通过。",
+     "suggestion": "维持现有披露；实施前在目标环境实测 matcher 名称，或把 hooks-guide.md 相关段落 vendored 进 authority/。"
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-green-red-token-split-evidence-pointer",
+     "action": "fixed",
+     "note": "Added the GREEN/RED line-range split to authority/herdr-session-evidence.md (GREEN 315-317, 332-333, 349-351, 368-369; RED 307-309, 325-326, 341-343, 361-362) and §3.4 now cites the repo line ranges plus evidence."
+    },
+    {
+     "defect_id": "F2-register-definition-citation-range",
+     "action": "fixed",
+     "note": "§1 row 4 citation extended to docs/pd-programmability-evaluation.md:31,37,57-60; anchor for line 31 added and snapshot refreshed."
+    },
+    {
+     "defect_id": "F3-commit-history-not-verifiable",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect: commit provenance vendored from local git in authority/commit-log-evidence.md; same-family leg has no git channel by design."
+    },
+    {
+     "defect_id": "F4-transcript-derived-counts-not-recomputed",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect: raw aggregates vendored; r3 hetero leg recomputed the herdr snapshot; same-family leg lacks SSH/corpus access."
+    },
+    {
+     "defect_id": "het-novel-7-clue-inventory-blueprint-and-postcompaction-code-reviewer",
+     "action": "fixed",
+     "note": "Verified via SSH: herdr docs/official-cards-fix.blueprint.md §调度 (orchestrator-written 03:59:58Z) contains '外环 code-reviewer'; the other three blueprints have no scheduling section. Vendored in herdr evidence; §3.4 adds the blueprint clue and the post-compaction reservation for the 06:07:52Z / 07:14:19Z code-reviewer dispatches."
+    },
+    {
+     "defect_id": "het-novel-8-skillmd-rule-vs-panel-carrier",
+     "action": "fixed",
+     "note": "§5.3 SKILL.md rule text now carries the matching carve-out ('显式声明的 Panel 裁决/研究类例外除外，以 [panel-adjudication] / [research] 头声明；技能定义的评审 leg 仍用专用 agent'), resolving the contradiction with §5.1's carrier."
+    },
+    {
+     "defect_id": "het-novel-9-oneoff-project-attribution-order-dependent",
+     "action": "fixed",
+     "note": "Verified: the session file 696884e0… exists under both -private-etc-pf-anchors and -Users-solosus-dev-ws-tools-gwf (61 identical Agent tool_use ids); §2.3 now discloses the scan-order-dependent attribution ('零散 1（同一 session 文件同时存在于 …，归属随扫描顺序）' and 'pf-anchors/gwf 1（归属不稳定）'); local-corpus-evidence.md appends the note."
+    },
+    {
+     "defect_id": "het-cov-7-hooks-guide-external",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect: §6 already discloses hooks-guide.md un-vendored and the matcher/hook environment unverified; this leg independently recomputed the herdr snapshot, local corpus, dogfood session and commit hashes, which strengthens the prior coverage but leaves the external hooks doc as disclosed."
+    }
+   ]
+  },
+  {
+   "round": 8,
+   "same_source_findings": 7,
+   "hetero_findings": 9,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "F1-herdr-timestamps-unvendored",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "artifact §3.4 / §6; authority/herdr-session-evidence.md",
+     "evidence": "Artifact §3.4 states '06:07:52Z / 07:14:19Z 两次 code-reviewer 派发在 05:28 压缩之后，该句是否在压缩后仍在上下文未核，覆盖披露'. A search of authority/herdr-session-evidence.md and the whole authority/ directory for 06:07 or 07:14 returned 0 matches; the file timestamps only the 13 generic calls and post-snapshot calls, while its specialist section carries model/description samples without timestamps.",
+     "suggestion": "Add snapshot-window specialist call timestamps (or a full call list with times) to authority/herdr-session-evidence.md, or drop the exact times and state the post-compaction code-reviewer timing is not vendored."
+    },
+    {
+     "defect_id": "F2-adr56b-queue-field-rejection-missing",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "artifact §4 / §5; design-decisions.md:415",
+     "evidence": "Artifact cites ADR #55 rejected (b) for extending queue metadata, but design-decisions.md:415 (ADR #56 Rejected (b)) also records 'an `agent_type`-style schema field … same rejection as ADR #55(b): the plan interpreter would need to author it'. The artifact never mentions ADR #56(b).",
+     "suggestion": "Cite ADR #56(b) alongside ADR #55(b) and make the reopened ruling explicitly cover both entries."
+    },
+    {
+     "defect_id": "F3-summary-clue-visibility-overstated",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "conclusion bullet 3 / §3.4",
+     "evidence": "Conclusion says '成功的专用 leg 都有明确的流程命名线索（herdr 上下文内可见的是 pd SKILL.md 注入文本、psv SKILL.md 注入文本与注入的 agent 列表描述；csr SKILL.md 未加载）'. §3.4 qualifies the 06:07:52Z / 07:14:19Z post-compaction code-reviewer dispatches as unverified for the :157 sentence, and the code-reviewer agent-listing description has no spawn clue; the conclusion's unqualified visible-clue claim is not established for those legs.",
+     "suggestion": "Qualify the conclusion with the compaction-persistence caveat or enumerate which clue is verified visible per leg."
+    },
+    {
+     "defect_id": "F4-commit-claims-not-verifiable",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§1 table / C1",
+     "evidence": "Commit hashes, dates and change attribution rest on vendored authority/commit-log-evidence.md; this leg has no git channel. Content side verified (ADR #29/#55 wording, step-4 table, 27 prefix refs, solidforge: prefixes in docs/subagent-review-plan.md, ADR #55 line 408 still deferring the repo-root doc).",
+     "suggestion": "Keep the coverage disclosure."
+    },
+    {
+     "defect_id": "F5-herdr-raw-transcript-not-reverified",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§2.1 / §6",
+     "evidence": "Herdr transcript facts were checked only against the vendored authority/herdr-session-evidence.md; this leg has no SSH channel.",
+     "suggestion": "Keep the coverage disclosure."
+    },
+    {
+     "defect_id": "F6-local-corpus-aggregate-not-rederived",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§2.3 / §3.6",
+     "evidence": "Corpus aggregate checked only against vendored authority/local-corpus-evidence.md; spot-checked claim tail -1 forms and tianwang-waf absence, not the 903-call aggregate.",
+     "suggestion": "Keep the coverage disclosure."
+    },
+    {
+     "defect_id": "F7-hooks-guide-external-unvendored",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§1 / §4 / §5 / §6",
+     "evidence": "hooks-guide.md is absent from repo and external; matcher name and herdr hook execution uncheckable from repo state.",
+     "suggestion": "Keep the pre-implementation verification requirement."
+    },
+    {
+     "defect_id": "het-r8hetero-scope-signal-vs-headline-case",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§5.1 第 1 子项（第 84 行）；对照 结论第 2 条（第 9 行）、§3.3（第 68 行）、§5.4（第 97 行）、§6",
+     "evidence": "正文 §5.1：「硬拒需要可判定的生效范围信号（例如项目级 opt-in 文件/arm 标记存在，或 `.claude/parallel-dev/loop-state.json` / 冻结 plan-queue 文件存在）」，「没有这类信号前，钩子只能对缺省字段做 advisory warning 而非 deny」。但正文自己的首要证据是另一条路径：结论「13 次自行编排的实现/测试/文档 subagent 全部是内置通用类型（5 次 `claude`、8 次 `general-purpose`）」；§3.3「dogfood 会话里的 T1/T4 是 plan-driven 冻结队列 item（其决策点是未被打开的 `plan-driven-mode.md` 第 4 步），不是编排器自造任务——两个会话分开看」。authority/herdr-session-evidence.md 显示这 13 次派发挂在 bc blueprint 而非 pd plan-queue 上（「TDD RED phase for the frozen blueprint `/home/solosus/dev/ws-ai/herdr-provider-menu/docs/audit-debts-fix.blueprint.md` — read it first; it is the authority」），且该会话只调用过 3 次 Skill（psv、extending-provider-menu、parallel-development）。正文对本地语料的省略调用做了范围映射（「本机语料 19 次省略中 14 次在 dogfood 会话，另 5 次为 car-ai-cam 研究 4 次 + sb-runs sandbox probe 1 次」），却从未说明这些示例信号中哪一个（如果有）会让 herdr 的自行编排派发进入硬拒范围，§6 也未把它列为未验证项；§5.4 的判据①「生效范围内且未声明例外的缺省 `subagent_type` = 0」因此继承了同一个未决问题。",
+     "suggestion": "逐个信号说明 herdr 自行编排路径是否落入硬拒范围（或补一个覆盖 blueprint 驱动自编排的信号，例如会话内已加载 pd SKILL.md）；无法判定则写入 §6。"
+    },
+    {
+     "defect_id": "het-r8hetero-conclusion-default-vs-contested",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "结论第 3 条（第 10 行）；对照 §2.1（第 43 行）、§3.1（第 66 行）、§3.6（第 71 行）、§5.1（第 84 行）",
+     "evidence": "结论第 3 条把默认值写成 schema 的属性：「工具 schema 把 `subagent_type` 做成可选、无枚举、默认 `general-purpose` 的自由字段」。§3.1 却说这一点在本会话无法裁定：「工具说明写省略默认 `general-purpose`（注入的 agent 列表对 `claude` 的文案称其为 FleetView 默认，与工具说明冲突；本会话 37 次均显式带类型，无省略样本可判）」；§2.1 与 §5.1 也只把它归给工具说明（「工具说明写明省略时默认 `general-purpose`」）。authority 的 schema 片段本身不含 default：`\"subagent_type\": {\"description\": \"The type of specialized agent to use for this task\", \"type\": \"string\"}`；默认值只出现在工具说明散文里（“any other type — or omitting it — starts a fresh agent (general-purpose by default)”），并与注入列表的 “claude: Catch-all for any task that doesn't fit a more specific agent. FleetView's default when no agent name is typed.” 冲突。摘要因此把正文自述为“有冲突、无法判定”的内容断言为 schema 事实。",
+     "suggestion": "结论改为“工具说明写省略默认 `general-purpose`（与注入列表对 `claude` 的文案冲突，本会话无省略样本）”。"
+    },
+    {
+     "defect_id": "het-r8hetero-thinking-search-terms",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§2.1 第 3 条（第 42 行）与 §3.3（第 68 行）；对照 §3.2（第 67 行）",
+     "evidence": "§2.1：「检索词 `subagent_type` / `general-purpose` / `general purpose` 出现 0 次（关键词计数，不排除同义措辞；thinking 内容未逐块审计）」。§3.3 由此推出：「而 thinking 块中检索词 0 次、无按描述路由的证据（references 与 role 表均未读）——覆盖得到的任务也没有被路由」。authority 的检索词恰好只有这三个（“assistant thinking blocks containing subagent_type / general-purpose / general purpose: 0”）；同一段里被点名的专用 agent 名（`tester` / `documentation-writer` / `frontend-developer` / `backend-developer`）都不在检索词内，所以“这就是写测试钉的任务，应该用 tester”这类按描述路由的思考不会被计入。“无按描述路由的证据”因此只是“三个通用类型关键词 0 命中”，不是“未发现路由推理”；句末的结论“覆盖得到的任务也没有被路由”由派发类型（`claude` / `general-purpose`）直接支撑，不受影响。",
+     "suggestion": "把专用 agent 名加入 thinking 关键词检索（或逐块审计 13 条 generic 派发前的 thinking）；否则把 §3.3 改成“通用类型关键词 0 次，未检索专用 agent 名”。"
+    },
+    {
+     "defect_id": "het-r8hetero-corpus-exclusion-undisclosed",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§2.3 方法（第 57 行）与 §3.6（第 71 行）；对照 §6（第 103 行）",
+     "evidence": "§2.3：「方法：扫描 `~/.claude/projects/*/*.jsonl`，按 `tool_use.id` 去重、跳过 `api-request-blob`，共 903 次唯一 Agent 调用。」§3.6：「语料内无 Claude 家族编排器可作对照——generic 漂移与模型家族无可见相关」。declared authority 在模型分布表下附了正文未写出的排除条件：“(no Claude-family orchestrator appears in the local corpus; excluding later calls added by the review session itself)”（authority/local-corpus-evidence.md）。评审会话自身的 Agent 调用就在方法所指的同一目录树里（本腿重算 `~/.claude/projects/-Users-solosus-dev-ws-ai-solidforge/*.jsonl` 单目录即得 209 次唯一调用，其中 `solidforge:doc-reviewer` 104 次），所以按正文写的方法重跑得不到 903，“无 Claude 家族对照”也只对排除后的快照成立。",
+     "suggestion": "在 §2.3 方法处补一句“903 不含本次评审会话自身新增的 Agent 调用”，并把 §3.6 的对照限定到该快照。"
+    },
+    {
+     "defect_id": "het-r8hetero-claim-form-not-vendored",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "§5.1 第 4 子项（第 87 行）；authority/dogfood-session-evidence.md",
+     "evidence": "§5.1：「回显形状须定义为 `claim` 输出的最后一行（或写明不截断的调用约定）——dogfood 会话的 claim 调用都形如 `plan_queue.py claim $id 2>&1 | tail -1`，只保留末行，输出形状是此挂点的前提」。declared authority 只记了计数：“`plan_queue.py claim`: 4”“`plan_queue.py next-item`: 0”（authority/dogfood-session-evidence.md），`tail -1` 在 authority/ 下 0 命中。本腿对照原始 transcript `/Users/solosus/.claude/projects/-Users-solosus-dev-ws-ai-solidforge/45bedd10-0f8a-42d1-8e48-9d72a34e588c.jsonl` 核实：事实成立（四条为 `for id in T1 T2 T4; do python3 … claim $id 2>&1 | tail -1; done` 与 `… claim T3|T5|T6 2>&1 | tail -1`）。缺陷在于一条设计约束的前提无法从 declared authority 验证，而非事实有误。",
+     "suggestion": "把四条 claim 命令行 vendored 进 authority/dogfood-session-evidence.md，或在正文标明 transcript 路径与行号。"
+    },
+    {
+     "defect_id": "het-r8hetero-conclusion-clue-list-stale",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "结论第 3 条（第 10 行）；对照 §3.4（第 69 行）",
+     "evidence": "结论第 3 条给出封闭的三项清单：「成功的专用 leg 都有明确的流程命名线索（herdr 上下文内可见的是 pd SKILL.md 注入文本、psv SKILL.md 注入文本与注入的 agent 列表描述；csr SKILL.md 未加载；…）」。本轮修订后的 §3.4 列了第四项：「herdr 自己的 `docs/official-cards-fix.blueprint.md` §调度（编排器 03:59:58Z 写入）写有“外环 code-reviewer”（其余三份 blueprint 无调度段；非带前缀的 agent id）」。同一轮里摘要只同步了压缩存续的保留项，没有同步新增的线索来源，两处对“上下文内可见什么”的列举不一致。",
+     "suggestion": "结论第 3 条的线索来源补上 herdr blueprint §调度，或改为“见 §3.4”。"
+    },
+    {
+     "defect_id": "het-r8hetero-cov-herdr-raw-transcript",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§2.1 / §3 / §6",
+     "evidence": "本腿未开 SSH 通道，herdr 原始 transcript（solosus-wks）未复算。37 次调用与 24/13 拆分、214 个 thinking 块、39,603 字符注入计数、37 条工具回执与 subagent meta、快照后 11 次派发、09:44:59Z / 09:46:15Z 两条纠正 user turn，均只与 authority/herdr-session-evidence.md 及其在 verification-snapshot.md 中的转录核对，数字一致。",
+     "suggestion": "维持现有披露；原始 transcript 的独立复算仍是剩余核验路径。"
+    },
+    {
+     "defect_id": "het-r8hetero-cov-hooks-guide",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§1 表第 5 行 / §4 钩子边界 / §5.1 / §6（第 106 行）",
+     "evidence": "外部 hooks-guide.md 未抓取，matcher `Task` 能否匹配 Agent 工具、以及 herdr/FleetView 是否执行 PreToolUse 钩子，本腿无法核实。仓内可查的样本只有 hooks/hooks.json 的 PreToolUse matcher `Edit|Write`，没有 Task/Agent 的注册实例。",
+     "suggestion": "维持现有披露；实施前在目标环境实测 matcher 名称。"
+    },
+    {
+     "defect_id": "het-r8hetero-cov-corpus-aggregate",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§2.2 / §2.3 / §3.6",
+     "evidence": "903 全量未重扫（~/.claude/projects 约 2.0G、1654 个 jsonl）。本腿重算了两个切片，均与正文一致：solidforge 仓内目录 209 次唯一调用，generic/省略 20 = 14 次省略 + 6 次显式 `general-purpose`（Panel leg batch 01-06，2026-10-13T10:03–10:04Z）；dogfood session 54 次 = doc-reviewer 26 + code-reviewer 10 + web-claim-verifier 3 + plan-reviewer 1 + 省略 14，含 plan_queue Bash 17 条、claim 4、next-item 0，且无任何 tool_use 输入打开 plan-driven-mode.md / role-agent-mapping.md。跨项目拆分、月度占比与模型分布只核对了 authority/local-corpus-evidence.md。",
+     "suggestion": "维持现有披露；全量重扫是剩余核验路径。"
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-herdr-timestamps-unvendored",
+     "action": "fixed",
+     "note": "Appended the full 37-call snapshot-window Agent call list with timestamps (including 04:41:42 code-reviewer, 06:07:52 code-reviewer, 07:14:19 code-reviewer and all specialist legs) to authority/herdr-session-evidence.md; anchor end updated."
+    },
+    {
+     "defect_id": "F2-adr56b-queue-field-rejection-missing",
+     "action": "fixed",
+     "note": "Added ADR #56 Rejected (b) (design-decisions.md:415, 'same rejection as ADR #55(b)') to §4, §5.1, §5.2; anchor added for line 415 and snapshot refreshed."
+    },
+    {
+     "defect_id": "F3-summary-clue-visibility-overstated",
+     "action": "fixed",
+     "note": "Conclusion bullet 3 now carries the compaction-persistence caveat (post-compaction leg clue persistence not per-leg verified, e.g. 06:07/07:14 code-reviewer :157 sentence, see §3.4)."
+    },
+    {
+     "defect_id": "F4-commit-claims-not-verifiable",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect: commit provenance vendored from local git; same-family leg has no git channel."
+    },
+    {
+     "defect_id": "F5-herdr-raw-transcript-not-reverified",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect: remote evidence vendored; r3/r7 hetero legs have recomputed the snapshot/corpus; same-family leg lacks SSH."
+    },
+    {
+     "defect_id": "F6-local-corpus-aggregate-not-rederived",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect: vendored extraction; r2/r7 hetero legs re-derived the corpus."
+    },
+    {
+     "defect_id": "F7-hooks-guide-external-unvendored",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect: §6 already discloses hooks-guide.md un-vendored and hook execution unverified."
+    },
+    {
+     "defect_id": "het-r8hetero-scope-signal-vs-headline-case",
+     "action": "fixed",
+     "note": "§5.1 first bullet now adds blueprint-driven/self-orchestration scope signals (session loaded pd SKILL.md / referenced frozen blueprint) to cover the herdr path; §6 discloses that the herdr blueprint-driven path's hard-deny scope signal is undecided and must be covered or assigned advisory-only."
+    },
+    {
+     "defect_id": "het-r8hetero-conclusion-default-vs-contested",
+     "action": "fixed",
+     "note": "Conclusion bullet 3 no longer attributes the default to the schema; it says the tool description writes optional/default general-purpose, notes the injected-listing claude conflict, and states herdr has no omitted sample."
+    },
+    {
+     "defect_id": "het-r8hetero-thinking-search-terms",
+     "action": "fixed",
+     "note": "§3.3 now says the keyword search covered only three generic-type terms (specialist names not searched; cannot exclude synonym/specialist-name reasoning), while the dispatch types themselves show covered tasks were not routed to specialists."
+    },
+    {
+     "defect_id": "het-r8hetero-corpus-exclusion-undisclosed",
+     "action": "fixed",
+     "note": "§2.3 method now discloses that 903 excludes later Agent calls added by this review session and that the review session's calls share the same directory tree; §3.6 limits the no-Claude-family control statement to the 903 snapshot."
+    },
+    {
+     "defect_id": "het-r8hetero-claim-form-not-vendored",
+     "action": "fixed",
+     "note": "Vendored the four plan_queue.py claim command forms (line 3566, 4039, 4172, 4813 tails) into authority/dogfood-session-evidence.md, all piping `2>&1 | tail -1`; anchor end updated."
+    },
+    {
+     "defect_id": "het-r8hetero-conclusion-clue-list-stale",
+     "action": "fixed",
+     "note": "Conclusion bullet 3 now includes herdr's docs/official-cards-fix.blueprint.md §调度 ('外环 code-reviewer') in the clue list, matching §3.4."
+    },
+    {
+     "defect_id": "het-r8hetero-cov-herdr-raw-transcript",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect: this leg had no SSH; remote evidence is vendored and r3/r7 hetero legs recomputed it. Carried in coverage notes."
+    },
+    {
+     "defect_id": "het-r8hetero-cov-hooks-guide",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect: hooks-guide.md external and un-vendored; §6 already requires environment testing before implementation."
+    },
+    {
+     "defect_id": "het-r8hetero-cov-corpus-aggregate",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect: two slices recomputed consistent with the artifact (solidforge repo 209 calls / generic 20; dogfood 54 calls), full 903 re-scan remains an independent-verification step."
+    }
+   ]
+  }
+ ],
+ "substantive_converged": true,
+ "coverage": [
+  "core-claims-coverage: 8/8",
+  "cap=7, rounds=8",
+  "intake: narrow, span 3 claim domains, cap declared 7",
+  "operator intervention: 2026-12-15, r1 hetero attempt 1: pre-leg fail-fast (exit 1, empty stdout) because `--claims-file` pointed at the wrapper's own copy destination `claims-round1.md` (truncated before read); corrected to `claims.md`; no model call occurred; attempt 2 launched.",
+  "operator intervention: 2026-12-15, CAP LIFT RULING (maintainer): lift the cap — run to the substantive-convergence standard (two consecutive zero-new-blocker rounds), however many rounds it takes. 解除轮次上限 / cap lifted. Provenance: intake-declared 7 → released; declared cap field stays 7.",
+  "run.json present — used as-is (a stale multi-session record would be coverage-disclosed here; single-session dirs never hit it)",
+  "cap provenance: declared 7, record cap 7; the frame's Run log carries the lift marker",
+  "leg counts (sidecar): same-family 8, hetero 9",
+  "transcription provenance: 0 kind remaps at this emission (the tool emits verbatim)",
+  "schema re-validated: OK"
+ ],
+ "stalemate": false,
+ "rightness": "human_confirm_required",
+ "cap": 7,
+ "core_claims": [
+  "C1 — history: ADR #29 (commit `095e032`, 2026-06-25) replaced the iOS general-purpose fallback with dedicated ios agents; ADR #55 (commit `5d0b493`, 2026-08-24) records the tianwang-waf drift (22 of 94 dispatches general-purpose) and inlines an 8-row dispatch table in `plan-driven-mode.md` step 4; the naming sweeps are `dbbce21` and `082bc7b`.",
+  "C2 — module T & hook capability: `docs/pd-programmability-evaluation.md` registers module T (`subagent_type` dispatch resolver) as a build candidate without code or schedule; no resolver implementation exists in `tools/` or pd `infra/`, and `platforms.json` carries no dispatch mapping; `docs/claude-mods-impact-assessment.md:46` records that a PreToolUse Task-matcher hook can read `tool_input` and deny today, while module T's query-not-enforcement form follows ADR #14.",
+  "C3 — herdr remote session (`solosus-wks`, session `f088327b…`, 2026-12-15T09:16Z snapshot): 37 unique Agent calls — 24 typed `solidforge:*` legs all correctly named, 13 implementation/test/docs spawns all built-in generic (5 `claude` + 8 `general-purpose`); a keyword search of 214 assistant thinking blocks through 09:16Z finds 0 mentions of `subagent_type` / `general-purpose` / `general purpose` (synonyms not excluded); the Agent schema has `subagent_type` optional, no enum, `required=[\"description\",\"prompt\"]`, tool description default general-purpose (the injected listing calls `claude` the FleetView default, conflicting; herdr has no omitted calls); orchestrator model is `GLM-5.3-Flash` (799 assistant records); post-snapshot (09:26–10:19Z) 11 further calls — before the human prompt correction at 09:44:59Z/09:46:15Z: 1 code-reviewer + 2 general-purpose; after it: 8 all solidforge specialists — disclosed as outside the snapshot window and attributed by the maintainer (2026-12-15) to a human prompt correction, not spontaneous self-correction.",
+  "C4 — herdr loaded context: the Skill injection is `SKILL.md` counts-consistent (extracted text 39,603 chars; `subagent_type` count 0, `solidforge:frontend-developer` 4, `solidforge:backend-developer` 3, `solidforge:code-reviewer` 1; psv SKILL.md injection at 2026-12-14T10:22:54Z, 12,712 chars, `web-claim-verifier` count 1; extraction basis disclosed, not byte-aligned to repo file); all six reference docs have 0 tool_use opens; a compaction boundary occurs at 05:28:48Z and the type label changes from `claude` to `general-purpose` afterwards; subagent metadata shows `general-purpose`, `GLM-5.3-Flash[1m]`, `launchedWithDefaults: true`, `modelNotNamed: true`.",
+  "C5 — solidforge dogfood session (`45bedd10…`, 2026-11-04/09, model `GLM-5.3`; segments): 54 unique Agent calls — 40 typed specialist legs correct (doc-reviewer 26, code-reviewer 10, web-claim-verifier 3, plan-reviewer 1), 14 omitted `subagent_type` (12 in the 11-07 02:42–07:34Z plan-driven segment + 2 on 11-09; their 14 metas are all `agentType: general-purpose`); the loaded Skill output has 0 occurrences of `Item platform / DoD shape`, `platform-derived`, `subagent_type`; the session has 0 tool opens of `plan-driven-mode.md` although the skill path is a symlink to the repo whose file contains the dispatch table (2 markers); plan_queue Bash usage: `claim` 4 commands, `next-item` 0.",
+  "C6 — local corpus (`~/.claude/projects`, 2026-09..12, 903 unique Agent calls): 801 typed `solidforge:*`, 79 generic/empty (8.7%; explicit split `general-purpose` 59 / omitted 19 / `claude` 1), 23 other-typed (Explore 12, claude-code-guide 6, fork 3, bare code-reviewer 2), 801+79+23=903; generic by project: iRead 22, solidforge repo 20 (14 dogfood omitted + 6 Panel adjudication), car-ai-cam 4, sb-runs campaign 32, other 1; monthly generic share 0%/9%/11%/1% (Oct 27 = solidforge 6 + iRead 21; Nov 51 = solidforge 14 + sb-runs 32 + car-ai-cam 4 + pf-anchors 1; Dec 1 = iRead 1); caller-model distribution and labeled generic rates: GLM-5.3 597 (9.7%), deepseek-flash 165 (9.7%), GLM-5.3-Flash 71 (0/71), deepseek-v4.1-flash 54 (9.3%), wg/zhipu/glm-5.3-flash 11 (0/11), GLM-5.4 5 (0/5) (no Claude-family control); tianwang-waf transcript is absent locally (0 meta files), so 22/94 rests on ADR #55 only.",
+  "C7 — mechanism evidence: solidforge developer agent descriptions are user-request trigger lists (React/Vue/REST etc.) present in the system-injected agent listing and carry no tools/model restriction (listing label `(Tools: All tools)`, no `tools:`/`model:` frontmatter), functionally equivalent to `general-purpose`; all 37 herdr subagent metas run the same model `GLM-5.3-Flash[1m]` with `launchedWithDefaults: true` and `modelNotNamed: true`; the herdr agent listing also shows built-in `claude` and `general-purpose` catch-alls; successful specialist legs have explicit context naming clues — pd SKILL.md was injected at 03:57:14Z and carries the `solidforge:code-reviewer` spawn sentence at :157, psv SKILL.md was injected at 2026-12-14T10:22:54Z and names `web-claim-verifier` at :59 (compaction persistence unverified), while claim-extractor/verifier and doc-reviewer/web-claim-verifier clues are in the injected agent-listing descriptions (csr SKILL.md was not loaded; psv references/install.md was not read), and repo docs carry literal spawn sentences (csr SKILL.md:41,47,48; psv references/install.md:43,46); `SKILL.md` example tokens (10 agent tokens on GREEN lines: solidforge:frontend-developer x4, solidforge:backend-developer x3, bare ios-developer x3; RED lines carry none) were injected at 03:57:14Z before the 05:28:48Z compaction, the 4 post-injection pre-compaction implementation `claude` dispatches (04:00, 04:20, 04:31x2) are the in-context non-routing sample (04:07 RED-pin excluded: injected RED examples carry no agent token), and the post-compaction three GREEN dispatches' token persistence is unverified (coverage); Coder/test/docs dispatch requires the `role-agent-mapping.md` trigger lookup (0 tool opens in the session; `roles.md` is a 3-line heading-plus-pointer file with the pointer at :3; `plan-driven-mode.md`'s table is not in the injected `SKILL.md` text); in-repo corpus has 6 explicit general-purpose Panel review legs (2026-10-13).",
+  "C8 — recommendations as process-axis proposals (not implemented): primary proposal is a PreToolUse hook (matcher `Task` per the repo's secondary citation of `hooks-guide.md`; Agent matcher mapping unverified) + resolver — hard-deny only the deterministic gap (missing `subagent_type`; requires a decidable activation-scope signal and exemption carriers for research/sandbox and explicit general-purpose Panel adjudication, else advisory-only) with a heuristic suggested-type or explicit-choice deny message, advisory-warn on `general-purpose`/`claude` for implementation/test/docs (heuristic until an explicit platform/DoD-shape binding exists: the carrier must be a machine-parsable header in prompt/description or a harness schema change prerequisite, e.g. extended queue metadata echoed by `plan_queue.py claim`, a re-proposal of ADR #55 rejected (b)), append a dispatch audit log, declare the resolver↔ADR #55 inline-table relation (replace / derive-from / keep-with-sync) plus the step-4 rule-5 audit obligation, and record an explicit ADR #14 scope ruling (ADR #33 only makes verdict dispatch semantic, naming parallel scheduling scriptable); verification splits into deterministic missing-field=0 and advisory generic-count; alternatives are plan_queue CLI echoing the item type after the metadata extension, plus SKILL.md / agent-description / roster differentiation as necessary-but-insufficient companion changes."
+ ],
+ "authority_ref": "/Users/solosus/dev/ws-ai/solidforge/workspace/cross-source-review/runs/20261215-subagent-dispatch-drift/authority/verification-snapshot.md"
+}
