@@ -1,0 +1,380 @@
+{
+ "artifact": "/Users/solosus/dev/ws-ai/solidforge/docs/subagent-dispatch-drift.md",
+ "rounds": [
+  {
+   "round": 1,
+   "same_source_findings": 12,
+   "hetero_findings": 0,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "F1-dispatch-mapping-contradiction",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "docs/subagent-dispatch-drift.md Summary bullet 1 and §1 table row 4",
+     "evidence": "Summary says 'no resolver code or dispatch mapping exists in the repository.' The same sentence says ADR #55 'inlined an 8-row dispatch table into plan-driven-mode.md step 4', and plan-driven-mode.md:169-178 carries that 8-row table; pd-programmability-evaluation.md:20 calls it 'the ADR #55 table'. What is absent is resolver code and the module-T infra/test/platforms.json second-home mapping proposed at pd-programmability-evaluation.md:60 (platforms.json decision_points lists only parallel-patterns.md, arch-contracts.md, role-agent-mapping.md).",
+     "suggestion": "Scope the sentence to 'no resolver code and no platforms.json dispatch mapping exists' so it does not deny the ADR #55 inline table the same paragraph describes."
+    },
+    {
+     "defect_id": "F2-security-reviewer-naming",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "docs/subagent-dispatch-drift.md §1 table row 2",
+     "evidence": "Row says 'step-5 security-reviewer carve-out'. No security-reviewer agent exists (repo-wide grep finds the string only on this artifact line); plan-driven-mode.md:183 says 'For a security-semantic DoD (auth/authz, pre-production security, threat model), spawn solidforge:security-specialist instead' and ADR #55 says the same.",
+     "suggestion": "Name it the step-5 solidforge:security-specialist carve-out."
+    },
+    {
+     "defect_id": "F3-module-t-relation-unstated",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "docs/subagent-dispatch-drift.md §1 table row 4",
+     "evidence": "Limitation says 'relation to ADR #55's inline table unstated'. The cited range docs/pd-programmability-evaluation.md:57-60 (line 60) states: 'house it in infra/test/platforms.json ... as a SECOND home beside ADR #55's inline table in plan-driven-mode.md step 4 ...; landing T must state the relation (replace / derive-from / keep-with-sync) and add plan-driven-mode.md step 4 to its rule-5 audit'. Only the choice is deferred, not the topic.",
+     "suggestion": "Change to 'relation undecided (landing T must state replace / derive-from / keep-with-sync and add step 4 to the rule-5 audit)'."
+    },
+    {
+     "defect_id": "F4-caller-model-rates-flat",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "docs/subagent-dispatch-drift.md §2 bullet 5 and §3 item 6",
+     "evidence": "Doc says 'Caller-model generic rates are flat (GLM-5.3 9.7%, deepseek-flash 9.7%, deepseek-v4.1-flash 9.3%, GLM-5.3-Flash 0/71; no Claude-family control)'. The cited authority local-corpus-evidence.md has six rows: GLM-5.3 597/58 (9.7%), deepseek-flash 165/16 (9.7%), GLM-5.3-Flash 71/0 (0.0%), deepseek-v4.1-flash 54/5 (9.3%), wg/zhipu 11/0 (0.0%), GLM-5.4 5/0 (0.0%). Three of six rows are 0.0%, and two zero rows are omitted.",
+     "suggestion": "Report the full six-row table or state the exact nonzero/zero splits."
+    },
+    {
+     "defect_id": "F5-in-context-counterexample-omitted",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "docs/subagent-dispatch-drift.md §2 bullet 2, §3 item 4, Summary bullet 3",
+     "evidence": "Authority herdr-session-evidence.md records the pd SKILL.md injection at 03:57:14Z with 10 GREEN agent tokens, compaction at 05:28:48Z, and five claude generic dispatches at 04:00, 04:07, 04:20, 04:31, 04:31 between injection and compaction. The doc reports token counts and timestamps but never presents the pre-compaction claude calls as the in-context non-routing sample (prior record C7 calls the four non-RED ones that sample).",
+     "suggestion": "Add the 04:00-04:31 pre-compaction claude dispatches (04:07 RED excluded) as the in-context non-routing sample and restrict the caveat to post-compaction GREEN."
+    },
+    {
+     "defect_id": "F6-hooks-reference-omitted",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "docs/subagent-dispatch-drift.md §1 row 5, §4, §5.1, §6",
+     "evidence": "Doc says the capability record is a secondary citation of an un-vendored hooks-guide.md and only the external doc verifies PreToolUse. The repo itself vendors verified mechanics at skills/parallel-development/references/hooks-reference.md (line 3 confirmed against code.claude.com docs; line 12 PreToolUse deny via exit 2 or permissionDecision; line 13 matcher regex over tool name; line 14 stdin payload JSON including session_id, transcript_path, cwd, tool_name, tool_input).",
+     "suggestion": "Cite hooks-reference.md for verified PreToolUse mechanics and transcript_path; keep Task/Agent matcher and target-harness execution unverified."
+    },
+    {
+     "defect_id": "F7-pattern-description-trigger-undefined",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "docs/subagent-dispatch-drift.md §4 ADR #55 bullet",
+     "evidence": "Doc says 'The single-task/self-orchestration path and the pattern-description trigger path remain uncovered.' The phrase pattern-description trigger path is defined nowhere in the doc or cited authority; ADR #55 names the per-platform pattern docs and the doc elsewhere uses description-as-router.",
+     "suggestion": "Replace with a defined term or drop the clause."
+    },
+    {
+     "defect_id": "F8-psv-compaction-caveat-missing",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "docs/subagent-dispatch-drift.md §3 item 4",
+     "evidence": "Doc lists psv SKILL.md:59 names web-claim-verifier (injected 2026-12-14) as an explicit naming clue and qualifies only the pd :157 sentence for the 06:07/07:14 legs. Authority herdr-session-evidence.md records the psv injection at 2026-12-14T10:22:54Z and 'whether this injection survived the 05:28:48Z compaction is unverified'; the only web-claim-verifier call is at 08:45, after that boundary.",
+     "suggestion": "Extend the unverified post-compaction qualifier to the psv :59 sentence for the 08:45 leg."
+    },
+    {
+     "defect_id": "F9-skill-md-77-quote",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "docs/subagent-dispatch-drift.md §3 item 5",
+     "evidence": "Doc quotes SKILL.md:77's 'Assign roles → references/roles.md' and says it is a 3-line heading-plus-pointer file. SKILL.md:77 actually reads '3. Assign roles → Use [roles.md](references/roles.md) for mapping'; the 3-line heading-plus-pointer file is references/roles.md (line 3 is the pointer), not the quoted phrase.",
+     "suggestion": "Quote SKILL.md:77 verbatim and attach the 3-line-pointer description to roles.md."
+    },
+    {
+     "defect_id": "Cov1-raw-transcript-recompute",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "docs/subagent-dispatch-drift.md §2 bullets 1-5, §6 first bullet",
+     "evidence": "C3-C5 aggregates were verified against the vendored authority files whose arithmetic reconciles; raw remote transcript and raw ~/.claude/projects files were not recomputed by this leg.",
+     "suggestion": "Retain coverage disclosure."
+    },
+    {
+     "defect_id": "Cov2-commit-claims-no-git-channel",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "docs/subagent-dispatch-drift.md §1 table, §2 bullet 6",
+     "evidence": "Commit hashes, dates and touch claims are not adjudicable with Read/Grep/Glob; they match authority/commit-log-evidence.md only.",
+     "suggestion": "Keep the §6 git-channel coverage note."
+    },
+    {
+     "defect_id": "Cov3-hooks-guide-external-not-fetched",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "docs/subagent-dispatch-drift.md §1 row 5, §4, §6",
+     "evidence": "External hooks-guide.md was not fetchable with this toolset; repo hooks-reference.md verifies generic PreToolUse mechanics but not a Task or Agent matcher for the Agent tool.",
+     "suggestion": "Keep the pre-implementation verification requirement."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-dispatch-mapping-contradiction",
+     "action": "fixed",
+     "note": "Summary scoped to no resolver code / no platforms.json dispatch mapping, noting the ADR #55 inline table is the only dispatch table."
+    },
+    {
+     "defect_id": "F2-security-reviewer-naming",
+     "action": "fixed",
+     "note": "Named the step-5 solidforge:security-specialist review-leg carve-out in the §1 table."
+    },
+    {
+     "defect_id": "F3-module-t-relation-unstated",
+     "action": "fixed",
+     "note": "Row 4 now says relation undecided (landing T must state replace/derive-from/keep-with-sync and add step 4 to rule-5 audit)."
+    },
+    {
+     "defect_id": "F4-caller-model-rates-flat",
+     "action": "fixed",
+     "note": "§2 reports exact counts for all six models (9.7%/9.7%/9.3% nonzero; 0/71, 0/11, 0/5 zero rows); §3 item 6 aligned and no longer says flat."
+    },
+    {
+     "defect_id": "F5-in-context-counterexample-omitted",
+     "action": "fixed",
+     "note": "Added the 03:57-05:28 pre-compaction claude dispatch sample (04:00/04:07/04:20/04:31x2; 04:07 RED excluded) as the in-context non-routing sample; summary bullet 3 updated; post-compaction caveat scoped."
+    },
+    {
+     "defect_id": "F6-hooks-reference-omitted",
+     "action": "fixed",
+     "note": "Cited hooks-reference.md for verified generic PreToolUse mechanics and transcript_path payload field in §1 row 5, §4, §5.1, §6; anchor added and snapshot refreshed."
+    },
+    {
+     "defect_id": "F7-pattern-description-trigger-undefined",
+     "action": "fixed",
+     "note": "Replaced undefined phrase with description-as-router trigger path."
+    },
+    {
+     "defect_id": "F8-psv-compaction-caveat-missing",
+     "action": "fixed",
+     "note": "Extended the post-compaction persistence caveat to the psv :59 sentence for the 08:45 web-claim-verifier leg."
+    },
+    {
+     "defect_id": "F9-skill-md-77-quote",
+     "action": "fixed",
+     "note": "Quoted SKILL.md:77 verbatim and attached the 3-line roles.md pointer description to references/roles.md."
+    },
+    {
+     "defect_id": "Cov1-raw-transcript-recompute",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect; raw-transcript recomputation is outside the same-family leg's toolset."
+    },
+    {
+     "defect_id": "Cov2-commit-claims-no-git-channel",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect; commit provenance is vendored from git."
+    },
+    {
+     "defect_id": "Cov3-hooks-guide-external-not-fetched",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect; external hooks-guide unverified and hooks-reference now cited."
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "same_source_findings": 5,
+   "hetero_findings": 8,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "F1-keyword-set-mischaracterized",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "docs/subagent-dispatch-drift.md §2 bullet 1; C3",
+     "evidence": "Doc says the 214 thinking blocks contain '0 hits for the three literal generic-type keywords'. The cited snapshot records 'assistant thinking blocks containing subagent_type / general-purpose / general purpose: 0' — the three searched literals are the field name plus two spellings of the general-purpose type, and `claude` (a generic type used by 5 of the 13 generic dispatches in that session) was not among them.",
+     "suggestion": "Name the three searched literals explicitly and state that `claude` (and specialist names) were not searched."
+    },
+    {
+     "defect_id": "F2-only-dispatch-table-overclaim",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "docs/subagent-dispatch-drift.md Summary bullet 1; C2",
+     "evidence": "Doc claims 'the ADR #55 inline table in plan-driven-mode.md step 4 is the only dispatch table'. The repo also carries the identical 8-row dispatch table at skills/parallel-development/docs/coder-dispatch-formula.proposal.md:32-41 and skills/parallel-development/references/parallel-patterns.md:178-189 defines a per-task agent_type TaskCreate field described as 'The subagent_type to use when launching the Agent tool'.",
+     "suggestion": "Qualify the claim as the only live/operational dispatch table, or exclude the proposal record explicitly."
+    },
+    {
+     "defect_id": "F3-injection-reconciliation-limit",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "docs/subagent-dispatch-drift.md §2 bullet 2 and §6",
+     "evidence": "Doc states the pd SKILL.md injection is counts-consistent with the repo file. The cited snapshot records that the 39,603-char extraction is the concatenated text blocks of line 766 and is not reconciled byte-for-byte to the repo file (repo whole 40,141 chars, 39,073 after frontmatter). §6 omits this limit.",
+     "suggestion": "Add the non-byte-for-byte caveat to §6 and state in §2 that only token counts were compared."
+    },
+    {
+     "defect_id": "F4-git-history-unverifiable",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "docs/subagent-dispatch-drift.md §1 table and §6",
+     "evidence": "Commit hashes/dates/touch claims are not verifiable with Read/Grep/Glob; the vendored commit-log-evidence records them only; doc discloses at §6.",
+     "suggestion": "No change needed; git-capable oracle required."
+    },
+    {
+     "defect_id": "F5-raw-transcript-coverage",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "docs/subagent-dispatch-drift.md §2 and §6",
+     "evidence": "Consumer/dogfood/corpus figures were checked against vendored evidence files inside the gitignored workspace; raw remote transcript, local corpus files, and external hooks-guide.md are not vendored; target-harness hook execution unverifiable here; §6 discloses the limits.",
+     "suggestion": "Keep §6 limits."
+    },
+    {
+     "defect_id": "het-novel-1-adr14-bar",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§4 'Hook boundary' bullet (line 51); §5.1 bullet 4 (line 59); §1 table row 5 (line 22)",
+     "evidence": "Doc §4: \"ADR #14 assigns scheduling/dispatch to the orchestrator control plane; ADR #33 makes only verdict dispatch semantic and names parallel scheduling scriptable. Policing a codable metadata field needs an explicit ADR #14 scope ruling.\" The cited chain records a stronger bar. docs/claude-mods-impact-assessment.md:46 (authority snapshot, \"claude mods assessment hook capability line\"): \"And module T's registered form is deliberately query-not-enforcement (\\\"the orchestrator queries, never remembers\\\") per ADR #14 (orchestrator owns the control plane) — engine-level enforcement would require overturning that ADR first\". The doc never surfaces the \"overturning\" position, so a maintainer reading it would plan for a scope ruling where the repository's recorded assessment says the ADR must be overturned first.",
+     "suggestion": "State the recorded bar (claude-mods-impact-assessment.md:46) and say why a scope ruling would suffice, or drop the 'scope ruling' framing."
+    },
+    {
+     "defect_id": "het-novel-2-postfix-measurement",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§4 'ADR #55 (decision-point inlining)' bullet (line 48) vs §2 bullet 4 (line 32) and §1 table row 2 (line 19)",
+     "evidence": "Doc §4: \"The table landed in a pull-only reference doc; the in-repo plan-driven run never opened it, and no post-fix compliance measurement exists.\" The same doc measures post-fix compliance of that path: §2: \"The 11-07 plan-driven segment (02:42–07:34Z) holds 12 omitted Coder/fix calls + 10 code-reviewer\", and §1 dates the fix at \"2026-08-24 `5d0b493`, ADR #55 (`design-decisions.md:403`)\". The 11-07 segment is 2.5 months after the fix; I recomputed it from the raw transcript (12 omitted calls, 02:43–07:12Z, session 45bedd10). The Sep–Dec corpus shares in §2 are post-fix measurements too.",
+     "suggestion": "Scope the sentence to 'ADR #55 commissioned no post-fix compliance check; the §2 measurements are ad-hoc'."
+    },
+    {
+     "defect_id": "het-novel-3-incontext-sample-rule",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§2 bullet 3 'In-context non-routing sample' (line 30); Summary bullet 3 (line 10)",
+     "evidence": "Doc: \"The 04:07 RED-pin call is excluded from the sample because the injected RED examples carry no agent token; the other four (including 04:20 GREEN) ran while the 10 GREEN example tokens were in context.\" The retention criterion (tokens in context) holds for the excluded 04:07 call as well, so the exclusion applies a phase-matched rule. Three of the four retained calls have no phase-matched example: the authority lists 04:00 \"Re-port tabs fork to new factory\" with head \"You are doing a surgical re-port (stage 0 of a frozen blueprint\", and 04:31 \"UI gates, dialog, migrate roots\" / \"F9 keyed codex home fix\" with heads \"You are T23: the UI-gate/copy alignment\" and \"You are T5: F9 — the keyed codex leg reads/pins the default home\". The injected text's example block (repo skills/parallel-development/SKILL.md:300-369, \"## TDD Examples\") has only RED-phase and GREEN-phase blocks. Under the doc's own rule the phase-matched sample is the single 04:20 GREEN call, not four.",
+     "suggestion": "State the inclusion rule for calls with no phase-matched example, or report 04:20 GREEN separately from the three non-phase-matched calls."
+    },
+    {
+     "defect_id": "het-novel-4-carrier-gate-binding",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§5.1 bullets 1-2 (lines 56-57); Summary bullet 5 (line 12); cf. §3.1 (line 38)",
+     "evidence": "Doc §5.1: \"Hard-deny deterministically only the missing-`subagent_type` gap, within a decidable activation scope\" and \"Exemption carriers for research/sandbox calls and explicit `general-purpose` Panel adjudication must be machine-checkable\" and \"(to cover blueprint-driven self-orchestration like the consumer session)\". An explicit `general-purpose` call carries `subagent_type`, so the missing-type hard-deny cannot encounter the Panel case: §2 records \"6 explicit `general-purpose` Panel adjudication calls in-repo\", and §3.1 records \"The consumer session has no omitted-type sample\" with its 13 generic calls \"all built-in generic (5 `claude`, 8 `general-purpose`)\". The doc never states which gate reads the `[panel-adjudication]` carrier; as written it is attached to a deny that by construction never sees that case, and the consumer-session scope signal is justified by a sample the hard-deny cannot act on.",
+     "suggestion": "Bind each carrier and scope signal to a gate: the advisory-warn path reads `[panel-adjudication]` and covers the consumer session's explicit generic calls; the hard-deny covers omitted types only."
+    },
+    {
+     "defect_id": "het-novel-5-functionally-equivalent",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "Summary bullet 3 (line 10)",
+     "evidence": "Doc: \"developer-type specialist agents are functionally equivalent to `general-purpose` in this deployment (unrestricted tools, no model override, same subagent model)\". The cited authority establishes frontmatter facts only (commit-log-evidence.md, \"Agent frontmatter checks\"): \"grep -n \\\"^tools:\\\" agents/backend-developer.agent.md agents/frontend-developer.agent.md agents/documentation-writer.agent.md | wc -l\" → 0 and \"grep -n \\\"^model:\\\" agents/*.agent.md | wc -l\" → 0. The agent body, which those checks do not cover, is a distinct system prompt: agents/backend-developer.agent.md:5 reads \"You are a Senior Backend Developer specializing in scalable API design and microservices architecture.\" The doc's own §3.3 relies on the descriptions differing from general-purpose.",
+     "suggestion": "Narrow to 'same tool set and same model as general-purpose (no tools:/model: frontmatter)'; drop 'functionally equivalent' or add the body comparison."
+    },
+    {
+     "defect_id": "het-novel-6-flash-row-composition",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "§3 item 6 (line 43); §2 bullet 5 (line 33)",
+     "evidence": "Doc §3.6: \"the orchestrator model in the consumer session is the same label that shows a 0/71 generic rate elsewhere\". The authority gives the row without task composition: \"GLM-5.3-Flash | 71 | 0 | 0.0%\". Independent recomputation from the raw local transcripts (outside the declared authority; same dedup method, the 903-call total and every per-model rate reproduce): the 71 calls are solidforge:doc-reviewer 31, solidforge:web-claim-verifier 15, solidforge:code-reviewer 8 plus 2 bare code-reviewer, solidforge:researcher 4, solidforge:plan-reviewer 3, claude-code-guide 1 (64 review/research/guide legs), and 7 implementation/test/docs legs (tester 3, backend-developer 3, documentation-writer 1, all in one 2026-12-02 session). The consumer session's 13 generic calls are all implementation/test/docs spawns, so the comparator row holds 7 like-for-like dispatches, not 71.",
+     "suggestion": "Disclose the row's composition (64 of 71 are review/research legs whose type the skill protocol names) or drop the 0/71 comparison."
+    },
+    {
+     "defect_id": "het-novel-7-operator-trigger-provenance",
+     "severity": "warning",
+     "kind": "coverage-gap",
+     "location": "Summary bullet 4 (line 11); §6 'Coverage and limits' (lines 64-71)",
+     "evidence": "Doc Summary: \"The reversal was operator-triggered, not spontaneous.\" The authority records this as an attribution whose corroboration is not vendored: \"Maintainer statement (2026-12-15, conversation): the post-snapshot switch was caused by a human prompt correction making the orchestrator choose the appropriate solidforge subagents — not spontaneous model self-correction.\" and \"r3 hetero leg reported a 09:45Z thinking block quoting the user message (round3-hetero.json:21; not separately vendored from the transcript)\". The correction turns themselves are vendored; §6 lists no limit for the causal attribution.",
+     "suggestion": "Attribute the causal claim in the Summary, or add a §6 line: the correction turns are vendored, the attribution is the maintainer's statement, the thinking-block quote is not."
+    },
+    {
+     "defect_id": "het-novel-8-only-deterministic-surface",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§4 'Hook boundary' bullet (line 51) vs §5.1 bullet 2 (line 57)",
+     "evidence": "Doc §4: \"a PreToolUse `Task`-matcher hook is the only deterministic surface that sees every dispatch\". No cited source states exclusivity; the authority row says only \"Capability NOT new: a classic PreToolUse hook with matcher `Task` receives `tool_input` on stdin and can block the call today\". The doc's own §5.1 names a second deterministic surface at the same boundary: \"or a harness schema change as prerequisite\" (the Agent tool's JSON schema, `required=[\"description\",\"prompt\"]`, `additionalProperties=false`).",
+     "suggestion": "Qualify as 'the only deterministic surface available without a harness change', or drop 'only'."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-keyword-set-mischaracterized",
+     "action": "fixed",
+     "note": "Doc now names the three searched literals subagent_type / general-purpose / general purpose and states claude and specialist names were not searched; §6 aligned and frame C3 updated."
+    },
+    {
+     "defect_id": "F2-only-dispatch-table-overclaim",
+     "action": "fixed",
+     "note": "Summary now says the ADR #55 inline table is the only live/operational dispatch table, notes the coder-dispatch-formula proposal copy, and notes the parallel-patterns per-task agent_type convention."
+    },
+    {
+     "defect_id": "F3-injection-reconciliation-limit",
+     "action": "fixed",
+     "note": "§2 says the injection matches repo token counts and the 39,603-char extraction is not byte-for-byte reconciled (40,141 whole / 39,073 post-frontmatter); §6 coverage bullet added."
+    },
+    {
+     "defect_id": "F4-git-history-unverifiable",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect: commit provenance from vendored git output; same-family leg has no git channel."
+    },
+    {
+     "defect_id": "F5-raw-transcript-coverage",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect: raw transcripts not committed; §6 limits stand."
+    },
+    {
+     "defect_id": "het-novel-1-adr14-bar",
+     "action": "fixed",
+     "note": "Verified: claude-mods-impact-assessment.md:46 records that engine-level enforcement would require overturning ADR #14 first. §4 and §5.1 now state this recorded bar and frame adoption as an explicit ADR #14 decision rather than a scope clarification."
+    },
+    {
+     "defect_id": "het-novel-2-postfix-measurement",
+     "action": "fixed",
+     "note": "Verified: §2's 11-07 segment is post-fix. §4 now says ADR #55 commissioned no post-fix compliance check and the §2 measurements are ad-hoc (2.5 months post-fix)."
+    },
+    {
+     "defect_id": "het-novel-3-incontext-sample-rule",
+     "action": "fixed",
+     "note": "§2 now separates the single phase-matched 04:20 GREEN call from the three non-phase-matched implementation dispatches (04:00, 04:31x2) and notes 04:07 RED-pin has no agent token; summary bullet 3 aligned."
+    },
+    {
+     "defect_id": "het-novel-4-carrier-gate-binding",
+     "action": "fixed",
+     "note": "§5.1 now binds gates explicitly: hard-deny reads only the missing-type case with activation-scope signal; advisory-warn gate reads [panel-adjudication] and covers the consumer session's explicit generic calls; exemption carriers labelled by gate."
+    },
+    {
+     "defect_id": "het-novel-5-functionally-equivalent",
+     "action": "fixed",
+     "note": "Summary bullet 3 now says developer-type specialist agents share the same tool set and model (no tools:/model: frontmatter) and their bodies carry a distinct persona prompt, so it is not full functional equivalence."
+    },
+    {
+     "defect_id": "het-novel-6-flash-row-composition",
+     "action": "fixed",
+     "note": "§3.6 now discloses the GLM-5.3-Flash 71-call row composition: 64 review/research/guide legs + 7 implementation/test/docs legs; like-for-like comparator is 7 dispatches (all typed), not 71."
+    },
+    {
+     "defect_id": "het-novel-7-operator-trigger-provenance",
+     "action": "fixed",
+     "note": "Summary bullet 4 and §6 now attribute the causal claim to the maintainer statement and disclose that correction turns are vendored while the thinking-block quote is not."
+    },
+    {
+     "defect_id": "het-novel-8-only-deterministic-surface",
+     "action": "fixed",
+     "note": "§4 now qualifies the hook as the only deterministic surface available without a harness change, matching §5.1's harness schema change alternative."
+    }
+   ]
+  }
+ ],
+ "substantive_converged": true,
+ "coverage": [
+  "core-claims-coverage: 7/7",
+  "cap=7, rounds=2",
+  "intake: narrow, span 3 claim domains, cap declared 7",
+  "operator intervention: 2026-12-16, r1 hetero attempts: attempt 1 `minimax-m4` → malformed `hetero-stream-no-result` (20 assistant events, 860 KB, 369.6s); attempt 2 `minimax-m4` → malformed `hetero-stream-no-result` (1 synthetic event, 182.2s); attempt 3 `HETERO_DOC_PROFILE=opendesign-deepseek` (shell override, no --profile) → `hetero-subprocess-timeout` (67 assistant events, 55.3 MB, 1800s). Bounded attempt discipline: hetero axis closed for this run; rounds ≥2 are same-family-only, disclosed in coverage notes.",
+  "operator intervention: 2026-12-16, hetero config updated (maintainer): `.env.solidforge` now sets HETERO_DOC_PROFILE=opendesign-minimax (new project profile + token var); round-2 hetero leg rerun with the updated default succeeded (opendesign-minimax/minimax-m4, 30 assistant events, 1064.2s, 8 findings, no blocker).",
+  "operator intervention: 2026-12-16, post-convergence metadata-only edit: doc status line draft → CSR-CONVERGED + record path (no claim content changed).",
+  "run.json present — used as-is (a stale multi-session record would be coverage-disclosed here; single-session dirs never hit it)",
+  "leg counts (sidecar): same-family 2, hetero 4",
+  "transcription provenance: 0 kind remaps at this emission (the tool emits verbatim)",
+  "schema re-validated: OK"
+ ],
+ "stalemate": false,
+ "rightness": "human_confirm_required",
+ "cap": 7,
+ "core_claims": [
+  "C1 — history: ADR #29 (commit `095e032`, 2026-06-25) replaced the iOS general-purpose fallback; ADR #55 (commit `5d0b493`, 2026-08-24) records 22/94 drift, inlines the 8-row table in `plan-driven-mode.md` step 4 with a step-5 carve-out; naming sweeps are `dbbce21`/`082bc7b` (with the stale deferred sentence in ADR #55); ADR #56 Rejected (b) reaffirms the queue `agent_type` rejection.",
+  "C2 — module T & hook boundary: `docs/pd-programmability-evaluation.md` registers module T (no resolver code, no `platforms.json` dispatch mapping); `docs/claude-mods-impact-assessment.md:46` records the PreToolUse `Task`-matcher capability as a secondary citation of un-vendored `hooks-guide.md`; ADR #14 owns scheduling/dispatch, ADR #33 makes only verdict dispatch semantic and names parallel scheduling scriptable.",
+  "C3 — consumer-project session (remote host, 2026-12-15 09:16Z snapshot): 37 unique Agent calls — 24 specialist `solidforge:*` legs all correctly named, 13 implementation/test/docs spawns built-in generic (5 `claude`, 8 `general-purpose`); 37 receipts none with `subagent_type`; 214 thinking blocks with 0 hits for the three searched literals subagent_type / general-purpose / general purpose (claude and specialist names unsearched); pd SKILL injection counts-consistent (39,603 chars, 10 GREEN agent tokens incl. bare ios-developer ×3) plus psv SKILL injection (`web-claim-verifier` at :59); six reference docs 0 opens; compaction 05:28:48Z; all 37 metas `GLM-5.3-Flash[1m]` with `launchedWithDefaults`/`modelNotNamed`; orchestrator `GLM-5.3-Flash`; post-snapshot human prompt corrections 09:44:59Z/09:46:15Z (3 calls before: 1 code-reviewer + 2 general-purpose; 8/8 specialists after).",
+  "C4 — in-repo dogfood session (2026-11-04/09): 54 unique calls = 40 typed specialist (doc-reviewer 26, code-reviewer 10, web-claim-verifier 3, plan-reviewer 1) + 14 omitted (all metas `general-purpose`); plan-driven segment 11-07 02:42–07:34Z = 12 omitted Coder/fix + 10 code-reviewer; loaded Skill output 0 dispatch-table markers; 0 tool opens of `plan-driven-mode.md`; plan_queue `claim` 4 / `next-item` 0, claim output piped `tail -1`.",
+  "C5 — local transcript corpus snapshot (Sep–Dec 2026, excluding review-session calls): 903 unique Agent calls = 801 `solidforge:*` + 79 generic/empty (59 general-purpose, 19 omitted, 1 claude) + 23 other-typed; generic concentrated in non-solidforge research/sandbox plus 14 dogfood omissions and 6 in-repo explicit general-purpose Panel adjudications; monthly 0%/9%/11%/1%; caller-model generic rates: GLM-5.3 9.7% (58/597), deepseek-flash 9.7% (16/165), deepseek-v4.1-flash 9.3% (5/54), 0 generic for GLM-5.3-Flash (0/71), wg/zhipu (0/11), GLM-5.4 (0/5); no Claude-family control; ADR #55's 22/94 is not locally re-derivable.",
+  "C6 — mechanism: optional non-enumerated `subagent_type` + tool description default `general-purpose` (listing calls `claude` the default — conflict; consumer has no omitted sample, dogfood omitted metas are general-purpose); brief-driven orchestration; specialist descriptions present in the injected listing but no description routing and 0 role-agent-mapping opens; successful specialist legs have explicit naming clues (pd SKILL :157, psv :59, listing descriptions naming PSV-I2/I3 steps, consumer blueprint scheduling `code-reviewer`) with post-compaction persistence unverified; Skill injects SKILL.md only, references pull-only (`roles.md` 3-line pointer); two built-in catch-alls; developer agents unrestricted tools/no model override/same subagent model.",
+  "C7 — recommendations (process-axis proposals, not implemented): PreToolUse hook + resolver hard-denying only in-scope non-exempt missing `subagent_type` (scope signals incl. opt-in/arm marker, loop-state/plan-queue, loaded pd SKILL.md/frozen blueprint; exemption carriers `[research]`/`[panel-adjudication]` as parsable prompt/description headers or harness schema change prerequisite; heuristic suggested type only, no deterministic candidate without binding input; advisory-warn generic for implementation/test/docs; audit log; resolver↔ADR #55 table relation replace/derive-from/keep-with-sync + step-4 rule-5 audit; reopen ADR #55(b)+#56(b) for queue metadata; ADR #14 scope ruling; verify matcher/environment first); alternative `plan_queue.py claim` echoing type last line after queue metadata extension; companion SKILL.md rule with carve-outs + read plan-driven-mode.md before chaining + fix SKILL.md:349-351 bare ios-developer + description/roster differentiation respecting Agent Definition Conventions; verification split into in-scope non-exempt missing=0 and advisory generic-count."
+ ],
+ "authority_ref": "/Users/solosus/dev/ws-ai/solidforge/workspace/cross-source-review/runs/20261216-subagent-dispatch-drift-doc/authority/verification-snapshot.md"
+}
