@@ -89,6 +89,7 @@ Best-effort contract: a failed progress append NEVER aborts the review — note 
 - `parallel-development` owns code review. The different-family substrate here is a copy-PATTERN of pd's `infra/scripts/hetero_review.py` (workspace rule 7 — self-contained deployability; proposal §5 — Phase-B copy-vs-share is evidence-gated, NOT pre-committed); the function-signature contract is preserved + divergences logged for Phase-B viability.
 - **Phase-A coordination note**: the bc/pd routing + call relationships above are CSR-side design intent. The reciprocal bc/pd Scope-Guard hints are DEFERRED per proposal §7 / Q4 (Phase A is explicit-invocation only); a reader following these claims into bc/pd will not yet find them mirrored there.
 - `files_touched` boundary: this skill owns `cross-source-review/`. It does not modify bc or pd. Phase B (pd adopting this substrate: B1 import / B2 copy / B3 shared-lib) is evidence-gated and out of Phase-A scope.
+- Flow-pattern catalog: named skill compositions by task shape (FP1-FP7; pd-owned, advisory routing) — consult at the dispatch moment when a prompt delegates the flow (「用合理的 solidforge 流程推进」); `skills/parallel-development/references/flow-patterns.md`. This skill's Scope Guard still governs its own instances.
 
 ## Self-Checks (Definition of Done)
 

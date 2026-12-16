@@ -129,6 +129,7 @@ python3 skills/blueprint-crafting/infra/test/lint_self.py          # dogfood: li
   A refactoring spec's ACs DECLARE the seam from the locked tests' observed boundary (the spec-declares principle extended — not pd's derive fallback).
 - **Coupling mode (independence)**: this skill copies `parallel-development`'s patterns (disconnect_check, schema/validator, plan-queue parse) and does NOT import its code (workspace rule 7). Deleting `parallel-development/` leaves this skill working standalone.
 - **files_touched boundary**: this skill owns `blueprint-crafting/`; it does not write into `parallel-development/`. The two couple via an artifact (the frozen plan-model), not via file mutation.
+- **Flow-pattern catalog**: named skill compositions by task shape (FP1-FP7; pd-owned, advisory routing) — consult at the dispatch moment when a prompt delegates the flow (「用合理的 solidforge 流程推进」); `skills/parallel-development/references/flow-patterns.md`. This skill's Scope Guard still governs its own instances.
 
 ## Reference Files
 

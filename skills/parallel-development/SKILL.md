@@ -394,6 +394,8 @@ Note: For Python, routers/blueprints/apps are natural parallel boundaries. Share
 - [golden-paths.md](references/golden-paths.md) - Golden-path registry (@Agent-Golden-Ref), quarterly expiry, smell filter, L1/L2 injection
 - [install.md](references/install.md) - Opt-in deterministic infrastructure install (hooks, scripts, templates)
 - [host-routing.md](references/host-routing.md) - Optional host-project CLAUDE.md routing snippet surfaced by /solidforge:arm-tools (bc/pd/csr self-route via Scope Guards; the csr explicit-invocation gap)
+- [flow-patterns.md](references/flow-patterns.md) - Flow-pattern catalog: FP1-FP7 skill compositions keyed by task shape; dispatch-time routing aid behind /solidforge:advance (advisory; home decision in ADR #84)
+- [flow-patterns-evidence.json](references/flow-patterns-evidence.json) - The catalog's evidence pack: fetched-quote records for the load-bearing external rows + the four researcher legs' query lists (proposal section-8 landing checklist)
 - [extending.md](references/extending.md) - How to add a new language and maintain the convergence-loop infra (per-language formula, disconnect checklist)
 - [external-skills.md](references/external-skills.md) - External-skill integration contract (black-box skills like Impeccable: DESIGN.md anchor, detector/hook gate, command→seam map)
 - [hooks-reference.md](references/hooks-reference.md) - Verified Claude Code Hook mechanics + per-hook contract (read before editing infra/hooks/)

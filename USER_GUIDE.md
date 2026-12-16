@@ -60,6 +60,22 @@ When you do use it, add psv in two passes — a load-bearing-claims **gate befor
 
 **Sibling outcome-axis layer — `/prior-art-search`:** where psv checks the doc's *cited* sources, prior-art-search hunts *uncited* prior art for the doc's **novelty** claims ("we introduce X", "first to Y", "no prior art"). Use it for a high-stakes doc whose novelty framing could overclaim — a design paper, a research doc — alongside or instead of psv. prior-art-search emits `collisions_under_known_coverage` (N collisions / U uncited-relevant / C clear-under-search / I inconclusive of M) and NEVER `novel_confirmed` (the absence-of-evidence limit: a zero-collision result is "no collision in what was searched," not "novel"). Its oracle — the searchable prior-art corpus — is weaker than psv's fetched source at two layers (comparison-side + selection-side), which is exactly why it stops at a coverage disclosure.
 
+### Flow patterns — route a whole task, not just one skill
+
+Say "use a reasonable solidforge process for this" and the session improvises a composition. Seven named **flow patterns** (FP1-FP7) make that composition explicit: each is a short recipe — which skills run, in what order, with what decision rights at each node — keyed by task shape. The catalog lives in the plugin ([skills/parallel-development/references/flow-patterns.md](skills/parallel-development/references/flow-patterns.md)); **`/solidforge:advance <task>`** reads it, picks the matching pattern, tells you what it picked and why, then runs the pattern's first skill — each skill's own protocol governs from there.
+
+| Pattern | When it fits |
+| --- | --- |
+| **FP1** 全流程·带人审 | Greenfield feature: research → requirements review → spec → your review → implement. |
+| **FP2** 一键直通 | Requirements context you trust already exists: spec → implement, the human-review node skipped. |
+| **FP3** 文档实质收敛 | A doc needs adversarial cross-review (no downstream spec). |
+| **FP4** 高引文文档双轴 | High-stakes doc, external citations: psv gate → csr → full-M psv. |
+| **FP5** 按既有计划实现 | A plan doc already exists; implement from it. |
+| **FP6** ODP 深研自决 | Open decision points in an automatable run: deep-research then auto-follow — opt-in posture, **OFF by default**: decision packets reach you unless the project explicitly opts in. |
+| **FP7** 研究后成文 | An artifact needs external research before authoring. |
+
+Routing is advisory — the catalog raises the quality of the pick, an explicit skill invocation (`/cross-source-review`, `/blueprint-crafting`, …) still wins, and each catalog entry names its anti-patterns (when NOT to use it). prior-art-search has no pattern yet (no observed composition instances — the catalog's admission rule). Design record and evidence: [docs/flow-patterns-proposal.md](docs/flow-patterns-proposal.md).
+
 ## Workflows
 
 ### Implement from a plan you already have

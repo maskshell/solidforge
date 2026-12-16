@@ -16,7 +16,7 @@ A Claude Code plugin bundling the **converge → specify → implement** pipelin
   - `prior-art-search` — read-only, search-grounded per-novelty-claim collision detector: extracts a doc's novelty claims, searches the prior-art corpus for each, and emits a per-claim collision verdict (collision / uncited-relevant / clear-under-search / inconclusive) plus an honest coverage disclosure (`collisions_under_known_coverage`). The second outcome-axis leg — backward-UNCITED (psv is backward-CITED); additive, never `novel_confirmed`.
 - **Agents** (23, plugin-scoped as `solidforge:<name>`) — architect, backend-developer, frontend-developer, ios-developer, ios-tester, tester, code-reviewer, requirements-manager, devops-engineer, documentation-writer, security-specialist, graphiti-config-generator, playwright-test-planner / -generator / -healer, plan-reviewer, doc-reviewer, claim-extractor, claim-verifier, novelty-claim-extractor, collision-verifier, researcher, web-claim-verifier. Per-role code patterns live in `parallel-development/references/agent-patterns/`.
 - **Hooks** — `fast_gate.py` (PostToolUse), `blueprint_guard.py` + `counters.py` (PreToolUse). Scripts ship in the skill's `infra/` (Python stdlib-only) and run from the plugin root — they operate on `$CLAUDE_PROJECT_DIR`, so no per-project script copy.
-- **Command** — `/solidforge:arm-tools`.
+- **Command** — `/solidforge:arm-tools` (Layer 2 project arming); `/solidforge:advance` (route a task through a named flow pattern — FP1-FP7 skill compositions keyed by task shape; advisory, catalog at `skills/parallel-development/references/flow-patterns.md`).
 
 ### Skill docs (`docs/`) — maintainer-facing design rationale
 
@@ -128,6 +128,7 @@ solidforge/                      (repo root = plugin root)
   agents/                        23 agent defs (register as solidforge:<name>); per-role code patterns in skills/parallel-development/references/agent-patterns/
   hooks/hooks.json               PreToolUse + PostToolUse → ${CLAUDE_PLUGIN_ROOT}/skills/.../hooks/*.py
   commands/arm-tools.md          /solidforge:arm-tools (Layer 2)
+  commands/advance.md            /solidforge:advance (flow-pattern dispatch; advisory)
 ```
 
 Status: the plugin loads as `solidforge@skills-dir` (repo root = plugin root). Skills live under `skills/`; agents register as `solidforge:<name>` and spawn refs use the scoped form.

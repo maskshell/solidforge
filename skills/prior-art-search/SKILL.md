@@ -83,6 +83,7 @@ The honest signal is the coverage disclosure — exactly what was searched and w
 - `blueprint-crafting` stays pure (process-axis). Its `researcher` is FORWARD gather ("find sources about X for authoring") — the opposite direction from prior-art-search's backward collision. They do not merge.
 - `parallel-development` owns code review. prior-art-search is doc-shaped, not code-shaped.
 - `files_touched` boundary: this skill owns `prior-art-search/` + the repo-root `agents/novelty-claim-extractor.agent.md` (mirroring psv's `solidforge:claim-extractor`). It does not modify csr, psv, bc, or pd core logic (prior-art-search is additive). Terminology (workspace rule 10): `collisions_under_known_coverage` is the one top-line term; `novel_confirmed` is the forbidden term and never appears as an emitted field.
+- Flow-pattern catalog: named skill compositions by task shape (FP1-FP7; pd-owned, advisory routing) — consult at the dispatch moment when a prompt delegates the flow (「用合理的 solidforge 流程推进」); `skills/parallel-development/references/flow-patterns.md`. This skill's Scope Guard still governs its own instances.
 
 ## Self-Checks (Definition of Done)
 

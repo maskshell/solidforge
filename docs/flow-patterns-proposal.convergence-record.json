@@ -1,0 +1,687 @@
+{
+ "artifact": "/Users/solosus/dev/ws-ai/solidforge/.claude/worktrees/flow-patterns-proposal/docs/flow-patterns-proposal.md",
+ "rounds": [
+  {
+   "round": 1,
+   "same_source_findings": 8,
+   "hetero_findings": 0,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "F1-google-adk-uncited",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "docs/flow-patterns-proposal.md §1 vendor-list bullet vs §10 evidence table",
+     "evidence": "Doc §1: \"Google ADK (eight named patterns) ... All fetched 2026-12-09; URLs in §10.\" §10 rows E1-E16 contain no Google ADK entry — E3 covers only \"Google Cloud publishes a pattern-selection doc keyed on four requirement questions\". The ADK catalog-existence claim (part of C3) is carried in the load-bearing §1 list with no evidence row despite the blanket \"URLs in §10\" promise.",
+     "suggestion": "Add an E-row for the Google ADK catalog (URL + fetch date) or drop the ADK item from the §1 enumeration."
+    },
+    {
+     "defect_id": "F2-odp-fp6-threshold-straddle",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "docs/flow-patterns-proposal.md §9 ODP-FP6",
+     "evidence": "Doc: \"expected investment is a mid-length 2–4 round convergence — the gate's ≥3-round precondition is NOT met\". The cited discriminator (psv SKILL.md:75, verified this run): \"on LONG-tier docs (expected csr investment ≥ 3 rounds)\". A 2–4 range includes values ≥3, so the blanket NOT-met claim does not follow from the doc's own estimate under the condition it cites.",
+     "suggestion": "Tighten the estimate below 3 (e.g. \"most likely 2, bounded at 4\") or state the criterion used to resolve a range that straddles the threshold."
+    },
+    {
+     "defect_id": "F3-gate-plus-ai-undefined",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "docs/flow-patterns-proposal.md §4 terms table vs §6 topologies P1-P5/P7",
+     "evidence": "§4 defines the decision-rights map with exactly three values: \"who decides — `gate` (deterministic surface), `research-then-AI` ..., or `human`\". §6 topology lines systematically use a fourth: \"csr-reqs (csr, standalone) — ... — gate+AI\" (also P2, P3, P4, P5, P7). The value used by six of the seven first-batch entries is absent from the doc's own single-source terms table; the decision-rights map is declared \"the pattern's authority profile\".",
+     "suggestion": "Add `gate+AI` to the §4 decision-rights definition (gate decides entry, agent proceeds) or normalize §6 to the three defined values."
+    },
+    {
+     "defect_id": "F4-admission-evidence-not-shown",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "docs/flow-patterns-proposal.md §6 header vs §4 admission evidence and the entries themselves",
+     "evidence": "Header: \"Admission rule (§4): every entry below cites its instances. Seven candidates, all mined; none invented.\" §4 requires \"≥2 observed instances (runs, docs, or recorded maintainer practice) + one worked exemplar anchor\". The entries cite at most one anchor each, several explicitly deferred: P1 \"run-level exemplar to be mined — disclosed\"; P6 \"a run-level anchor to be captured on first dogfood — disclosed\"; P7 \"exemplar: this proposal\" (the proposal itself is pre-convergence by its own status line). No entry carries a ≥2-instance citation, so the batch as written does not demonstrate the admission evidence the header asserts.",
+     "suggestion": "Add a per-entry instance list (≥2 items each) or restate the header as candidates whose admission evidence is pending the ODP-FP4 ruling."
+    },
+    {
+     "defect_id": "F5-rule13-only-one-there",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "docs/flow-patterns-proposal.md §3 non-goal 4",
+     "evidence": "Doc: \"Workspace CLAUDE.md gains no flow-pattern rules (rule 13 stays the only one there)\". Repo state (verified): the worktree CLAUDE.md carries numbered rules 1-15 (\"## 14. Tier-1 prompt content\" at line 140, \"## 15. Runtime-assembled prompts\" at line 144). Read literally the parenthetical claims CLAUDE.md contains only rule 13; the intended meaning (rule 13 is the only flow/psv-composition rule) is not what the sentence says.",
+     "suggestion": "Reword to \"rule 13 stays the only flow/psv-composition rule there\"."
+    },
+    {
+     "defect_id": "F6-template-tag-split-vs-history",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "docs/flow-patterns-proposal.md §5 frame sentence vs field 10",
+     "evidence": "Doc: \"the first six are substrate-anchored, the last four carry per-field tags\" — but field 10 of the same list reads \"history — landing date, source ADRs, supersession chain [substrate-anchored]\", i.e. a last-four field tagged substrate-anchored, contradicting the first-six framing.",
+     "suggestion": "Restate the split as field-level tags per §4 (snapshot: worked exemplar, cost notes, provider/model dependencies; substrate-anchored: everything else) instead of positional groups."
+    },
+    {
+     "defect_id": "F7-external-catalog-eval-unverifiable",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "docs/flow-patterns-proposal.md §1 routing/cost bullets; §10 E1-E6, E10, E11 (C3, C4, C6)",
+     "evidence": "Not verifiable with Read/Grep/Glob — no web channel in this leg. Examples left unadjudicated: E5 \"replacing oracle toolsets with retrieved ones costs 11.40 points ... (ToolRet, 7,615 queries/43,215 tools)\"; E6 \"<50% task success, pass^8 <25%\"; E4 \"154.7k stars\"; E11 \"listing truncation at 1,536 chars\"; E1/E2/E3 vendor catalog contents. The doc self-labels these VERIFIED; this review neither confirms nor refutes them.",
+     "suggestion": "Route these to the cross-family/psv leg or a human spot-check; treat this leg's verdict as silent on the external tier."
+    },
+    {
+     "defect_id": "F8-external-empirics-negative-finding-unverifiable",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "docs/flow-patterns-proposal.md §10 E7-E9, E12-E15; §6 P6 evidence posture (C5, C7, C8)",
+     "evidence": "Not verifiable with Read/Grep/Glob — external sources. Unadjudicated: E7 \"GPT-4 GSM8K 95.5→91.5→89.0\"; E8 debate plateau; E9 five-assistant sycophancy; E12 vendor ask-vs-act convergence; E13 \"69.4 vs 70.8, vs 61.2\"; E14 \"NO fetched source names a research-then-auto-resolve pattern\" (self-labeled DISCLOSED GAP); E15 lineage claims with its own open question (\"practitioner-usability critique of Workflow Patterns NOT found\"). Additionally, C5's clause \"zero-findings stopping is supported by no fetched source\" appears nowhere in the artifact (grep \"zero-finding|no fetched source\": no matches) — it is a session-transcript claim, not a doc claim, so not adjudicable as an artifact defect; the doc's in-doc stopping design (\"streak ≥2, cap from intake diagnosis, cap-hit → split-or-escalate\", P3) matches csr SKILL.md:12-14 (\"Substantive convergence, not zero-finding\") as verified.",
+     "suggestion": "None in-doc — the doc already discloses the negative finding's bounded scope; the external tier needs the fetching leg or human adjudication."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-google-adk-uncited",
+     "action": "fixed",
+     "note": "E17 row added to §10 for the Google ADK catalog. Grounded in the in-run web-claim-verifier verdict (verified; verbatim quote of the eight pattern headings + intro, fetched 2026-12-09) recorded at evidence/verify-F1-google-adk-uncited.json; source date anchor 2025-12-16; lowercase-heading cosmetic disclosed in the row."
+    },
+    {
+     "defect_id": "F2-odp-fp6-threshold-straddle",
+     "action": "fixed",
+     "note": "ODP-FP6 rationale rewritten: states the resolving criterion — ODP-5 economics key on the EXPECTED investment (2 rounds: 9 enumerated core claims, one integration surface, mid-length; bounded by declared cap 7), not a range's upper edge; the surface condition (external fetchable load-bearing claims) is disclosed as HOLDING, with the E-row VERIFIED leg fetches disclosed as non-authoritative for a mid-stakes doc."
+    },
+    {
+     "defect_id": "F3-gate-plus-ai-undefined",
+     "action": "fixed",
+     "note": "gate+AI added to the §4 decision-rights map row as a composite, not a fourth authority: gate plus the owning skill's deterministic convergence loop (gates decide entry, loop machinery decides exit)."
+    },
+    {
+     "defect_id": "F4-admission-evidence-not-shown",
+     "action": "fixed",
+     "note": "§6 header restated as candidates under the ODP-FP4 ruling; per-entry instances lines added to all seven entries — P3/P4/P5/P7 carry ≥2 real in-repo instances; P1/P2/P6 carry the deferral as in-entry disclosures (single carrier or testimony-only)."
+    },
+    {
+     "defect_id": "F5-rule13-only-one-there",
+     "action": "fixed",
+     "note": "§3 non-goal 4 parenthetical reworded: rule 13 stays the only flow-composition rule there (the numbered-rule count is no longer implied)."
+    },
+    {
+     "defect_id": "F6-template-tag-split-vs-history",
+     "action": "fixed",
+     "note": "§5 frame sentence restated as field-level durability tags (snapshot: worked exemplar pointer, cost notes, provider/model dependencies; substrate-anchored: the remaining seven, history included) — the positional first-six/last-four framing removed."
+    },
+    {
+     "defect_id": "F7-external-catalog-eval-unverifiable",
+     "action": "rejected",
+     "note": "Coverage disclosure, not a defect (ADR #28 row 3 disposition): the external tier's adjudication basis is the same-day VERIFIED researcher-leg fetches (four legs, 2026-12-09, authoring transcript) plus the in-run verifier sample (F1's independent re-fetch, verified) — disclosed; the §10 tier labels carry the tier boundary. No artifact change warranted; the leg's verdict stays silent on the external tier by design."
+    },
+    {
+     "defect_id": "F8-external-empirics-negative-finding-unverifiable",
+     "action": "fixed",
+     "note": "In-doc half fixed: the zero-findings sentence (C5's negative half) added to §10 coverage notes — the doc now carries check-gated/budget-gated as the nearest published practice (E7 degradation evidence; E11 deterministic completion gates). The external-tier half is the disclosure itself: same-day VERIFIED leg fetches + the F1 in-run verifier sample, disclosed; the noise-band spike routing stays in §10 coverage notes."
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "same_source_findings": 10,
+   "hetero_findings": 0,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "F1-terminology-skip-record-mispointed",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "docs/flow-patterns-proposal.md §6 P4 instances line (line 133)",
+     "evidence": "Doc: 'the terminology table's own rule-13 gate-skip application (recorded in terminology.zh-CN.convergence-record.json's provenance note, 2026-09-21)'. Verified: docs/terminology.zh-CN.convergence-record.json contains NO provenance/skip note — grep for rule 13|psv|M=0|skip|跳过|coverage_notes hits only the round finding 'rule13-gate-economics-read-as-psv-wide' (:242, evidence 'Short-doc economics is gate-tier-scoped, not psv-wide.') and its disposition (:307). The application is actually recorded in docs/terminology.zh-CN.md:111's maintenance footer: 'psv 按 rule 13 的跳过依据是低引文条款（M=0，无外部源）'.",
+     "suggestion": "Re-point the instance at terminology.zh-CN.md's maintenance footer (2026-09-21 convergence note), or land the provenance note in the record it cites."
+    },
+    {
+     "defect_id": "F2-nongoal3-precedent-uncited",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "docs/flow-patterns-proposal.md §3 non-goal 3 (line 42) vs §3 header (line 38)",
+     "evidence": "Header promises 'Each non-goal cites the precedent that rules it out'; non-goal 3 reads 'The rejected direction (self-built LLM orchestration; commercial bot orchestration layers) stands' with no file/ADR citation. Repo-wide grep of **/*.md for 'commercial bot|orchestration layer|ADR #78' finds no rejection record in this worktree: csr ADR #17/#18 are wrapper-MCP-isolation and substrate-determinism, pd ADR #78 is the connect-stall breaker, docs/external-reference-candidates.md D1 is unrelated, and docs/selfevolution-orchestrator-record.md does not exist in this tree. Not groundable in repo state by this toolset.",
+     "suggestion": "Cite the actual rejection record and name its location (it may be branch-local), or downgrade the row to maintainer testimony with an explicit coverage note."
+    },
+    {
+     "defect_id": "F3-reconvergence-vs-regate-naming",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "docs/flow-patterns-proposal.md §4 convergence-policy row (line 56) vs §1 line 15 / §6 P3 line 117 / CLAUDE.md:138",
+     "evidence": "§4 (self-declared 'single source for this doc'): 'A pattern-level bound (e.g. bounded re-convergence ≤2, from rule 13)'. Rule 13 text (workspace CLAUDE.md:138): 'bounded re-gate ≤2, not a debate loop' — a bound on gate re-runs, not on re-convergence; the doc's own §6 P3/P4 render it 'bounded psv re-gate ≤2' / 'bounded re-gate ≤2'. Two renderings of one bound inside one doc, and the §4 one misattributes the bound's object to the rule it cites.",
+     "suggestion": "Render the bound once in §4 as 'bounded re-gate ≤2' matching rule 13 and §6."
+    },
+    {
+     "defect_id": "F4-admission-rule-no-enforcement-locus",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "docs/flow-patterns-proposal.md §8 admission and drift-check bullets (lines 191, 194) vs §6 preamble (line 83)",
+     "evidence": "§8: 'a pattern enters only with admission evidence (§4) — ≥2 observed instances + a worked exemplar. No anticipatory entries.' The §8 drift lint asserts only 'exemplar anchor resolves; SKILL.md links present; no entry re-states a gate-enforced constraint' — the ≥2-instance check is in neither the lint's assert list nor any enforcement-locus declaration (workspace rule 3 requires the explicit disclosure, the doc applies 'enforcement honesty' naming rule 3 in P6 but not here), while §6 already ships P6 below the bar ('second instance + run-level anchor both deferred — disclosed').",
+     "suggestion": "Declare admission evidence outer-ring/advisory per workspace rule 4, or add a mechanically checkable instance-count assert to the lint's per-entry list."
+    },
+    {
+     "defect_id": "F5-p7-origin-research-instance-absent",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "docs/flow-patterns-proposal.md §6 P7 instances line (line 170)",
+     "evidence": "Instances cite 'psv-gate-mode-proposal's origin research' as an existing today instance, but no such artifact is findable: docs/ has no psv-gate-mode-proposal.research.json (only .md, .csr-record.json, .csr-run.json), psv-gate-mode-iteration-plan.plan-model.json has no '\"research\"' key, and docs/psv-gate-mode-proposal.md has zero matches for research|researcher. §6 preamble: 'per-entry instance lines cite what exists today'. The other two P7 instances verified (docs/flow-patterns-proposal.research.json and docs/thinking-modes-research.research.json + .model.json exist).",
+     "suggestion": "Drop the third instance or point at the concrete artifact carrying that origin research, with the run/transcript provenance named."
+    },
+    {
+     "defect_id": "FC1-external-catalogs-benchmarks-unverifiable",
+     "severity": "coverage",
+     "kind": "authority-chain-break",
+     "location": "docs/flow-patterns-proposal.md §1 external-evidence bullets / §10 rows E1-E6, E17 (C3, C4)",
+     "evidence": "Unverifiability disclosure, not an error assertion: E1-E6 and E17 (Anthropic five workflows; Azure five patterns + decision table; Google Cloud four-question doc; Spec Kit table 154.7k stars; ToolRet 11.40 points / 7,615 / 43,215; tau-bench <50% / pass^8 <25%; ADK eight patterns) rest on the authoring session's 2026-12-09 fetches carried 'in the session transcript'; no fetched text for these rows is vendored in-repo. E17's quote packet exists at workspace/cross-source-review/runs/20261209-154959-flow-patterns-proposal/evidence/verify-F1-google-adk-uncited.json but is round-1 run material this fresh leg does not read. Not verifiable with Read/Grep/Glob.",
+     "suggestion": "For the E-rows that survive convergence, vendor the fetched quotes beside the doc or in the run's evidence/ so a repo reader can re-check without re-fetching."
+    },
+    {
+     "defect_id": "FC2-stopping-empirics-unverifiable",
+     "severity": "coverage",
+     "kind": "authority-chain-break",
+     "location": "docs/flow-patterns-proposal.md §10 rows E7-E9 + coverage note (C5)",
+     "evidence": "Unverifiability disclosure: E7 (GPT-4 GSM8K 95.5→91.5→89.0), E8 (debate plateaus above 4 rounds), E9 (sycophancy across five assistants), and the negative 'zero-findings stopping appears in NO fetched source' are external-fetch claims not verifiable with Read/Grep/Glob. The csr-side half IS verified in repo state: csr SKILL.md:14 'no new BLOCKER-class finding appears for ≥2 rounds', fresh-context same-family leg primary (:22), cap-hit escalates never silent-pick (:53).",
+     "suggestion": "No action needed beyond the existing disclosure; the doc's own coverage note already bounds E14 as search-scope-bounded, not proof of absence."
+    },
+    {
+     "defect_id": "FC3-first-party-traction-unverifiable",
+     "severity": "coverage",
+     "kind": "authority-chain-break",
+     "location": "docs/flow-patterns-proposal.md §1 mitigation bullet / §10 rows E10-E11 (C6)",
+     "evidence": "Unverifiability disclosure: E10 (AGENTS.md 60k+ projects) and E11 (disable-model-invocation prescribed; listing truncation at 1,536 chars; trigger reliability must be measured) are external claims not verifiable with Read/Grep/Glob; the in-doc load-bearing use (§7 recommendation and trigger-reliability discipline) cites them as first-party.",
+     "suggestion": "Vendor the 1,536-character truncation quote in the run's evidence/ before the number is load-bearing in a landed catalog doc."
+    },
+    {
+     "defect_id": "FC4-vendor-ask-vs-act-unverifiable",
+     "severity": "coverage",
+     "kind": "authority-chain-break",
+     "location": "docs/flow-patterns-proposal.md §6 P6 evidence-posture / §10 rows E12-E14 (C7)",
+     "evidence": "Unverifiability disclosure: E12 (four vendor ask-vs-act lines + MIT CISR + MCP spec), E13 (69.4 vs 70.8 vs 61.2 clarification scaffold), and the bounded negative E14 ('NO fetched source names a research-then-auto-resolve pattern'; 'spec-kit clarify asks the human') are external claims not verifiable with Read/Grep/Glob. The in-repo substrate IS verified: bc SKILL.md:53 carries the ADR #22 L1/L2/L3 decision-packet layers verbatim. E14 is already labeled DISCLOSED GAP in the doc — consistent.",
+     "suggestion": "None required beyond the existing labeling; the never-auto substrate's in-repo half is anchored."
+    },
+    {
+     "defect_id": "FC5-lineage-properties-unverifiable",
+     "severity": "coverage",
+     "kind": "authority-chain-break",
+     "location": "docs/flow-patterns-proposal.md §10 row E15 (C8)",
+     "evidence": "Unverifiability disclosure: E15 (workflowpatterns.com; enterpriseintegrationpatterns.com; Spring Integration docs; GoF retrospective 2009 — small-N evocative-name trigger-first catalogs vs large-N evaluation references) is external, and the row itself flags 'practitioner-usability critique of Workflow Patterns NOT found — open question'. Not verifiable with Read/Grep/Glob.",
+     "suggestion": "None required; the open question is already disclosed in-row."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-terminology-skip-record-mispointed",
+     "action": "fixed",
+     "note": "Instance re-pointed at the verified carrier: terminology.zh-CN.md:111 maintenance footer (2026-09-21 convergence note) — the record JSON carries no provenance note, as the finding verified."
+    },
+    {
+     "defect_id": "F2-nongoal3-precedent-uncited",
+     "action": "fixed",
+     "note": "Non-goal 3 downgraded to what exists: maintainer ruling, session-borne (2026-11-04), explicit coverage note (no in-repo record); the nearest related carrier (pd ADR #78, branch-local remote-control shelving) named as related-not-this. The §3 header's cite-the-precedent promise now reads honestly for every row."
+    },
+    {
+     "defect_id": "F3-reconvergence-vs-regate-naming",
+     "action": "fixed",
+     "note": "§4 renders the bound once as 'bounded re-gate ≤2' — matching rule 13's own object (gate re-runs) and §6 P3/P4."
+    },
+    {
+     "defect_id": "F4-admission-rule-no-enforcement-locus",
+     "action": "fixed",
+     "note": "Enforcement locus declared in §8: admission evidence is advisory (outer ring, workspace rule 4) — the ≥2-instance bar is landing-review discipline, not a mechanical assert; an instance-count lint check recorded as a landing-time candidate."
+    },
+    {
+     "defect_id": "F5-p7-origin-research-instance-absent",
+     "action": "fixed",
+     "note": "Third instance dropped — P7 keeps the two verified instances (this proposal's research.json sidecar + thinking-modes-research research.json/model.json)."
+    },
+    {
+     "defect_id": "FC1-external-catalogs-benchmarks-unverifiable",
+     "action": "rejected",
+     "note": "Coverage disclosure as it stands (no external channel in-leg): the authoring-time fetch basis is disclosed in-frame; the vendoring obligation is now carried in-doc by the new §8 landing-checklist bullet, which covers this row's surviving E-rows."
+    },
+    {
+     "defect_id": "FC2-stopping-empirics-unverifiable",
+     "action": "rejected",
+     "note": "Coverage disclosure — the doc's in-repo half is verified (csr SKILL.md stopping machinery), the external half stays disclosed per §10; no action beyond the existing disclosure, as the finding itself suggests."
+    },
+    {
+     "defect_id": "FC3-first-party-traction-unverifiable",
+     "action": "fixed",
+     "note": "The vendoring obligation is landed in-doc: new §8 landing-checklist bullet requires the 1,536-char truncation quote (and E10's count) vendored into evidence/ before load-bearing in a LANDED catalog doc."
+    },
+    {
+     "defect_id": "FC4-vendor-ask-vs-act-unverifiable",
+     "action": "rejected",
+     "note": "Coverage disclosure — E14 already DISCLOSED GAP-labeled; the never-auto substrate's in-repo half (bc SKILL.md:53) verified by the leg itself; no action required, as the finding itself suggests."
+    },
+    {
+     "defect_id": "FC5-lineage-properties-unverifiable",
+     "action": "rejected",
+     "note": "Coverage disclosure — the open question is disclosed in-row (§10 E15); no action required, as the finding itself suggests."
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "same_source_findings": 0,
+   "hetero_findings": 13,
+   "hetero_degraded": false,
+   "blockers": 2,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "het-H1-cmd-reads-doc-inside-pruned-docs",
+     "severity": "blocker",
+     "kind": "citation-error",
+     "location": "docs/flow-patterns-proposal.md §7 Distribution and loading chain — RECOMMENDED bullet (the `docs/flow-patterns.md` home)",
+     "evidence": "Doc §7: \"RECOMMENDED — catalog doc inside the plugin (`docs/flow-patterns.md`, tier-1 model-facing, rules 10/14 apply) + a thin explicit command (reads the catalog, routes, narrates the chosen pattern)\". The claimed carrier is wrong for the shipped plugin: `tools/release/publish-public.sh:122-123` says the export \"Deliberately KEPT: .markdownlint.json (battery input ...), .gitignore, facade docs, docs/ + tools/ (the vendored audit trail)\" — i.e. `docs/` reaches the public tree as INTERNAL AUDIT TRAIL, while the same header (line 10-11) says \"Public is a one-way downstream projection of private … it ships the PLUGIN surface\". The plugin's command surface resolves plugin content only via `${CLAUDE_PLUGIN_ROOT}` paths (README.md:129, commands/arm-tools.md:19-24, hooks/hooks.json:9-26 — every command invocation is plugin-root-relative), and the plugin manifest `.claude-plugin/plugin.json` describes the bundle as skills + agents + hooks, with no docs/ surface. Placing the command's read target under `docs/` therefore routes a consumer-facing command into the vendored audit trail — not a plugin surface the catalog doc is promised to be (\"ships inside the plugin (§7)\", §3 non-goal 4).",
+     "suggestion": "Name a plugin-consumer path (e.g. under skills/ or a plugin-root commands-target file) as the catalog home and add the matching export/validate check, or state that docs/ is consumer-visible and update the export policy comment which currently calls docs/ audit trail."
+    },
+    {
+     "defect_id": "het-H2-admission-bar-contradicts-own-batch",
+     "severity": "blocker",
+     "kind": "contradiction",
+     "location": "docs/flow-patterns-proposal.md §4 admission-evidence term vs §6 preamble and P6 instances",
+     "evidence": "§4: \"admission evidence | The proof a candidate pattern needs before entering: ≥2 observed instances (runs, docs, or recorded maintainer practice) + one worked exemplar anchor. Invented-in-anticipation patterns do not enter.\" §8 repeats \"a pattern enters only with admission evidence (§4) — ≥2 observed instances + a worked exemplar. No anticipatory entries.\" Yet §6 header says \"The seven below are CANDIDATES under the ODP-FP4 ruling: per-entry instance lines cite what exists today, and entries short of the bar carry the deferral as an in-entry disclosure\", and P6's instance line is \"instances [snapshot]: the maintainer's MVP-harness practice only (testimony, 2026-12-09); second instance + run-level anchor both deferred — disclosed.\" — a single testimony instance, no exemplar anchor; P1 likewise defers its exemplar (\"run-level exemplar to be mined — disclosed\"). The doc thus states an entry bar in §4/§8 and ships a batch that violates it in §6 without either (a) saying the bar does not apply to candidates or (b) reconciling the §6 header's \"none invented\" with the admission rule's \"invented-in-anticipation patterns do not enter\".",
+     "suggestion": "Either scope the §4/§8 bar explicitly to LANDED entries and state the candidate-batch exception, or drop/defer P6 (and P1's exemplar) until the bar is met."
+    },
+    {
+     "defect_id": "het-H3-odp-fp4-membership-circular",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "docs/flow-patterns-proposal.md §6 header vs §9 ODP-FP4",
+     "evidence": "§6 header: \"Admission rule (§4) requires ≥2 observed instances + a worked exemplar per entry. The seven below are CANDIDATES under the ODP-FP4 ruling… Membership is ODP-FP4 (§9).\" §9 ODP-FP4: \"recommendation: P1–P7 as mined; P6's run-level exemplar captured on first dogfood; P1's run-level exemplar mined from an existing full-pipeline run if one exists (census first).\" The doc presents P1–P7 as already-decided candidates while the membership decision is still open — and the §6 header's own framing (CANDIDATES under a pending ruling) contradicts the §9 packet that asks the maintainer to rule on exactly that membership.",
+     "suggestion": "State in §6 that the batch is PROPOSED subject to ODP-FP4 and cannot be treated as admitted until the ruling lands; remove the phrase \"seven below are CANDIDATES under the ODP-FP4 ruling\" (which reads as already ruled)."
+    },
+    {
+     "defect_id": "het-H4-p6-exemplar-evidence-posture",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "docs/flow-patterns-proposal.md §6 P6 — exemplar and instances lines",
+     "evidence": "P6 exemplar: \"the maintainer's MVP-harness practice (this session's testimony; a run-level anchor to be captured on first dogfood — disclosed).\" P6 instances: \"the maintainer's MVP-harness practice only (testimony, 2026-12-09); second instance + run-level anchor both deferred — disclosed.\" The §4 admission rule requires ≥2 observed instances + one worked exemplar anchor; P6 carries neither. The doc's §6 header claims \"None invented\" but P6 is a single-session testimony with no run-level artifact — exactly the \"invented-in-anticipation\" class the §4 rule excludes. No §8 landing gate will catch this because §8 declares the admission bar advisory (\"the ≥2-instance bar is landing-review discipline, not a mechanical assert\").",
+     "suggestion": "Downgrade P6's status from CANDIDATE to PROPOSED/UNVERIFIED, or land one run-level anchor before any code changes cite P6 as precedent."
+    },
+    {
+     "defect_id": "het-H5-judge-human-80-uncited",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "docs/flow-patterns-proposal.md §10 coverage notes",
+     "evidence": "Doc: \"The coding-review noise band has no fetched quantification (nearest proxies: judge–human agreement >80%; tau-bench pass^k)\". The sidecar `docs/flow-patterns-proposal.research.json` carries E1–E16 (and E12a–E12d, E15a–E15c sub-rows) but NO row for judge–human agreement; the only quantified judge-related external row is E13 (clarification scaffold). The \"80%\" figure appears in neither the doc's §10 evidence table nor the sidecar — it is asserted in the coverage note without a source row, so a repo reader cannot re-check it from the doc or the sidecar.",
+     "suggestion": "Add an evidence row (with URL + fetch date) for judge–human agreement >80%, or drop the figure from the coverage note and leave the proxies qualitative."
+    },
+    {
+     "defect_id": "het-H6-completion-gates-misattributed",
+     "severity": "warning",
+     "kind": "authority-chain-break",
+     "location": "docs/flow-patterns-proposal.md §10 coverage notes (E11 reference)",
+     "evidence": "Doc: \"the nearest published practice is check-gated or budget-gated completion (E7's degradation evidence; E11's deterministic completion gates)\". E11's actual claim (research sidecar E11: \"disable-model-invocation for skills the model should not self-trigger; description+when_to_use truncated at 1,536 characters in the listing; trigger reliability must be measured\") does not mention \"deterministic completion gates\" — E11 is about skill activation and listing truncation. No other E-row carries the \"check-gated or budget-gated completion\" claim. The parenthetical misattributes a design assertion to a source that does not say it.",
+     "suggestion": "Move the \"check-gated or budget-gated completion\" claim to DISCLOSED-GAP tier (like E14) or add a row citing the actual published practice; do not append it as an E11 clause."
+    },
+    {
+     "defect_id": "het-H7-p7-origin-research-still-cited",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "docs/flow-patterns-proposal.md §6 P7 exemplar line (line 169)",
+     "evidence": "Doc: \"exemplar: this proposal (four researcher legs → this doc); psv-gate-mode-proposal's origin research.\" The prior round found this same instance absent and its disposition (round2-dispositions F5) claimed it dropped — the INSTANCES line was amended, but the EXEMPLAR line still cites \"psv-gate-mode-proposal's origin research\" as an exemplar anchor. Verified: `docs/` has no `psv-gate-mode-proposal.research.json`; `docs/psv-gate-mode-proposal.md` has zero matches for research|researcher; `docs/psv-gate-mode-iteration-plan.plan-model.json` has no \"research\" key. The next round's same-location finding would be a restatement; this finding names the EXEMPLAR line the prior round did not touch.",
+     "suggestion": "Drop \"psv-gate-mode-proposal's origin research\" from the exemplar line as well, or replace it with an artifact that exists in-repo."
+    },
+    {
+     "defect_id": "het-H8-p3-exemplar-and-run-provenance",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "docs/flow-patterns-proposal.md §6 P3 instances line (line 120)",
+     "evidence": "Doc: \"instances [snapshot]: terminology.zh-CN.md (run 20260921-145951, 4 rounds clean r3+r4) + pocock-leading-word-dispositions (delta-convergence-record on file) + csr-target-granularity-proposal second pass (8 rounds, run 20260919-132441, landed as csr ADR #7).\" Verified: `docs/terminology.zh-CN.md:111` carries the 2026-09-21 4-round clean r3+r4 record, and `docs/terminology.zh-CN.convergence-record.json` rounds array matches 4 rounds — but the run id `20260921-145951` is not recorded in that JSON, only in the .md footer which names `workspace/cross-source-review/runs/20260921-145951-terminology-table/` (gitignored, not in-repo). `docs/pocock-leading-word-dispositions.delta-convergence-record.json` exists. `docs/csr-target-granularity-proposal.md:3` states the SECOND pass converged at 8 rounds, but the run dir it names is `20260919-132441-granularity-proposal-r2` — the proposal's line 120 spells it `20260919-132441` without the `-granularity-proposal-r2` suffix; the doc's run id is a truncated/misnamed path.",
+     "suggestion": "Correct the run id to the full `20260919-132441-granularity-proposal-r2` (and cite `20260921-145951-terminology-table` fully), or drop the run ids and keep the round counts."
+    },
+    {
+     "defect_id": "het-H9-p4-instance-terminology-leak",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "docs/flow-patterns-proposal.md §6 P4 instances line (line 133)",
+     "evidence": "Doc: \"the terminology table's own rule-13 gate-skip application (terminology.zh-CN.md:111 maintenance footer, 2026-09-21 convergence note)\". Verified `docs/terminology.zh-CN.md:111`: \"psv 按 rule 13 的跳过依据是低引文条款（M=0，无外部源），short 档不划算的论断只属于 gate 档经济学，不是 psv 整体的跳过理由。\" — that IS the gate-skip basis, so the citation lands. The defect is the framing: the footer is a MAINTENANCE-FOOTER sentence, not a \"terminology table's own rule-13 gate-skip application\" — the application is the psv run being SKIPPED for this table (i.e. no gate run happened); the sentence records the SKIP, not a gate application. The instance line thus claims a gate instance where the record shows a skip decision, so P4's instance count is inflated by one.",
+     "suggestion": "Rephrase as \"terminology table's recorded rule-13 gate-SKIP decision\" and drop it from a pattern whose topology is \"psv-gate runs first\"; or keep it as an anti-pattern instance (local-citation docs → csr alone) where it belongs."
+    },
+    {
+     "defect_id": "het-H10-five-skills-excludes-prior-art-search",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "docs/flow-patterns-proposal.md §2 Proposal (line 27) vs §6 first batch",
+     "evidence": "§2: \"reusable compositions of the five skills and their additive outcome-axis layers\". The repo's plugin manifest (`.claude-plugin/plugin.json`) names FIVE skills: cross-source-review, blueprint-crafting, parallel-development, primary-source-verification, prior-art-search. The doc's §6 first batch contains only bc/pd/csr/psv patterns — prior-art-search appears nowhere in the doc (repo-wide grep of docs/flow-patterns-proposal.md for \"prior-art-search\": zero matches). The doc thus asserts a five-skill scope in §2 while the catalog it proposes only composes four — and the fifth skill's coverage, if any, is unstated. A reader cannot tell whether prior-art-search is excluded by design (a disclosed non-goal) or simply omitted (a gap).",
+     "suggestion": "State explicitly whether prior-art-search is in scope (and add a pattern that uses it) or declare its exclusion with the reason; do not leave the §2 \"five skills\" framing unaddressed while the batch covers four."
+    },
+    {
+     "defect_id": "het-H11-p7-trigger-vs-topology-mode",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "docs/flow-patterns-proposal.md §6 P7 topology (lines 163-166)",
+     "evidence": "P7 topology: \"research (bc researcher) — researchable open questions — research-then-AI\" and \"author (bc) — research sub-object passes research_constraints — gate+AI\". The decision-rights map (§4) defines `research-then-AI` as \"evidence pass, then the agent proceeds\" — but the research node's DECISION is \"is there a researchable open question?\" (a judgment about scope, not a decision packet), and the sub-object's PASSING `research_constraints` is a gate (deterministic constraint check, covered by `gate`), yet the line renders it `gate+AI`. The two nodes have different authority profiles but the doc does not name the decision that the first node's `research-then-AI` authorizes — i.e. the pattern says who proceeds, not who decides to research. For P6 (the pattern whose map IS its point) the map is explicit; for P7 the first node's rights are under-specified.",
+     "suggestion": "Name the first node's decision (\"is this researchable\" / \"is the research complete\") and align the rights labels with §4's three values."
+    },
+    {
+     "defect_id": "het-H12-scope-overreach-user-facing-doc",
+     "severity": "warning",
+     "kind": "scope-creep",
+     "location": "docs/flow-patterns-proposal.md §7 Distribution and loading chain — Human mirror bullet",
+     "evidence": "Doc §7: \"Human mirror: USER_GUIDE gains one short section (the task-shape → pattern table) — human users route by reading it; the catalog doc stays the machine surface.\" But §3 non-goal 4 says \"NOT maintainer-side content. Workspace CLAUDE.md gains no flow-pattern rules… the catalog ships inside the plugin (§7)\" and the doc's own Audience note (§0) says \"this doc is maintainer-facing, but the thing it proposes ships to END USERS (§7).\" The §7 human-mirror bullet is a user-facing doc edit (USER_GUIDE is the user's human-facing carrier) — it is consistent with audience note, but the doc's §3 non-goal 4 line only forbids workspace CLAUDE.md edits, leaving the USER_GUIDE edit unexamined outside §7. More materially, the §7 recommendation's rollback is \"delete command, links degrade to description-tier only\" — but deleting the command does not revert the USER_GUIDE section the recommendation also mandates, so the rollback story is incomplete.",
+     "suggestion": "Extend the §7 rollback to name the USER_GUIDE section's revert path, or move the human-mirror edit under the same deployment gate as the command."
+    },
+    {
+     "defect_id": "het-H13-evidence-vendored-to-gitignored-dir",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "docs/flow-patterns-proposal.md §8 Maintenance — Landing checklist bullet (line 195)",
+     "evidence": "Doc: \"Landing checklist: vendor the fetched quotes for the load-bearing external numbers … into the run's evidence/ or beside the catalog doc, so a repo reader can re-check without re-fetching (round-2 review disclosure).\" A repo reader CANNOT re-check from `workspace/…/runs/…/evidence/`: `.gitignore:7` contains `workspace/`, and `git check-ignore -v workspace/cross-source-review/runs/20261209-154959-flow-patterns-proposal/evidence/verify-F1-google-adk-uncited.json` confirms the only collected quote packet is ignored; `git ls-files` reports it untracked. The doc's own §1 evidence table cites external claims as VERIFIED on the strength of legs whose fetched text lives only in a gitignored run dir, so the landing checklist as written cannot satisfy its own \"repo reader can re-check\" purpose unless \"beside the catalog doc\" is chosen.",
+     "suggestion": "Make the landing checklist name the tracked destination explicitly (\"beside the catalog doc in the tracked tree\") and mark the run-dir alternative as not repo-readable; or commit a vendored quote packet."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "het-H1-cmd-reads-doc-inside-pruned-docs",
+     "action": "fixed",
+     "note": "Blocker verified against the cited carriers (publish-public.sh:122-123 audit-trail clause; plugin.json skills+agents+hooks; ${CLAUDE_PLUGIN_ROOT} resolution) — §7 recommendation rewritten: the catalog home is constrained to a plugin-consumer surface; the exact home (command-inline vs shipped reference) is an ODP-FP1 amendment. The doc no longer names docs/ as the consumer-facing home."
+    },
+    {
+     "defect_id": "het-H2-admission-bar-contradicts-own-batch",
+     "action": "fixed",
+     "note": "Blocker resolved per suggestion (a): §4's admission-evidence row now scopes the bar to LANDED entries and states the candidate exception explicitly (candidacy ≠ membership; mined + disclosed, never invented); §8 admission bullet aligned."
+    },
+    {
+     "defect_id": "het-H3-odp-fp4-membership-circular",
+     "action": "fixed",
+     "note": "§6 header reworded: PROPOSED, subject to the pending ODP-FP4 ruling — the 'CANDIDATES under the ruling' (reads-as-decided) phrasing removed; prior-art-search exclusion declared in the same header (feeds H10)."
+    },
+    {
+     "defect_id": "het-H4-p6-exemplar-evidence-posture",
+     "action": "fixed",
+     "note": "P6 carries a status line: PROPOSED, unverified — testimony-only, no run-level anchor; no landed entry or code change may cite P6 as precedent until a dogfood anchor lands."
+    },
+    {
+     "defect_id": "het-H5-judge-human-80-uncited",
+     "action": "fixed",
+     "note": "The >80% figure dropped from the coverage note; proxies left qualitative (LLM-judge agreement levels) — no sidecar row existed for the number."
+    },
+    {
+     "defect_id": "het-H6-completion-gates-misattributed",
+     "action": "fixed",
+     "note": "The completion-practice claim moved to DISCLOSED-GAP tier (like E14) — no sidecar E-row backs it; the E11 misattribution removed."
+    },
+    {
+     "defect_id": "het-H7-p7-origin-research-still-cited",
+     "action": "fixed",
+     "note": "Residue of round-2 F5 (instances line was amended, exemplar line was not) — exemplar line now cites only this proposal."
+    },
+    {
+     "defect_id": "het-H8-p3-exemplar-and-run-provenance",
+     "action": "fixed",
+     "note": "Full run ids restored: 20260921-145951-terminology-table and 20260919-132441-granularity-proposal-r2."
+    },
+    {
+     "defect_id": "het-H9-p4-instance-terminology-leak",
+     "action": "fixed",
+     "note": "The terminology footer citation reframed: it is P4's ANTI-PATTERN instance (the gate-SKIP half, local-citation docs), not a topology instance of gate-runs-first."
+    },
+    {
+     "defect_id": "het-H10-five-skills-excludes-prior-art-search",
+     "action": "fixed",
+     "note": "Scope note added to the §6 header: the batch covers four of five skills; prior-art-search excluded because no observed composition instance exists yet (admission rule)."
+    },
+    {
+     "defect_id": "het-H11-p7-trigger-vs-topology-mode",
+     "action": "fixed",
+     "note": "P7's research node now names its actual decision (what to gather — a scope judgment), aligning the rights label with §4's definition."
+    },
+    {
+     "defect_id": "het-H12-scope-overreach-user-facing-doc",
+     "action": "fixed",
+     "note": "§7 rollback now names the USER_GUIDE section's revert path; both the command and the human mirror travel the same landing review."
+    },
+    {
+     "defect_id": "het-H13-evidence-vendored-to-gitignored-dir",
+     "action": "fixed",
+     "note": "Landing checklist now names the tracked destination explicitly (beside the catalog doc in the tracked tree); the run-dir alternative marked gitignored/not-repo-reader-reachable (workspace/ verified in .gitignore)."
+    }
+   ]
+  },
+  {
+   "round": 4,
+   "same_source_findings": 6,
+   "hetero_findings": 0,
+   "hetero_degraded": false,
+   "blockers": 1,
+   "verdict": "rewrite",
+   "findings": [
+    {
+     "defect_id": "F1-adr78-carrier-misattributed",
+     "severity": "blocker",
+     "kind": "authority-chain-break",
+     "location": "docs/flow-patterns-proposal.md §3 non-goal 3 (line 42)",
+     "evidence": "Doc: \"the nearest related carrier is pd ADR #78, the branch-local remote-control shelving, not this rejection itself\". Repo state: skills/parallel-development/references/design-decisions.md:588 heading is \"## 78. Hetero legs kill on connect-phase stall — legs with zero assistant events and no byte growth die in minutes with a typed fingerprint instead of burning the wall-clock cap\", and :610 repeats \"ADR #78 (the connect-phase complement — stall kills the pre-first-response phase, events-cap kills the runaway-loop phase)\" — pd ADR #78 is the hetero connect-stall breaker, not any remote-control shelving. No shelving record exists in the pd log, docs/dispatch-remote-control-proposal.md is absent from this tree, and the round-2 finding's own evidence already stated \"pd ADR #78 is the connect-stall breaker\" — the fix that added this sentence preserved the misattribution.",
+     "suggestion": "Drop or correct the pointer: cite pd ADR #78 by its true subject (hetero connect-stall breaker) or name the shelving record's actual (branch/memory-local) home instead of pinning it to an in-repo ADR number that resolves to a different decision."
+    },
+    {
+     "defect_id": "F2-evidence-sidecar-drift",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "docs/flow-patterns-proposal.md §10 (E17; E12's Devin source) vs docs/flow-patterns-proposal.research.json (cited by §6 P7 line 171)",
+     "evidence": "Doc §10 carries E17 (\"Google ADK catalogs eight named multi-agent patterns ... developers.googleblog.com\") and E12 listing five sources including \"docs.devin.ai/cli/reference/permissions\". The cited sidecar's provenance says \"this sidecar carries the load-bearing subset cited by the doc (E1-E16)\" and its rows stop at E16, splitting E12 into E12a-E12d with no Devin row and no ADK row — the two evidence records of one doc disagree on what the evidence set is.",
+     "suggestion": "Refresh the sidecar (add the E17 row and the Devin source, or restate its provenance line) in the same landing pass as §8's vendoring checklist, so doc and sidecar name the same evidence set."
+    },
+    {
+     "defect_id": "F3-odp-fp6-estimate-vs-recorded-rounds",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "docs/flow-patterns-proposal.md §9 ODP-FP6 vs §6 P6 status / §7 deployment constraint",
+     "evidence": "§9 states in present tense: \"this doc's expectation is 2 rounds (9 enumerated core claims, one integration surface, mid-length), bounded by declared cap 7\" as the gate-skip economics, while the same doc cites round-3 events as past facts: §6 P6 \"(round-3 review)\", §7 \"(hetero-verified in-run, round 3)\", and the run's round3-hetero.json records \"verdict\": \"rewrite\" with a blocker — realized review already spans 3 rounds despite the record's earlier \"cap=7, rounds=2\" emission.",
+     "suggestion": "Label the 2-round figure as the frozen ex-ante intake estimate (the record confirms intake narrow, cap declared 7, rounds=2 at emission) and note the round-3 re-open, or update the packet's economics to the realized trajectory before the human ruling."
+    },
+    {
+     "defect_id": "F4-manifest-commands-attribution",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "docs/flow-patterns-proposal.md §7 RECOMMENDED bullet (deployment-constraint sentence)",
+     "evidence": "Doc: \"the plugin manifest (.claude-plugin/plugin.json) describes the consumer bundle as skills + agents + hooks with commands resolving only via ${CLAUDE_PLUGIN_ROOT}\". Read in full (8 lines), plugin.json's description names \"skills; 23 cascaded subagents ...; and the deterministic convergence-loop hooks\" and never mentions commands; the ${CLAUDE_PLUGIN_ROOT} resolution fact lives in commands/arm-tools.md:19-24 and hooks/hooks.json, not in the manifest. The load-bearing conclusion (docs/ is not a consumer surface) survives, but one of the two facts is attributed to the wrong file.",
+     "suggestion": "Split the attribution: manifest describes skills + agents + hooks with no docs/ surface; command resolution via ${CLAUDE_PLUGIN_ROOT} cite commands/arm-tools.md / hooks.json."
+    },
+    {
+     "defect_id": "F5-stale-convergence-record-pair",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "docs/flow-patterns-proposal.convergence-record.json (tail) vs docs/flow-patterns-proposal.md Status header",
+     "evidence": "The record sitting beside the doc ends \"substantive_converged\": true with \"cap=7, rounds=2\" and \"core-claims-coverage: 9/9\", while the doc's Status header says \"PROPOSAL DRAFT (pre-convergence) ... NOT yet converged\" — and the run's round3-hetero.json (verdict \"rewrite\", one blocker) postdates that emission, so the docs/ pair carries two conflicting status claims about the same artifact; the doc's Status is the honest one.",
+     "suggestion": "Re-emit or annotate the record after the round-3 re-convergence completes so the tracked pair carries a single current verdict."
+    },
+    {
+     "defect_id": "F6-external-tier-unverifiable",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "docs/flow-patterns-proposal.md §10 rows E1-E15, E17; §1 external bullets (external halves of C3, C4, C5, C6, C7, C8)",
+     "evidence": "Not verifiable with Read/Grep/Glob — no web channel in this leg. Left unadjudicated: E1-E4 vendor catalog contents and \"154.7k stars\"; E5 \"11.40 points ... 7,615 queries/43,215-tool corpus\"; E6 \"<50% ... pass^8 <25%\"; E7 \"95.5→91.5→89.0\"; E8 debate plateau; E9 five-assistant sycophancy; E10 \"60k+ projects\"; E11 \"1,536 characters\"; E12 vendor ask-vs-act lines; E13 \"69.4 vs 70.8, vs 61.2\"; E14 negative finding (self-labeled DISCLOSED GAP, bounded by four legs' search scope); E15 lineage claims. The fetched text backing these VERIFIED tiers lives in the session transcript/gitignored run dir, not the tracked tree; §8's landing checklist already schedules vendoring the surviving rows. This leg cannot corroborate or refute them, and by the same-tool caveat its silence is not independent confirmation either.",
+     "suggestion": "Keep the existing disclosure; at landing, vendor the fetched quotes beside the catalog doc per §8, and route the external tier to the fetching leg or human adjudication."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-adr78-carrier-misattributed",
+     "action": "fixed",
+     "note": "Blocker verified by the leg's verbatim quote (main-tree pd design-decisions.md:588/:610 — ADR #78 is the hetero connect-stall breaker) and consistent with the shelving record's actual home (branch-local, unmerged): the doc now cites the shelving by decision NAME only, discloses that main-log ADR numbers resolve elsewhere, and states the verified #78 subject."
+    },
+    {
+     "defect_id": "F2-evidence-sidecar-drift",
+     "action": "fixed",
+     "note": "Sidecar refreshed in the same pass: provenance line now says E1-E17 and records the in-run amendment; E17 (ADK, verifier-backed) and E12e (Devin permissions) rows added — doc and sidecar name the same evidence set."
+    },
+    {
+     "defect_id": "F3-odp-fp6-estimate-vs-recorded-rounds",
+     "action": "fixed",
+     "note": "ODP-FP6 packet now labels the 2-round figure as the frozen EX-ANTE intake estimate and discloses the realized trajectory (the round-3 different-family seat pass re-opened the converged record); the gate-skip economics are stated as the ex-ante basis of the ruling."
+    },
+    {
+     "defect_id": "F4-manifest-commands-attribution",
+     "action": "fixed",
+     "note": "Attribution split in §7: the manifest describes skills + agents + hooks with no docs/ surface; the ${CLAUDE_PLUGIN_ROOT} resolution fact cites commands/arm-tools.md:19-24 and hooks/hooks.json."
+    },
+    {
+     "defect_id": "F5-stale-convergence-record-pair",
+     "action": "fixed",
+     "note": "Closure is the scheduled emit step of this run: the record re-emission (deliberate replace per ADR #27) after the clean streak re-establishes supersedes the stale rounds=2 pair with a single current verdict. Tracked as an emit obligation, not a doc edit."
+    },
+    {
+     "defect_id": "F6-external-tier-unverifiable",
+     "action": "rejected",
+     "note": "Coverage disclosure as it stands — the external tier's basis and limits are disclosed in-frame and §10; the vendoring obligation rides the §8 landing checklist (now naming the tracked destination per round 3). No doc change; the leg's silence is not independent confirmation, as the finding itself states."
+    }
+   ]
+  },
+  {
+   "round": 5,
+   "same_source_findings": 5,
+   "hetero_findings": 0,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "F1-p3-label-collision",
+     "severity": "warning",
+     "kind": "structural-gap",
+     "location": "§3 non-goal 1 vs §6 P3 heading; docs/outcome-axis-skill-backlog.md:15",
+     "evidence": "Two distinct referents share the label P3 in one document: §3 cites the backlog's P3 (argument-red-team, RESOLVED to csr mode) while §6 defines pattern P3 doc-convergence-standalone — violates one-term-per-concept (rule 10); misresolves for a model reading §6 P3 first.",
+     "suggestion": "Cite the precedent as backlog P3 (argument-red-team) or rename §6 IDs to FP1-FP7."
+    },
+    {
+     "defect_id": "F2-snapshot-tag-conflict",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§4 snapshot row vs §5 worked-exemplar field",
+     "evidence": "§4 defines snapshot as drift-expected (provider economics, model quality, costs); §5 assigns the worked exemplar — declared not-to-drift in the same sentence — the snapshot tag; matches none of §4's three snapshot examples; §8 inherits the ambiguity.",
+     "suggestion": "Give the exemplar its own durability note (substrate-anchored + existence-recheck clause) or broaden §4's snapshot definition."
+    },
+    {
+     "defect_id": "F3-regate-classification-drift",
+     "severity": "warning",
+     "kind": "contradiction",
+     "location": "§1 seam paragraph + §4 convergence-policy row vs psv SKILL.md:75",
+     "evidence": "bounded re-gate ≤2 assigned three roles in three loci (§1 reach condition; §4 pattern-level bound example; source: gate conduct) — the discriminator clause names only external citations and long-tier docs; location claim accurate, classification not.",
+     "suggestion": "Classify once as inherited gate-conduct bound; rename the §1 trio gate-mode facts; fix the §4 example."
+    },
+    {
+     "defect_id": "F4-external-rows-not-recheckable",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§10 E-rows; §1 vendor bullets",
+     "evidence": "External load-bearing numbers not re-checkable without a web channel; VERIFIED labels are the authoring run's same-day fetches; §8 landing checklist already mandates vendoring as the second verification pass.",
+     "suggestion": "Treat the §8 vendoring as the required second verification pass before landing."
+    },
+    {
+     "defect_id": "F5-negative-claims-unre-runnable",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "§10 E14; §10 coverage notes; FP6 evidence-posture",
+     "evidence": "Two load-bearing negative claims (E14 no-prior-art; zero-findings stopping) rest on searches this leg cannot re-run; honestly self-labeled DISCLOSED-GAP, bounded by the authoring run's search scope.",
+     "suggestion": "At landing, record the four legs' query lists in the tracked evidence file so future reviewers re-run rather than trust."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-p3-label-collision",
+     "action": "fixed",
+     "note": "Pattern IDs renamed FP1-FP7 (word-boundary regex, 27 replacements); the backlog reference now cites 'backlog P3 precedent (argument-red-team)' — no bare-label collision remains; FP- prefix consistent with the ODP-FP* packet naming."
+    },
+    {
+     "defect_id": "F2-snapshot-tag-conflict",
+     "action": "fixed",
+     "note": "Worked exemplar moved to its own durability class: substrate-anchored + existence-recheck clause (pointer does not drift; re-verify existence before citing); §5 frame sentence and the field line both updated; §4 snapshot definition untouched (cost notes + provider/model dependencies are its members)."
+    },
+    {
+     "defect_id": "F3-regate-classification-drift",
+     "action": "fixed",
+     "note": "Single classification landed: inherited gate-conduct bound. §1 trio renamed gate-mode facts (reach conditions + the inherited conduct bound); §4's example rewritten — inherited bounds are pointed at, never restated as pattern-level bounds."
+    },
+    {
+     "defect_id": "F4-external-rows-not-recheckable",
+     "action": "rejected",
+     "note": "Coverage disclosure as it stands; the §8 landing checklist names the tracked destination and now also schedules the query-list recording (see F5) — the vendoring IS the second verification pass."
+    },
+    {
+     "defect_id": "F5-negative-claims-unre-runnable",
+     "action": "fixed",
+     "note": "The §8 landing checklist now requires the evidence pack to record the four researcher legs' query lists, making both negative claims re-runnable instead of trust-only."
+    }
+   ]
+  },
+  {
+   "round": 6,
+   "same_source_findings": 3,
+   "hetero_findings": 0,
+   "hetero_degraded": false,
+   "blockers": 0,
+   "verdict": "pass",
+   "findings": [
+    {
+     "defect_id": "F1-backlog-p3-mislabel",
+     "severity": "warning",
+     "kind": "citation-error",
+     "location": "docs/flow-patterns-proposal.md line 40 (§3 Non-goals, first bullet)",
+     "evidence": "Doc says: \"backlog FP3 precedent (argument-red-team; docs/outcome-axis-skill-backlog.md)\". The cited source row is numbered P3, not FP3 — docs/outcome-axis-skill-backlog.md line 15 reads \"| P3 `argument-red-team` | ... | **RESOLVED → csr mode, NOT a skill** |\" (the backlog's numbering is P1/P2/P3). Worse, this doc's own FP3 is a different pattern (doc-convergence-standalone, §6), so \"backlog FP3\" both misstates the source identifier and collides with the doc's own FP namespace.",
+     "suggestion": "Rename to \"backlog P3 precedent\" (or \"the argument-red-team row, P3, in docs/outcome-axis-skill-backlog.md\") to remove the identifier collision."
+    },
+    {
+     "defect_id": "F2-external-rows-unrefetchable",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "docs/flow-patterns-proposal.md lines 216-230 (§10 rows E1-E13, E15) — the external halves of C3-C8",
+     "evidence": "The doc marks E1-E13/E15 VERIFIED against fetched external sources. This leg's toolset (Read/Grep/Glob) cannot fetch the web; the tracked tree carries exactly ONE vendored fetched-quote artifact (the ADK evidence file, verifying E17 verbatim). The specific external numbers are NOT independently re-verifiable by this leg — an honest-disclosure note, not a defect verdict; the doc itself discloses the state (§8 landing checklist; frame declares re-fetch out of scope).",
+     "suggestion": "No convergence-blocking change — ensure the §8 landing-checklist vendoring lands before the catalog is consumed downstream as evidence."
+    },
+    {
+     "defect_id": "F3-e14-negative-finding-unrecheckable",
+     "severity": "coverage",
+     "kind": "coverage-gap",
+     "location": "docs/flow-patterns-proposal.md line 229 (§10 E14) and line 155 (§6 FP6 evidence posture)",
+     "evidence": "E14 asserts no fetched source names a research-then-auto-resolve pattern with an explicit never-auto class — a negative search finding not re-runnable with Read/Grep/Glob; the doc self-discloses exactly this.",
+     "suggestion": "Keep E14 at DISCLOSED GAP tier; the §8 query-list vendoring is the correct re-runnable closure."
+    }
+   ],
+   "dispositions": [
+    {
+     "defect_id": "F1-backlog-p3-mislabel",
+     "action": "fixed",
+     "note": "Round-5's rename regex over-matched the backlog reference (P3 -> FP3) — corrected: the citation now reads 'backlog P3 precedent (the argument-red-team row in docs/outcome-axis-skill-backlog.md)', restoring the source's own identifier and removing the collision with the doc's FP3 namespace."
+    },
+    {
+     "defect_id": "F2-external-rows-unrefetchable",
+     "action": "rejected",
+     "note": "Standing coverage disclosure (rounds 2/4/5 concurrence): the §8 landing checklist vendors the fetched quotes beside the catalog doc in the tracked tree before downstream consumption; the run frame declares re-fetch out of scope."
+    },
+    {
+     "defect_id": "F3-e14-negative-finding-unrecheckable",
+     "action": "rejected",
+     "note": "Standing coverage disclosure — E14 stays DISCLOSED GAP tier; the §8 query-list vendoring (added round 5) is the re-runnable closure."
+    }
+   ]
+  }
+ ],
+ "substantive_converged": true,
+ "coverage": [
+  "core-claims-coverage: 9/9",
+  "cap=7, rounds=6",
+  "intake: narrow, span 4 claim domains, cap declared 7",
+  "run.json present — used as-is (a stale multi-session record would be coverage-disclosed here; single-session dirs never hit it)",
+  "leg counts (sidecar): same-family 5, hetero 6",
+  "transcription provenance: 0 kind remaps at this emission (the tool emits verbatim)",
+  "schema re-validated: OK"
+ ],
+ "stalemate": false,
+ "rightness": "human_confirm_required",
+ "cap": 7,
+ "core_claims": [
+  "C1 — dispatch-time composition gap: the psv gate-mode reach conditions (predominantly-external load-bearing citations; ≥3-round economics; bounded re-gate ≤2) live in `skills/primary-source-verification/SKILL.md` line 75 (body), cross-referenced from `skills/cross-source-review/SKILL.md` line 86 (reachable only after csr is chosen); the dispatch-time description tier carries the gate-mode one-liner without the reach conditions — so the gate/no-gate decision is made where the conditions are absent.",
+  "C2 — drift precedent: the ADR #55 ((platform, DoD-shape) → subagent_type) dispatch table drifted while living in an unloaded doc, recorded root cause in `docs/claude-mods-impact-assessment.md` line 46.",
+  "C3 — industry catalogs exist and are guided, not improvised: Anthropic five named workflows with when-to-use guidance; Azure five orchestration patterns with when-to-use AND when-to-avoid plus a complexity-ladder decision table; Google Cloud a four-question pattern-selection doc; GitHub Spec Kit a task-shape → process table.",
+  "C4 — routing-miss cost is measured: replacing oracle toolsets with retrieved ones costs 11.40 points of tool-use pass rate (ToolRet, 7,615 queries / 43,215-tool corpus); SOTA function-calling agents succeed on <50% of tau-bench tasks with pass^8 <25%.",
+  "C5 — non-zero-finding stopping is the evidence-aligned design: intrinsic self-correction without external feedback degrades monotonically (GPT-4 GSM8K 95.5→91.5→89.0); debate plateaus above 4 rounds; sycophancy is a general behavior across five SOTA assistants — so a no-NEW-blocker streak with fresh contexts and evidence-gated Blockers, plus cap-hit escalation, matches the empirics; zero-findings stopping is supported by no fetched source.",
+  "C6 — dispatch-time file playbooks are the mitigation with first-party traction: AGENTS.md (60k+ projects) read by agents at need; Claude Code prescribes explicit invocation for consequential skills, truncates the skill listing at 1,536 characters, and requires measuring trigger reliability rather than assuming description-matching works.",
+  "C7 — P6 (ODP deep-research auto-resolve) has no found prior art (bounded negative finding, four legs 2026-12-09): vendor ask-vs-act lines converge on containment boundary / money-credential-auth never-auto / reversibility+ambiguity (MIT CISR) / harness-side enforcement; spec-kit's clarify asks the human rather than auto-resolving after research; the clarification scaffold evidence (69.4% vs 61.2% single-agent, indistinguishable from fully-specified 70.8%) supplies the capability premise.",
+  "C8 — lineage properties justify the catalog's shape: used-daily catalogs share small N, evocative names, trigger-first entry, worked examples, and a host making names load-bearing; large-N formal catalogs (Workflow Patterns) function as evaluation references; GoF's maintenance lesson (capability-coupled patterns expire with a uniformly improving host) is re-scoped by the substrate-anchored/snapshot field split because the model layer is uneven and structural failure modes do not monotonically disappear.",
+  "C9 — design-internal anchors: the node-instance unit is grounded in-repo (rule 13 runs psv twice with different mode bindings; bc ADR #22's L1/L2/L3 decision-packet layers at bc SKILL.md line 53; csr ADR #6's intake routing); P4 (high-stakes-cited-doc) consolidates four existing carriers of one policy (workspace CLAUDE.md rule 13, USER_GUIDE two-axis section, psv SKILL.md line 75, csr SKILL.md line 86); the non-goals cite real precedents (P3 dissolved into a csr mode, NOT a skill — outcome-axis-skill-backlog line 15; explicit-only activation is the recorded family rule — cursor-seat-trigger-design line 12; the rule-14 enforcement-locus discipline is workspace CLAUDE.md line 142)."
+ ],
+ "authority_ref": "/Users/solosus/dev/ws-ai/solidforge/.claude/worktrees/flow-patterns-proposal/workspace/cross-source-review/runs/20261209-154959-flow-patterns-proposal/authority/verification-snapshot.md"
+}

@@ -76,6 +76,21 @@ Interaction-layer terminology standard. The docs stay English (repo convention);
 | rollout | rollout / 推广 | 名词保留英文 rollout；动词场合「推广」；per-skill rollout = 按 skill 落地 |
 | mirror commit | 镜像提交 | 四 skill 的一次性机械复制 |
 
+## Flow patterns (catalog, ADR #84)
+
+| English | 中文 | 禁用 / 备注 |
+| --- | --- | --- |
+| flow pattern | 流程模式 | 维护者原词「循环收敛模式」作别名；与 design pattern 设计模式对仗；目录在 skills/parallel-development/references/flow-patterns.md；路由咨询级（advisory，rule 4） |
+| FP1-FP7 | 全流程·带人审 / 一键直通 / 文档实质收敛 / 高引文文档双轴 / 按既有计划实现 / ODP 深研自决 / 研究后成文 | 固定中文别名集（目录与 USER_GUIDE 已随 landing 落盘）；FP 编号与英文名保留原形 |
+| node instance | 节点实例 | 拓扑单元：一个 skill 在流程里可出现多次，每次出现是一个实例（label + entry condition + decision-rights） |
+| decision-rights map | 决策权映射 | 四值：gate / research-then-AI / human / gate+AI；rights=权（非 permission 权限） |
+| gate+AI | 门+AI | 决策权复合值：门定准入 + 属主 skill 收敛环定出口；禁用作「第四种决策权」的表述——是复合体不是新权威 |
+| substrate-anchored | 基座锚定 | 字段耐久性标签：只在维护者裁定（ADR）时变 |
+| snapshot | 快照 | 字段耐久性标签：时点事实、预期漂移；过期就地更新（带日期）、不退役模式 |
+| admission evidence | 准入证据 | 模式入 landed 目录的门槛：≥2 个观察实例 + worked exemplar；执法点 = 外环纪律（advisory，已声明） |
+| dispatch moment | 派发时刻 | 会话模型读目录做选型的时刻；显式调用（/solidforge:advance 或具名 skill）仍是可靠路径 |
+| worked exemplar | 实例锚 | 可解析的落地实例锚点（run/doc）；与锚族（文本钉扎、@Agent-Golden-Ref）同词根 |
+
 ## Proposal-specific (gate-dispatcher)
 
 | English | 中文 | 禁用 / 备注 |
