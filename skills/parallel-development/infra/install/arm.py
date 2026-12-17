@@ -343,7 +343,7 @@ def _toolchain_note_lines(project_dir, lang=None):
         emitted = True
     if want("java") and java:
         lines.append(
-            "- Java (per-machine, NOT in the repo): build via `./mvnw` / `./gradlew` (or `brew install maven gradle`); fast gate `google-java-format` (shim or $GOOGLE_JAVA_FORMAT_JAR); arch gate `checkstyle` ($CHECKSTYLE_JAR or shim); supply-chain `brew install dependency-check` (sync the NVD DB separately: `dependency-check --updateonly`)"
+            "- Java (per-machine, NOT in the repo): build via `./mvnw` / `./gradlew` (or `brew install maven gradle`); fast gate `google-java-format` (shim or $GOOGLE_JAVA_FORMAT_JAR; the gate derives the style from the nearest .editorconfig — `indent_size = 4` runs `--aosp`, otherwise google — commit one to pin a non-default style); arch gate `checkstyle` ($CHECKSTYLE_JAR or shim); supply-chain `brew install dependency-check` (sync the NVD DB separately: `dependency-check --updateonly`)"
         )
         emitted = True
     if want("go") and go:

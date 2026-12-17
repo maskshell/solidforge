@@ -794,7 +794,28 @@ def smoke_fast_gate_guidance():
     assert "stratify" in fmt_reason.lower() and "style:" in fmt_reason, (
         "format failure must carry the commit-stratification remediation"
     )
-    print("  fast-gate guidance: PASS (lint→fix-in-ring; format→stratify)")
+    assert "whole tree" in fmt_reason, (
+        "the stratify guidance must carry the tree-altitude clause (ADR #85: "
+        "a legacy tree is stratified once, not per-file)"
+    )
+
+    # ADR #85: a formatter parse-level failure carries parse-first guidance,
+    # NOT stratification — the formatter cannot run, so the remediation is
+    # unactionable. Java path (google-java-format emits `<file>: error: ...`).
+    if have("google-java-format"):
+        bad_java = os.path.join(d, "Bad.java")  # fullwidth paren in code position
+        write(bad_java, "class Bad { void f() { g（1); } }\n")
+        jout = run_hook(bad_java)
+        assert jout.get("decision") == "block", jout
+        jreason = jout.get("reason", "")
+        assert "google-java-format" in jreason, jreason
+        assert "Parse-level failure" in jreason, jreason
+        assert "stratify" not in jreason.lower(), (
+            "parse-level formatter failure must not carry format stratification"
+        )
+    print(
+        "  fast-gate guidance: PASS (lint→fix-in-ring; format→stratify; parse→fix-source)"
+    )
 
 
 def smoke_fast_gate_scope():
@@ -954,9 +975,23 @@ def smoke_fast_gate_breaker_exempt():
     assert fg._breaker_feed_exempt("ruff check", "timeout after 20s") is False, (
         "unparseable output must NOT count as exempt (conservative)"
     )
-    assert fg._breaker_feed_exempt("ruff format", quartet_only) is False, (
-        "format failures are never feed-exempt"
+    assert fg._breaker_feed_exempt("ruff format", quartet_only) is True, (
+        "format drift is feed-exempt (ADR #85: deterministic remediation; the "
+        "2026-12-17 impexp incident showed per-file legacy churn escalates "
+        "spuriously — supersedes this test's 2026-12-04 'never feed-exempt' pin)"
     )
+    assert (
+        fg._breaker_feed_exempt(
+            "google-java-format", "E.java:1: error: illegal character: '\\uff08'"
+        )
+        is False
+    ), (
+        "formatter parse-level failure keeps feeding (a real source defect, "
+        "not drift — ADR #85's carve-out)"
+    )
+    assert (
+        fg._breaker_feed_exempt("ruff format", "a.py:1:1: invalid-syntax: x") is False
+    ), "ruff format invalid-syntax keeps feeding (parse-level, not drift)"
     assert fg._finding_codes(quartet_only) == ["F401", "F841"], (
         f"extractor must find both codes; got {fg._finding_codes(quartet_only)}"
     )
@@ -1126,6 +1161,144 @@ def smoke_fast_gate_breaker_exempt():
     )
 
 
+def smoke_fast_gate_java_style():
+    # ADR #86 (2026-12-17): the Java gate's style selection is DERIVED from the
+    # nearest .editorconfig (indent_size 4 -> --aosp; else the google default) —
+    # the project-expressed locus, never a session env var (the ADR #76
+    # Rejected-(a) class; the reviewed-and-rejected impexp pin patch). Mirrors
+    # smoke_rust_edition's shape: predicate units unconditional, e2e gated on
+    # the formatter binary.
+    hook = os.path.join(ROOT, "infra", "hooks", "fast_gate.py")
+    sys.path.insert(0, os.path.dirname(hook))
+    import fast_gate as fg  # __main__-guarded hook module; in-process for the unit layer
+
+    # --- predicate units: the .editorconfig walker (no Java needed) ---
+    d = tempfile.mkdtemp(prefix="pdsmoke_jstyle_")
+
+    def size_of(tree, file_rel):
+        for rel, content in tree.items():
+            write(os.path.join(d, rel), content)
+        env = {
+            k: v for k, v in os.environ.items() if not k.startswith("SF_JAVA_FORMAT")
+        }
+        saved = {
+            k: os.environ.pop(k)
+            for k in list(os.environ)
+            if k.startswith("SF_JAVA_FORMAT")
+        }
+        try:
+            os.environ.clear()
+            os.environ.update(env)
+            return fg._editorconfig_indent_size(os.path.join(d, file_rel))
+        finally:
+            os.environ.update(saved)
+
+    assert (
+        size_of(
+            {".editorconfig": "[*]\nindent_style = space\nindent_size = 4\n"}, "A.java"
+        )
+        == 4
+    ), "top-level [*] section with indent_size 4 must resolve"
+    assert (
+        size_of(
+            {
+                ".editorconfig": "root = true\n\n[*]\nindent_size = 2\n",
+                "sub/.editorconfig": "[*]\nindent_size = 4\n",
+            },
+            os.path.join("sub", "B.java"),
+        )
+        == 4
+    ), "the NEAREST .editorconfig must win over an ancestor's"
+    assert (
+        size_of(
+            {
+                ".editorconfig": "[*.md]\nindent_size = 4\n",
+            },
+            "C.java",
+        )
+        is None
+    ), "a non-java section ([*.md]) must not apply to .java"
+    assert (
+        size_of(
+            {
+                ".editorconfig": "[*.{java,kt}]\nindent_size = 4\n",
+            },
+            "D.java",
+        )
+        == 4
+    ), "a {...} group naming java must apply"
+    assert (
+        size_of(
+            {".editorconfig": "root = true\n\n[*.yml]\nindent_size = 4\n"}, "E.java"
+        )
+        is None
+    ), "root=true with no applicable indent_size stops the walk (google default)"
+    assert size_of({}, "F.java") is None, "no .editorconfig anywhere -> None (default)"
+    assert size_of({".editorconfig": "[*]\nindent_size = tab\n"}, "G.java") is None, (
+        "a non-integer indent_size (tab) -> None (the tool has exactly two styles)"
+    )
+    assert (
+        size_of(
+            {
+                ".editorconfig": "# comment line\n; semi comment\n\n[*]\nindent_size = 4\n",
+            },
+            "H.java",
+        )
+        == 4
+    ), "comment lines must be skipped"
+
+    # --- e2e: the gate flips with the project's expressed standard ---
+    if have("google-java-format"):
+        e = tempfile.mkdtemp(prefix="pdsmoke_jstyle_e2e_")
+        write(
+            os.path.join(e, ".editorconfig"),
+            "[*]\nindent_style = space\nindent_size = 4\n",
+        )
+        aosp_src = "class T {\n    void f() {\n        if (x) {\n            g();\n        }\n    }\n}\n"
+        goog_src = "class T {\n  void f() {\n    if (x) {\n      g();\n    }\n  }\n}\n"
+        subprocess.run(
+            ["google-java-format", "--aosp", "-i", "-"],
+            input=aosp_src,
+            capture_output=True,
+            text=True,
+        )  # warm nothing; real files formatted below
+        f_aosp = os.path.join(e, "A.java")
+        write(f_aosp, aosp_src)
+        subprocess.run(
+            ["google-java-format", "--aosp", "-i", f_aosp],
+            capture_output=True,
+            timeout=60,
+        )
+        f_goog = os.path.join(e, "G.java")
+        write(f_goog, goog_src)
+        subprocess.run(
+            ["google-java-format", "-i", f_goog], capture_output=True, timeout=60
+        )
+        # check_java no longer consults any env (ADR #86) — the strip pins that
+        # property: gate answers are env-independent even with the dead var set.
+        saved = {
+            k: os.environ.pop(k)
+            for k in list(os.environ)
+            if k.startswith("SF_JAVA_FORMAT")
+        }
+        try:
+            ok_aosp, _ = fg.check_java(f_aosp)
+            ok_goog, _ = fg.check_java(f_goog)
+        finally:
+            os.environ.update(saved)
+        assert ok_aosp, (
+            "an AOSP-formatted file must PASS under the .editorconfig derivation"
+        )
+        assert not ok_goog, (
+            "a google-formatted file must FAIL in an indent_size-4 tree (the "
+            "expressed standard rules, ADR #86)"
+        )
+        note = "; e2e PASS (aosp tree: aosp green, google red)"
+    else:
+        note = " (e2e skipped: google-java-format absent)"
+    print(f"  fast-gate java style: PASS (predicate 8 cases{note})")
+
+
 def smoke_rust_edition():
     # tianwang-waf handoff (2026-08-22): the hook hardcoded `--edition 2021` and
     # false-positived EVERY edit on edition-2024 projects (gate red while
@@ -1269,6 +1442,7 @@ def main():
         smoke_fast_gate_scope,
         smoke_fast_gate_anchor,
         smoke_fast_gate_breaker_exempt,
+        smoke_fast_gate_java_style,
         smoke_rust_edition,
     ):
         try:

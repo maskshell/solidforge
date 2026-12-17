@@ -80,13 +80,41 @@ def _finding_codes(output):
     return sorted(set(re.findall(r"^.+?:\d+:\d+:\s+([A-Za-z][\w-]*)", output, re.M)))
 
 
+FORMAT_TOOLS = ("ruff format", "google-java-format", "gofmt", "rustfmt")
+
+
+def _formatter_parse_error(output):
+    """True iff a formatter's output indicates a parse-level failure (ADR #85).
+
+    google-java-format emits `<file>:<line>: error: ...` (e.g. an illegal
+    fullwidth character in code position); ruff format emits `invalid-syntax`.
+    Either marker means the formatter could not PROCESS the file — the failure
+    is a source defect, not formatting drift. Disclosed coarseness (rule 4):
+    the markers are textual; a false positive wrongly exempts real drift from
+    the breaker feed, but drift output is a bare file list / diff and never
+    carries either marker, so the false-positive surface is empty in practice
+    and a miss keeps feeding (conservative direction)."""
+    return bool(re.search(r"\berror:|invalid-syntax", output))
+
+
 def _breaker_feed_exempt(tool_name, output):
     """True iff this gate-fail's WHOLE finding set is exempt-class.
 
     Deliberately all-or-nothing (the ruling's extraction contract): a mixed
     edit (one exempt F401 + one genuine F821, say) keeps feeding — the
     genuine finding's fingerprint must not be lost to a partial exemption.
-    Applies to `ruff check` only; format and other tools are untouched."""
+
+    ADR #85 (2026-12-17): format-class failures (FORMAT_TOOLS) are feed-exempt
+    wholesale — the remediation is deterministic (run the pinned formatter; the
+    STRATIFY wall restates it on every red edit) and the observed legacy-tree
+    case (2026-12-17, impexp-new: 8 files' format drift escalated 4x into
+    spurious inner->outer handoffs) shows the breaker counts per-file edit
+    churn, not non-convergence. This supersedes the 2026-12-04 quartet ruling's
+    scope note ("format and other tools are untouched") — the quartet itself is
+    unchanged. A parse-level formatter failure keeps feeding: it is a real
+    source defect, not drift."""
+    if tool_name in FORMAT_TOOLS:
+        return not _formatter_parse_error(output)
     if tool_name != "ruff check":
         return False
     codes = _finding_codes(output)
@@ -288,6 +316,73 @@ def check_rust(file_path):
     return True, None
 
 
+def _editorconfig_indent_size(file_path):
+    """Return the .editorconfig-expressed indent_size for a .java file, or None.
+
+    ADR #86 (2026-12-17): the Java format gate's style selection (google 2-space
+    vs AOSP 4-space — the same tool's two official styles) is DERIVED from the
+    project's nearest .editorconfig, the ecosystem-native project-expressed
+    standard (the ADR #54 "derive from the nearest manifest" shape; a session
+    env var is the ADR #76 Rejected-(a) class — a machine-accidental standard
+    bearer, policy in a shell). Walk semantics mirror the real one, minimally:
+
+      1. nearest ancestor .editorconfig with an applicable section (`*`,
+         `*.java`, or a `{...}` group naming java) that sets `indent_size` ->
+         that value (later applicable sections in one file override earlier);
+      2. a climbed file carrying `root = true` STOPS the walk (spec semantics):
+         with no applicable indent_size the answer is None (the google default);
+      3. no .editorconfig at all -> None.
+
+    Disclosed coarseness (rule 4, stdlib line parsing — no editorconfig lib):
+    globs are matched literally beyond the three forms above (a `[*.{java,kt}]`
+    group matches, an exotic glob may be skipped), comments are not stripped
+    (`#`-prefixed lines skipped only), and a non-4/2 indent_size (tabs, 8) maps
+    to None — the google default — since the tool has exactly two styles."""
+    d = os.path.dirname(os.path.abspath(file_path))
+    while True:
+        cand = os.path.join(d, ".editorconfig")
+        if os.path.isfile(cand):
+            try:
+                with open(cand, encoding="utf-8") as fh:
+                    lines = fh.readlines()
+            except OSError:
+                lines = []
+            size = None
+            root = False
+            applies = False
+            for raw in lines:
+                line = raw.strip()
+                if not line or line.startswith("#") or line.startswith(";"):
+                    continue
+                m = re.match(r"^\[([^\]]+)\]", line)
+                if m:
+                    glob = m.group(1).strip()
+                    applies = glob in ("*", "*.java") or (
+                        "{" in glob and "java" in glob
+                    )
+                    continue
+                if "=" not in line:
+                    continue
+                key, _, val = line.partition("=")
+                key = key.strip().lower()
+                val = val.strip()
+                if applies and key == "indent_size":
+                    size = val
+                if not applies and key == "root" and val.lower() == "true":
+                    root = True
+            if size is not None:
+                try:
+                    return int(size)
+                except ValueError:
+                    return None  # e.g. "tab" — the tool has exactly two styles
+            if root:
+                return None  # the walk's declared stop: no poaching past root
+        parent = os.path.dirname(d)
+        if parent == d:
+            return None
+        d = parent
+
+
 def check_java(file_path):
     # Cheap per-file check: google-java-format --dry-run. Checkstyle / jdeps are whole-project and belong to the architecture-contract gate at convergence.
     tool = dt.resolve_tool("google-java-format")
@@ -297,7 +392,13 @@ def check_java(file_path):
             tool = ["java", "-jar", jar]
     if not tool:
         return True, None
-    rc, out = run_quiet(tool + ["--dry-run", "--set-exit-if-changed", file_path])
+    args = ["--dry-run", "--set-exit-if-changed"]
+    if _editorconfig_indent_size(file_path) == 4:
+        # ADR #86: indent_size 4 -> the tool's AOSP style; any other expression
+        # (2, absent, tabs) -> the google default. The standard lives in the
+        # project's committed .editorconfig, never in a session env var.
+        args.insert(0, "--aosp")
+    rc, out = run_quiet(tool + args + [file_path])
     if rc not in (0, None):
         return False, ("google-java-format", out)
     return True, None
@@ -437,31 +538,57 @@ def main():
     # is isolated into a standalone style: commit (references/commit-stratification.md,
     # C-pre) instead of being inline-rewritten into the logic diff, so the logic diff
     # stays reviewable in MR/PR. Lint failures keep the fix-in-ring remediation above.
-    if tool_name in ("ruff format", "google-java-format", "gofmt", "rustfmt"):
-        guidance = (
-            "Format check failed — STRATIFY if the file is legacy-unformatted (the "
-            "reformat churn would drown your logic diff): run the formatter on this "
-            "file, commit the pure-format change as a standalone `style:` commit "
-            "(references/commit-stratification.md, C-pre), then redo the logic edit "
-            "on top. Run the PROJECT's pinned formatter (e.g. `uv run ruff format`), "
-            "not your PATH binary — formatter styles drift across versions (ADR #76 "
-            "measured 25-vs-1 on one tree) and a PATH-binary reformat can fight the "
-            "convergence gate's verdict. If your own edit introduced the drift on an "
-            "already-formatted file, fix it inline instead. "
-        ) + guidance
+    if tool_name in FORMAT_TOOLS:
+        if _formatter_parse_error(output):
+            # ADR #85: a parse-level failure is NOT format drift — the formatter
+            # itself cannot run, so the stratify remediation is unactionable.
+            guidance = (
+                "Parse-level failure — the formatter cannot process the file "
+                "(illegal character / syntax error, e.g. fullwidth punctuation "
+                "in code position). Fix the source first; the format-remediation "
+                "advice does not apply while the parse fails. "
+            ) + guidance
+        else:
+            guidance = (
+                "Format check failed — STRATIFY if the file is legacy-unformatted (the "
+                "reformat churn would drown your logic diff): run the formatter on this "
+                "file, commit the pure-format change as a standalone `style:` commit "
+                "(references/commit-stratification.md, C-pre), then redo the logic edit "
+                "on top. Run the PROJECT's pinned formatter (e.g. `uv run ruff format`), "
+                "not your PATH binary — formatter styles drift across versions (ADR #76 "
+                "measured 25-vs-1 on one tree) and a PATH-binary reformat can fight the "
+                "convergence gate's verdict. The gate derives the JAVA style from the "
+                "nearest .editorconfig (`indent_size = 4` -> --aosp; otherwise the "
+                "google default) — format with the same setting (ADR #86). If your own "
+                "edit introduced the drift on an already-formatted file, fix it inline "
+                "instead. If SEVERAL distinct files share this root cause (a legacy "
+                "tree), per-file stratification is the wrong altitude — format the "
+                "whole tree once in a single standalone `style:` commit. If the file "
+                "STILL fails after a formatter run passes locally, the gate's style "
+                "pin and your formatter disagree — stop iterating and surface the "
+                "mismatch to the human. "
+            ) + guidance
 
     reason = f"Fast-gate failed ({tool_name}) on {rel}: {msg}. {guidance}" + (
         f" [{breaker_reason}]" if breaker_reason and action != "ok" else ""
     )
     if feed_exempt:
-        codes = _finding_codes(output)
-        reason += (
-            " [breaker feed exempt: unused-binding arrival-transient SHAPE "
-            f"({'+'.join(codes)}) — self-heals when the sequence completes, "
-            "though genuinely-dead bindings of these codes also stop feeding "
-            "(disclosed, accepted); fix it anyway; ruling 1 of "
-            "docs/fast-gate-open-items-decision.md]"
-        )
+        if tool_name in FORMAT_TOOLS:
+            reason += (
+                " [breaker feed exempt: format drift (ADR #85 — deterministic "
+                "remediation; repeated red edits on legacy trees are edit churn, "
+                "not non-convergence); the wall itself is the persistent-failure "
+                "surface]"
+            )
+        else:
+            codes = _finding_codes(output)
+            reason += (
+                " [breaker feed exempt: unused-binding arrival-transient SHAPE "
+                f"({'+'.join(codes)}) — self-heals when the sequence completes, "
+                "though genuinely-dead bindings of these codes also stop feeding "
+                "(disclosed, accepted); fix it anyway; ruling 1 of "
+                "docs/fast-gate-open-items-decision.md]"
+            )
     dt.emit_block(reason)
 
 
