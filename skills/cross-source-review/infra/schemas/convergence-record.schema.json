@@ -7,6 +7,7 @@
   "required": ["artifact", "rounds", "substantive_converged", "coverage", "stalemate"],
   "additionalProperties": false,
   "properties": {
+    "review_version": {"const": 2},
     "artifact": {
       "type": "string",
       "minLength": 1,
@@ -54,14 +55,62 @@
       "type": "array",
       "items": {"type": "string"},
       "description": "The enumerated core claims of the artifact (the coverage-verified prong checks these were each examined). Empty when the artifact declares no explicit core-claim set."
+    },
+    "claim_audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["covered", "observations", "map_differences", "coverage_note"],
+      "properties": {
+        "covered": {"type": "array", "items": {"type": "string"}},
+        "observations": {"type": "array", "items": {"$ref": "#/$defs/claim_observation"}},
+        "map_differences": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["only_blind", "only_shared"],
+          "properties": {
+            "only_blind": {"type": "array", "items": {"type": "string"}},
+            "only_shared": {"type": "array", "items": {"type": "string"}}
+          }
+        },
+        "coverage_note": {"type": "string", "minLength": 1}
+      }
+    },
+    "audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["time_yield", "provenance_page"],
+      "properties": {
+        "time_yield": {"type": "array", "items": {"type": "string"}},
+        "provenance_page": {"type": "string", "minLength": 1}
+      }
     }
   },
   "$defs": {
+    "claim_observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["claim", "round", "side", "quote", "artifact_sha256"],
+      "properties": {
+        "claim": {"type": "string", "minLength": 1},
+        "round": {"type": "integer", "minimum": 1},
+        "side": {"enum": ["same", "hetero"]},
+        "quote": {"type": "string", "minLength": 1},
+        "artifact_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "authority_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
     "round": {
       "type": "object",
       "required": ["round", "same_source_findings", "hetero_findings", "blockers", "verdict", "findings", "dispositions"],
       "additionalProperties": false,
       "properties": {
+        "hetero_status": {"enum": ["ok", "partial", "not-run", "failed", "degraded"]},
+        "hetero_issue": {"type": "string", "minLength": 1},
+        "provider_runs": {"type": "array", "items": {"type": "object", "required": ["name", "ok"]}},
+        "inputs": {
+          "type": "object", "required": ["same"], "additionalProperties": false,
+          "properties": {"same": {"$ref": "#/$defs/input"}, "hetero": {"$ref": "#/$defs/input"}}
+        },
         "round": {"type": "integer", "minimum": 1, "description": "Round number (1-indexed)."},
         "same_source_findings": {"type": "integer", "minimum": 0, "description": "Count of findings from the same-family leg this round. Field name retained for schema back-compat; prose uses 'same-family'."},
         "hetero_findings": {"type": "integer", "minimum": 0, "description": "Count of findings from the different-family leg this round (0 + degraded=true when the leg DEGRADED on a substrate error)."},
@@ -80,6 +129,13 @@
         }
       }
     },
+    "input": {
+      "type": "object", "required": ["artifact_sha256"], "additionalProperties": false,
+      "properties": {
+        "artifact_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "authority_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
     "finding": {
       "type": "object",
       "required": ["defect_id", "severity", "kind", "location", "evidence"],
@@ -87,10 +143,27 @@
       "properties": {
         "defect_id": {"type": "string", "minLength": 1, "description": "Stable id for this finding (e.g. 'novel-1')."},
         "severity": {"type": "string", "enum": ["blocker", "warning", "coverage"], "description": "blocker = real defect blocking convergence; warning = suspected/advisory (never blocks — rule 4); coverage = honest disclosure (rule 3)."},
+        "provider": {"type":"string", "minLength":1},
         "kind": {"type": "string", "enum": ["contradiction", "authority-chain-break", "scope-creep", "structural-gap", "citation-error", "coverage-gap"], "description": "The doc-domain defect category (mirrors doc-findings.schema.json — that schema is authoritative for leg outputs; this inline copy is the record's retention shape)."},
         "location": {"type": "string", "minLength": 1, "description": "Where: doc section heading, line range, or anchor id."},
         "evidence": {"type": "string", "minLength": 1, "description": "Concrete quote from the artifact (and from the source verified against, when applicable) + why it is a defect."},
         "suggestion": {"type": "string", "description": "Optional one-line fix direction."}
+      }
+    },
+    "proof": {
+      "type": "object", "additionalProperties": false,
+      "required": ["defect_id", "round", "side", "artifact_sha256", "method", "result", "source", "quote"],
+      "properties": {
+        "defect_id": {"type": "string", "minLength": 1},
+        "round": {"type": "integer", "minimum": 1},
+        "side": {"enum": ["same", "hetero"]},
+        "artifact_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "authority_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "method": {"enum": ["orchestrator", "second-reader", "web-verifier"]},
+        "result": {"enum": ["holds", "refuted", "resolved", "unresolved"]},
+        "source": {"type": "string", "minLength": 1},
+        "quote": {"type": "string", "minLength": 1},
+        "fetched_at": {"type": "string", "minLength": 1}
       }
     },
     "disposition": {
@@ -99,7 +172,13 @@
       "additionalProperties": false,
       "properties": {
         "defect_id": {"type": "string", "minLength": 1, "description": "The finding's defect_id this disposition covers (1:1 with this round's findings)."},
-        "action": {"type": "string", "enum": ["fixed", "rejected", "escalated"], "description": "fixed = accepted, artifact revised; rejected = declined, with rationale (incl. coverage disclosures — not defects, carried in coverage notes); escalated = the reconciliation table's different-family-only→escalate row (SKILL.md step 2 — the row names no target; the skill's only named escalation target is the human)."},
+        "action": {"enum": ["fixed", "rejected", "escalated"], "description": "Escalation is to the human, not the default for different-family findings."},
+        "origin": {"enum": ["same-family", "different-family-only", "both"]},
+        "shared_with": {"type": "string", "minLength": 1},
+        "evidence_ref": {"type": "string", "pattern": "^evidence/[a-f0-9]{64}\\.json$"},
+        "confirmation_ref": {"type": "string", "pattern": "^evidence/[a-f0-9]{64}\\.json$"},
+        "verification": {"$ref": "#/$defs/proof"},
+        "confirmation": {"$ref": "#/$defs/proof"},
         "note": {"type": "string", "minLength": 1, "description": "The orchestrator's reconcile rationale — required (a disposition without a rationale is a contract violation)."}
       }
     }

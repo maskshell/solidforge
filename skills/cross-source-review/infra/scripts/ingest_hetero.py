@@ -132,6 +132,9 @@ def ingest(run_dir, result_path, round_no):
         "findings": data["findings"],
         "provider_runs": data["provider_runs"],
     }
+    for key in ("malformation", "degraded_providers"):
+        if key in data:
+            out[key] = data[key]
     dest = os.path.join(run_dir, f"round{round_no}-hetero.json")
     with open(dest, "w", encoding="utf-8") as fh:
         json.dump(out, fh, indent=1, ensure_ascii=False)

@@ -57,7 +57,7 @@ Per-round reconciliation (when same-family and different-family disagree WITHIN 
 | --- | --- |
 | both same-family + different-family report | high-confidence; adopt |
 | same-family only | adopt (primary status) |
-| different-family only | strong signal (cross-family independent find); escalate for adjudication |
+| different-family only | verify first; fixed requires recorded evidence; rejected defect requires independent refutation; unresolved disagreement escalates to the human |
 | neither | pass |
 | different-family DEGRADED (substrate error) | adopt same-family primary (different-family contributed nothing); degraded flag persisted |
 

@@ -115,6 +115,13 @@ def main():
         except DRG.DurableError as e:
             check("overwrite-guard-differing-refuses", "DIFFERING" in str(e))
         check("overwrite-refusal-tmp-cleaned", not os.path.exists(dest + ".tmp"))
+        with open(dest, "wb") as fh:
+            fh.write(b"\xff\xfe\x00invalid")
+        try:
+            DRG.emit(own, out)
+            check("overwrite-guard-nonutf8-clean", False, "no refusal")
+        except DRG.DurableError as e:
+            check("overwrite-guard-nonutf8-clean", "unreadable" in str(e))
 
     td = tempfile.mkdtemp(dir=scratch, prefix="mr-gate-ns-")
     with open(os.path.join(td, "frame.md"), "w", encoding="utf-8") as fh:
@@ -210,6 +217,9 @@ def main():
     )
 
     test_out_name()
+    test_v2_emit_writes_audit_block()
+    test_review_v2_helpers()
+    test_overwrite_guard_non_utf8_always_runs()
 
     print(f"\n{len(PASSES)} pass, {len(FAILURES)} fail (MR families)")
     if FAILURES:
@@ -217,6 +227,257 @@ def main():
             print(f"  FAIL: {f}")
         sys.exit(1)
     sys.exit(0)
+
+
+def test_v2_emit_writes_audit_block():
+    td = tempfile.mkdtemp()
+    artifact = os.path.join(td, "doc.md")
+    with open(artifact, "w", encoding="utf-8") as fh:
+        fh.write("The opening statement contains the exact words.\n")
+    with open(os.path.join(td, "frame.md"), "w", encoding="utf-8") as fh:
+        fh.write(
+            f"# t\n\n- Artifact: `{artifact}`\n"
+            "- Authority: ``\n\n## Core claims\n- C1 — opening\n\n"
+            "## Intake diagnosis\n- Span: 1 claims across 1 domain. "
+            "Classification: **narrow**.\n- Cap: 2\n"
+        )
+    with open(os.path.join(td, "review-v2.json"), "w", encoding="utf-8") as fh:
+        json.dump({"review_version": 2}, fh)
+    inputs = os.path.join(td, "inputs")
+    os.makedirs(inputs)
+    data = open(artifact, "rb").read()
+    import hashlib
+
+    digest = hashlib.sha256(data).hexdigest()
+    with open(os.path.join(inputs, "1-same-artifact.md"), "wb") as fh:
+        fh.write(data)
+    with open(os.path.join(inputs, "1-same.json"), "w", encoding="utf-8") as fh:
+        json.dump({"artifact_sha256": digest}, fh)
+    with open(os.path.join(td, "round1-same.json"), "w", encoding="utf-8") as fh:
+        json.dump({"outcome_axis_respected": True, "findings": []}, fh)
+    with open(
+        os.path.join(td, "round1-dispositions.json"), "w", encoding="utf-8"
+    ) as fh:
+        json.dump([], fh)
+    with open(os.path.join(td, "progress.jsonl"), "w", encoding="utf-8") as fh:
+        fh.write(
+            json.dumps(
+                {
+                    "type": "hetero-leg-end",
+                    "round": 1,
+                    "provider": "p",
+                    "outcome": "ok",
+                    "elapsed_s": 1.25,
+                    "findings": 0,
+                }
+            )
+            + "\n"
+        )
+        fh.write(
+            json.dumps({"type": "run-end", "outcome": "converged", "rounds": 1}) + "\n"
+        )
+    out_dir = os.path.join(td, "out")
+    os.makedirs(out_dir)
+    dest, _ = DRG.emit(td, out_dir, "v2-probe")
+    rec = json.load(open(dest, encoding="utf-8"))
+    check(
+        "v2-emit-audit-time-yield",
+        "time_yield" in rec.get("audit", {}) and rec["audit"]["time_yield"],
+    )
+    check("v2-emit-audit-page", "provenance_page" in rec.get("audit", {}))
+    check(
+        "v2-emit-discloses-missing-claims",
+        any("claim audit" in n for n in rec["coverage"]),
+    )
+    check(
+        "v2-emit-discloses-residual-isolation",
+        any("residual isolation" in n for n in rec["coverage"]),
+    )
+
+
+def test_review_v2_helpers():
+    """AC-8 RED/GREEN probes: final telemetry, honest time, and audit lines."""
+    td = tempfile.mkdtemp()
+    with open(os.path.join(td, "progress.jsonl"), "w", encoding="utf-8") as fh:
+        fh.write(
+            json.dumps(
+                {"type": "hetero-leg-start", "round": 1, "provider": "p", "attempt": 1}
+            )
+            + "\n"
+        )
+        fh.write(
+            json.dumps(
+                {
+                    "type": "hetero-leg-end",
+                    "round": 1,
+                    "provider": "p",
+                    "attempt": 1,
+                    "elapsed_s": 3.0,
+                    "outcome": "failed",
+                }
+            )
+            + "\n"
+        )
+        fh.write(
+            json.dumps(
+                {"type": "hetero-leg-start", "round": 1, "provider": "p", "attempt": 2}
+            )
+            + "\n"
+        )
+        fh.write(
+            json.dumps(
+                {
+                    "type": "hetero-leg-end",
+                    "round": 1,
+                    "provider": "p",
+                    "attempt": 2,
+                    "elapsed_s": 5.5,
+                    "outcome": "ok",
+                    "findings": 2,
+                }
+            )
+            + "\n"
+        )
+    summary = DRG.time_yield_summaries(
+        td,
+        [
+            {
+                "round": 1,
+                "provider_runs": [
+                    {"name": "p", "ok": True, "elapsed_s": 5.5, "findings": 2}
+                ],
+            }
+        ],
+    )
+    check(
+        "v2-final-attempt-not-double-counted",
+        "5.5s" in summary[0] and "attempts 2" in summary[0],
+    )
+    check("v2-yield-is-counted", "yield 2 findings" in summary[0])
+    check("v2-no-cost-claim", not any("$" in x or "cost" in x.lower() for x in summary))
+    null_summary = DRG.time_yield_summaries(
+        td,
+        [
+            {
+                "round": 1,
+                "provider_runs": [
+                    {"name": "p", "ok": True, "elapsed_s": None, "findings": None}
+                ],
+            }
+        ],
+    )
+    check(
+        "v2-null-telemetry-falls-back",
+        "5.5s" in null_summary[0] and "yield 2" in null_summary[0],
+    )
+    partial_td = tempfile.mkdtemp()
+    with open(os.path.join(partial_td, "progress.jsonl"), "w", encoding="utf-8") as fh:
+        fh.write(
+            json.dumps(
+                {
+                    "type": "hetero-leg-end",
+                    "round": 1,
+                    "provider": "p",
+                    "outcome": "ok",
+                    "elapsed_s": None,
+                    "findings": None,
+                }
+            )
+            + "\n"
+        )
+    partial = DRG.time_yield_summaries(
+        partial_td,
+        [
+            {
+                "round": 1,
+                "provider_runs": [
+                    {"name": "p", "ok": True, "elapsed_s": None, "findings": None}
+                ],
+            }
+        ],
+    )
+    check(
+        "v2-partial-telemetry-disclosed",
+        "partial telemetry" in partial[0],
+        partial[0],
+    )
+    rec = {
+        "rounds": [
+            {
+                "round": 1,
+                "findings": [
+                    {"defect_id": "het-1", "severity": "warning", "provider": "p"}
+                ],
+                "dispositions": [
+                    {
+                        "defect_id": "het-1",
+                        "origin": "different-family-only",
+                        "action": "escalated",
+                        "note": "needs human",
+                    }
+                ],
+            }
+        ]
+    }
+    rec["rounds"][0]["dispositions"][0]["verification"] = {
+        "source": "artifact",
+        "quote": "verified text",
+    }
+    page = DRG.audit_page(rec)
+    check(
+        "v2-audit-groups-provenance",
+        "different-family-only" in page
+        and "het-1" in page
+        and "source=artifact" in page
+        and "quote=verified text" in page,
+    )
+    check("v2-audit-counts", "count=1" in page and "note=needs human" in page)
+
+
+def test_overwrite_guard_non_utf8_always_runs():
+    td = tempfile.mkdtemp()
+    artifact = os.path.join(td, "doc.md")
+    with open(artifact, "w", encoding="utf-8") as fh:
+        fh.write("The opening statement contains the exact words.\n")
+    with open(os.path.join(td, "frame.md"), "w", encoding="utf-8") as fh:
+        fh.write(
+            f"# t\n\n- Artifact: `{artifact}`\n"
+            "- Authority: ``\n\n## Core claims\n- C1 — opening\n\n"
+            "## Intake diagnosis\n- Span: 1 claims across 1 domain. "
+            "Classification: **narrow**.\n- Cap: 2\n"
+        )
+    with open(os.path.join(td, "review-v2.json"), "w", encoding="utf-8") as fh:
+        json.dump({"review_version": 2}, fh)
+    inputs = os.path.join(td, "inputs")
+    os.makedirs(inputs)
+    data = open(artifact, "rb").read()
+    import hashlib
+
+    digest = hashlib.sha256(data).hexdigest()
+    with open(os.path.join(inputs, "1-same-artifact.md"), "wb") as fh:
+        fh.write(data)
+    with open(os.path.join(inputs, "1-same.json"), "w", encoding="utf-8") as fh:
+        json.dump({"artifact_sha256": digest}, fh)
+    with open(os.path.join(td, "round1-same.json"), "w", encoding="utf-8") as fh:
+        json.dump({"outcome_axis_respected": True, "findings": []}, fh)
+    with open(
+        os.path.join(td, "round1-dispositions.json"), "w", encoding="utf-8"
+    ) as fh:
+        json.dump([], fh)
+    with open(os.path.join(td, "progress.jsonl"), "w", encoding="utf-8") as fh:
+        fh.write(
+            json.dumps({"type": "run-end", "outcome": "converged", "rounds": 1}) + "\n"
+        )
+    out_dir = os.path.join(td, "out")
+    os.makedirs(out_dir)
+    dest, _ = DRG.emit(td, out_dir, "nonutf8-probe")
+    with open(dest, "wb") as fh:
+        fh.write(b"\xff\xfe")
+    try:
+        DRG.emit(td, out_dir, "nonutf8-probe")
+        check("overwrite-guard-nonutf8-always", False, "no refusal")
+    except DRG.DurableError as exc:
+        check("overwrite-guard-nonutf8-always", "unreadable" in str(exc))
 
 
 if __name__ == "__main__":

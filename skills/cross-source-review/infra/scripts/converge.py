@@ -82,6 +82,10 @@ import os
 import re
 import sys
 
+_SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+if _SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPT_DIR)
+
 SCHEMAS_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "schemas")
 DEFAULT_FINDINGS_SCHEMA = os.path.join(SCHEMAS_DIR, "doc-findings.schema.json")
 CONVERGENCE_RECORD_SCHEMA = os.path.join(SCHEMAS_DIR, "convergence-record.schema.json")
@@ -130,8 +134,15 @@ class ConvergeError(Exception):
 
 
 def _load_json(path):
-    with open(path, encoding="utf-8") as fh:
-        return json.load(fh)
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return json.load(fh)
+    except UnicodeDecodeError as exc:
+        raise ConvergeError(f"file is not valid UTF-8: {path}") from exc
+    except FileNotFoundError:
+        raise
+    except OSError as exc:
+        raise ConvergeError(f"file unreadable: {path}: {exc}") from exc
 
 
 def _read_gate_text(raw, base_dir):
@@ -155,19 +166,20 @@ def _read_gate_text(raw, base_dir):
 
 
 def _resolve_finding_schema(schema_obj):
-    """Extract the per-finding subschema from a findings schema.
-
-    The default doc-findings.schema.json is a WRAPPER
-    ({outcome_axis_respected, findings: [...]}) whose $defs/finding is the individual
-    finding shape. We validate each input finding against $defs/finding. A future
-    code-shaped caller passes a schema whose $defs/finding is the violation-log shape
-    (proposal §3 pluggable seam). Falls back to the root schema if no $defs/finding
-    (so a caller passing a bare finding-schema also works).
-    """
-    defs = schema_obj.get("$defs") or schema_obj.get("definitions") or {}
-    if "finding" in defs:
-        return defs["finding"]
-    return schema_obj
+    """Return the root findings schema plus optional finding sub-schema path."""
+    if not isinstance(schema_obj, dict):
+        raise ConvergeError("findings schema must be a JSON object")
+    defs_candidates = []
+    for key in ("$defs", "definitions"):
+        value = schema_obj.get(key)
+        if value is not None:
+            if not isinstance(value, dict):
+                raise ConvergeError(f"findings schema {key} must be an object")
+            defs_candidates.append(value)
+    for defs in defs_candidates:
+        if "finding" in defs:
+            return {"root": schema_obj, "finding": defs["finding"]}
+    return {"root": schema_obj, "finding": schema_obj}
 
 
 def _format_validation_error(err):
@@ -186,10 +198,52 @@ def _validate_findings(findings, finding_schema, validator_cls):
     are present they must still be schema-valid (a degraded round returning garbage is
     still a contract violation worth surfacing, not masking).
     """
-    validator = validator_cls(finding_schema)
+    if not isinstance(finding_schema, dict) or "root" not in finding_schema:
+        raise ConvergeError("findings schema must be a JSON object")
+    root = finding_schema["root"]
+    target = finding_schema["finding"]
+    try:
+        validator_cls.check_schema(root)
+        root_validator = validator_cls(root)
+        validator = (
+            root_validator if target is root else root_validator.evolve(schema=target)
+        )
+
+        # Resolve every local $ref independently of findings count.
+        # Skip literal data keywords (const/enum/default/examples) and switch
+        # resolver scope for nested $id resources.
+        from referencing import Resource
+        from referencing.jsonschema import DRAFT202012
+
+        def walk_refs(node, resolver):
+            if isinstance(node, dict):
+                if isinstance(node.get("$id"), str):
+                    resolver = resolver.in_subresource(
+                        Resource.from_contents(node, default_specification=DRAFT202012)
+                    )
+                if isinstance(node.get("$ref"), str):
+                    resolver.lookup(node["$ref"])
+                for key, value in node.items():
+                    if key in ("const", "enum", "default", "examples"):
+                        continue
+                    walk_refs(value, resolver)
+            elif isinstance(node, list):
+                for value in node:
+                    walk_refs(value, resolver)
+
+        walk_refs(root, root_validator._resolver)
+        list(validator.iter_errors({}))
+    except Exception as exc:
+        raise ConvergeError(f"findings schema invalid: {exc}") from exc
     errors = []
     for i, f in enumerate(findings):
-        errs = sorted(validator.iter_errors(f), key=lambda e: list(e.absolute_path))
+        if not isinstance(f, dict):
+            errors.append(f"finding[{i}] is not a JSON object")
+            continue
+        try:
+            errs = sorted(validator.iter_errors(f), key=lambda e: list(e.absolute_path))
+        except Exception as exc:
+            raise ConvergeError(f"findings schema invalid: {exc}") from exc
         if errs:
             msg = "; ".join(_format_validation_error(e) for e in errs)
             errors.append(f"finding[{i}] ({f.get('defect_id', '?')}): {msg}")
@@ -368,7 +422,9 @@ def _build_coverage_notes(degraded_rounds, core_claims, covered_union, cap, n_ro
     return notes
 
 
-def _reconcile_run(run, finding_schema, validator_cls, evidence_texts=None):
+def _reconcile_run(
+    run, finding_schema, validator_cls, evidence_texts=None, snapshots=None
+):
     """Reconcile each round + judge substantive-convergence. Returns the record dict.
 
     Pure: no IO, no LLM (the gate TEXTS are read by the caller and passed in as
@@ -413,6 +469,8 @@ def _reconcile_run(run, finding_schema, validator_cls, evidence_texts=None):
             raise ConvergeError(f"round {round_no} must be a JSON object")
         same_findings = list(r.get("same_findings") or [])
         hetero_findings = list(r.get("hetero_findings") or [])
+        if any(not isinstance(f, dict) for f in same_findings + hetero_findings):
+            raise ConvergeError(f"round {round_no}: finding is not a JSON object")
         hetero_degraded = bool(r.get("hetero_degraded"))
 
         # Validate EACH input finding (both legs) — reject malformed (rule 3).
@@ -430,7 +488,15 @@ def _reconcile_run(run, finding_schema, validator_cls, evidence_texts=None):
         # Evidence gate: downgrade quote-less Blockers BEFORE dedup/blocker-count
         # so the policy prongs see POST-gate severities — a gated finding must
         # not count as a new Blocker (docs/context-governance-adr.md).
-        if gate_texts is not None:
+        if snapshots is not None:
+            for side, findings in (
+                ("same", same_findings),
+                ("hetero", hetero_findings),
+            ):
+                if findings:
+                    d_ids, _ = _evidence_gate(findings, *snapshots[idx][side])
+                    gate_downgrades.extend(f"round {round_no}:{d}" for d in d_ids)
+        elif gate_texts is not None:
             d_ids, _ = _evidence_gate(all_input, gate_texts[0], gate_texts[1])
             gate_downgrades.extend(f"round {round_no}:{d}" for d in d_ids)
 
@@ -465,6 +531,10 @@ def _reconcile_run(run, finding_schema, validator_cls, evidence_texts=None):
                 "dispositions": dispositions,
             }
         )
+        if snapshots is not None:
+            for field in ("inputs", "hetero_status", "hetero_issue", "provider_runs"):
+                if field in r:
+                    reconciled_rounds[-1][field] = r[field]
         if hetero_degraded:
             degraded_rounds.append((round_no, _degraded_subtype(r)))
 
@@ -473,6 +543,9 @@ def _reconcile_run(run, finding_schema, validator_cls, evidence_texts=None):
     for r in rounds_in:
         for c in r.get("core_claims_covered") or []:
             covered_union.add(c)
+        for observation in r.get("claim_observations") or []:
+            if isinstance(observation, dict) and observation.get("claim"):
+                covered_union.add(observation["claim"])
 
     # prong_b (no-new-Blocker): the last >=2 rounds each had 0 new_blockers.
     if len(reconciled_rounds) >= 2:
@@ -532,8 +605,16 @@ def _reconcile_run(run, finding_schema, validator_cls, evidence_texts=None):
     # Evidence-gate coverage notes (rule 3 — action or degradation disclosed,
     # never silent; a healthy operative gate with zero downgrades stays quiet,
     # mirroring the silent-when-passing schema validation).
-    if evidence_texts is not None:
-        if gate_texts is None:
+    if snapshots is not None:
+        for rr in reconciled_rounds:
+            if rr["hetero_status"] != "ok":
+                coverage.append(
+                    f"round {rr['round']} different-family: {rr['hetero_status']}"
+                )
+    else:
+        coverage.append("legacy replay: no per-leg snapshot or verification contract")
+    if evidence_texts is not None or snapshots is not None:
+        if gate_texts is None and snapshots is None:
             coverage.append(
                 "evidence gate: inoperative — artifact/authority text "
                 "unreadable; Blocker quote-checking skipped (rule 3 "
@@ -563,6 +644,23 @@ def _reconcile_run(run, finding_schema, validator_cls, evidence_texts=None):
     }
     # Optional fields — emit only when the run carries them (schema is
     # additionalProperties:false, but these are all schema-allowed optionals).
+    if snapshots is not None:
+        record["review_version"] = 2
+        if isinstance(run.get("claim_audit"), dict):
+            record["claim_audit"] = run["claim_audit"]
+            differences = run["claim_audit"].get("map_differences") or {}
+            if differences.get("only_blind") or differences.get("only_shared"):
+                coverage.append(
+                    "claim-map advisory differences: "
+                    f"only_blind={differences.get('only_blind', [])}; "
+                    f"only_shared={differences.get('only_shared', [])}"
+                )
+        else:
+            coverage.append(
+                "claim audit not supplied: no claims/blind-map.json, "
+                "claims/shared-map.json or claims/observations.jsonl; "
+                "claim-derived coverage is empty (rule 3 disclosed)"
+            )
     if "authority_ref" in run:
         record["authority_ref"] = run.get("authority_ref", "")
     if "size_tier" in run:
@@ -584,8 +682,16 @@ def _validate_record(record, record_schema_path, validator_cls):
             file=sys.stderr,
         )
         return None
-    validator = validator_cls(schema)
-    errs = sorted(validator.iter_errors(record), key=lambda e: list(e.absolute_path))
+    except (ConvergeError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        return [f"record schema unreadable: {exc}"]
+    try:
+        validator_cls.check_schema(schema)
+        validator = validator_cls(schema)
+        errs = sorted(
+            validator.iter_errors(record), key=lambda e: list(e.absolute_path)
+        )
+    except Exception as exc:
+        return [f"record schema unreadable: {exc}"]
     if not errs:
         return None
     return [_format_validation_error(e) for e in errs]
@@ -598,7 +704,7 @@ def build_record(args):
     except FileNotFoundError:
         print(f"error: input run file not found: {args.input}", file=sys.stderr)
         return 2
-    except json.JSONDecodeError as e:
+    except (json.JSONDecodeError, ConvergeError, UnicodeDecodeError) as e:
         print(
             f"error: input run file is not valid JSON: {args.input}: {e}",
             file=sys.stderr,
@@ -607,13 +713,17 @@ def build_record(args):
 
     try:
         finding_schema_obj = _load_json(args.findings_schema)
-    except FileNotFoundError:
+    except (FileNotFoundError, ConvergeError, UnicodeDecodeError, json.JSONDecodeError):
         print(
-            f"error: findings schema not found: {args.findings_schema}",
+            f"error: findings schema not found or unreadable: {args.findings_schema}",
             file=sys.stderr,
         )
         return 2
-    finding_schema = _resolve_finding_schema(finding_schema_obj)
+    try:
+        finding_schema = _resolve_finding_schema(finding_schema_obj)
+    except ConvergeError as exc:
+        print(f"error: findings schema invalid: {exc}", file=sys.stderr)
+        return 2
 
     # Graceful-skip (rule 1 + rule 3): when jsonschema is absent, the pluggable-seam
     # findings-schema validation + the record schema-validation are SKIPPED with an
@@ -640,14 +750,48 @@ def build_record(args):
     # regardless of invoker). Unreadable/empty -> None -> the gate degrades
     # honestly (inoperative note, no downgrades).
     run_dir = os.path.dirname(os.path.abspath(args.input))
-    evidence_texts = (
-        _read_gate_text(run.get("artifact"), run_dir),
-        _read_gate_text(run.get("authority_ref"), run_dir),
-    )
+    snapshots = evidence_texts = None
+    if not isinstance(run, dict):
+        print("error: expected a run object", file=sys.stderr)
+        return 1
+    if "review_version" in run or os.path.exists(
+        os.path.join(run_dir, "review-v2.json")
+    ):
+        from pathlib import Path
+        import assemble_run
+        import review_trust
 
+        try:
+            root = Path(run_dir)
+            review_trust.check_marker(root)
+            rebuilt = assemble_run.build(
+                run_dir, cap_override=run.get("cap"), return_data=True
+            )
+            if rebuilt != run:
+                raise ValueError(
+                    "stale or inconsistent run.json; reassemble before emission"
+                )
+            snapshots = []
+            for k, r in enumerate(run["rounds"], 1):
+                texts = {}
+                for side in r["inputs"]:
+                    _, texts[side] = review_trust.frozen(
+                        root, k, side, bool(run["authority_ref"])
+                    )
+                snapshots.append(texts)
+        except (assemble_run.AssembleError, ValueError, OSError) as e:
+            print(f"error: review-v2: {e}", file=sys.stderr)
+            return 1
+    else:
+        evidence_texts = (
+            _read_gate_text(run.get("artifact"), run_dir),
+            _read_gate_text(run.get("authority_ref"), run_dir),
+        )
     try:
-        record = _reconcile_run(run, finding_schema, validator_cls, evidence_texts)
-    except ConvergeError as e:
+        record = _reconcile_run(
+            run, finding_schema, validator_cls, evidence_texts, snapshots
+        )
+    except (ConvergeError, AttributeError, KeyError, TypeError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
 

@@ -113,8 +113,14 @@ def load():
     path = state_file()
     if not os.path.exists(path):
         return default_state()
-    with open(path, "r", encoding="utf-8") as fh:
-        return json.load(fh)
+    try:
+        with open(path, "r", encoding="utf-8") as fh:
+            data = json.load(fh)
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise SystemExit(f"error: unreadable loop state: {exc}") from exc
+    if not isinstance(data, dict):
+        raise SystemExit("error: unreadable loop state: expected object")
+    return data
 
 
 def save(state):
@@ -287,6 +293,165 @@ def derive_terminal_cause(state, outcome, steps_total):
     return "manual"
 
 
+def _validate_review_record(review):
+    """Validate review provenance against run-record.schema.json's review block."""
+    if not isinstance(review, dict):
+        raise ValueError("review provenance must be an object")
+    if set(review) - {"opted_in", "findings"}:
+        raise ValueError(
+            f"review provenance has unknown fields {sorted(set(review) - {'opted_in', 'findings'})}"
+        )
+    if type(review.get("opted_in")) is not bool or not isinstance(
+        review.get("findings"), list
+    ):
+        raise ValueError(
+            "review provenance requires boolean opted_in and findings list"
+        )
+
+    def _evidence(value, label):
+        if not isinstance(value, dict):
+            raise ValueError(f"{label} must be an object")
+        unknown = set(value) - {"locator", "excerpt", "command"}
+        if unknown:
+            raise ValueError(f"{label} has unknown fields {sorted(unknown)}")
+        locator = value.get("locator")
+        if not isinstance(locator, str) or not locator.strip():
+            raise ValueError(f"{label} requires string locator")
+        for key in ("excerpt", "command"):
+            if key in value and not isinstance(value[key], str):
+                raise ValueError(f"{label} {key} must be string")
+        excerpt = value.get("excerpt")
+        command = value.get("command")
+        if not any(
+            isinstance(candidate, str) and candidate.strip()
+            for candidate in (excerpt, command)
+        ):
+            raise ValueError(f"{label} requires nonempty excerpt or command")
+
+    for index, finding in enumerate(review.get("findings", [])):
+        if not isinstance(finding, dict):
+            raise ValueError(f"review finding {index} must be an object")
+        allowed = {
+            "finding_id",
+            "disposition",
+            "method",
+            "result",
+            "evidence",
+            "confirmation",
+            "severity",
+            "provider",
+        }
+        if set(finding) - allowed:
+            raise ValueError(
+                f"review finding {index} has unknown fields "
+                f"{sorted(set(finding) - allowed)}"
+            )
+        if (
+            not isinstance(finding.get("finding_id"), str)
+            or not finding["finding_id"].strip()
+        ):
+            raise ValueError(f"review finding {index} missing finding_id")
+        disposition = finding.get("disposition")
+        if disposition not in ("fixed", "rejected", "escalated", "unresolved"):
+            raise ValueError(f"review finding {index} invalid disposition")
+        if "method" in finding and finding["method"] not in (
+            "orchestrator",
+            "second-reader",
+            "web-verifier",
+        ):
+            raise ValueError(f"review finding {index} invalid method")
+        if "result" in finding and finding["result"] not in ("holds", "refuted"):
+            raise ValueError(f"review finding {index} invalid result")
+        if "evidence" in finding:
+            _evidence(finding["evidence"], f"review finding {index} evidence")
+        if disposition != "unresolved":
+            if finding.get("method") not in (
+                "orchestrator",
+                "second-reader",
+                "web-verifier",
+            ):
+                raise ValueError(f"review finding {index} invalid method")
+            if finding.get("result") not in ("holds", "refuted"):
+                raise ValueError(f"review finding {index} invalid result")
+            if "evidence" not in finding:
+                raise ValueError(f"review finding {index} missing evidence")
+        if "confirmation" in finding:
+            if disposition != "fixed":
+                raise ValueError(
+                    f"review finding {index} confirmation requires fixed disposition"
+                )
+            confirmation = finding.get("confirmation")
+            if not isinstance(confirmation, dict):
+                raise ValueError(f"review finding {index} confirmation must be object")
+            allowed_confirmation = {
+                "method",
+                "result",
+                "evidence",
+                "artifact_sha256",
+                "original_artifact_sha256",
+            }
+            if set(confirmation) - allowed_confirmation:
+                raise ValueError(
+                    f"review finding {index} confirmation has unknown fields "
+                    f"{sorted(set(confirmation) - allowed_confirmation)}"
+                )
+            if confirmation.get("method") not in ("second-reader", "web-verifier"):
+                raise ValueError(f"review finding {index} confirmation method invalid")
+            if confirmation.get("result") != "holds":
+                raise ValueError(
+                    f"review finding {index} confirmation result must be holds"
+                )
+            if not isinstance(
+                confirmation.get("artifact_sha256"), str
+            ) or not re.fullmatch(r"[0-9a-f]{64}", confirmation["artifact_sha256"]):
+                raise ValueError(f"review finding {index} confirmation digest invalid")
+            if not isinstance(
+                confirmation.get("original_artifact_sha256"), str
+            ) or not re.fullmatch(
+                r"[0-9a-f]{64}", confirmation["original_artifact_sha256"]
+            ):
+                raise ValueError(
+                    f"review finding {index} confirmation original digest invalid"
+                )
+            if confirmation.get("artifact_sha256") == confirmation.get(
+                "original_artifact_sha256"
+            ):
+                raise ValueError(
+                    f"review finding {index} confirmation refers to original revision"
+                )
+            if "evidence" not in confirmation:
+                raise ValueError(
+                    f"review finding {index} confirmation missing evidence"
+                )
+            _evidence(
+                confirmation["evidence"],
+                f"review finding {index} confirmation evidence",
+            )
+        if disposition == "fixed" and finding.get("result") != "holds":
+            raise ValueError(f"review finding {index} fixed requires result holds")
+        if disposition == "rejected" and (
+            finding.get("result") != "refuted"
+            or finding.get("method") == "orchestrator"
+        ):
+            raise ValueError(
+                f"review finding {index} rejected requires independent refuted result"
+            )
+        if (
+            disposition == "fixed"
+            and finding.get("severity") == "blocker"
+            and not finding.get("confirmation")
+        ):
+            raise ValueError(
+                f"review finding {index} fixed blocker requires confirmation"
+            )
+        if "provider" in finding and (
+            not isinstance(finding["provider"], str) or not finding["provider"].strip()
+        ):
+            raise ValueError(f"review finding {index} provider must be string")
+        if "severity" in finding and finding["severity"] not in ("blocker", "warning"):
+            raise ValueError(f"review finding {index} severity invalid")
+
+
 def build_run_record(state):
     """Aggregate events + state into the normalized run record (conforms to infra/schemas/run-record.schema.json). Includes the computed l4_assessment block — the instrumented form of references/maturity.md's rubric."""
     inner = state.get("inner", {})
@@ -429,6 +594,10 @@ def build_run_record(state):
             "human_confirm_required": True,
         },
     }
+    if state.get("review") is not None:
+        record["review"] = state["review"]
+    if isinstance(state.get("provider_runs"), list):
+        record["provider_runs"] = state["provider_runs"]
     if state.get("blueprint_ref"):
         record["blueprint_ref"] = state["blueprint_ref"]
     if state.get("blueprint_version") and state.get("blueprint_version") != "v0":
@@ -715,6 +884,36 @@ def main(argv=None):
         print(json.dumps({"status": "hard_terminated", "reason": reason}))
 
     elif args.cmd == "mark-converged":
+        review = state.get("review") or {}
+        if state.get("review") is not None:
+            try:
+                _validate_review_record(state.get("review"))
+            except ValueError as exc:
+                print(
+                    json.dumps(
+                        {
+                            "status": state.get("status"),
+                            "refused": True,
+                            "error": f"review convergence refused: malformed review provenance: {exc}",
+                        }
+                    )
+                )
+                sys.exit(1)
+        findings = review.get("findings", []) if isinstance(review, dict) else []
+        unresolved = [
+            f for f in findings if f.get("disposition") in ("escalated", "unresolved")
+        ]
+        if unresolved:
+            msg = (
+                "review convergence refused: unresolved code-review findings remain; "
+                "resolve or escalate them to the human before mark-converged"
+            )
+            print(
+                json.dumps(
+                    {"status": state.get("status"), "refused": True, "error": msg}
+                )
+            )
+            sys.exit(1)
         # DoD guard (ADR #16): convergence REQUIRES the outer ring to have run (record-outer).
         # Refuse fail-loud — like blueprint_guard / counters — so a false "converged" is impossible regardless of how the orchestrator behaved (e.g. direct execution that bypasses bump-iteration / record-outer).
         # No state mutation on refusal; the error tells the orchestrator what to do.
@@ -764,6 +963,23 @@ def main(argv=None):
         print(json.dumps({"rollback": True, "lost_uc": args.lost_uc}))
 
     elif args.cmd == "run-record":
+        if state.get("review") is not None:
+            try:
+                _validate_review_record(state["review"])
+            except ValueError as exc:
+                print(f"error: invalid review provenance: {exc}", file=sys.stderr)
+                return 1
+            unresolved = [
+                f
+                for f in state["review"].get("findings", [])
+                if f.get("disposition") in ("escalated", "unresolved")
+            ]
+            if unresolved and state.get("status") == "converged":
+                print(
+                    "error: converged run has unresolved or escalated review findings",
+                    file=sys.stderr,
+                )
+                return 1
         record = build_run_record(state)
         os.makedirs(runs_dir(), exist_ok=True)
         out_path = args.out or os.path.join(

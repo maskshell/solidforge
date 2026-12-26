@@ -306,6 +306,24 @@ def test_dprime_continuity():
         err[:140],
     )
 
+    # 9b. zero findings files still validates the findings schema itself
+    td = tempfile.mkdtemp(dir=scratch, prefix="dp-gate-")
+    write_dir(td, _vframe(), {})
+    old_schema = AR.FINDINGS_SCHEMA_PATH
+    bad_schema = os.path.join(td, "bad-schema.json")
+    with open(bad_schema, "w", encoding="utf-8") as fh:
+        json.dump({"$defs": {"finding": {"type": 123}}}, fh)
+    AR.FINDINGS_SCHEMA_PATH = bad_schema
+    try:
+        errs = AR.validate_packet_dir(td)
+    finally:
+        AR.FINDINGS_SCHEMA_PATH = old_schema
+    check(
+        "dp-zero-findings-invalid-schema-refused",
+        any("findings schema invalid" in e for e in errs),
+        str(errs)[:140],
+    )
+
     # 10. a non-string findings id: a NAMED refusal, never a crash
     td = tempfile.mkdtemp(dir=scratch, prefix="dp-gate-")
     bad = _finding()["findings"][0] | {"defect_id": {"a": 1}}

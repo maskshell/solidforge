@@ -76,6 +76,11 @@ REQUIRED_FILES = {
         "the run-progress sidecar writer + status renderer (ADR #61)"
     ),
     "infra/scripts/converge.py": "the deterministic convergence-policy engine",
+    "infra/scripts/review_trust.py": "review-v2 snapshot and verification contract",
+    "infra/test/review_trust_gates.py": "review-v2 CLI regression tests",
+    "references/review-trust.md": "review-v2 operating protocol",
+    "infra/scripts/claim_audit.py": "independent claim map and coverage attestations",
+    "references/claim-audit.md": "claim map and observation capture",
     "infra/scripts/profiles/deepseek.json": "the default different-family provider template",
     "infra/scripts/converge_fixtures/converged.json": "fixture: BOTH prongs pass",
     "infra/scripts/converge_fixtures/stalemate.json": "fixture: prong_b fails",

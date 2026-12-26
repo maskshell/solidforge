@@ -615,6 +615,8 @@ def run():
             "stream_bytes",
             "elapsed_s",
             "profile_source",
+            "ok",
+            "error_subtype",
         }
         <= set(runs[0])
     )

@@ -808,6 +808,1198 @@ def check_claude_argv_mcp_isolation():
     print("  _claude_argv --strict-mcp-config (both spawn modes): PASS")
 
 
+def check_live_code_review_rejects_circular_verification():
+    with tempfile.TemporaryDirectory() as td:
+        verification = os.path.join(td, "verification.json")
+        with open(verification, "w", encoding="utf-8") as fh:
+            json.dump({"findings": []}, fh)
+        r = _run(
+            HETERO,
+            [
+                "--diff",
+                "HEAD",
+                "--blueprint",
+                "t#b",
+                "--task-id",
+                "live-circular",
+                "--code-review",
+                "--verification",
+                "@" + verification,
+                "--project-dir",
+                td,
+            ],
+            td,
+            _env(td),
+        )
+        assert r.returncode != 0 and "without --verification" in (r.stderr + r.stdout)
+    print(
+        "  live --code-review rejects precomputed verification (two-step fixup): PASS"
+    )
+
+
+def check_repeated_apply_and_git_ref_digest_and_malformed_pending():
+    with tempfile.TemporaryDirectory() as td:
+        pending = os.path.join(td, ".claude/parallel-dev/review-pending.json")
+        os.makedirs(os.path.dirname(pending), exist_ok=True)
+        with open(pending, "w", encoding="utf-8") as fh:
+            fh.write("{bad")
+        p = _run(
+            HETERO,
+            ["--apply-verification", "@x.json", "--project-dir", td],
+            td,
+            _env(td),
+        )
+        assert p.returncode != 0 and "Traceback" not in p.stderr
+        # git ref digest is available when diff is a ref in a repo
+        repo = os.path.join(td, "repo")
+        os.makedirs(repo)
+        subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+        subprocess.run(["git", "config", "user.email", "a@b.c"], cwd=repo, check=True)
+        subprocess.run(["git", "config", "user.name", "a"], cwd=repo, check=True)
+        with open(os.path.join(repo, "x"), "w") as fh:
+            fh.write("one\n")
+        subprocess.run(["git", "add", "x"], cwd=repo, check=True)
+        subprocess.run(["git", "commit", "-qm", "one"], cwd=repo, check=True)
+        digest = h._artifact_digest("HEAD", repo)
+        assert digest and len(digest) == 64, digest
+        # repeated apply is refused (history is immutable)
+        repeat_verification = os.path.join(td, "repeat-verification.json")
+        with open(repeat_verification, "w", encoding="utf-8") as fh:
+            json.dump(
+                {
+                    "findings": [
+                        {
+                            "finding_id": "f-1",
+                            "disposition": "escalated",
+                            "method": "orchestrator",
+                            "result": "holds",
+                            "evidence": {"locator": "x", "excerpt": "old"},
+                        }
+                    ]
+                },
+                fh,
+            )
+        pending_good = os.path.join(td, ".claude/parallel-dev/review-pending.json")
+        with open(pending_good, "w", encoding="utf-8") as fh:
+            json.dump(
+                {
+                    "task_id": "repeat",
+                    "findings": [
+                        {
+                            "finding_id": "f-1",
+                            "severity": "warning",
+                            "rule": "r",
+                            "file": "x",
+                            "line": 1,
+                            "detail": "d",
+                            "suggestion": "s",
+                        }
+                    ],
+                    "status": "applied",
+                },
+                fh,
+            )
+        p_rep = _run(
+            HETERO,
+            ["--apply-verification", "@" + repeat_verification, "--project-dir", td],
+            td,
+            _env(td),
+        )
+        # status guard refuses an already applied pending review
+        assert p_rep.returncode != 0 and "already applied" in p_rep.stderr
+        # --original-artifact cannot override the pending original digest
+        original_fixture = os.path.join(td, "original.diff")
+        with open(original_fixture, "w", encoding="utf-8") as fh:
+            fh.write("original\n")
+        pending_override = os.path.join(td, ".claude/parallel-dev/review-pending.json")
+        with open(pending_override, "w", encoding="utf-8") as fh:
+            json.dump(
+                {
+                    "task_id": "override",
+                    "findings": [
+                        {
+                            "finding_id": "f-1",
+                            "severity": "blocker",
+                            "rule": "r",
+                            "file": "x",
+                            "line": 1,
+                            "detail": "d",
+                            "suggestion": "s",
+                        }
+                    ],
+                    "original_artifact_sha256": h._artifact_digest(original_fixture),
+                    "status": "pending-verification",
+                },
+                fh,
+            )
+        # A nonempty mismatching pending digest must refuse an override.
+        other = os.path.join(td, "other.diff")
+        with open(other, "w", encoding="utf-8") as fh:
+            fh.write("other")
+        p_over = _run(
+            HETERO,
+            [
+                "--apply-verification",
+                "@" + repeat_verification,
+                "--original-artifact",
+                other,
+                "--project-dir",
+                td,
+            ],
+            td,
+            _env(td),
+        )
+        assert p_over.returncode != 0 and "original" in p_over.stderr.lower()
+        # malformed dry-run verification item must refuse without traceback
+        verification = os.path.join(td, "verification.json")
+        with open(verification, "w", encoding="utf-8") as fh:
+            json.dump({"findings": ["bad"]}, fh)
+        p2 = _run(
+            HETERO,
+            [
+                "--diff",
+                "HEAD",
+                "--blueprint",
+                "t#b",
+                "--task-id",
+                "bad-dry",
+                "--dry-run",
+                "--code-review",
+                "--verification",
+                "@" + verification,
+                "--project-dir",
+                td,
+            ],
+            td,
+            _env(td),
+        )
+        assert p2.returncode != 0 and "Traceback" not in p2.stderr
+    print("  malformed pending/verification and repeated apply guards: PASS")
+
+
+def check_finding_identity_and_code_review_verification():
+    with tempfile.TemporaryDirectory() as td:
+        verification = os.path.join(td, "verification.json")
+        with open(verification, "w", encoding="utf-8") as fh:
+            json.dump({"findings": []}, fh)
+        r = _run(
+            HETERO,
+            [
+                "--diff",
+                "HEAD",
+                "--blueprint",
+                "t#b",
+                "--task-id",
+                "ac5-red",
+                "--dry-run",
+                "--code-review",
+                "--project-dir",
+                td,
+            ],
+            td,
+            _env(td),
+        )
+        assert r.returncode != 0 and "verification" in (r.stderr + r.stdout).lower(), (
+            r.stdout
+        )
+
+        r = _run(
+            HETERO,
+            [
+                "--diff",
+                "HEAD",
+                "--blueprint",
+                "t#b",
+                "--task-id",
+                "ac5-green",
+                "--dry-run",
+                "--code-review",
+                "--verification",
+                "@" + verification,
+                "--project-dir",
+                td,
+            ],
+            td,
+            _env(td),
+        )
+        assert r.returncode == 0, r.stderr or r.stdout
+        out = json.loads(r.stdout)
+        assert out["review"]["opted_in"] is True
+        assert out["findings"] == []
+        assert out["run_record"]
+        rec = json.load(open(out["run_record"], encoding="utf-8"))
+        assert rec["review"]["opted_in"] is True
+        assert rec["review"]["findings"] == []
+    print("  opted-in code review -> verify-first + persistent empty review: PASS")
+
+
+def check_embedded_preserves_review_and_blocks_unresolved_convergence():
+    with tempfile.TemporaryDirectory() as td:
+        verification = os.path.join(td, "verification.json")
+        with open(verification, "w", encoding="utf-8") as fh:
+            json.dump(
+                {
+                    "findings": [
+                        {
+                            "finding_id": "f-1",
+                            "disposition": "escalated",
+                            "method": "orchestrator",
+                            "result": "holds",
+                            "evidence": {"locator": "x.py:1", "excerpt": "x"},
+                        }
+                    ]
+                },
+                fh,
+            )
+        r = _run(
+            HETERO,
+            [
+                "--diff",
+                "HEAD",
+                "--blueprint",
+                "t#b",
+                "--task-id",
+                "ac5-embedded",
+                "--dry-run",
+                "--code-review",
+                "--verification",
+                "@" + verification,
+                "--embedded",
+                "--project-dir",
+                td,
+            ],
+            td,
+            _env(td),
+        )
+        assert r.returncode == 0, r.stderr or r.stdout
+        assert not _runs(td, "ac5-embedded")
+        state = json.load(
+            open(
+                os.path.join(td, ".claude/parallel-dev/loop-state.json"),
+                encoding="utf-8",
+            )
+        )
+        assert state["review"]["findings"][0]["finding_id"] == "f-1"
+        blocked = _run(LOOP_STATE, ["mark-converged"], td, _env(td))
+        assert (
+            blocked.returncode != 0
+            and "unresolved" in (blocked.stdout + blocked.stderr).lower()
+        )
+    print(
+        "  --embedded -> review persists and unresolved findings block convergence: PASS"
+    )
+
+
+def check_verification_contract_requires_independence_and_evidence():
+    with tempfile.TemporaryDirectory() as td:
+        verification = os.path.join(td, "verification.json")
+        with open(verification, "w", encoding="utf-8") as fh:
+            json.dump(
+                {
+                    "findings": [
+                        {
+                            "finding_id": "f-1",
+                            "disposition": "rejected",
+                            "method": "second-reader",
+                            "result": "refuted",
+                            "evidence": {"locator": "x.py:1"},
+                        }
+                    ]
+                },
+                fh,
+            )
+        r = _run(
+            HETERO,
+            [
+                "--diff",
+                "HEAD",
+                "--blueprint",
+                "t#b",
+                "--task-id",
+                "ac5-invalid",
+                "--dry-run",
+                "--code-review",
+                "--verification",
+                "@" + verification,
+                "--project-dir",
+                td,
+            ],
+            td,
+            _env(td),
+        )
+        assert r.returncode != 0 and (
+            "independent" in (r.stdout + r.stderr).lower()
+            or "evidence" in (r.stdout + r.stderr).lower()
+        )
+    print("  rejected defect -> independent refutation + evidence enforced: PASS")
+
+
+def check_fixed_blocker_requires_revised_confirmation():
+    with tempfile.TemporaryDirectory() as td:
+        artifact = os.path.join(td, "revised.diff")
+        with open(artifact, "w", encoding="utf-8") as fh:
+            fh.write("revised artifact\n")
+        finding = {"finding_id": "f-1", "severity": "blocker"}
+        verification = {
+            "findings": [
+                {
+                    "finding_id": "f-1",
+                    "disposition": "fixed",
+                    "method": "orchestrator",
+                    "result": "holds",
+                    "evidence": {"locator": "x.py:1", "excerpt": "old"},
+                }
+            ]
+        }
+        try:
+            h._validate_review([finding], verification)
+        except SystemExit as exc:
+            assert "confirmation" in str(exc)
+        else:
+            raise AssertionError("fixed blocker accepted without confirmation")
+        digest = h._artifact_digest(artifact)
+        confirmation = {
+            "findings": [
+                {
+                    "finding_id": "f-1",
+                    "method": "second-reader",
+                    "result": "holds",
+                    "artifact_sha256": digest,
+                    "evidence": {"locator": artifact, "excerpt": "revised"},
+                }
+            ]
+        }
+        result = h._validate_review(
+            [finding],
+            verification,
+            confirmation=confirmation,
+            revised_artifact=artifact,
+            original_digest="0" * 64,
+        )
+        assert result["findings"][0]["confirmation"]["artifact_sha256"] == digest
+    print("  fixed blocker -> independent revised-artifact confirmation: PASS")
+
+
+def check_nonembedded_unresolved_finding_blocks_convergence():
+    with tempfile.TemporaryDirectory() as td:
+        verification = os.path.join(td, "verification.json")
+        with open(verification, "w", encoding="utf-8") as fh:
+            json.dump(
+                {
+                    "findings": [
+                        {
+                            "finding_id": "f-1",
+                            "disposition": "escalated",
+                            "method": "orchestrator",
+                            "result": "holds",
+                            "evidence": {"locator": "x.py:1", "excerpt": "x"},
+                        }
+                    ]
+                },
+                fh,
+            )
+        r = _run(
+            HETERO,
+            [
+                "--diff",
+                "HEAD",
+                "--blueprint",
+                "t#b",
+                "--task-id",
+                "ac5-nonembedded",
+                "--dry-run",
+                "--code-review",
+                "--verification",
+                "@" + verification,
+                "--project-dir",
+                td,
+            ],
+            td,
+            _env(td),
+        )
+        assert r.returncode != 0 or "refused" in (r.stderr + r.stdout).lower(), r.stdout
+    print("  non-embedded unresolved finding -> mark-converged blocked: PASS")
+
+
+def check_pending_code_review_apply_and_schema():
+    """A live review can persist pending IDs, then apply verification by CLI."""
+    with tempfile.TemporaryDirectory() as td:
+        artifact = os.path.join(td, "revised.diff")
+        original = os.path.join(td, "original.diff")
+        with open(original, "w", encoding="utf-8") as fh:
+            fh.write("original\n")
+        with open(artifact, "w", encoding="utf-8") as fh:
+            fh.write("revised\n")
+        pending = os.path.join(td, ".claude/parallel-dev/review-pending.json")
+        os.makedirs(os.path.dirname(pending), exist_ok=True)
+        findings = [
+            {
+                "finding_id": "f-1",
+                "severity": "warning",
+                "rule": "review",
+                "file": "x.py",
+                "line": 1,
+                "detail": "review me",
+                "suggestion": "fix",
+            }
+        ]
+        with open(pending, "w", encoding="utf-8") as fh:
+            json.dump(
+                {
+                    "task_id": "pending-task",
+                    "findings": findings,
+                    "status": "pending-verification",
+                    "original_artifact_sha256": h._artifact_digest(original),
+                },
+                fh,
+            )
+        verification = os.path.join(td, "verification.json")
+        with open(verification, "w", encoding="utf-8") as fh:
+            json.dump(
+                {
+                    "findings": [
+                        {
+                            "finding_id": "f-1",
+                            "disposition": "escalated",
+                            "method": "orchestrator",
+                            "result": "holds",
+                            "evidence": {"locator": "x.py:1", "excerpt": "x"},
+                        }
+                    ]
+                },
+                fh,
+            )
+        # Seed a loop state + one outer review so mark-converged reaches the
+        # unresolved-findings guard (not the no-outer guard).
+        assert (
+            _run(
+                LOOP_STATE, ["init", "--task-id", "pending-task"], td, _env(td)
+            ).returncode
+            == 0
+        )
+        assert (
+            _run(
+                LOOP_STATE, ["record-outer", "--verdict", "pass"], td, _env(td)
+            ).returncode
+            == 0
+        )
+        r = _run(
+            HETERO,
+            [
+                "--diff",
+                artifact,
+                "--blueprint",
+                "t#b",
+                "--task-id",
+                "pending-task",
+                "--apply-verification",
+                "@" + verification,
+                "--project-dir",
+                td,
+            ],
+            td,
+            _env(td),
+        )
+        assert r.returncode == 3, (r.returncode, r.stderr, r.stdout)
+        state = json.load(
+            open(
+                os.path.join(td, ".claude/parallel-dev/loop-state.json"),
+                encoding="utf-8",
+            )
+        )
+        assert state["review"]["findings"][0]["disposition"] == "escalated"
+        assert state["review"]["findings"][0]["evidence"]["excerpt"] == "x"
+    print(
+        "  pending review -> apply-verification persists provenance and blocks convergence: PASS"
+    )
+
+
+def check_cli_confirmation_binds_revised_artifact_and_rejects_original():
+    with tempfile.TemporaryDirectory() as td:
+        original = os.path.join(td, "original.diff")
+        revised = os.path.join(td, "revised.diff")
+        with open(original, "w", encoding="utf-8") as fh:
+            fh.write("old content\n")
+        with open(revised, "w", encoding="utf-8") as fh:
+            fh.write("new content\n")
+        digest = h._artifact_digest(revised)
+        verification = os.path.join(td, "verification.json")
+        confirmation = os.path.join(td, "confirmation.json")
+        with open(verification, "w", encoding="utf-8") as fh:
+            json.dump(
+                {
+                    "findings": [
+                        {
+                            "finding_id": "f-1",
+                            "disposition": "fixed",
+                            "method": "orchestrator",
+                            "result": "holds",
+                            "evidence": {"locator": "x.py:1", "excerpt": "old"},
+                        }
+                    ]
+                },
+                fh,
+            )
+        with open(confirmation, "w", encoding="utf-8") as fh:
+            json.dump(
+                {
+                    "findings": [
+                        {
+                            "finding_id": "f-1",
+                            "method": "second-reader",
+                            "result": "holds",
+                            "artifact_sha256": digest,
+                            "evidence": {"locator": "x.py:1", "excerpt": "new"},
+                        }
+                    ]
+                },
+                fh,
+            )
+        # Pending review path + CLI apply, but the original digest must reject
+        # a confirmation bound to the original revision before acceptance.
+        pending = os.path.join(td, ".claude/parallel-dev/review-pending.json")
+        os.makedirs(os.path.dirname(pending), exist_ok=True)
+        with open(pending, "w", encoding="utf-8") as fh:
+            json.dump(
+                {
+                    "task_id": "confirm-task",
+                    "findings": [
+                        {
+                            "finding_id": "f-1",
+                            "severity": "blocker",
+                            "rule": "review",
+                            "file": "x.py",
+                            "line": 1,
+                            "detail": "bad",
+                            "suggestion": "fix",
+                        }
+                    ],
+                    "original_artifact_sha256": h._artifact_digest(original),
+                    "status": "pending-verification",
+                },
+                fh,
+            )
+        same_digest_confirmation = dict(json.load(open(confirmation)))
+        same_digest_confirmation["findings"][0]["artifact_sha256"] = h._artifact_digest(
+            original
+        )
+        with open(confirmation, "w", encoding="utf-8") as fh:
+            json.dump(same_digest_confirmation, fh)
+        r = _run(
+            HETERO,
+            [
+                "--task-id",
+                "confirm-task",
+                "--apply-verification",
+                "@" + verification,
+                "--confirmation",
+                "@" + confirmation,
+                "--revised-artifact",
+                revised,
+                "--project-dir",
+                td,
+            ],
+            td,
+            _env(td),
+        )
+        assert r.returncode != 0 and (
+            "original revision" in (r.stderr + r.stdout).lower()
+            or "artifact digest" in (r.stderr + r.stdout).lower()
+        )
+        # Correct revised digest succeeds.
+        with open(confirmation, "w", encoding="utf-8") as fh:
+            json.dump(
+                {
+                    "findings": [
+                        {
+                            "finding_id": "f-1",
+                            "method": "second-reader",
+                            "result": "holds",
+                            "artifact_sha256": digest,
+                            "evidence": {"locator": "x.py:1", "excerpt": "new"},
+                        }
+                    ]
+                },
+                fh,
+            )
+        os.remove(pending)
+        with open(pending, "w", encoding="utf-8") as fh:
+            json.dump(
+                {
+                    "task_id": "confirm-task",
+                    "findings": [
+                        {
+                            "finding_id": "f-1",
+                            "severity": "blocker",
+                            "rule": "review",
+                            "file": "x.py",
+                            "line": 1,
+                            "detail": "bad",
+                            "suggestion": "fix",
+                        }
+                    ],
+                    "original_artifact_sha256": h._artifact_digest(original),
+                    "status": "pending-verification",
+                },
+                fh,
+            )
+        r2 = _run(
+            HETERO,
+            [
+                "--task-id",
+                "confirm-task",
+                "--apply-verification",
+                "@" + verification,
+                "--confirmation",
+                "@" + confirmation,
+                "--revised-artifact",
+                revised,
+                "--project-dir",
+                td,
+            ],
+            td,
+            _env(td),
+        )
+        # Without an outer review, mark-converged refuses for the independent
+        # DoD reason; confirmation itself is accepted and persisted.
+        assert r2.returncode in (0, 3), r2.stderr or r2.stdout
+        out = json.loads(r2.stdout)
+        assert out["review"]["findings"][0]["confirmation"]["artifact_sha256"] == digest
+    print("  CLI confirmation binds revised artifact and rejects original: PASS")
+
+
+def check_duplicate_verification_and_null_confirmation_guarded():
+    finding = {"finding_id": "f-1", "severity": "blocker"}
+    verification = {
+        "findings": [
+            {
+                "finding_id": "f-1",
+                "disposition": "fixed",
+                "method": "orchestrator",
+                "result": "refuted",
+                "evidence": {"locator": "x", "excerpt": "a"},
+            },
+            {
+                "finding_id": "f-1",
+                "disposition": "fixed",
+                "method": "orchestrator",
+                "result": "holds",
+                "evidence": {"locator": "x", "excerpt": "a"},
+            },
+        ]
+    }
+    try:
+        h._validate_review([finding], verification)
+    except SystemExit as exc:
+        assert "duplicate" in str(exc)
+    else:
+        raise AssertionError("duplicate verification accepted")
+    with tempfile.TemporaryDirectory() as td:
+        env = _env(td)
+        assert (
+            _run(LOOP_STATE, ["init", "--task-id", "null-conf"], td, env).returncode
+            == 0
+        )
+        state_path = os.path.join(td, ".claude/parallel-dev/loop-state.json")
+        state = json.load(open(state_path, encoding="utf-8"))
+        state["review"] = {
+            "opted_in": True,
+            "findings": [
+                {
+                    "finding_id": "f-1",
+                    "disposition": "fixed",
+                    "method": "orchestrator",
+                    "result": "holds",
+                    "evidence": {"locator": "x", "excerpt": "ok"},
+                    "confirmation": None,
+                }
+            ],
+        }
+        json.dump(state, open(state_path, "w", encoding="utf-8"))
+        r = _run(LOOP_STATE, ["run-record"], td, env)
+        assert r.returncode != 0 and "confirmation" in r.stderr
+    print("  duplicate verification and null confirmation rejected: PASS")
+
+
+def check_drive_lifecycle_refuses_non_object_loop_state():
+    with tempfile.TemporaryDirectory() as td:
+        env = _env(td)
+        state_dir = os.path.join(td, ".claude", "parallel-dev")
+        os.makedirs(state_dir, exist_ok=True)
+        with open(
+            os.path.join(state_dir, "loop-state.json"), "w", encoding="utf-8"
+        ) as fh:
+            fh.write("[]")
+        verification = os.path.join(td, "v.json")
+        with open(verification, "w", encoding="utf-8") as fh:
+            json.dump({"findings": []}, fh)
+        r = _run(
+            HETERO,
+            [
+                "--diff",
+                "HEAD",
+                "--blueprint",
+                "t#b",
+                "--task-id",
+                "bad-state",
+                "--dry-run",
+                "--code-review",
+                "--verification",
+                "@" + verification,
+                "--project-dir",
+                td,
+            ],
+            td,
+            env,
+        )
+        assert r.returncode != 0 and "Traceback" not in r.stderr
+        assert "loop state must be an object" in r.stderr
+    print("  drive_lifecycle refuses non-object loop state: PASS")
+
+
+def check_whitespace_excerpt_with_valid_command_accepted():
+    review = {
+        "opted_in": True,
+        "findings": [
+            {
+                "finding_id": "f-1",
+                "disposition": "fixed",
+                "method": "orchestrator",
+                "result": "holds",
+                "evidence": {
+                    "locator": "x.py:1",
+                    "excerpt": "   ",
+                    "command": "pytest -q",
+                },
+            }
+        ],
+    }
+    h._validate_review_record = (
+        None  # not used; loop_state validator checked in subprocess path
+    )
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("ls_mod", LOOP_STATE)
+    ls_mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ls_mod)
+    ls_mod._validate_review_record(review)
+    print("  whitespace excerpt with valid command accepted: PASS")
+
+
+def check_loop_state_confirmation_and_evidence_guards():
+    with tempfile.TemporaryDirectory() as td:
+        env = _env(td)
+        assert (
+            _run(LOOP_STATE, ["init", "--task-id", "strict-conf"], td, env).returncode
+            == 0
+        )
+        assert (
+            _run(LOOP_STATE, ["record-outer", "--verdict", "pass"], td, env).returncode
+            == 0
+        )
+        state_path = os.path.join(td, ".claude/parallel-dev/loop-state.json")
+        state = json.load(open(state_path, encoding="utf-8"))
+        state["review"] = {
+            "opted_in": True,
+            "findings": [
+                {
+                    "finding_id": "f-1",
+                    "disposition": "fixed",
+                    "severity": "blocker",
+                    "method": "orchestrator",
+                    "result": "holds",
+                    "evidence": {"locator": "x", "excerpt": "old"},
+                    "confirmation": {
+                        "method": "second-reader",
+                        "result": "holds",
+                        "artifact_sha256": "a" * 64,
+                        "original_artifact_sha256": "a" * 64,
+                        "evidence": {"locator": "x", "excerpt": "new"},
+                    },
+                }
+            ],
+        }
+        json.dump(state, open(state_path, "w", encoding="utf-8"))
+        r = _run(LOOP_STATE, ["mark-converged"], td, env)
+        assert r.returncode != 0 and "original revision" in r.stdout
+    print("  loop_state requires distinct digests and full evidence: PASS")
+
+
+def check_run_record_rejects_converged_with_escalated_review():
+    with tempfile.TemporaryDirectory() as td:
+        env = _env(td)
+        assert (
+            _run(LOOP_STATE, ["init", "--task-id", "esc-conf"], td, env).returncode == 0
+        )
+        assert (
+            _run(LOOP_STATE, ["record-outer", "--verdict", "pass"], td, env).returncode
+            == 0
+        )
+        state_path = os.path.join(td, ".claude/parallel-dev/loop-state.json")
+        state = json.load(open(state_path, encoding="utf-8"))
+        state["status"] = "converged"
+        state["review"] = {
+            "opted_in": True,
+            "findings": [
+                {
+                    "finding_id": "f-1",
+                    "disposition": "escalated",
+                    "method": "orchestrator",
+                    "result": "holds",
+                    "evidence": {"locator": "x", "excerpt": "y"},
+                }
+            ],
+        }
+        json.dump(state, open(state_path, "w", encoding="utf-8"))
+        r = _run(LOOP_STATE, ["run-record"], td, env)
+        assert r.returncode != 0 and "unresolved or escalated" in r.stderr
+    print("  run-record refuses converged with escalated review: PASS")
+
+
+def check_mark_converged_rejects_malformed_review_before_mutation():
+    with tempfile.TemporaryDirectory() as td:
+        env = _env(td)
+        assert (
+            _run(LOOP_STATE, ["init", "--task-id", "bad-state"], td, env).returncode
+            == 0
+        )
+        assert (
+            _run(LOOP_STATE, ["record-outer", "--verdict", "pass"], td, env).returncode
+            == 0
+        )
+        state_path = os.path.join(td, ".claude/parallel-dev/loop-state.json")
+        state = json.load(open(state_path, encoding="utf-8"))
+        state["review"] = {
+            "opted_in": True,
+            "findings": [{"finding_id": "f-1", "disposition": "fixed"}],
+        }
+        json.dump(state, open(state_path, "w", encoding="utf-8"))
+        r = _run(LOOP_STATE, ["mark-converged"], td, env)
+        assert r.returncode != 0 and "malformed review provenance" in r.stdout
+        state_after = json.load(open(state_path, encoding="utf-8"))
+        assert state_after["status"] != "converged"
+    print("  malformed review provenance blocks mark-converged before mutation: PASS")
+
+
+def check_pending_validation_rejects_missing_severity_and_mismatched_task():
+    with tempfile.TemporaryDirectory() as td:
+        env = _env(td)
+        pending = os.path.join(td, ".claude/parallel-dev/review-pending.json")
+        os.makedirs(os.path.dirname(pending), exist_ok=True)
+        verification = os.path.join(td, "verification.json")
+        json.dump(
+            {
+                "findings": [
+                    {
+                        "finding_id": "f-1",
+                        "disposition": "fixed",
+                        "method": "orchestrator",
+                        "result": "holds",
+                        "evidence": {"locator": "x", "excerpt": "ok"},
+                    }
+                ]
+            },
+            open(verification, "w"),
+        )
+        json.dump(
+            {
+                "task_id": "task-a",
+                "findings": [{"finding_id": "f-1"}],
+                "status": "pending-verification",
+                "original_artifact_sha256": "0" * 64,
+            },
+            open(pending, "w"),
+        )
+        r = _run(
+            HETERO,
+            ["--apply-verification", "@" + verification, "--project-dir", td],
+            td,
+            env,
+        )
+        assert r.returncode != 0 and "severity" in r.stderr
+        # task mismatch is refused too
+        assert (
+            _run(LOOP_STATE, ["init", "--task-id", "task-b"], td, env).returncode == 0
+        )
+        json.dump(
+            {
+                "task_id": "task-a",
+                "findings": [
+                    {
+                        "finding_id": "f-1",
+                        "severity": "warning",
+                        "rule": "r",
+                        "file": "x",
+                        "line": 1,
+                        "detail": "d",
+                        "suggestion": "s",
+                    }
+                ],
+                "status": "pending-verification",
+                "original_artifact_sha256": "0" * 64,
+            },
+            open(pending, "w"),
+        )
+        r2 = _run(
+            HETERO,
+            ["--apply-verification", "@" + verification, "--project-dir", td],
+            td,
+            env,
+        )
+        assert r2.returncode != 0 and "task_id" in r2.stderr
+    print("  pending severity and task-id guards: PASS")
+
+
+def check_confirmation_extra_id_and_whitespace_rejected():
+    finding = {"finding_id": "f-1", "severity": "blocker"}
+    verification = {
+        "findings": [
+            {
+                "finding_id": "f-1",
+                "disposition": "fixed",
+                "method": "orchestrator",
+                "result": "holds",
+                "evidence": {"locator": "x", "excerpt": "old"},
+            }
+        ]
+    }
+    base = {
+        "method": "second-reader",
+        "result": "holds",
+        "artifact_sha256": "a" * 64,
+        "evidence": {"locator": "x", "excerpt": "new"},
+    }
+    extra = {
+        "findings": [{"finding_id": "f-1", **base}, {"finding_id": "ghost", **base}]
+    }
+    try:
+        h._validate_review(
+            [finding],
+            verification,
+            confirmation=extra,
+            revised_digest="a" * 64,
+            original_digest="b" * 64,
+        )
+    except SystemExit as exc:
+        assert "unknown finding" in str(exc)
+    else:
+        raise AssertionError("extra confirmation id accepted")
+    ws = {
+        "findings": [
+            {
+                "finding_id": "f-1",
+                **base,
+                "evidence": {"locator": "x", "excerpt": "   "},
+            }
+        ]
+    }
+    try:
+        h._validate_review(
+            [finding],
+            verification,
+            confirmation=ws,
+            revised_digest="a" * 64,
+            original_digest="b" * 64,
+        )
+    except SystemExit as exc:
+        assert "evidence" in str(exc)
+    else:
+        raise AssertionError("whitespace confirmation accepted")
+    print("  confirmation extra IDs and whitespace evidence rejected: PASS")
+
+
+def check_loop_state_rejects_malformed_review_record():
+    with tempfile.TemporaryDirectory() as td:
+        env = _env(td)
+        assert (
+            _run(LOOP_STATE, ["init", "--task-id", "bad-review"], td, env).returncode
+            == 0
+        )
+        state_path = os.path.join(td, ".claude/parallel-dev/loop-state.json")
+        state = json.load(open(state_path, encoding="utf-8"))
+        state["review"] = {
+            "opted_in": True,
+            "findings": [
+                {
+                    "finding_id": "f-1",
+                    "disposition": "fixed",
+                    "method": "orchestrator",
+                    "result": "holds",
+                    "evidence": {"locator": "x", "excerpt": "ok"},
+                    "confirmation": {
+                        "method": "second-reader",
+                        "result": "holds",
+                        "artifact_sha256": "a",
+                        "evidence": {"bad": "x"},
+                    },
+                }
+            ],
+        }
+        json.dump(state, open(state_path, "w", encoding="utf-8"))
+        r = _run(LOOP_STATE, ["run-record"], td, env)
+        assert r.returncode != 0 and "confirmation" in r.stderr
+
+
+def check_pending_unresolved_record_matches_schema():
+    state = {
+        "task_id": "pending-schema",
+        "started_at": "2026-12-22T00:00:00+00:00",
+        "ended_at": "2026-12-22T00:00:01+00:00",
+        "outcome": "non-terminal",
+        "final_status": "inner_running",
+        "converged": False,
+        "dod_satisfied": False,
+        "steps": {"inner": 0, "outer": 0, "total": 0},
+        "budget": {
+            "token_used": 0,
+            "token_cap": 1,
+            "time_used": 0,
+            "time_cap": 1,
+            "cost_used": 0.0,
+            "cost_cap": 1.0,
+        },
+        "breakers_fired": [],
+        "top_fingerprints": [],
+        "outer_verdicts": [],
+        "rollbacks": [],
+        "l4_assessment": {
+            "is_l4_probe": False,
+            "provisional_verdict": "not-a-probe",
+            "terminal_cause": "non-terminal",
+            "horizon_met": False,
+            "outcome_met": False,
+            "error_compounding_defended": True,
+            "goal_drift_defended": False,
+            "context_rot_defended": False,
+            "steps_total": 0,
+            "target_horizon_steps": 60,
+            "breakers_fired_count": 0,
+            "rollbacks_count": 0,
+            "outer_reviews": 0,
+            "caveats_addressed": [],
+            "human_confirm_required": True,
+        },
+        "review": {
+            "opted_in": True,
+            "findings": [{"finding_id": "f-1", "disposition": "unresolved"}],
+        },
+    }
+    from run_record_schema import validate as validate_record
+
+    assert not validate_record(state), validate_record(state)
+    print("  pending unresolved review record validates against schema: PASS")
+
+
+def check_confirmation_requires_original_digest_and_string_evidence():
+    finding = {"finding_id": "f-1", "severity": "blocker"}
+    verification = {
+        "findings": [
+            {
+                "finding_id": "f-1",
+                "disposition": "fixed",
+                "method": "orchestrator",
+                "result": "holds",
+                "evidence": {"locator": "x", "excerpt": "old"},
+            }
+        ]
+    }
+    confirmation = {
+        "findings": [
+            {
+                "finding_id": "f-1",
+                "method": "second-reader",
+                "result": "holds",
+                "artifact_sha256": "revised-digest",
+                "evidence": {"locator": "x", "excerpt": "new"},
+            }
+        ]
+    }
+    try:
+        h._validate_review(
+            [finding],
+            verification,
+            confirmation=confirmation,
+            revised_digest="revised-digest",
+        )
+    except SystemExit as exc:
+        assert "original artifact digest" in str(exc)
+    else:
+        raise AssertionError("confirmation accepted without original digest")
+    bad = {
+        "findings": [
+            {
+                "finding_id": "f-1",
+                "disposition": "fixed",
+                "method": "orchestrator",
+                "result": "holds",
+                "evidence": {"locator": 123, "excerpt": 456},
+            }
+        ]
+    }
+    try:
+        h._validate_review([finding], bad)
+    except SystemExit:
+        pass
+    else:
+        raise AssertionError("non-string evidence accepted")
+    print("  confirmation needs original digest and string evidence: PASS")
+
+
+def check_review_record_schema_validation():
+    with tempfile.TemporaryDirectory() as td:
+        verification = os.path.join(td, "verification.json")
+        with open(verification, "w", encoding="utf-8") as fh:
+            json.dump(
+                {
+                    "findings": [
+                        {
+                            "finding_id": "f-1",
+                            "disposition": "rejected",
+                            "method": "second-reader",
+                            "result": "refuted",
+                            "evidence": {"locator": "x.py:1", "excerpt": "x"},
+                        }
+                    ]
+                },
+                fh,
+            )
+        r = _run(
+            HETERO,
+            [
+                "--diff",
+                "HEAD",
+                "--blueprint",
+                "t#b",
+                "--task-id",
+                "schema-review",
+                "--dry-run",
+                "--code-review",
+                "--verification",
+                "@" + verification,
+                "--project-dir",
+                td,
+            ],
+            td,
+            _env(td),
+        )
+        assert r.returncode == 0, r.stderr or r.stdout
+        rec = json.load(open(_runs(td, "schema-review")[-1], encoding="utf-8"))
+        if HAVE_JSONSCHEMA:
+            jsonschema.validate(rec, json.load(open(RUN_RECORD_SCHEMA)))
+        else:
+            from run_record_schema import validate as validate_record
+
+            assert not validate_record(rec)
+    print("  code-review provenance validates against run-record schema: PASS")
+
+
+def check_finding_id_is_stable():
+    a = h._finding_id({"rule": "r", "file": "f", "line": 1, "detail": "d"}, 0)
+    b = h._finding_id({"rule": "r", "file": "f", "line": 1, "detail": "d"}, 0)
+    assert a == b and a.startswith("f-1-")
+    print("  finding identity is deterministic across calls: PASS")
+
+
 def main():
     print("hetero_review.py ↔ loop_state wiring (ADR #40 Phase 1):")
     failures = []
@@ -829,6 +2021,28 @@ def main():
         check_bundled_dry_run_source_line,
         check_family_advisory_exactly_once,
         check_claude_argv_mcp_isolation,
+        check_live_code_review_rejects_circular_verification,
+        check_finding_identity_and_code_review_verification,
+        check_embedded_preserves_review_and_blocks_unresolved_convergence,
+        check_verification_contract_requires_independence_and_evidence,
+        check_fixed_blocker_requires_revised_confirmation,
+        check_nonembedded_unresolved_finding_blocks_convergence,
+        check_pending_code_review_apply_and_schema,
+        check_review_record_schema_validation,
+        check_pending_unresolved_record_matches_schema,
+        check_loop_state_rejects_malformed_review_record,
+        check_mark_converged_rejects_malformed_review_before_mutation,
+        check_loop_state_confirmation_and_evidence_guards,
+        check_whitespace_excerpt_with_valid_command_accepted,
+        check_drive_lifecycle_refuses_non_object_loop_state,
+        check_run_record_rejects_converged_with_escalated_review,
+        check_pending_validation_rejects_missing_severity_and_mismatched_task,
+        check_confirmation_extra_id_and_whitespace_rejected,
+        check_duplicate_verification_and_null_confirmation_guarded,
+        check_repeated_apply_and_git_ref_digest_and_malformed_pending,
+        check_confirmation_requires_original_digest_and_string_evidence,
+        check_finding_id_is_stable,
+        check_cli_confirmation_binds_revised_artifact_and_rejects_original,
     ):
         try:
             fn()
@@ -841,10 +2055,7 @@ def main():
     if failures:
         print(f"\n{len(failures)} failure(s).")
         sys.exit(1)
-    print(
-        "\nwiring: hetero_review drives loop_state truthfully + adversarial-stalemate "
-        "round-trips the schema (P1-1/P1-4/P1-5/P1-7)."
-    )
+    print("\nwiring: all review provenance contracts pass.")
     sys.exit(0)
 
 

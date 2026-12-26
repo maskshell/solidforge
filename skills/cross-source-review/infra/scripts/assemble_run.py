@@ -39,7 +39,16 @@ import os
 import re
 import sys
 
+_SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+if _SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPT_DIR)
+
 # --- filename vocabularies (proposal §2.1; the ten + four accepted spellings)
+FINDINGS_SCHEMA_PATH = os.path.join(
+    os.path.dirname(__file__), "..", "schemas", "doc-findings.schema.json"
+)
+
+
 SAME_FAMILY_NAMES = [
     re.compile(r"^round(\d+)-findings\.json$"),
     re.compile(r"^round(\d+)-same\.json$"),
@@ -117,8 +126,11 @@ def _frame_line(lines, prefix):
 def parse_frame(frame_path):
     """Parse frame.md per the four grammars. Returns a dict; raises
     AssembleError on every pinned refusal."""
-    with open(frame_path, encoding="utf-8") as fh:
-        lines = fh.read().splitlines()
+    try:
+        with open(frame_path, encoding="utf-8") as fh:
+            lines = fh.read().splitlines()
+    except (OSError, UnicodeDecodeError) as exc:
+        raise AssembleError(f"frame.md unreadable: {exc}") from exc
 
     # PATH GRAMMARS — literal prefixes; absent Authority legal (empty string);
     # absent/malformed Artifact refuses. (The paths sit in the frame head.)
@@ -264,13 +276,20 @@ def classify_file(name):
 # --- envelope + dispositions -------------------------------------------------
 
 
+def _require_defect_id(finding, label):
+    did = finding.get("defect_id") if isinstance(finding, dict) else None
+    if not isinstance(did, str) or not did.strip():
+        raise AssembleError(f"{label}: finding defect_id must be a non-empty string")
+    return did
+
+
 def extract_findings(path, name):
     """The ENVELOPE: any dict wrapper carrying a `findings` key, or a bare
     findings array. Unparseable json refuses loudly (the catch-all)."""
     try:
         with open(path, encoding="utf-8") as fh:
             data = json.load(fh)
-    except json.JSONDecodeError as e:
+    except (json.JSONDecodeError, UnicodeDecodeError) as e:
         raise AssembleError(
             f"{name}: unparseable packet ({e}) — corrupt storage is a "
             "refusal, never a silent skip"
@@ -278,6 +297,8 @@ def extract_findings(path, name):
     if isinstance(data, list):
         return data, {}
     if isinstance(data, dict) and "findings" in data:
+        if not isinstance(data["findings"], list):
+            raise AssembleError(f"{name}: findings must be a JSON array")
         return data["findings"], data
     raise AssembleError(
         f"{name}: no `findings` key and not a bare array — the envelope "
@@ -293,8 +314,10 @@ def _valid_entries(entries, name):
         if not isinstance(d, dict):
             raise AssembleError(f"{name}: a disposition entry is not an object")
         did = d.get("defect_id")
-        if not did:
-            raise AssembleError(f"{name}: a disposition entry lacks defect_id")
+        if not isinstance(did, str) or not did.strip():
+            raise AssembleError(
+                f"{name}: a disposition entry lacks defect_id (a non-empty string is required)"
+            )
         if d.get("action") not in ACTIONS:
             raise AssembleError(
                 f"{name}: disposition {did!r} action {d.get('action')!r} "
@@ -307,7 +330,19 @@ def _valid_entries(entries, name):
                 f"{name}: disposition {did!r} note empty (the engine's "
                 "non-empty-note invariant, moved earlier)"
             )
-        out.append({"defect_id": did, "action": d["action"], "note": d["note"]})
+        allowed = {
+            "defect_id",
+            "action",
+            "note",
+            "evidence_ref",
+            "confirmation_ref",
+            "shared_with",
+        }
+        if set(d) - allowed:
+            raise AssembleError(
+                f"{name}: unknown disposition fields {sorted(set(d) - allowed)}"
+            )
+        out.append(dict(d))
     return out
 
 
@@ -319,11 +354,13 @@ def load_dispositions_file(path, name):
     try:
         with open(path, encoding="utf-8") as fh:
             data = json.load(fh)
-    except json.JSONDecodeError as e:
+    except (json.JSONDecodeError, UnicodeDecodeError) as e:
         raise AssembleError(f"{name}: unparseable dispositions file ({e})") from e
     if isinstance(data, list):
         return _valid_entries(data, name)
     if isinstance(data, dict) and "dispositions" in data:
+        if not isinstance(data["dispositions"], list):
+            raise AssembleError(f"{name}: dispositions must be a JSON array")
         return _valid_entries(data["dispositions"], name)
     if isinstance(data, dict) and "findings" in data:
         raise AssembleError(
@@ -334,7 +371,7 @@ def load_dispositions_file(path, name):
 
 
 def _entry_map(entries):
-    return {d["defect_id"]: (d["action"], d["note"]) for d in entries}
+    return {d["defect_id"]: d for d in entries}
 
 
 def resolve_dispositions(round_no, side, file_entries, embedded_entries):
@@ -408,7 +445,7 @@ def read_sidecar_class(run_dir, frame_cls):
                     return False, ""
                     # noqa: B011 — the FIRST run-start is the input (status's
                     # precedent); later run-starts (resume) are not read.
-    except OSError:
+    except (OSError, UnicodeDecodeError):
         return True, "sidecar unreadable — skipped"
     return True, "no run-start event — skipped"
 
@@ -427,7 +464,7 @@ def is_terminal(run_dir):
                     events.append(json.loads(line))
                 except json.JSONDecodeError:
                     continue
-    except OSError:
+    except (OSError, UnicodeDecodeError):
         return False
     for i, e in enumerate(events):
         if e.get("type") == "run-end" and not any(
@@ -440,7 +477,7 @@ def is_terminal(run_dir):
 # --- the builder -------------------------------------------------------------
 
 
-def build(run_dir, out_path=None, cap_override=None):
+def build(run_dir, out_path=None, cap_override=None, *, return_data=False):
     frame_path = os.path.join(run_dir, "frame.md")
     if not os.path.exists(frame_path):
         raise AssembleError(
@@ -448,7 +485,14 @@ def build(run_dir, out_path=None, cap_override=None):
             "from the Frame (there is nothing to build from)"
         )
     fr = parse_frame(frame_path)
+    from pathlib import Path
 
+    root = Path(run_dir)
+    v2 = (root / "review-v2.json").exists() or (
+        root / "inputs" / "1-same.json"
+    ).exists()
+    if v2 and not (root / "review-v2.json").is_file():
+        raise AssembleError("missing review-v2.json marker")
     skipped, disclosure = read_sidecar_class(run_dir, fr["cls"])
     notes = [disclosure] if skipped and disclosure else []
 
@@ -470,7 +514,7 @@ def build(run_dir, out_path=None, cap_override=None):
         try:
             with open(path, encoding="utf-8") as fh:
                 json.load(fh)
-        except json.JSONDecodeError as e:
+        except (json.JSONDecodeError, UnicodeDecodeError) as e:
             raise AssembleError(f"{name}: unparseable packet ({e})") from e
         if route == "dispositions":
             slot = "hetero" if "hetero" in name else "same"
@@ -514,11 +558,11 @@ def build(run_dir, out_path=None, cap_override=None):
     # legacy tolerates absence).
     covered_path = os.path.join(run_dir, "covered.json")
     covered = None
-    if os.path.exists(covered_path):
+    if not v2 and os.path.exists(covered_path):
         try:
             with open(covered_path, encoding="utf-8") as fh:
                 covered = json.load(fh)
-        except json.JSONDecodeError as e:
+        except (json.JSONDecodeError, UnicodeDecodeError) as e:
             raise AssembleError(f"covered.json: unparseable ({e})") from e
         if not isinstance(covered, list):
             raise AssembleError("covered.json: not a list of claim strings")
@@ -537,13 +581,13 @@ def build(run_dir, out_path=None, cap_override=None):
             "present-but-vacuous attestation dodges the streak-attestation "
             "protection (refused alongside the absent case)"
         )
-    if covered is None and post6 and terminal:
+    if not v2 and covered is None and post6 and terminal:
         raise AssembleError(
             "absent covered.json on a post-#6 TERMINAL build — an "
             "unattested convergence (prong_a would be FALSE; the streak's "
             "attestation is a terminal-build obligation)"
         )
-    if covered is None and post6 and not terminal:
+    if not v2 and covered is None and post6 and not terminal:
         notes.append("covered.json absent (mid-round) — attestation pending, stated")
 
     # Era rules + the run-level keyset (NO coverage channel — the engine
@@ -594,7 +638,9 @@ def build(run_dir, out_path=None, cap_override=None):
         if sfs:
             findings, wrapper = extract_findings(sfs[0], os.path.basename(sfs[0]))
             for f in findings:
-                did = f.get("defect_id")
+                if not isinstance(f, dict):
+                    raise AssembleError(f"round {k} same: finding is not an object")
+                did = _require_defect_id(f, f"round {k} same")
                 if did in seen_same_ids:
                     raise AssembleError(
                         f"round {k}: same-family id {did!r} collides across "
@@ -627,7 +673,9 @@ def build(run_dir, out_path=None, cap_override=None):
         if hfs:
             findings, wrapper = extract_findings(hfs[0], os.path.basename(hfs[0]))
             for f in findings:
-                did = f.get("defect_id")
+                if not isinstance(f, dict):
+                    raise AssembleError(f"round {k} hetero: finding is not an object")
+                did = _require_defect_id(f, f"round {k} hetero")
                 if f"het-{did}" in seen_het_ids:
                     raise AssembleError(
                         f"round {k}: het- id {did!r} collides across rounds "
@@ -699,6 +747,51 @@ def build(run_dir, out_path=None, cap_override=None):
         rounds_out.append(rec)
 
     run_obj["rounds"] = rounds_out
+    if v2:
+        import review_trust
+        import claim_audit
+
+        try:
+            review_trust.bind(root, run_obj, same_files, hetero_files)
+            claim_dir = root / "claims"
+            claim_files = (
+                (claim_dir / "blind-map.json").is_file(),
+                (claim_dir / "shared-map.json").is_file(),
+                (claim_dir / "observations.jsonl").is_file(),
+            )
+            if all(claim_files):
+                audit = claim_audit.collect(
+                    root,
+                    fr["core_claims"],
+                    run_obj["rounds"],
+                    is_terminal(run_dir),
+                )
+                run_obj["core_claims_covered"] = audit["covered"]
+                run_obj["claim_audit"] = {
+                    "covered": audit["covered"],
+                    "observations": audit["observations"],
+                    "map_differences": audit["map_differences"],
+                    "coverage_note": audit["coverage_note"],
+                }
+                for round_no, round_data in enumerate(run_obj["rounds"], 1):
+                    round_data["claim_observations"] = [
+                        item
+                        for item in audit["observations"]
+                        if item["round"] == round_no
+                    ]
+            elif any(claim_files):
+                raise ValueError(
+                    "partial claims artifacts: blind-map.json, shared-map.json "
+                    "and observations.jsonl must be present together"
+                )
+            else:
+                # The run object is strict-keyset; the missing-audit disclosure
+                # is emitted by converge.py from the absence of claim_audit.
+                pass
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+            raise AssembleError(f"review-v2: {exc}") from exc
+    if return_data:
+        return run_obj
     if notes:
         # Mid-round disclosures ride STDERR (never a run.json key — there is
         # no run-level coverage channel; the engine computes coverage).
@@ -771,30 +864,40 @@ def validate_packet_dir(run_dir):
         import jsonschema
 
         _validator_cls = jsonschema.Draft202012Validator
-    schema_path = os.path.join(
-        os.path.dirname(__file__), "..", "schemas", "doc-findings.schema.json"
-    )
+    schema_path = FINDINGS_SCHEMA_PATH
     try:
         with open(schema_path, encoding="utf-8") as fh:
-            finding_schema = json.load(fh).get("$defs", {}).get("finding", {})
-    except OSError as e:
+            schema_obj = json.load(fh)
+        finding_schema = _cvg._resolve_finding_schema(schema_obj)
+    except _cvg.ConvergeError as e:
+        finding_schema = None
+        if _cvg.HAVE_JSONSCHEMA:
+            errors.append(f"error: schema half disabled — {schema_path}: {e}")
+    except (OSError, UnicodeDecodeError) as e:
         # an MC2-era silent-green gap, closed here (rule 3; provenance in
         # csr ADR #13): the schema half never no-ops unannounced when the
         # validator is armed — the disclosure rides the list and the round
         # conservatively fails (the jsonschema-absent note's own semantics)
-        finding_schema = {}
+        finding_schema = None
         if _cvg.HAVE_JSONSCHEMA:
             errors.append(
                 f"note: schema half disabled — {schema_path} unreadable "
                 f"({e}; rule 3 disclosed)"
             )
     except json.JSONDecodeError as e:
-        finding_schema = {}
+        finding_schema = None
         if _cvg.HAVE_JSONSCHEMA:
             errors.append(
                 f"error: schema half disabled — {schema_path} unparseable "
                 f"({e}) — a corrupt gate oracle, refused loudly"
             )
+
+    if _cvg.HAVE_JSONSCHEMA and finding_schema is not None:
+        try:
+            _cvg._validate_findings([], finding_schema, _validator_cls)
+        except _cvg.ConvergeError as exc:
+            errors.append(f"findings schema invalid: {exc}")
+            finding_schema = None
 
     findings_ids = {"same": {}, "hetero": {}}  # id -> the file first seen in
     rejected_findings = {"same": [], "hetero": []}
@@ -812,10 +915,13 @@ def validate_packet_dir(run_dir):
             rejected_findings[route].append(name)  # wholesale: ids unavailable
             continue
         for f in findings:
+            if not isinstance(f, dict):
+                errors.append(f"{name}: finding is not an object")
+                continue
             did = f.get("defect_id")
-            if not isinstance(did, str):  # unhashable-id guard (rule 3: named)
+            if not isinstance(did, str) or not did.strip():
                 errors.append(
-                    f"{name}: finding defect_id {did!r} is not a string "
+                    f"{name}: finding defect_id {did!r} is not a string and not a non-empty string "
                     "(the id-continuity half refuses it; the schema half "
                     "would also flag it)"
                 )
@@ -846,12 +952,19 @@ def validate_packet_dir(run_dir):
         # the schema half (ONCE per file): the POINTER locus — converge.py's
         # _validate_findings (the FUNCTION is the target). SKIP-disclosed
         # when jsonschema is absent (the kind half has no such gap).
-        if _cvg.HAVE_JSONSCHEMA and finding_schema:
-            bad = _cvg._validate_findings(findings, finding_schema, _validator_cls)
-            if bad:
+        if _cvg.HAVE_JSONSCHEMA and finding_schema is not None:
+            try:
+                bad = _cvg._validate_findings(findings, finding_schema, _validator_cls)
+            except _cvg.ConvergeError as exc:
                 errors.append(
-                    f"{name}: {bad} (the pointer locus: converge._validate_findings)"
+                    f"{name}: findings schema invalid: {exc} "
+                    "(the pointer locus: converge._validate_findings)"
                 )
+            else:
+                if bad:
+                    errors.append(
+                        f"{name}: {bad} (the pointer locus: converge._validate_findings)"
+                    )
         elif not _cvg.HAVE_JSONSCHEMA:
             errors.append(
                 f"note {name}: schema half skipped — jsonschema absent "
@@ -961,6 +1074,13 @@ def main(argv=None):
     try:
         if args.validate_only:
             errors = validate_packet_dir(args.run_dir)
+            marker = os.path.join(args.run_dir, "review-v2.json")
+            inputs_marker = os.path.join(args.run_dir, "inputs", "1-same.json")
+            if os.path.isfile(marker) or os.path.isfile(inputs_marker):
+                try:
+                    build(args.run_dir, return_data=True)
+                except AssembleError as exc:
+                    errors.append(str(exc))
             for e in errors:
                 print(f"error: {e}", file=sys.stderr)
             return 1 if errors else 0

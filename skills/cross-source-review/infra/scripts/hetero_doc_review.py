@@ -303,33 +303,164 @@ def _strip_schema_marker_for_cc(schema_json):
     return schema_json
 
 
+def _load_assemble_run():
+    import importlib.util
+
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assemble_run.py")
+    spec = importlib.util.spec_from_file_location("csr_assemble_for_wrapper", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _canonical_same_packet(run_dir, round_index):
+    """Resolve the same-family packet with assemble_run's ONE scan predicate."""
+    assembler = _load_assemble_run()
+    matches = []
+    try:
+        names = sorted(os.listdir(run_dir))
+    except OSError as exc:
+        raise ValueError(f"cannot list run dir {run_dir}: {exc}") from exc
+    for name in names:
+        route, number = assembler.classify_file(name)
+        if route == "same" and number == round_index:
+            matches.append(os.path.join(run_dir, name))
+    if len(matches) != 1:
+        raise ValueError(
+            "canonical same-family packet resolution expected one accepted packet, "
+            f"found {len(matches)}"
+        )
+    return matches[0]
+
+
+def _strict_prior_findings(value):
+    """Normalize only the current same-family findings packet.
+
+    New review packets are deliberately closed: an envelope may contain only
+    ``round``, ``findings`` and review metadata, while each finding uses the
+    doc-findings closed shape.  A bare list remains supported for legacy
+    callers.  Invalid JSON is an error, never a synthetic prompt finding.
+    """
+    if isinstance(value, list):
+        round_no = None
+        findings = value
+    elif isinstance(value, dict):
+        allowed_envelope = {
+            "round",
+            "findings",
+            "review_version",
+            "outcome_axis_respected",
+            "execution_trace",
+        }
+        unknown = set(value) - allowed_envelope
+        if unknown or not isinstance(value.get("findings"), list):
+            raise ValueError(
+                "prior-findings must be a findings list or a closed packet"
+            )
+        round_no = value.get("round")
+        findings = value["findings"]
+    else:
+        raise ValueError("prior-findings must be a JSON list or packet")
+    if round_no is not None and (type(round_no) is not int or round_no < 1):
+        raise ValueError("prior-findings round must be a positive integer")
+    if isinstance(value, dict) and "review_version" in value:
+        rv = value["review_version"]
+        if type(rv) is not int or rv != 2:
+            raise ValueError("prior-findings review_version must be 2")
+    if isinstance(value, dict) and "outcome_axis_respected" in value:
+        if type(value["outcome_axis_respected"]) is not bool:
+            raise ValueError("prior-findings outcome_axis_respected must be boolean")
+    if isinstance(value, dict) and "execution_trace" in value:
+        trace = value["execution_trace"]
+        if not isinstance(trace, list):
+            raise ValueError("prior-findings execution_trace must be a list")
+        for entry in trace:
+            if not isinstance(entry, dict):
+                raise ValueError("prior-findings execution_trace entry malformed")
+            kind = entry.get("kind")
+            if kind == "text":
+                if (
+                    set(entry) != {"kind", "text"}
+                    or not isinstance(entry.get("text"), str)
+                    or not entry["text"].strip()
+                ):
+                    raise ValueError("prior-findings execution_trace text malformed")
+                if len(entry["text"]) > 2000:
+                    raise ValueError("prior-findings execution_trace text too long")
+            elif kind == "tool":
+                if (
+                    set(entry) - {"kind", "tool", "input_head"}
+                    or not isinstance(entry.get("tool"), str)
+                    or not entry["tool"].strip()
+                ):
+                    raise ValueError("prior-findings execution_trace tool malformed")
+                if "input_head" in entry and (
+                    not isinstance(entry["input_head"], str)
+                    or len(entry["input_head"]) > 300
+                ):
+                    raise ValueError(
+                        "prior-findings execution_trace input_head malformed"
+                    )
+            else:
+                raise ValueError("prior-findings execution_trace entry malformed")
+    finding_keys = {
+        "provider",
+        "defect_id",
+        "severity",
+        "kind",
+        "location",
+        "evidence",
+        "suggestion",
+    }
+    required = {"defect_id", "severity", "kind", "location", "evidence"}
+    for finding in findings:
+        if (
+            not isinstance(finding, dict)
+            or set(finding) - finding_keys
+            or not required <= set(finding)
+        ):
+            raise ValueError("prior-findings contains a malformed closed finding")
+        if not all(
+            isinstance(finding[k], str) and finding[k].strip() for k in required
+        ):
+            raise ValueError("prior-findings contains a malformed finding field")
+        if "provider" in finding and (
+            not isinstance(finding["provider"], str) or not finding["provider"].strip()
+        ):
+            raise ValueError("prior-findings contains a malformed provider field")
+        if "suggestion" in finding and not isinstance(finding["suggestion"], str):
+            raise ValueError("prior-findings contains a malformed suggestion field")
+        if finding["severity"] not in {"blocker", "warning", "coverage"} or finding[
+            "kind"
+        ] not in {
+            "contradiction",
+            "authority-chain-break",
+            "scope-creep",
+            "structural-gap",
+            "citation-error",
+            "coverage-gap",
+        }:
+            raise ValueError("prior-findings contains an invalid severity or kind")
+    return {"round": round_no, "findings": findings}
+
+
 def _load_prior(prior_arg):
-    """Load prior-findings context: JSON string, `@file` path, or '' → None."""
+    """Load and normalize prior findings; malformed context is a loud error."""
     if not prior_arg:
         return None
-    raw = prior_arg
-    if prior_arg.startswith("@"):
-        try:
-            with open(prior_arg[1:], encoding="utf-8") as fh:
-                raw = fh.read()
-        except FileNotFoundError:
-            print(
-                f"warn: prior-findings file not found: {prior_arg[1:]}; ignoring",
-                file=sys.stderr,
-            )
-            return None
+    if not prior_arg.startswith("@"):
+        raise ValueError("--prior-findings must use @file; raw JSON is not accepted")
+    path = prior_arg[1:]
     try:
-        return json.loads(raw)
-    except json.JSONDecodeError:
-        # Not fatal — degrade to a doc-shaped hint in the prompt context.
-        return [
-            {
-                "severity": "warning",
-                "kind": "citation-error",
-                "location": "prior-findings",
-                "evidence": raw,
-            }
-        ]
+        with open(path, encoding="utf-8") as fh:
+            value = json.load(fh)
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ValueError(f"invalid --prior-findings file {path}: {exc}") from None
+    return _strict_prior_findings(value)
+
+
+def _prior_findings_only(prior):
+    return prior["findings"] if isinstance(prior, dict) else prior
 
 
 # --- provider-template + token-injection (the profiles/<provider>.json pattern) --
@@ -917,6 +1048,7 @@ def adversarial_prompt(
     claims build input, and every claim line verbatim IFF not truncated.
     """
     prior_block = ""
+    prior_findings = _prior_findings_only(prior_findings)
     if prior_findings:
         prior_block = (
             "\n\nThe same-family primary reviewer already found:\n"
@@ -2011,6 +2143,12 @@ def main():
         "once and never fails the review.",
     )
     ap.add_argument(
+        "--run-dir",
+        default="",
+        help="Review run dir (contains review-v2.json and round packets). "
+        "When the marker is present, the wrapper enforces the v2 contract.",
+    )
+    ap.add_argument(
         "--round-index",
         type=int,
         default=None,
@@ -2023,8 +2161,8 @@ def main():
     ap.add_argument(
         "--prior-findings",
         default="",
-        help="Accumulated debate context (the same-family primary's latest findings) as "
-        "JSON, or `@file` to read from a path. Fed to the adversarial prompt so the "
+        help="Current same-family findings packet via `@file` only (raw JSON is rejected). "
+        "The envelope is normalized to round + findings before prompt injection. Fed so the "
         "different-family leg hunts what the primary MISSED, not what it already found.",
     )
     ap.add_argument(
@@ -2151,14 +2289,58 @@ def main():
             round_index = 1
     if round_index is None:
         round_index = 1
-    # Substrate-determinism v1: per-round snapshot + round-diff injection. The
-    # run dir is the --progress-file dirname (the ADR #61 precedent — this
-    # wrapper already derives its stream-log path from it); no --progress-file
-    # at rounds >= 2 fails LOUD inside prepare (rule 3). Runs BEFORE the
-    # provider loop: one snapshot per invocation, the loop reuses the block.
     run_dir = (
-        os.path.dirname(os.path.abspath(_PROGRESS_PATH)) if _PROGRESS_PATH else None
+        os.path.abspath(args.run_dir)
+        if args.run_dir
+        else (
+            os.path.dirname(os.path.abspath(_PROGRESS_PATH)) if _PROGRESS_PATH else None
+        )
     )
+    # Review-v2 runs are bound to the canonical same-family packet. Legacy runs
+    # retain their historical permissive path.
+    new_review = bool(
+        run_dir and os.path.isfile(os.path.join(run_dir, "review-v2.json"))
+    )
+    if new_review:
+        if round_index < 1 or prior is None:
+            raise ValueError(
+                "prior-findings round does not match the requested review round"
+            )
+        if isinstance(prior, dict) and prior.get("round") not in (
+            None,
+            round_index - 1,
+            round_index,
+        ):
+            raise ValueError(
+                "prior-findings round does not match the requested review round"
+            )
+        canonical = _canonical_same_packet(run_dir, round_index)
+        canonical_raw = json.load(open(canonical, encoding="utf-8"))
+        if (
+            not isinstance(canonical_raw, dict)
+            or canonical_raw.get("outcome_axis_respected") is not True
+        ):
+            raise ValueError(
+                "canonical same-family packet must declare outcome_axis_respected true"
+            )
+        if "round" in canonical_raw and canonical_raw.get("round") != round_index:
+            raise ValueError("canonical same-family packet round mismatch")
+        canonical_prior = _strict_prior_findings(canonical_raw)
+        if prior is not None and canonical_prior["findings"] != prior["findings"]:
+            raise ValueError(
+                "prior-findings does not match canonical same-family packet"
+            )
+        prior = canonical_prior
+        with open(
+            os.path.join(run_dir, f"round{round_index}-prior.json"),
+            "w",
+            encoding="utf-8",
+        ) as fh:
+            json.dump(prior, fh, ensure_ascii=False, sort_keys=True)
+
+    # Substrate-determinism v1: per-round snapshot + round-diff injection. The
+    # run dir is explicit or the progress-file dirname; no run dir at rounds >= 2
+    # fails LOUD inside prepare (rule 3). Runs BEFORE the provider loop.
     # Claims injection (csr ADR #32): REQUIRED input, loud refusals, snapshot
     # attestation — all BEFORE the provider loop, mirroring the round-diff
     # preparation (one load per invocation, the loop reuses the block).
@@ -2247,7 +2429,10 @@ def main():
         pf = (findings_obj or {}).get("findings", []) if rc["ok"] else []
         if len(provider_names) > 1:
             for f in pf:
-                f.setdefault("provider", name)
+                if not isinstance(f, dict) or not f.get("defect_id"):
+                    raise ValueError("provider finding is missing defect_id")
+                f["provider"] = name
+                f["defect_id"] = f"{name}:{f['defect_id']}"
         per_provider.append(
             {
                 "name": name,
@@ -2299,7 +2484,10 @@ def main():
     # coverage: the degrade-honestly trail (degrade + malform notes) + the reviewer's own
     # coverage-severity disclosures (doc-domain: those arrive as findings, extracted per
     # provider — the schema has no top-level coverage array).
-    coverage = []
+    coverage = [
+        "residual isolation: host ambient context and provider-reachable repository "
+        "files are not removed by offline packet validation (rule 3 disclosure)"
+    ]
     for d in degraded_providers:
         detail = "; ".join(d["errors"]) if d["errors"] else "no detail"
         coverage.append(f"provider {d['provider']} degraded: {d['subtype']} ({detail})")
@@ -2331,6 +2519,8 @@ def main():
     for p in per_provider:
         run_entry = {
             "name": p["name"],
+            "ok": p["ok"],
+            "error_subtype": p["error_subtype"],
             # The profile LAYER that won (project|bundled) — post-hoc evidence that an
             # override occurred. The absolute path is deliberately NOT recorded:
             # provider_runs is persisted into leg artifacts, and a machine-local path
@@ -2368,5 +2558,13 @@ def main():
     return 1 if any_malform else 0
 
 
+def _main_guarded():
+    try:
+        return main()
+    except (ValueError, OSError, json.JSONDecodeError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(_main_guarded())

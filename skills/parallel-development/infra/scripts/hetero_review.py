@@ -197,6 +197,7 @@ malformed subprocess return.
 import argparse
 import collections
 import glob
+import hashlib
 import json
 import os
 import re
@@ -282,8 +283,13 @@ def _run_loop_state(argv, project_dir):
 
 
 def _read_schema(path):
-    with open(path, "r", encoding="utf-8") as fh:
-        return fh.read()
+    try:
+        with open(path, "r", encoding="utf-8") as fh:
+            return fh.read()
+    except FileNotFoundError:
+        raise
+    except (OSError, UnicodeDecodeError) as exc:
+        raise SystemExit(f"error: findings schema unreadable: {exc}") from exc
 
 
 def _strip_schema_marker_for_cc(schema_json):
@@ -327,6 +333,8 @@ def _load_prior(prior_arg):
                 file=sys.stderr,
             )
             return None
+        except (OSError, UnicodeDecodeError) as exc:
+            raise SystemExit(f"error: prior-findings unreadable: {exc}") from exc
     try:
         return json.loads(raw)
     except json.JSONDecodeError:
@@ -1299,6 +1307,285 @@ def _extract_json_object(text):
     return None
 
 
+def _finding_id(finding, index):
+    """Stable per-finding identity for one review output."""
+    if finding.get("finding_id"):
+        return str(finding["finding_id"])
+    material = json.dumps(
+        {k: finding.get(k) for k in ("provider", "rule", "file", "line", "detail")},
+        sort_keys=True,
+        ensure_ascii=False,
+    ).encode("utf-8")
+    return f"f-{index + 1}-{hashlib.sha256(material).hexdigest()[:8]}"
+
+
+def _load_verification(value):
+    if not value:
+        return None
+    raw = value[1:] if value.startswith("@") else value
+    try:
+        with open(raw, encoding="utf-8") as fh:
+            data = json.load(fh)
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise SystemExit(f"error: verification must be readable JSON: {exc}") from exc
+    if not isinstance(data, dict) or not isinstance(data.get("findings"), list):
+        raise SystemExit("error: verification must be an object with findings list")
+    return data
+
+
+def _artifact_digest(path, project_dir=None):
+    """Hash a file anchored to project_dir, or a git ref by resolved commit id."""
+    if not path:
+        return ""
+    candidate = path
+    if not os.path.isabs(candidate) and project_dir:
+        candidate = os.path.join(project_dir, candidate)
+    if os.path.isfile(candidate):
+        try:
+            with open(candidate, "rb") as fh:
+                return hashlib.sha256(fh.read()).hexdigest()
+        except OSError:
+            return ""
+    if project_dir:
+        # Bind a ref by its resolved object id: independent of git display config.
+        resolved = subprocess.run(
+            ["git", "-C", project_dir, "rev-parse", f"{path}^{{commit}}"],
+            capture_output=True,
+            check=False,
+        )
+        if resolved.returncode == 0 and resolved.stdout.strip():
+            return hashlib.sha256(b"commit:" + resolved.stdout.strip()).hexdigest()
+    return ""
+
+
+def _load_confirmation(value):
+    if not value:
+        return None
+    raw = value[1:] if value.startswith("@") else value
+    try:
+        with open(raw, encoding="utf-8") as fh:
+            data = json.load(fh)
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise SystemExit(f"error: confirmation must be readable JSON: {exc}") from exc
+    if not isinstance(data, dict) or not isinstance(data.get("findings"), list):
+        raise SystemExit("error: confirmation must be an object with findings list")
+    return data
+
+
+def _snapshot_revised_artifact(project_dir, task_id, revised_path):
+    """Copy a revised artifact once and return (snapshot_path, digest)."""
+    if not revised_path:
+        return "", ""
+    candidate = revised_path
+    if not os.path.isabs(candidate):
+        candidate = os.path.join(project_dir, candidate)
+    if not os.path.isfile(candidate):
+        return "", ""
+    digest = _artifact_digest(candidate, project_dir)
+    if not digest:
+        return "", ""
+    safe_task = re.sub(r"[^A-Za-z0-9._-]+", "_", str(task_id)).strip("._") or "review"
+    directory = os.path.join(project_dir, ".claude", "parallel-dev", "review-artifacts")
+    os.makedirs(directory, exist_ok=True)
+    target = os.path.join(directory, f"{safe_task}-revised-{digest[:12]}.diff")
+    if not os.path.exists(target):
+        with open(candidate, "rb") as src, open(target, "wb") as dst:
+            dst.write(src.read())
+    if _artifact_digest(target) != digest:
+        raise SystemExit("error: revised artifact snapshot digest mismatch")
+    return target, digest
+
+
+def _review_pending_path(project_dir):
+    return os.path.join(project_dir, ".claude", "parallel-dev", "review-pending.json")
+
+
+def _write_json(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(data, fh, indent=2, ensure_ascii=False)
+
+
+def _persist_review(project_dir, review_state, run_path="", provider_runs=None):
+    state_path = os.path.join(project_dir, ".claude", "parallel-dev", "loop-state.json")
+    if os.path.isfile(state_path):
+        try:
+            with open(state_path, encoding="utf-8") as fh:
+                state = json.load(fh)
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise SystemExit(f"error: unreadable loop state: {exc}") from exc
+        if not isinstance(state, dict):
+            raise SystemExit("error: unreadable loop state: expected object")
+        state["review"] = review_state
+        if isinstance(provider_runs, list):
+            state["provider_runs"] = provider_runs
+        _write_json(state_path, state)
+    if run_path and os.path.isfile(run_path):
+        try:
+            with open(run_path, encoding="utf-8") as fh:
+                record = json.load(fh)
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise SystemExit(f"error: unreadable run record: {exc}") from exc
+        if not isinstance(record, dict):
+            raise SystemExit("error: unreadable run record: expected object")
+        record["review"] = review_state
+        if isinstance(provider_runs, list):
+            record["provider_runs"] = provider_runs
+        _write_json(run_path, record)
+
+
+def _run_review_apply(
+    project_dir,
+    task_id,
+    verification_arg,
+    confirmation_arg,
+    revised_artifact,
+    original_artifact="",
+):
+    """Apply verification to a previously emitted pending review (no model call)."""
+    pending_path = _review_pending_path(project_dir)
+    if not os.path.isfile(pending_path):
+        raise SystemExit(
+            "error: --apply-verification requires a pending review state "
+            f"({pending_path})"
+        )
+    try:
+        with open(pending_path, encoding="utf-8") as fh:
+            pending = json.load(fh)
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise SystemExit(f"error: unreadable pending review state: {exc}") from exc
+    if not isinstance(pending, dict):
+        raise SystemExit("error: pending review state must be an object")
+    if pending.get("status") != "pending-verification":
+        raise SystemExit(
+            "error: pending review was already applied; refusing to rewrite history"
+        )
+    findings = pending.get("findings")
+    if not isinstance(findings, list) or not findings:
+        raise SystemExit(
+            "error: pending review findings must be a non-empty list of finding objects"
+        )
+    seen_finding_ids = set()
+    for item in findings:
+        if not isinstance(item, dict):
+            raise SystemExit("error: pending review finding must be an object")
+        fid = item.get("finding_id")
+        if not isinstance(fid, str) or not fid.strip():
+            raise SystemExit("error: pending review finding needs string finding_id")
+        if fid in seen_finding_ids:
+            raise SystemExit(f"error: duplicate pending review finding {fid}")
+        seen_finding_ids.add(fid)
+        if item.get("severity") not in ("blocker", "warning"):
+            raise SystemExit(
+                f"error: pending review finding {fid} has invalid severity"
+            )
+    pending_task = pending.get("task_id")
+    if not isinstance(pending_task, str) or not pending_task.strip():
+        raise SystemExit("error: pending review is missing task_id")
+    state_path = os.path.join(project_dir, ".claude", "parallel-dev", "loop-state.json")
+    if os.path.isfile(state_path):
+        try:
+            with open(state_path, encoding="utf-8") as fh:
+                active_state = json.load(fh)
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise SystemExit(f"error: unreadable loop state: {exc}") from exc
+        if (
+            isinstance(active_state, dict)
+            and active_state.get("task_id") != pending_task
+        ):
+            raise SystemExit(
+                "error: pending review task_id does not match active loop state"
+            )
+    original_digest = pending.get("original_artifact_sha256", "")
+    if original_digest == "":
+        pass
+    elif not isinstance(original_digest, str) or not re.fullmatch(
+        r"[0-9a-f]{64}", original_digest
+    ):
+        raise SystemExit("error: invalid pending original_artifact_sha256")
+    verification = _load_verification(verification_arg)
+    confirmation = _load_confirmation(confirmation_arg)
+    revised_path = revised_artifact or pending.get("revised_artifact", "")
+    snapshot_path, revised_digest = _snapshot_revised_artifact(
+        project_dir, pending_task, revised_path
+    )
+    if not revised_digest:
+        revised_digest = _artifact_digest(revised_path, project_dir)
+    if original_artifact:
+        supplied_original = _artifact_digest(original_artifact, project_dir)
+        if original_digest and supplied_original != original_digest:
+            raise SystemExit(
+                "error: --original-artifact digest does not match pending review original"
+            )
+        if not original_digest:
+            original_digest = supplied_original
+    validation = _validate_review(
+        findings,
+        verification,
+        confirmation=confirmation,
+        revised_artifact=snapshot_path or revised_path,
+        original_digest=original_digest,
+        revised_digest=revised_digest,
+        project_dir=project_dir,
+    )
+    review_state = {
+        "opted_in": True,
+        "findings": validation.get("findings", []),
+    }
+    _persist_review(
+        project_dir,
+        review_state,
+        "",
+        provider_runs=pending.get("provider_runs"),
+    )
+    pending["findings"] = findings
+    pending["status"] = "applied"
+    pending["review"] = review_state
+    pending["revised_artifact"] = snapshot_path or revised_path
+    pending["revised_artifact_sha256"] = revised_digest
+    _write_json(pending_path, pending)
+
+    refused = ""
+    record_error = ""
+    run_path = pending.get("run_record", "")
+    rc, out = _run_loop_state(["mark-converged"], project_dir)
+    if rc != 0:
+        refused = out
+    else:
+        rc2, out2 = _run_loop_state(["run-record"], project_dir)
+        if rc2 == 0:
+            runs_dir = os.path.join(project_dir, ".claude", "parallel-dev", "runs")
+            matches = sorted(
+                glob.glob(os.path.join(runs_dir, f"{pending_task}-*.json"))
+            )
+            if matches:
+                run_path = matches[-1]
+                pending["run_record"] = run_path
+                _write_json(pending_path, pending)
+                _persist_review(
+                    project_dir,
+                    review_state,
+                    run_path,
+                    provider_runs=pending.get("provider_runs"),
+                )
+        else:
+            record_error = out2
+    result = {
+        "review": review_state,
+        "run_record": run_path,
+        "review_convergence_refused": bool(refused),
+        "refusal": refused,
+    }
+    if record_error:
+        result["run_record_error"] = record_error
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    if refused:
+        return 3
+    if record_error:
+        return 1
+    return 0
+
+
 def _validate_findings_shape(obj):
     """Return a malformation fingerprint if the shape violates violation-log; else ''."""
     if not isinstance(obj, dict):
@@ -1313,6 +1600,227 @@ def _validate_findings_shape(obj):
     return ""
 
 
+def _canonical_verification(verification, findings):
+    if verification is None:
+        raise SystemExit(
+            "error: opted-in code review requires verify-first --verification"
+        )
+    allowed_keys = {
+        "finding_id",
+        "disposition",
+        "method",
+        "result",
+        "evidence",
+        "note",
+    }
+    finding_meta = {
+        str(f.get("finding_id")): f for f in findings if isinstance(f, dict)
+    }
+    canonical = []
+    seen_ids = set()
+    for item in verification.get("findings", []):
+        if not isinstance(item, dict) or not item.get("finding_id"):
+            raise SystemExit("error: verification finding needs finding_id")
+        fid = str(item["finding_id"])
+        if fid in seen_ids:
+            raise SystemExit(f"error: duplicate verification finding {fid}")
+        seen_ids.add(fid)
+        if set(item) - allowed_keys:
+            raise SystemExit(
+                f"error: verification contains unknown finding fields: "
+                f"{sorted(set(item) - allowed_keys)}"
+            )
+        evidence = item.get("evidence")
+        if evidence is None:
+            evidence = {}
+        if not isinstance(evidence, dict) or set(evidence) - {
+            "locator",
+            "excerpt",
+            "command",
+        }:
+            raise SystemExit("error: verification evidence shape invalid")
+        rec = {
+            "finding_id": str(item["finding_id"]),
+            "disposition": item.get("disposition"),
+            "method": item.get("method"),
+            "result": item.get("result"),
+            "evidence": {
+                key: value
+                for key, value in evidence.items()
+                if key in ("locator", "excerpt", "command")
+            },
+        }
+        meta = finding_meta.get(fid, {})
+        if meta.get("severity") in ("blocker", "warning"):
+            rec["severity"] = meta["severity"]
+        if isinstance(meta.get("provider"), str) and meta["provider"].strip():
+            rec["provider"] = meta["provider"]
+        canonical.append(rec)
+    return {"findings": canonical}
+
+
+def _has_nonempty_evidence(value):
+    if not isinstance(value, dict):
+        return False
+    excerpt = value.get("excerpt")
+    command = value.get("command")
+    return any(
+        isinstance(candidate, str) and candidate.strip()
+        for candidate in (excerpt, command)
+    )
+
+
+def _validate_review(
+    findings,
+    verification,
+    confirmation=None,
+    revised_artifact="",
+    original_digest="",
+    revised_digest="",
+    project_dir=None,
+):
+    verification = _canonical_verification(verification, findings)
+    supplied = {str(f.get("finding_id")): f for f in verification.get("findings", [])}
+    finding_ids = {str(f.get("finding_id")) for f in findings}
+    extra = set(supplied) - finding_ids
+    if extra:
+        raise SystemExit(f"error: verification has unknown finding(s): {sorted(extra)}")
+    confirmations = {}
+    if confirmation is not None:
+        if not isinstance(confirmation, dict) or not isinstance(
+            confirmation.get("findings"), list
+        ):
+            raise SystemExit("error: confirmation must have findings list")
+        for item in confirmation["findings"]:
+            if not isinstance(item, dict) or set(item) - {
+                "finding_id",
+                "method",
+                "result",
+                "artifact_sha256",
+                "evidence",
+            }:
+                raise SystemExit("error: confirmation finding shape invalid")
+            if not item.get("finding_id"):
+                raise SystemExit("error: confirmation finding needs finding_id")
+            fid = str(item["finding_id"])
+            if fid in confirmations:
+                raise SystemExit(f"error: duplicate confirmation finding {fid}")
+            confirmations[fid] = item
+        extra_confirm = set(confirmations) - finding_ids
+        if extra_confirm:
+            raise SystemExit(
+                f"error: confirmation has unknown finding(s): {sorted(extra_confirm)}"
+            )
+    for finding in findings:
+        item = supplied.get(str(finding["finding_id"]))
+        if not item:
+            raise SystemExit(f"error: missing verification for {finding['finding_id']}")
+        method = item.get("method")
+        result = item.get("result")
+        evidence = item.get("evidence") or {}
+        if method not in ("orchestrator", "second-reader", "web-verifier"):
+            raise SystemExit(
+                f"error: {finding['finding_id']} requires a valid verification method"
+            )
+        if result not in ("holds", "refuted"):
+            raise SystemExit(
+                f"error: {finding['finding_id']} requires result holds/refuted"
+            )
+        if (
+            not isinstance(evidence.get("locator"), str)
+            or not evidence["locator"].strip()
+            or not _has_nonempty_evidence(evidence)
+        ):
+            raise SystemExit(
+                f"error: {finding['finding_id']} requires evidence locator and excerpt/command"
+            )
+        for key in ("excerpt", "command"):
+            if key in evidence and not isinstance(evidence[key], str):
+                raise SystemExit(
+                    f"error: {finding['finding_id']} evidence {key} must be string"
+                )
+        disposition = item.get("disposition")
+        if disposition == "fixed" and result != "holds":
+            raise SystemExit(f"error: fixed {finding['finding_id']} requires holds")
+        proof = confirmations.get(str(finding["finding_id"]))
+        if disposition != "fixed" and proof:
+            raise SystemExit(
+                f"error: confirmation for {finding['finding_id']} requires fixed disposition"
+            )
+        if (
+            finding.get("severity") == "blocker"
+            and disposition == "fixed"
+            and not proof
+        ):
+            raise SystemExit(
+                f"error: fixed blocker {finding['finding_id']} requires revised-artifact confirmation"
+            )
+        if proof is not None:
+            if proof.get("method") not in ("second-reader", "web-verifier"):
+                raise SystemExit(
+                    f"error: confirmation for {finding['finding_id']} must be independent"
+                )
+            if proof.get("result") != "holds":
+                raise SystemExit(
+                    f"error: confirmation for {finding['finding_id']} requires holds"
+                )
+            ce = proof.get("evidence") or {}
+            if (
+                not isinstance(ce, dict)
+                or set(ce) - {"locator", "excerpt", "command"}
+                or not isinstance(ce.get("locator"), str)
+                or not ce["locator"].strip()
+                or not _has_nonempty_evidence(ce)
+            ):
+                raise SystemExit(
+                    f"error: confirmation for {finding['finding_id']} requires evidence"
+                )
+            for key in ("excerpt", "command"):
+                if key in ce and not isinstance(ce[key], str):
+                    raise SystemExit(
+                        f"error: confirmation for {finding['finding_id']} evidence {key} must be string"
+                    )
+            expected = (
+                revised_digest
+                if revised_digest
+                else (
+                    _artifact_digest(revised_artifact, project_dir)
+                    if revised_artifact
+                    else ""
+                )
+            )
+            if not expected or proof.get("artifact_sha256") != expected:
+                raise SystemExit(
+                    f"error: confirmation for {finding['finding_id']} must bind revised artifact digest"
+                )
+            if not original_digest:
+                raise SystemExit(
+                    f"error: confirmation for {finding['finding_id']} needs original artifact digest"
+                )
+            if proof.get("artifact_sha256") == original_digest:
+                raise SystemExit(
+                    f"error: confirmation for {finding['finding_id']} refers to the original revision"
+                )
+            confirmation_record = {
+                "method": proof["method"],
+                "result": proof["result"],
+                "evidence": dict(ce),
+                "artifact_sha256": expected,
+            }
+            if original_digest:
+                confirmation_record["original_artifact_sha256"] = original_digest
+            item["confirmation"] = confirmation_record
+        if disposition == "rejected" and (
+            result != "refuted" or method == "orchestrator"
+        ):
+            raise SystemExit(
+                f"error: rejected {finding['finding_id']} requires independent refutation"
+            )
+        if disposition not in ("fixed", "rejected", "escalated"):
+            raise SystemExit(f"error: {finding['finding_id']} has invalid disposition")
+    return verification
+
+
 def drive_lifecycle(
     project_dir,
     task_id,
@@ -1322,6 +1830,8 @@ def drive_lifecycle(
     embedded,
     hook_count,
     gate_fail_fp="",
+    review_state=None,
+    provider_runs=None,
 ):
     """Drive loop_state around the different-family subprocess (ADR #39, ADR #40 (g)).
 
@@ -1336,6 +1846,27 @@ def drive_lifecycle(
         rc, out = _run_loop_state(["init", "--task-id", task_id], project_dir)
         if rc != 0:
             print(f"warn: loop_state init failed (continuing): {out}", file=sys.stderr)
+        if review_state is not None:
+            state_path = os.path.join(
+                project_dir, ".claude", "parallel-dev", "loop-state.json"
+            )
+            try:
+                with open(state_path, encoding="utf-8") as fh:
+                    state = json.load(fh)
+                if not isinstance(state, dict):
+                    raise SystemExit(
+                        "error: cannot persist code-review provenance before lifecycle: "
+                        "loop state must be an object"
+                    )
+                state["review"] = review_state
+                if isinstance(provider_runs, list):
+                    state["provider_runs"] = provider_runs
+                with open(state_path, "w", encoding="utf-8") as fh:
+                    json.dump(state, fh, indent=2, ensure_ascii=False)
+            except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+                raise SystemExit(
+                    f"error: cannot persist code-review provenance before lifecycle: {exc}"
+                ) from exc
     # One inner round per different-family invocation (the subprocess IS the inner work for this leg).
     _run_loop_state(["bump-iteration"], project_dir)
     if gate_fail_fp:
@@ -1357,9 +1888,11 @@ def drive_lifecycle(
     if rc != 0:
         print(f"warn: loop_state record-outer failed: {out}", file=sys.stderr)
     run_path = ""
+    refusal = ""
     if not embedded:
         rc, out = _run_loop_state(["mark-converged"], project_dir)
         if rc != 0:
+            refusal = out
             print(f"warn: loop_state mark-converged refused: {out}", file=sys.stderr)
         else:
             rc2, _ = _run_loop_state(["run-record"], project_dir)
@@ -1369,7 +1902,7 @@ def drive_lifecycle(
                 runs_dir = os.path.join(project_dir, ".claude", "parallel-dev", "runs")
                 matches = sorted(glob.glob(os.path.join(runs_dir, f"{task_id}-*.json")))
                 run_path = matches[-1] if matches else ""
-    return run_path
+    return run_path, refusal
 
 
 def main():
@@ -1382,11 +1915,11 @@ def main():
     ap = argparse.ArgumentParser(
         description="different-family adversarial review wrapper (ADR #40)."
     )
-    ap.add_argument("--diff", required=True, help="Path/ref to the diff under review.")
+    ap.add_argument("--diff", default="", help="Path/ref to the diff under review.")
     ap.add_argument(
         "--blueprint",
-        required=True,
-        help="Authoritative blueprint ref (doc + section).",
+        default="",
+        help="Authoritative blueprint ref (doc + section); required for review runs.",
     )
     ap.add_argument("--task-id", default="hetero-review", help="loop_state task id.")
     ap.add_argument(
@@ -1531,6 +2064,36 @@ def main():
         "(ADR #41).",
     )
     ap.add_argument(
+        "--code-review",
+        action="store_true",
+        help="Opt into verify-first code-review adjudication and persistent review provenance.",
+    )
+    ap.add_argument(
+        "--verification",
+        default="",
+        help="JSON verification packet, preferably @file, required with --code-review.",
+    )
+    ap.add_argument(
+        "--confirmation",
+        default="",
+        help="Independent revised-artifact confirmation packet for fixed blockers.",
+    )
+    ap.add_argument(
+        "--revised-artifact",
+        default="",
+        help="Path to the revised artifact confirmed by --confirmation.",
+    )
+    ap.add_argument(
+        "--original-artifact",
+        default="",
+        help="Optional original artifact path for original-vs-revised digest separation.",
+    )
+    ap.add_argument(
+        "--apply-verification",
+        default="",
+        help="Apply a verification packet to a pending review without calling a model.",
+    )
+    ap.add_argument(
         "--findings-schema",
         default=FINDINGS_SCHEMA,
         help="Schema JSON passed via --json-schema (default: violation-log.schema.json).",
@@ -1541,6 +2104,12 @@ def main():
         help="Project root for loop_state state (CLAUDE_PROJECT_DIR).",
     )
     args = ap.parse_args()
+    if not args.apply_verification and not args.blueprint:
+        print("error: --blueprint is required for a review run", file=sys.stderr)
+        return 2
+    if not args.apply_verification and not args.diff:
+        print("error: --diff is required for a review run", file=sys.stderr)
+        return 2
     # The offline knobs (--dry-run-malform / --dry-run-budget) imply --dry-run — without
     # this, --dry-run-budget alone would skip run_claude's canned branch and fall through to
     # subprocess.run(None). Same footgun pre-existed for --dry-run-malform; closed here.
@@ -1565,6 +2134,38 @@ def main():
         )
         return 2
     project_dir = os.path.abspath(args.project_dir)
+    if args.code_review and not args.dry_run and args.verification:
+        print(
+            "error: live --code-review must run without --verification; "
+            "run the review first, inspect emitted finding IDs, then call "
+            "--apply-verification @packet.json",
+            file=sys.stderr,
+        )
+        return 2
+    if args.apply_verification:
+        try:
+            return _run_review_apply(
+                project_dir,
+                args.task_id,
+                args.apply_verification,
+                args.confirmation,
+                args.revised_artifact,
+                args.original_artifact,
+            )
+        except (
+            SystemExit,
+            OSError,
+            json.JSONDecodeError,
+            ValueError,
+            AttributeError,
+            KeyError,
+            TypeError,
+        ) as exc:
+            message = str(exc)
+            if message.startswith("error:"):
+                message = message[6:].strip()
+            print(f"error: {message}", file=sys.stderr)
+            return 2
 
     provider_names = [p.strip() for p in args.profile.split(",") if p.strip()]
     if not provider_names:
@@ -1678,8 +2279,8 @@ def main():
                     pass
         findings_obj = rc["findings"]
         pf = (findings_obj or {}).get("findings", []) if rc["ok"] else []
-        if len(provider_names) > 1:
-            for f in pf:
+        for f in pf:
+            if isinstance(f, dict):
                 f.setdefault("provider", name)
         per_provider.append(
             {
@@ -1705,6 +2306,46 @@ def main():
 
     # Aggregate across providers (single = classic different-family; multi = dual-/multi-different-family).
     all_findings = [f for p in per_provider for f in p["findings"]]
+    for index, finding in enumerate(all_findings):
+        finding["finding_id"] = _finding_id(finding, index)
+    verification = _load_verification(args.verification)
+    confirmation = _load_confirmation(args.confirmation)
+    live_review_pending = bool(args.code_review and not args.dry_run and all_findings)
+    if args.code_review and not args.dry_run and not all_findings:
+        verification = verification or {"findings": []}
+    if (
+        args.code_review
+        and args.dry_run
+        and verification
+        and verification.get("findings")
+    ):
+        if any(not isinstance(item, dict) for item in verification["findings"]):
+            raise SystemExit("error: verification findings must all be objects")
+        dry_findings["findings"] = [
+            {
+                "finding_id": str(item.get("finding_id")),
+                "severity": "warning",
+                "rule": "review",
+                "file": "x.py",
+                "line": 1,
+                "detail": "dry-run finding",
+                "suggestion": "review",
+            }
+            for item in verification["findings"]
+        ]
+        all_findings = dry_findings["findings"]
+    if args.code_review and not live_review_pending:
+        revised = args.revised_artifact or args.diff
+        original = args.original_artifact or args.diff
+        original_digest = _artifact_digest(original, project_dir) if original else ""
+        verification = _validate_review(
+            all_findings,
+            verification,
+            confirmation=confirmation,
+            revised_artifact=revised,
+            original_digest=original_digest,
+            project_dir=project_dir,
+        )
     # Genuine malformation = ok=False AND no degradable subtype (unparseable, or a
     # non-degradable CC error like invalid-args/auth). These surface a fingerprint + rewrite.
     malform_fps = [
@@ -1777,31 +2418,19 @@ def main():
             if c not in coverage:
                 coverage.append(c)
 
-    run_path = drive_lifecycle(
-        project_dir,
-        args.task_id,
-        verdict,
-        len(all_findings),
-        notes,
-        args.embedded,
-        hook_count,
-        gate_fail_fp=gate_fail_fp,
-    )
-
-    # Per-run substrate telemetry (ADR #52): the resolved model name, agentic turns,
-    # stream bytes, elapsed — the 2026-08-21 incident's post-hoc questions ("which
-    # model actually ran? was the stream alive?") answered IN the record.
-    # cc_stderr_tail (CC substrate diagnostics, e.g. unrecognized_model telemetry)
-    # is included when present.
     provider_runs = []
     for p in per_provider:
         run_entry = {
             "name": p["name"],
-            # The profile LAYER that won (project|bundled) — post-hoc evidence that an
-            # override occurred. The absolute path is deliberately NOT recorded:
-            # provider_runs is persisted into leg artifacts, and a machine-local path
-            # there is volatile + non-portable (proposal §3.6); the stderr shadow line
-            # carries the full path for debugging.
+            "ok": p["ok"],
+            "status": (
+                "successful"
+                if p["ok"]
+                else ("degraded" if p["error_subtype"] else "failed")
+            ),
+            "error_subtype": p["error_subtype"],
+            "fingerprint": p["fingerprint"],
+            "findings": len(p["findings"]),
             "profile_source": resolved_profiles[p["name"]][1],
             "model": p["model"],
             "assistant_events": p["assistant_events"],
@@ -1813,8 +2442,56 @@ def main():
             run_entry["cc_stderr_tail"] = p["cc_stderr_tail"][-500:]
         provider_runs.append(run_entry)
 
+    original_path = args.original_artifact or args.diff
+    original_digest = (
+        _artifact_digest(original_path, project_dir) if original_path else ""
+    )
+    if live_review_pending:
+        pending_review = {
+            "opted_in": True,
+            "findings": [
+                {"finding_id": f["finding_id"], "disposition": "unresolved"}
+                for f in all_findings
+            ],
+        }
+        pending_record = {
+            "task_id": args.task_id,
+            "findings": all_findings,
+            "original_artifact_sha256": original_digest,
+            "provider_runs": provider_runs,
+            "status": "pending-verification",
+        }
+        _write_json(_review_pending_path(project_dir), pending_record)
+        review_state = pending_review
+    else:
+        review_state = {
+            "opted_in": args.code_review,
+            "findings": verification.get("findings", []) if args.code_review else [],
+        }
+
+    run_path, lifecycle_refusal = drive_lifecycle(
+        project_dir,
+        args.task_id,
+        verdict,
+        len(all_findings),
+        notes,
+        args.embedded,
+        hook_count,
+        gate_fail_fp=gate_fail_fp,
+        review_state=review_state if args.code_review else None,
+        provider_runs=provider_runs if args.code_review else None,
+    )
+
+    review_state = {
+        "opted_in": args.code_review,
+        "findings": review_state["findings"]
+        if live_review_pending
+        else (verification.get("findings", []) if args.code_review else []),
+    }
+
     result = {
         "verdict": verdict,
+        "review": review_state,
         "degraded": degraded,
         "degraded_providers": degraded_providers,
         "findings_count": len(all_findings),
@@ -1825,7 +2502,29 @@ def main():
         "run_record": run_path,
         "provider_runs": provider_runs,
     }
+    if args.code_review:
+        if live_review_pending:
+            result["review_pending"] = True
+            result["review"]["findings"] = review_state["findings"]
+            result["apply_verification_hint"] = (
+                f"python3 {os.path.abspath(__file__)} --diff {args.diff} "
+                f"--task-id {args.task_id} --project-dir {project_dir} "
+                "--apply-verification @verification.json"
+            )
+        else:
+            result["review"]["findings"] = verification.get("findings", [])
+        _persist_review(
+            project_dir,
+            result["review"],
+            run_path,
+            provider_runs=provider_runs,
+        )
+    if lifecycle_refusal:
+        result["review_convergence_refused"] = True
+        result["refusal"] = lifecycle_refusal
     print(json.dumps(result, ensure_ascii=False, indent=2))
+    if lifecycle_refusal:
+        return 3
     return 0
 
 

@@ -53,6 +53,8 @@ Also preserved verbatim (not in the explicit contract list, but part of the subs
 - `--profile` env-var default → `HETERO_DOC_PROFILE` (was `HETERO_PROFILE`) — keeps the doc wrapper's provider selection independent from pd's. The flag name `--profile` is unchanged.
 - `--timeout` env-var default → `int(os.environ.get("HETERO_DOC_TIMEOUT", "600"))` (was a bare `default=600`) — mirrors pd's `HETERO_TIMEOUT`; keeps the per-call wait cap configurable without touching model selection (ADR #43). The flag name + the 600 default (when the env is unset) are unchanged.
 - KEPT: `--profile`, `--model`, `--budget-usd`, `--allowed-tools`, `--timeout`, `--observe-hooks`, `--round-index`, `--prior-findings`, `--findings-schema`, `--dry-run`, `--dry-run-malform`, `--dry-run-budget`.
+- Multi-provider normalization (review-v2): when more than one provider runs, every finding gains `provider=<name>` and `defect_id=<name>:<defect_id>`; `provider_runs[]` entries now also carry `ok` and `error_subtype`.
+- Review-v2 extension (2026-12-22): `--run-dir` added; `--prior-findings` is now `@file`-only and closed-packet validated; the old non-JSON synthetic-stub fallback is removed; prior packets may carry `provider` and `execution_trace`; v2 canonical same-family packet resolution uses `assemble_run.classify_file`; the canonical packet must declare `outcome_axis_respected: true` and a matching round; malformed prior/config errors return clean exit 2 without a traceback; every result carries a residual-isolation coverage line.
 
 ### Change 2 — adversarial_prompt (CODE-shaped → DOC-shaped)
 
@@ -92,7 +94,7 @@ The doc domain does NOT drive pd's `loop_state` state machine. The CSR-I4 conver
 
 - Exit code semantics. pd always exits 0 because its loop_state/driver interprets the verdict. This wrapper is STANDALONE (no loop_state — proposal Q3), so it surfaces malformation via exit 1 for the CSR-I4 subprocess contract: `0` = produced a usable result (pass OR rewrite-due-to-blocker OR degrade — read the structured fields for which); `1` = malformation (could NOT parse a usable return); `2` = argument/IO error.
 - `_extract_coverage` NEW helper. Doc-domain: the reviewer's "could not verify X" disclosures arrive as `coverage`-severity findings (the schema has NO top-level `coverage` array, unlike violation-log). The helper collects their evidence/location strings for the coverage trail. `per_provider.model_coverage` is sourced via this helper (was `(findings_obj or {}).get("coverage", [])`).
-- `_load_prior` fallback shape. On a non-JSON prior, the synthetic stub is doc-findings-shaped `[{severity, kind:"citation-error", location:"prior-findings", evidence}]` — was violation-log-shaped `[{severity, rule, detail}]`. Prior is prompt-context only (never validated); the shape change is cosmetic consistency.
+- `_load_prior` validation (review-v2): all callers require `@file` and validate the closed packet plus finding/trace shapes loudly; malformed prior never becomes a synthetic prompt finding.
 - `_resolve_profile_path` error message. Dropped the pd-specific "see model-routing.md" reference (cross-source-review has no model-routing.md). Now reads "Committed templates live in infra/scripts/profiles/.".
 - `_materialize_profile` temp suffix. `-hetero-doc-<name>.json` (was `-hetero-<name>.json`) — domain-distinct, helps debugging when both wrappers run in the same project.
 - `_materialize_profile` missing-token error message. Dropped the pd-specific "See model-routing.md." trailer. The convention-explanation body is preserved.
@@ -212,7 +214,7 @@ csr→pd port status here). Surface:
 ## CC-side additive: --round-index derivation from --prior-findings (2026-09-07)
 
 CC wrapper: `--round-index` default changed 1 → None; when unset, the round is
-derived from the prior-findings JSON's `round` field (explicit flag wins; fallback 1).
+derived from the prior-findings JSON's `round` field (explicit flag wins; fallback 1); review-v2 additionally requires `--prior-findings @file` and validates the packet before derivation.
 Driver: the sidecar-round incident (every wrapper-emitted leg event labeled round=1
 because the SKILL.md protocol command never passed the flag — deterministic default
 beat prompt compliance). pi note: pi's wrapper takes the same shape if its footers/

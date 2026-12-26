@@ -210,6 +210,12 @@ def cmd_append(args):
     try:
         parent = os.path.dirname(os.path.abspath(args.file))
         os.makedirs(parent, exist_ok=True)
+        if args.type == "run-start" and os.path.basename(args.file) == "progress.jsonl":
+            # The driver starts new reviews here. Never stamp historical replays.
+            marker = os.path.join(parent, "review-v2.json")
+            if not os.path.exists(marker) and not os.path.exists(args.file):
+                with open(marker, "x", encoding="utf-8") as out:
+                    json.dump({"review_version": 2}, out)
         with open(args.file, "a", encoding="utf-8") as fh:
             fh.write(json.dumps(event, ensure_ascii=False) + "\n")
             fh.flush()

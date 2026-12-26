@@ -130,14 +130,14 @@ Tool selection: pick the WEAKEST match semantics that still decides the question
 | --- | --- |
 | both same-family + different-family report | high-confidence; adopt |
 | same-family only | adopt (primary status) |
-| different-family only | strong signal (cross-family independent find = same-family blind spot); escalate for adjudication |
+| different-family only | verify first; fixed requires recorded evidence, rejected defect requires independent refutation, unresolved disagreement escalates to the human |
 | neither | pass |
 | different-family DEGRADED (substrate error: budget/turn cap, provider overwhelm) | adopt the same-family primary (different-family contributed nothing); `degraded:true` + a persisted `hetero-degraded-<subtype>` fingerprint distinguish it from a clean pass (ADR #41) |
 
 ## Cost model
 
 - Default item (low/medium risk): same-family reviewer only — zero added cost.
-- Opt-in item (high-stakes): same-family + different-family × ≤ cap rounds + reconciliation.
+- **Opt-in item (high-stakes): same-family + different-family × ≤ cap rounds + reconciliation.** Live code review uses `--code-review`; inspect emitted IDs and resolve with `--apply-verification @packet.json`. Rejected defects need independent refutation; a fixed Blocker needs `--confirmation @packet.json --revised-artifact <path>` with an independent `second-reader` or `web-verifier` bound to the distinct revised artifact digest.
 - Deterministic stages, author, research: unchanged (same-family) except the opt-in research-tier routing (Phase 3, P3-1).
 
 Note (ADR #42 / #41 / #52): `--budget-usd` is a runaway breaker, not an accounting figure — for non-Anthropic backends CC's `total_cost_usd` is structurally fictional (the API returns tokens, not price; the earlier "over-reports vs DeepSeek cache-aware billing" framing, ADR #40 (h)(i), was a DeepSeek-specific understatement of a general truth). It defaults to 12.0 — CC v2.1.238 prices unrecognized models at premium fallback rates (measured $0.24 for one tiny turn), so the cap fires on a mismeasure (ADR #42 amendment); the reliable provider-independent bounds are the wrapper's `--max-turns` + `--max-stream-bytes` + `--timeout` + `step_cap_S` (ADR #52); DeepSeek auto-caches (~99% hit rate via its own Context Caching — Phase 0 RESULT). A review that still trips the cap DEGRADES (`degraded:true`, persisted `hetero-degraded-error_max_budget_usd` fingerprint), not rewrites.

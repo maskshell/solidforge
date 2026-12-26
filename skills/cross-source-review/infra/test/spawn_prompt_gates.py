@@ -237,12 +237,133 @@ def main():
             "on this machine (disclosed, rule 3)"
         )
 
+    # Review-trust claim-audit behavior tests are part of this gate, not dead helpers.
+    print("Claim-audit contract:")
+    for fn in (test_claim_audit_contract, test_claim_audit_rejects_unbound_observation):
+        try:
+            fn()
+            print(f"  {fn.__name__}: PASS")
+        except Exception as exc:  # noqa: BLE001
+            FAILURES.append(f"{fn.__name__}: {exc}")
+            print(f"  {fn.__name__}: FAIL — {exc}")
+
     print(f"\n{len(PASSES)} pass, {len(FAILURES)} fail (MJ families)")
     if FAILURES:
         for f in FAILURES:
             print(f"  FAIL: {f}")
         sys.exit(1)
     sys.exit(0)
+
+
+def _claim_audit_module():
+    path = os.path.join(ROOT, "infra", "scripts", "claim_audit.py")
+    spec = importlib.util.spec_from_file_location("claim_audit", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _claim_audit_fixture():
+    scratch = os.path.join(REPO, "workspace", "scratch")
+    os.makedirs(scratch, exist_ok=True)
+    td = tempfile.mkdtemp(dir=scratch, prefix="claim-audit-")
+    os.makedirs(os.path.join(td, "inputs"), exist_ok=True)
+    artifact = "# Artifact\nClaim one is explicit.\n"
+    authority = "# Authority\nAuthority says claim one.\n"
+    import hashlib
+
+    ah = hashlib.sha256(artifact.encode()).hexdigest()
+    uh = hashlib.sha256(authority.encode()).hexdigest()
+    with open(os.path.join(td, "inputs", "1-same-artifact.md"), "w") as fh:
+        fh.write(artifact)
+    with open(os.path.join(td, "inputs", "1-same-authority.md"), "w") as fh:
+        fh.write(authority)
+    return td, ah, uh, artifact, authority
+
+
+def test_claim_audit_contract():
+    ca = _claim_audit_module()
+    td, ah, uh, artifact, authority = _claim_audit_fixture()
+    os.makedirs(os.path.join(td, "claims"), exist_ok=True)
+    with open(os.path.join(td, "claims", "blind-map.json"), "w") as fh:
+        json.dump({"opening_artifact_sha256": ah, "claims": ["C1 — Claim one"]}, fh)
+    with open(os.path.join(td, "claims", "shared-map.json"), "w") as fh:
+        json.dump({"claims": ["C1 — Claim one", "C2 — Missing"]}, fh)
+    with open(os.path.join(td, "claims", "observations.jsonl"), "w") as fh:
+        fh.write(
+            json.dumps(
+                {
+                    "claim": "C1 — Claim one",
+                    "round": 1,
+                    "side": "same",
+                    "quote": "Claim one is explicit.",
+                    "artifact_sha256": ah,
+                    "authority_sha256": uh,
+                }
+            )
+            + "\n"
+        )
+    result = ca.collect(
+        td,
+        ["C1 — Claim one", "C2 — Missing"],
+        [
+            {
+                "same_findings": [],
+                "hetero_findings": [],
+                "hetero_status": "not-run",
+                "inputs": {"same": {"artifact_sha256": ah, "authority_sha256": uh}},
+            }
+        ],
+        {"outcome": "converged"},
+    )
+    assert result["covered"] == ["C1 — Claim one"]
+    assert result["observations"][0]["side"] == "same"
+    assert result["map_differences"] == {
+        "only_blind": [],
+        "only_shared": ["C2 — Missing"],
+    }
+
+
+def test_claim_audit_rejects_unbound_observation():
+    ca = _claim_audit_module()
+    td, ah, uh, _, _ = _claim_audit_fixture()
+    os.makedirs(os.path.join(td, "claims"), exist_ok=True)
+    with open(os.path.join(td, "claims", "blind-map.json"), "w") as fh:
+        json.dump({"opening_artifact_sha256": ah, "claims": ["C1"]}, fh)
+    with open(os.path.join(td, "claims", "shared-map.json"), "w") as fh:
+        json.dump({"claims": ["C1"]}, fh)
+    with open(os.path.join(td, "claims", "observations.jsonl"), "w") as fh:
+        fh.write(
+            json.dumps(
+                {
+                    "claim": "C1",
+                    "round": 1,
+                    "side": "same",
+                    "quote": "not in snapshot",
+                    "artifact_sha256": ah,
+                    "authority_sha256": uh,
+                }
+            )
+            + "\n"
+        )
+    try:
+        ca.collect(
+            td,
+            ["C1"],
+            [
+                {
+                    "same_findings": [],
+                    "hetero_findings": [],
+                    "hetero_status": "ok",
+                    "inputs": {"same": {"artifact_sha256": ah, "authority_sha256": uh}},
+                }
+            ],
+            {},
+        )
+    except ValueError as exc:
+        assert "quote" in str(exc)
+    else:
+        raise AssertionError("unbound observation accepted")
 
 
 if __name__ == "__main__":

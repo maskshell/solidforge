@@ -239,7 +239,9 @@ python3 <plugin-root>/skills/parallel-development/infra/scripts/hetero_review.py
 
 省略 `--profile`——wrapper 从 `HETERO_PROFILE`（`<project>/.env.solidforge` / 环境变量，逗号列表 = 双异源，默认 deepseek）解析提供方；硬编码 `--profile` 会静默丢弃所有其他已配置提供方（ADR #48/#5）。
 
-调和：双方都报 → 高置信采纳；仅同源 → 采纳；**仅异源 → 强信号，升级**；都无 → 通过。上面的一次性命令是一趟异源腿；**多轮辩论由编排器驱动**（编排器交替同源 ↔ 异源腿，经 `loop_state` 计轮）。触顶未收敛的辩论由编排器记为 `adversarial-stalemate`（经 `loop_state`）并升级给你——绝不静默选边。**无代码变更添加提供方**：把 `.llm-provider.<name>.json` 放在项目根目录 + 设 `<大写名>_ANTHROPIC_AUTH_TOKEN`（arm 会 gitignore 它；该文件覆盖插件内置模板）。**双异源**：`--profile deepseek,qwen-token-plan-cn`。决策锚点：ADR #40；策略：[model-routing.md](skills/parallel-development/references/model-routing.md)。
+新建评审运行使用 review-v2 不可变快照与核实/主张审计工件；参见 `skills/cross-source-review/references/review-trust.md` 与 `claim-audit.md`。PD 代码审查分两步（`--code-review` 后 `--apply-verification`，修复 blocker 需 `--confirmation`）。
+
+调和：双方都报 → 高置信采纳；仅同源 → 采纳；**仅异源 → 先核实**（修复要有证据，拒绝缺陷要有独立反证，未决分歧升级给人）；都无 → 通过。上面的一次性命令是一趟异源腿；**多轮辩论由编排器驱动**（编排器交替同源 ↔ 异源腿，经 `loop_state` 计轮）。触顶未收敛的辩论由编排器记为 `adversarial-stalemate`（经 `loop_state`）并升级给你——绝不静默选边。**无代码变更添加提供方**：把 `.llm-provider.<name>.json` 放在项目根目录 + 设 `<大写名>_ANTHROPIC_AUTH_TOKEN`（arm 会 gitignore 它；该文件覆盖插件内置模板）。**双异源**：`--profile deepseek,qwen-token-plan-cn`。决策锚点：ADR #40；策略：[model-routing.md](skills/parallel-development/references/model-routing.md)。
 
 ## 可选：异源 harness 评审席位（跨族对抗审查）
 
