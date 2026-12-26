@@ -332,7 +332,7 @@ model drafts, human + facts rule.
 - (i) demand non-trivial: PASS (part 1).
 - (ii) replay quality pass on BOTH candidates: PASS (A decisive, B pass with
   disclosed draft-gap class).
-- (iii) dispatch-remote-control proposal ruled: OPEN (maintainer).
+- (iii) dispatch-remote-control proposal ruled: CLOSED (main PD ADR #88, 2026-12-26 — shelved, not merged).
 - (iv) orchestrator not-list drafted + csr-converged: OPEN (pre-build work;
   contents defined in packet §4).
 
