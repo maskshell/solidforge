@@ -28,6 +28,7 @@ Cases:
   12. argv MCP isolation (pd ADR #74): _claude_argv carries --strict-mcp-config
      in BOTH spawn modes — the child loads ZERO MCP servers; a host machine's
      blocking MCP server (consent-dialog class) must never hang a leg.
+  13. adversarial_prompt whole-surface assert (PD ADR #92; spec L6 arm (a)): the rules cited in full, the declared ambient channel NOTE, the repo-state routing paragraph, the hunt-targets framing IFF prior findings, the round token; a needle-stripped prompt is REFUSED by the wrapper's own assert (mutation probes).
 
 Run: python3 infra/test/hetero_review_wiring.py
 """
@@ -2000,6 +2001,43 @@ def check_finding_id_is_stable():
     print("  finding identity is deterministic across calls: PASS")
 
 
+def check_adversarial_prompt_assert():
+    """Case 13 (PD ADR #92; spec L6 arm (a)): adversarial_prompt returns a
+    whole-surface-asserted prompt — rules in full, declared ambient channel,
+    repo-state routing paragraph, hunt-targets framing IFF prior findings, round
+    token — and a needle-stripped prompt is REFUSED (mutation probes)."""
+    p = h.adversarial_prompt("/tmp/d.diff", "/tmp/b.md", None, 1)
+    base_needles = [
+        "rule 3 — never silent",
+        "rule 4 — heuristics are advisory",
+        "declared ambient channel",
+        "Repo-state routing (csr ADR #21)",
+    ]
+    for needle in base_needles:
+        assert needle in p, f"missing needle {needle!r}"
+    assert "rule 3/4" not in p, "bare rule 3/4 citation survived in the prompt tail"
+    assert "Round 1." in p, "round token missing"
+    p_prior = h.adversarial_prompt("/tmp/d.diff", "/tmp/b.md", [{"a": 1}], 2)
+    assert "already found:" in p_prior and "already found:" not in p
+    for needle in base_needles:
+        stripped = p.replace(needle, "STRIPPED")
+        try:
+            h._assert_adversarial_prompt(stripped, None)
+            raise AssertionError(f"assert accepted a prompt with {needle!r} stripped")
+        except ValueError:
+            pass
+    try:
+        h._assert_adversarial_prompt(p_prior, None)
+        raise AssertionError("assert accepted prior framing with prior_findings=None")
+    except ValueError:
+        pass
+    try:
+        h._assert_adversarial_prompt(p_prior, [{"a": 1}])
+    except ValueError as exc:
+        raise AssertionError(f"valid prior prompt rejected: {exc}") from exc
+    print("  adversarial_prompt whole-surface assert + mutation probes: PASS")
+
+
 def main():
     print("hetero_review.py ↔ loop_state wiring (ADR #40 Phase 1):")
     failures = []
@@ -2043,6 +2081,7 @@ def main():
         check_confirmation_requires_original_digest_and_string_evidence,
         check_finding_id_is_stable,
         check_cli_confirmation_binds_revised_artifact_and_rejects_original,
+        check_adversarial_prompt_assert,
     ):
         try:
             fn()

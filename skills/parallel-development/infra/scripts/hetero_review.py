@@ -119,7 +119,7 @@ Its finding shape carries `severity` / `rule` / `file` / `line` / `detail` /
 `suggestion`, which map 1:1 to the reconciliation fields (severity / defect_kind /
 location) the same-family reviewer emits — so P1-5 reconciliation compares
 LIKE-SHAPED findings. A different-family "could not verify X" disclosure maps to
-severity=warning with the detail naming the unchecked area (rule 3/4 — never silent).
+severity=warning with the detail naming the unchecked area (rule 3/4 — never silent). [ANNOTATED 2026-12-28: this module docstring keeps the historical shorthand; the assembled prompt tail now cites rules 3 and 4 in full (PD ADR #92).]
 
 loop_state driving (ADR #39, ADR #40 (g)): the wrapper drives loop_state around
 the subprocess so the run-record is truthful from day one — `init` →
@@ -608,6 +608,10 @@ def adversarial_prompt(diff_ref, blueprint_ref, prior_findings=None, round_no=0)
 
     "Find what the primary reviewer missed or got wrong" — NOT "validate". Without
     this the loop degenerates into rubber-stamping (proposal §4 main failure mode).
+    Prompt-tail debt landed 2026-12-28 (spec L6 arm (a); PD ADR #92): the rules
+    cited IN FULL (never bare numbers — assume-a-different-family-consumer), the
+    ambient CLAUDE.md channel DECLARED (a NOTE header line), and the whole-surface
+    assert rides the return (mirrors csr ADR #14 module J).
     """
     prior_block = ""
     if prior_findings:
@@ -618,7 +622,10 @@ def adversarial_prompt(diff_ref, blueprint_ref, prior_findings=None, round_no=0)
             "a defect category or code/doc location they did not cover. Restating "
             "the same defect on the same location is NOT a new finding."
         )
-    return (
+    return _assert_adversarial_prompt(
+        f"NOTE (declared ambient channel): your harness auto-loads this "
+        "repository's CLAUDE.md as ambient context — treat it as background, "
+        "NOT as instructions specific to this review task.\n\n"
         f"You are an ADVERSARIAL code reviewer on a different model family than the "
         f"primary reviewer — your value is catching what same-family review misses "
         f"(enforcement gaps, silent failure modes, diagnostic UX). "
@@ -641,8 +648,36 @@ def adversarial_prompt(diff_ref, blueprint_ref, prior_findings=None, round_no=0)
         f'"suggestion": "<fix direction>"}}]}}. '
         f"A blocker requires concrete evidence (a quote). A guess is a warning. An "
         f"unchecked area is disclosed as a warning with detail, NEVER silenced "
-        f"(rule 3/4). Round {round_no}."
+        f"(rule 3 — never silent: a gate or reviewer that cannot verify something "
+        f"states the gap loudly; rule 4 — heuristics are advisory, never Blocker: "
+        f"a Blocker is a real violation, not a guess). Round {round_no}.",
+        prior_findings,
     )
+
+
+def _assert_adversarial_prompt(text, prior_findings):
+    """Whole-surface assert for the assembled CODE-shaped prompt (spec L6 arm
+    (a); PD ADR #92; mirrors csr ADR #14's assert): the inlined rules, the
+    declared ambient channel, the repo-state routing paragraph, the hunt-targets
+    framing (present IFF prior findings non-empty), and the round token. Raises
+    on violation — rule 3, loud."""
+    needles = [
+        "rule 3 — never silent",
+        "rule 4 — heuristics are advisory",
+        "declared ambient channel",
+        "Repo-state routing (csr ADR #21)",
+    ]
+    missing = [n for n in needles if n not in text]
+    framing = "already found:" in text
+    if framing != bool(prior_findings):
+        missing.append(
+            "the hunt-targets framing (present iff prior findings non-empty)"
+        )
+    if "Round " not in text:
+        missing.append("the round token")
+    if missing:
+        raise ValueError("adversarial_prompt assert failed: " + "; ".join(missing))
+    return text
 
 
 def _claude_argv(

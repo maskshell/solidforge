@@ -300,7 +300,7 @@ minor-divergence bullet above). Surface (the project-root-profile proposal
   is deliberately NOT persisted (a volatile machine-local field in artifacts a
   downstream evidence pipeline consumes; `source` + the name make the path
   derivable, and the stderr line carries it for debugging).
-- 2026-10-08 (module J, csr ADR #14): the prompt-tail rules citation inlined IN FULL ("rule 3 — never silent: ...; rule 4 — heuristics are advisory, never Blocker: ..." replacing the bare "(rule 3/4)") and the ambient CLAUDE.md channel DECLARED (a NOTE header line in the assembled prompt) — pd's `hetero_review.py` still carries its own bare-citation form; the whole-surface assert (`_assert_adversarial_prompt`) is csr-side only for now (pd adopts on its next wrapper change — the same arm-(c)-expiry rule applies there).
+- 2026-10-08 (module J, csr ADR #14): the prompt-tail rules citation inlined IN FULL ("rule 3 — never silent: ...; rule 4 — heuristics are advisory, never Blocker: ..." replacing the bare "(rule 3/4)") and the ambient CLAUDE.md channel DECLARED (a NOTE header line in the assembled prompt) — pd's `hetero_review.py` still carries its own bare-citation form; the whole-surface assert (`_assert_adversarial_prompt`) is csr-side only for now (pd adopts on its next wrapper change — the same arm-(c)-expiry rule applies there). [LANDED 2026-12-28 — pd arm (a): hetero_review.adversarial_prompt() inlines rules 3/4 in full, declares the ambient CLAUDE.md channel, and self-asserts (PD ADR #92); ODP-2 gate in both self-tests (csr ADR #36); prompt-content-spec v4.]
 
 ## csr-only extension (pd ADR #75 / csr ADR #18, 2026-12-03) — round-diff injection (substrate-determinism v1)
 

@@ -53,6 +53,7 @@ scripts:
      (absent = not passed = route default applies — the MAX_THINKING_TOKENS-
      shaped half). Closes the silent-filter refactor path that checks 7-13
      cannot see.
+  16. adversarial-prompt base-needle mutation probes (spec L6 AC-7 arm (a); ODP-2 gate, csr ADR #36) — the csr wrapper's adversarial_prompt self-asserts its base needles (rules 3/4 in full, declared ambient channel, repo-state routing paragraph, hunt-targets framing IFF prior findings, round token); stripping ANY needle must make the assert raise (a needle in the list alone does not observe the raise — the csr ADR #21/#23 mutation-probe pattern).
 
 Usage:
     python3 infra/test/hetero_doc_guards.py
@@ -215,7 +216,7 @@ def _run_hetero(args, cwd, env):
 
 
 def run():
-    """Twenty checks. Returns (findings, coverage)."""
+    """Twenty-one checks. Returns (findings, coverage)."""
     coverage = [
         "hetero-doc-guards (BLOCKER, rule 4 codifiable): the ADR #52 substrate "
         "guards — argv surface, streamed telemetry + heartbeat, byte-cap "
@@ -972,6 +973,54 @@ def run():
             findings,
             coverage,
         )
+
+    # --- check 16: adversarial-prompt base-needle mutation probes ----------
+    # (spec L6 AC-7 arm (a); ODP-2 gate landed 2026-12-28, csr ADR #36): the
+    # csr wrapper's adversarial_prompt self-asserts its base needles; stripping
+    # any one must trip the assert.
+    p16 = mod.adversarial_prompt("doc.md", "auth", round_no=1)
+    p16_prior = mod.adversarial_prompt("doc.md", "auth", [{"a": 1}], round_no=2)
+    base16 = [
+        "rule 3 — never silent",
+        "rule 4 — heuristics are advisory",
+        "declared ambient channel",
+        "Repo-state routing (csr ADR #21)",
+    ]
+    parts16 = {
+        "needles-present": all(n in p16 for n in base16),
+        "no-bare-34": "rule 3/4" not in p16,
+        "framing-iff": ("already found:" in p16_prior)
+        and ("already found:" not in p16),
+        "round-token": "Round 1." in p16,
+    }
+    for n16 in base16:
+        try:
+            mod._assert_adversarial_prompt(p16.replace(n16, "STRIPPED"), None)
+            parts16[f"mut-{n16[:16]}"] = False
+        except ValueError:
+            parts16[f"mut-{n16[:16]}"] = True
+    try:
+        mod._assert_adversarial_prompt(p16_prior, None)
+        parts16["mut-framing"] = False
+    except ValueError:
+        parts16["mut-framing"] = True
+    try:
+        mod._assert_adversarial_prompt(p16_prior, [{"a": 1}])
+        parts16["valid-prior-passes"] = True
+    except ValueError:
+        parts16["valid-prior-passes"] = False
+    ok16 = all(parts16.values())
+    _check(
+        "adversarial-prompt-assert-mutation",
+        ok16,
+        f"parts={parts16}",
+        "adversarial_prompt must self-assert its base needles (rules in full, "
+        "declared ambient channel, repo-state routing, framing IFF prior, round "
+        "token); a needle-stripped prompt must raise (spec L6 AC-7 arm (a), "
+        "ODP-2 gate, csr ADR #36)",
+        findings,
+        coverage,
+    )
 
     return findings, coverage
 
