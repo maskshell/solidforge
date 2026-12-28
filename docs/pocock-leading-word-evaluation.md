@@ -1,7 +1,7 @@
 # Pocock "leading word" interview — evaluation for SolidForge
 
 > Source: The Pragmatic Engineer episode "AI Skills with Matt Pocock" (host Gergely Orosz; page published 2026-09-17, fetched + vendored 2026-09-19); mattpocock/skills repo (fetched + vendored 2026-09-19).
-> Status: PROPOSAL — under cross-source-review. Run: `workspace/cross-source-review/runs/20260919-174837-pocock-leading-word/` (gitignored). Whether to ADOPT any candidate is outcome-axis — human.
+> Status: PROPOSAL — under cross-source-review. Run: `workspace/cross-source-review/runs/20260919-174837-pocock-leading-word/` (gitignored). Whether to ADOPT any candidate is outcome-axis — human. [ANNOTATED 2026-12-27: CONVERGED — csr record substantive_converged=true; the action set lives in docs/pocock-leading-word-dispositions.md (supersedes this doc's recommendation layer per its header). "under cross-source-review" above is pre-convergence text.]
 > Provenance: research session 2026-09-19, materialized as a csr artifact. External evidence is vendored verbatim under the run's `authority/` dir (`index.md` lists per-file provenance); grounding tiers in §3.
 
 ## 1. What the material is (decomposition)

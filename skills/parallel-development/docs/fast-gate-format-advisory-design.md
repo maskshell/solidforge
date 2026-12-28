@@ -1,6 +1,6 @@
 # Fast-Gate: Split Lint (Blocker) from Format (Advisory) — Design
 
-Status: pre-convergence. Pipeline target: `psv(gate) → csr → psv(full) → bc → pd`.
+Status: pre-convergence. Pipeline target: `psv(gate) → csr → psv(full) → bc → pd`. [ANNOTATED 2026-12-27: CLOSED — csr-converged (4 same-family rounds; fast-gate-format-advisory.convergence.md) and landed as Option C in pd ADR #50 (fast_gate.py format stratification, commit 41079d8); later amended by ADR #85/#86.]
 Authority: self-contained design proposal. Internal claims are verified against solidforge source (file:line cited). External claims are cited inline in §8 and are the admissible surface for psv.
 Owner: outcome-axis — human (whether demoting format is the right call is a human judgment; this doc converges the PROCESS axis only).
 

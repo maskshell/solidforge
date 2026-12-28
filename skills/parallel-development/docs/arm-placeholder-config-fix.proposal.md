@@ -2,6 +2,7 @@
 
 > Status: csr round-1 reconciled (same-family 4 + 异源 7 findings, all adopted after independent
 > verification); round-2 confirm pending. Process-axis only; soundness human.
+> [ANNOTATED 2026-12-27: CLOSED — round-2 substantive_converged=true (arm-placeholder-config-fix.convergence.md); landed ACF-I0..I5 (commits 09c1ca8, 1909bc3); recorded as pd ADR #49.]
 
 ## 1. Problem
 

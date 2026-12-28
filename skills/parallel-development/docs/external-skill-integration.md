@@ -1,6 +1,6 @@
 # External-Skill Integration into the Convergence Loop
 
-- Status: Design (not yet implemented). Build plan recorded below.
+- Status: Design (not yet implemented). Build plan recorded below. [ANNOTATED 2026-12-27: IMPLEMENTED — references/external-skills.md + infra/scripts/*_adapter.py (impeccable_detect, spectral, semgrep, vale, stc, oasdiff, license, iac); pd ADR #21 (commit 747ae77); the "not yet implemented" status above is pre-landing text.]
 - Date: 2026-06-24 (rev7: PIVOT → Impeccable; rev8: review fixes; rev9: detect --json schema resolved — open item closed).
 - Scope: `skills/parallel-development/`. First registered instance: **Impeccable** (`pbakaus/impeccable`).
 

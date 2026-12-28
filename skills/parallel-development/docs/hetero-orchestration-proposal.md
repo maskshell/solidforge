@@ -11,6 +11,8 @@ anchors:
 
 > **Status: PROPOSAL — Phase 0 (measurement gate) has NOT run.** Do not implement past Phase 0 until it proves BOTH (a) 异源 incremental value over same-source AND (b) cross-family tool-call reliability. The decision is ADR #40; this doc is the operational plan.
 
+[ANNOTATED 2026-12-27: Phase 0 ran and PROCEEDED (both gates PASS — §6 Phase 0 RESULT); Phase 1–3 landed (hetero_review.py, model-routing.md, ADR #40). The "Phase 0 has NOT run" sentence directly above is pre-Phase-0 text. Residual: ADR #40(h) stateless-vs-reuse A/B remains deferred (hetero-orchestration-iteration-plan.md §9).]
+
 ## 1. Goal & constraints
 
 - **Goal**: let the convergence loop run a **per-stage heterogeneous adversarial review** — a different model family (异源) as an additive second opinion on the same-source reviewer — operationalizing ADR #38's orthogonal 异源 axis without waiting for mutation testing.

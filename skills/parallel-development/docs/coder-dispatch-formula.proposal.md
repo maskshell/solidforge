@@ -1,5 +1,7 @@
 # Proposal: subagent_type dispatch formula at the plan-driven decision point
 
+> Status: IMPLEMENTED — pd ADR #55 (commit 5d0b493): plan-driven-mode.md step-4 dispatch table + step-5 security-specialist carve-out.
+
 Fix target: `skills/parallel-development/references/plan-driven-mode.md`, chaining-loop steps 4 and 5.
 
 ## Context (the drift)

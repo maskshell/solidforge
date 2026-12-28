@@ -25,17 +25,17 @@
 | **cross-source-review**（csr） | 收敛——驱动同源 + 异源交叉评审，将文档驱动至实质收敛 | "cross-review this requirements doc"、"converge this design doc"、"different-family review this wiki page" |
 | **blueprint-crafting**（bc） | 规格化——收敛的规范、架构设计、迭代计划 | "author a spec for …"、"author an arch-design for …"。撰写步承载 clean-cut 纪律（一文一主张域；事实只述一次、余处锚点引用；冻结前跨节失同步自查——bc ADR #20）与外部呈现行为分类规则（API 存在 ≠ 呈现行为；无可抓取文档的呈现主张一律转 spike 或实验开放 ODP，禁写为已满足假设；变更触到的每个用户可见面 ≥1 条观察型 AC——bc ADR #21）。用户裁决时刻以决策包（decision packet）到达——建议先行；承重且依赖证据的决策先跑证据收集再发问；策略类决策用 SWOT 表（bc ADR #22）。 |
 | **parallel-development**（pd） | 实现——代码经双环收敛 | "implement …"、"fix …"、"refactor …" |
-| **primary-source-verification**（psv） | 核验——逐条已引用源核验（可叠加结果轴层，非顺序；门模式：rule-13 条件成立时，承重子集 GO/NO-GO 先于 csr） | "verify this doc's citations against primary sources"、"fact-check this spec's arXiv claims" |
+| **primary-source-verification**（psv） | 核验——逐条已引用源核验（可叠加结果轴层，非顺序；门模式：psv 触达条件成立时，承重子集 GO/NO-GO 先于 csr） | "verify this doc's citations against primary sources"、"fact-check this spec's arXiv claims" |
 | **prior-art-search** | 碰撞检测——为文档的新颖性 claim 搜寻未引用先例（可叠加结果轴层） | "does this paper overclaim novelty"、"hunt uncited prior art for these novelty claims"、"is this framing already in the literature" |
 
 ```text
 csr（收敛文档）→ bc（规格化）→ 冻结规范 → pd（实现）→ 收敛代码
 psv（逐条核验已引用 claim vs 其 fetched 源）——可叠加结果轴层；csr 之后的全量 M 记录为权威
-psv-gate（承重子集，GO/NO-GO）——可选，rule-13 条件成立时在 csr 之前；门记录不是覆盖率记录
+psv-gate（承重子集，GO/NO-GO）——可选，psv 触达条件成立时在 csr 之前；门记录不是覆盖率记录
 prior-art-search（为每条 NOVELTY claim 搜寻未引用先例）——第二条可叠加结果轴层
 ```
 
-psv 与 prior-art-search 是两条结果轴腿——都可叠加，都可在任意文档上运行，在 csr 之后或旁边。psv 另有**门模式**：rule-13 条件成立时（承重引用 + 可 fetch 源），以承重 claim 子集**先于 csr** 运行——门的 GO/NO-GO 是批次信号，**不是**覆盖率记录；权威覆盖率披露只来自 csr 之后的全量 M 运行。psv = 向后-已引用（每个被引源是否真的支持该 claim？）；prior-art-search = 向后-未引用（可找到的先例是否已提出文档未引用的新颖性 claim？）。二者可组合（高风险文档可两者都跑）；永不合并；两者都不输出真值/新颖性布尔（`oracle_verified_under_known_coverage` / `collisions_under_known_coverage`；永不 `correctness_converged` / `novel_confirmed`）。
+psv 与 prior-art-search 是两条结果轴腿——都可叠加，都可在任意文档上运行，在 csr 之后或旁边。psv 另有**门模式**：psv 触达条件成立时（承重引用 + 可 fetch 源；定义见 psv SKILL.md 的门模式段落），以承重 claim 子集**先于 csr** 运行——门的 GO/NO-GO 是批次信号，**不是**覆盖率记录；权威覆盖率披露只来自 csr 之后的全量 M 运行。psv = 向后-已引用（每个被引源是否真的支持该 claim？）；prior-art-search = 向后-未引用（可找到的先例是否已提出文档未引用的新颖性 claim？）。二者可组合（高风险文档可两者都跑）；永不合并；两者都不输出真值/新颖性布尔（`oracle_verified_under_known_coverage` / `collisions_under_known_coverage`；永不 `correctness_converged` / `novel_confirmed`）。
 
 csr 是 **bc 上游**的收敛层（也可独立复用）：它驱动同源（fresh-context）+ 异源（different-family，跨族，如 DeepSeek）多轮评审，把文档类工件——bc 之前的需求输入、设计文档、wiki 页——驱动至**实质收敛**（核心 claim 覆盖核验 AND 连续 ≥2 轮无新 Blocker；注意：收敛不是「零 finding」）。bc 可对草案调用 csr 做异源一轮。csr 不是代码评审（pd）、规格创作（bc）或研究收集（bc 的 researcher）；它收敛**过程轴**质量（结构良好、内部一致、引用准确），绝不裁决文档是否「正确」（结果轴——人工）。其收敛记录可审计：每轮内嵌经调和的 findings + 逐条处置（发现了什么、做了什么处理）。配置与自定义提供方（自定义提供方是项目根目录的 `.llm-provider.<name>.json` 文件——无需改动插件目录）：[csr install.md](skills/cross-source-review/references/install.md)。
 
@@ -56,7 +56,7 @@ psv 是**可选且可叠加**的，不是必需阶段。仅对**高风险、引�
 1. **`/cross-source-review`** — 过程轴：结构良好、内部一致、引用结构化、覆盖完整（recall 基）。
 2. **`/primary-source-verification`** — 结果轴可裁决面：每条引用 claim 对其 **fetched** 源核验（`verified` / `refuted` / `narrowed` / `unverifiable`）+ 诚实 `oracle_verified_under_known_coverage` 披露（fetch 基）。
 
-**顺序（rule-13 文档）：`psv(gate) → csr → psv(full M) → bc`**——门先行（廉价前提检查；NO-GO → 在 csr 投资前返工源），全量 M 在 csr 后（权威）。非 rule-13 文档：`csr → psv → bc` 不变（psv 为可选插入，非固定管线阶段）。psv 抓到 csr recall 基腿会漏的引用张冠李戴（它以此方式在同类技能的设计文档里发现过真实缺陷）；csr 抓 psv 抓不到的结构缺口。psv 的 finding 回喂 csr 再收敛。两者都不裁决文档是否 *正确*——那保持人工。
+**顺序（满足 psv 触达条件的文档）：`psv(gate) → csr → psv(full M) → bc`**——门先行（廉价前提检查；NO-GO → 在 csr 投资前返工源），全量 M 在 csr 后（权威）。不满足条件的文档：`csr → psv → bc` 不变（psv 为可选插入，非固定管线阶段）。psv 抓到 csr recall 基腿会漏的引用张冠李戴（它以此方式在同类技能的设计文档里发现过真实缺陷）；csr 抓 psv 抓不到的结构缺口。psv 的 finding 回喂 csr 再收敛。两者都不裁决文档是否 *正确*——那保持人工。
 
 **另一条结果轴层 — `/prior-art-search`：** psv 检查文档的*已引用*源，prior-art-search 则为文档的**新颖性** claim（"we introduce X"、"first to Y"、"no prior art"）搜寻*未引用*先例。用于新颖性框架可能过度主张的高风险文档——设计论文、研究文档——与 psv 并行或替代。prior-art-search 输出 `collisions_under_known_coverage`（N 碰撞 / U 未引用相关 / C 搜索内清晰 / I 不确定，of M），永不输出 `novel_confirmed`（证据缺失极限：零碰撞结果是「所搜范围内无碰撞」，不是「新颖」）。其 oracle——可搜索的先例语料——在两层上弱于 psv 的 fetched 源（比较侧 + 选择侧），这正是它止步于覆盖率披露的原因。
 

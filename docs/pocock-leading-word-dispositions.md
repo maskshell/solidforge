@@ -1,6 +1,6 @@
 # Pocock dispositions — re-audited action set
 
-> Status: PROPOSAL — under cross-source-review. Run: `workspace/cross-source-review/runs/20260920-152901-pocock-dispositions/` (gitignored). Executing any action is outcome-axis — human.
+> Status: PROPOSAL — under cross-source-review. Run: `workspace/cross-source-review/runs/20260920-152901-pocock-dispositions/` (gitignored). Executing any action is outcome-axis — human. [ANNOTATED 2026-12-27: CONVERGED + PARTIALLY EXECUTED — csr-converged 2026-09-20 (29 findings, 25 fixed / 4 rejected); A′ wrong-from-birth citation sweep landed (commit ed6b5fc); B C10–C11 backlog registration landed (commit acb29cc); C (governance edits: CLAUDE.md rule-10 term-provenance bullet, prompt-content-spec D2-b/D3) remains DEFERRED — trigger: next natural rule-10/spec touch.]
 > Parent artifact: `docs/pocock-leading-word-evaluation.md` (committed b5af767; its own csr record stands — this doc does not reopen it).
 > Provenance: the 2026-09-19 conversational recommendation layer ABOVE the parent evaluation carried three misdiagnoses, re-audited 2026-09-20 (§1). This doc supersedes that recommendation set. Its load-bearing facts are orchestrator-verified via grep/git; the raw outputs are vendored at the run's `authority/verification-snapshot.md`.
 

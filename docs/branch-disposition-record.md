@@ -6,12 +6,12 @@ This record preserves the FP6 decision evidence for the remaining local branches
 
 - Close `dispatch-remote-control` (`1b8f122`) without merging: its historical ADR #78 records the 2026-11-13 maintainer ruling that the remote-control line is SHELVED because its daily surface spends attention operating the plane instead of adjudicating work. PD ADR #88 records the closure on main.
 - Close `selfevolution-orchestrator-packet` (`7a2048f`) by landing its cheap half on main: `tools/triage_leg.py`, `docs/selfevolution-orchestrator-record.md`, and CSR ADR #34. The expensive orchestrator build remains gated on the dispatch ruling, not-list convergence, and a recurrence trigger.
-- Close the `item/t5-terminology-row` chain as part of the shelved dispatch line: `item/t5-terminology-row`, `r3`, and `r4` are ancestors of `dispatch-remote-control`; `r2` carries the terminology note `bec36c8` tied to the shelved proposal and is not merged to main.
+- Close the `item/t5-terminology-row` chain as part of the shelved dispatch line: `item/t5-terminology-row`, `r3`, and `r4` are ancestors of `dispatch-remote-control`; `r2` carries the terminology note `bec36c8` tied to the shelved proposal and is closed without merge.
 
 ## Evidence checked
 
 - historical `dispatch-remote-control` ADR #78:
-  - decision: the entire remote-control line is SHELVED; the branch is the preservation locus; no merge, no push, no further investment.
+  - decision: the entire remote-control line is SHELVED; closure was without merge, push, or further investment.
   - reopen criteria: a live multi-seat/multi-machine supervision need, a one-verb or commodity remote-approval surface, and no operator-maintained resident infrastructure — all three required.
 - `docs/selfevolution-orchestrator-record.md`:
   - status: DEFERRED-BUILD record; `tools/triage_leg.py` and CSR ADR #34 are the cheap half; the orchestrator build is deferred to the three triggers above.

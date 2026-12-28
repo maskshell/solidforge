@@ -13,7 +13,7 @@ Landed 2026-12-16 from the converged proposal (docs/flow-patterns-proposal.md; s
 - topology — ordered NODE INSTANCES, one per line: `label (skill, mode binding) — entry condition — decision-rights`. The unit is the instance: one skill may appear multiple times with different labels and conditions.
 - decision-rights — who decides: `gate` (deterministic surface), `research-then-AI` (evidence pass, then the agent proceeds), `human` (decision packet per bc ADR #22), or `gate+AI` (a gate decides entry + the owning skill's deterministic convergence loop decides exit — a composite, not a fourth authority).
 - durability tags — `snapshot` fields (cost notes, provider/model dependencies) are time-stamped and drift-expected; everything else is substrate-anchored (changes only by maintainer ruling recorded in an ADR). A snapshot field's expiry updates the entry; it never retires the pattern.
-- convergence policy — a POINTER to the owning skill's machinery (streak ≥2, cap, intake diagnosis), never a restatement; bounds inherited from skill machinery are pointed at (rule 13's bounded re-gate ≤2 is gate conduct, inherited by FP4 — not pattern-level). A pattern-level bound appears only where the pattern itself adds one.
+- convergence policy — a POINTER to the owning skill's machinery (streak ≥2, cap, intake diagnosis), never a restatement; bounds inherited from skill machinery are pointed at (the psv SKILL.md gate-mode paragraph's bounded re-gate ≤2 is gate conduct, inherited by FP4 — not pattern-level). A pattern-level bound appears only where the pattern itself adds one.
 
 ## Task-shape selection table
 
@@ -64,16 +64,16 @@ Landed 2026-12-16 from the converged proposal (docs/flow-patterns-proposal.md; s
 - exemplar: docs/terminology.zh-CN.md csr convergence (4 rounds clean r3+r4, run 20260921-145951-terminology-table).
 - instances [snapshot]: docs/terminology.zh-CN.md + pocock-leading-word-dispositions (delta-convergence-record) + csr-target-granularity-proposal second pass (8 rounds, run 20260919-132441-granularity-proposal-r2, csr ADR #7).
 
-## FP4 高引文文档双轴 — the rule-13 high-citation flow
+## FP4 高引文文档双轴 — the high-citation flow (formerly the rule-13 flow)
 
 - trigger: load-bearing citations against fetchable EXTERNAL sources AND expected csr investment ≥3 rounds (the ODP-5 discriminator — gate conduct per the psv SKILL.md gate-mode paragraph; economics there).
 - topology:
-  - `psv-gate (gate mode; load-bearing subset, GO/NO-GO) — rule-13 surface conditions hold — gate+AI`
+  - `psv-gate (gate mode; load-bearing subset, GO/NO-GO) — psv reach conditions hold — gate+AI`
   - `csr (core-claims frame seeded from the gate's load-bearing list) — gate passed — gate+AI`
   - `psv-full-M (authoritative coverage record) — csr converged — gate+AI`
 - convergence policy: csr machinery + bounded re-gate ≤2 (gate conduct, psv SKILL.md; enforced there); NO-GO → rework sources before csr investment.
 - anti-patterns: local-citation docs (csr alone suffices); short docs (gate conduct economics per psv SKILL.md: ≈1.5 rounds cost vs ≤2 rounds max saved — never pays).
-- carriers of record: workspace rule 13, USER_GUIDE two-axis section, psv SKILL.md gate-mode paragraph, csr SKILL.md coordination line — this entry NAMES them; the psv/csr SKILL.md pair stays the loaded authority (enforcement-locus declaration per workspace rule 14).
+- carriers of record: psv SKILL.md gate-mode paragraph (the loaded authority — reach conditions + gate conduct), csr SKILL.md coordination line, USER_GUIDE two-axis section (human mirror), workspace rule 13 (pointer only since 2026-12-27 — retired into this entry + psv SKILL.md per rule 14 single-home) — this entry NAMES them; the psv/csr SKILL.md pair stays the loaded authority (enforcement-locus declaration per workspace rule 14).
 - exemplar: docs/psv-gate-mode-proposal.md + docs/psv-gate-dogfood.gate-record.json.
 - instances [snapshot]: docs/psv-gate-mode-proposal.md (csr-record + run beside it) + docs/psv-gate-dogfood.gate-record.json. The terminology table's recorded rule-13 gate-SKIP decision (docs/terminology.zh-CN.md:111 footer) is this pattern's ANTI-PATTERN instance (the skip half, low-citation docs), not a topology instance.
 

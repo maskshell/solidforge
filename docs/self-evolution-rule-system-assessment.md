@@ -6,6 +6,7 @@
 > Evidence grading: items marked [first-hand] were verified by commands run directly in this session; the rest come from subagent reports carrying file:line evidence, cross-checked against directory listings but not individually re-run. The three Explore reports are session-carried, not repo-carried (the prompt-content-spec.md:157 class) — no persisted locus exists for them.
 > Note: supersedes an in-session Chinese draft from the same authoring session (overwritten in place, never committed — no repo artifact of it exists).
 > Terms: tier-1/tier-2/tier-3 refer to the workspace's three-tier reader model (prompt-content-spec.md §3); the adoption backlog refers to the C1–C9 candidate ledger in docs/external-reference-candidates.md; D5/AC-7 refer to the decision and acceptance items of prompt-content-spec.md §7/§8.
+> [ANNOTATED 2026-12-27: recommendation status — rec 2 (publish-boundary rule-1 battery) LANDED (tools/release/publish-public.sh:195-210); recs 1 (constitution guardian/sync check), 3 (CLAUDE.md growth policy), 4 (L/ADR namespace gloss + record-extension unification), 5 (memory-freshness cadence) remain UNLANDED (no ADR/no code as of this date).]
 
 ## 1. Overall Judgment
 
