@@ -89,7 +89,7 @@ Landed 2026-12-16 from the converged proposal (docs/flow-patterns-proposal.md; s
 
 ## FP6 ODP 深研自决 — deep-research auto-resolve for open decision points
 
-- status: PROPOSED, unverified — testimony-only instance, no run-level anchor; no landed catalog entry or code change may cite FP6 as precedent until one dogfood run lands its anchor.
+- status: ANCHORED 2026-12-28 — run-level anchor landed: docs/open-adr-disposition-record.md (2026-12-27 FP6 open-ADR triage: triage → evidence pass → escalate; posture OFF — auto-follow did not fire). Disclosed limit: the auto-follow node is unexercised (no opted-in posture run exists). The prior "PROPOSED, unverified — testimony-only instance, no run-level anchor" status is superseded; the landed-catalog flip is left to the outer-ring/human call (admission bar §4 met on paper: ≥2 instances + a worked exemplar).
 - trigger: an artifact carries N open decision points AND the run's posture permits AI-resolved decisions (see Posture below — a project setting, NOT model judgment).
 - topology:
   - `triage (per ODP: decision-class classification) — posture allows auto-resolve for a class — research-then-AI, bounded by the never-auto list`
@@ -98,10 +98,10 @@ Landed 2026-12-16 from the converged proposal (docs/flow-patterns-proposal.md; s
   - `escalate (decision packet, recommendation first) — L3/strategy, outcome-axis, or any never-auto attribute — human`
 - auto-resolve conditions (ALL must hold): process-axis only (not rightness — the outcome axis is permanently human); reversible (two-way door); no money / credential / auth / external side effect; evidence fetchable or experimentable; bounded cost.
 - never-auto list (escalate regardless of classification): strategy/positioning calls (bc ADR #22 L3); outcome-axis rulings; credential/payment/auth actions; external side effects; protected-path writes.
-- enforcement honesty: the triage classification is model judgment — advisory, never gate-backed (workspace rule 4, declared). Only the never-auto list could become deterministic (a wrapper check refusing auto-follow for listed classes); landing that check is future work, disclosed.
+- enforcement honesty: the triage classification is model judgment — advisory, never gate-backed (workspace rule 4, declared). Only the never-auto list could become deterministic (a wrapper check refusing auto-follow for listed classes); landing that check is future work, disclosed. [ADJUDICATED 2026-12-28, PD ADR #90: the never-auto wrapper check is NOT built — no auto-follow runtime exists (nothing reads FLOW_PATTERN_AUTO_FOLLOW; both FP6 instances are posture-OFF escalate-path runs) and a decision packet carries no machine-readable class tag to bind a refusal to; trigger to revisit = the first opted-in auto-follow use or a machine-readable decision-packet class tag.]
 - substrate: bc ADR #22's L1/L2/L3 decision-packet layering (bc SKILL.md); external substrate recorded in the proposal §10 (E12–E14).
 - anti-patterns: auto-following in production/irreversible contexts (the practice scope is MVP/throwaway harness runs — a wrong L1/L2 call costs a redo, not a ship); auto-follow without a cited disposition record.
-- exemplar + instances [snapshot]: the maintainer's MVP-harness practice only (testimony, 2026-12-09); second instance + run-level anchor both deferred — disclosed.
+- exemplar + instances [snapshot]: exemplar anchor = docs/open-adr-disposition-record.md (2026-12-27 open-ADR triage run); instances = the maintainer's MVP-harness practice (testimony, 2026-12-09) + docs/open-adr-disposition-record.md + docs/branch-disposition-record.md (2026-12-26) — all posture-OFF escalate-path instances; the auto-follow node is unexercised (disclosed).
 
 ## FP7 研究后成文 — research, then author
 

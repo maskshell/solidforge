@@ -20,10 +20,16 @@ FP6 (ODP 深研自决) triage of proposed-but-unresolved ADRs and proposal docs 
 
 - **gate-dispatcher-proposal** (`docs/gate-dispatcher-proposal.md`) — OPEN; not adopted. Keep open, no implementation investment: the self-gate inventory is covered by the existing lint/disconnect gates; revisit at the next batch edit of the self-check list.
 - **prompt-content-spec ODP-2** — deferred; blocked on a wrapper change touching assembly.
-- **FP6 never-auto deterministic wrapper check (PD ADR #84)** — deferred; wait for FP6's first dogfood run.
+- **FP6 never-auto deterministic wrapper check (PD ADR #84)** — deferred; wait for FP6's first dogfood run. [RESOLVED 2026-12-28 — see Addendum: the FP6 dogfood anchor landed; the check is adjudicated NOT built, PD ADR #90.]
 - **Other OPEN small gaps** — PD #15(c) sacred-path deny hook, #41(g) per-fingerprint gate-fail, #74(b) NO_PROXY auto-append, #69 dogfood verdict not ledgered; BC #7 deferrals, #17 tiers 2–3; context-governance calibration fact-block and the psv/prior-art/bc site audit; CSR #13 within-round duplicate residual, #14 spawn-selection, #21 residuals, #10 narration residuals, #11 (adjudicated — closed by #35), #32 pd-side (adjudicated — closed by PD #89). All remain recorded in their logs.
-- **DEFERRED-TRIGGER items** (PD #39, #40(h), #50(e), #56(c); CSR #14, #22(c)/#31 span-plan v2, #34 orchestrator; BC #22 tier 2; ledger E-d; psv ADR #8 q·C; flow-patterns FP6 anchor) — triggers verified not fired.
+- **DEFERRED-TRIGGER items** (PD #39, #40(h), #50(e), #56(c); CSR #14, #22(c)/#31 span-plan v2, #34 orchestrator; BC #22 tier 2; ledger E-d; psv ADR #8 q·C; flow-patterns FP6 anchor) — triggers verified not fired. [2026-12-28: "flow-patterns FP6 anchor" closed — anchor landed; see Addendum.]
 
 ## Scope
 
 This record performs no code change. It records the 2026-12-27 triage outcome so future sessions do not re-derive it; the per-item evidence lives in the annotations and ADR entries.
+
+## Addendum — 2026-12-28: FP6 dogfood anchor landed
+
+- This record (the 2026-12-27 FP6 triage of the open-ADR backlog) is the **run-level anchor** for FP6 in the flow-pattern catalog: the catalog FP6 entry's status line now cites this record; the "PROPOSED, unverified — no run-level anchor" limit is closed. Second instance: `docs/branch-disposition-record.md` (2026-12-26).
+- Disclosed limit: the run's posture was absent, so auto-follow was OFF and every decision packet was escalated — the anchor validates the triage → evidence-pass → escalate path; the auto-follow node is unexercised.
+- The never-auto deterministic wrapper check (PD ADR #84 open candidate) is adjudicated NOT built (PD ADR #90): no auto-follow runtime exists (nothing reads the posture key) and a decision packet carries no machine-readable class tag to bind a refusal to; trigger to revisit = the first opted-in auto-follow use, or a machine-readable decision-packet class tag.

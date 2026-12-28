@@ -82,7 +82,7 @@ Loop notation: pattern-level loops are written `re-enter X ≤ N (bound source)`
 
 Admission rule (§4) gates LANDING, not candidacy. The seven below are PROPOSED, subject to the ODP-FP4 ruling (pending — not yet admitted): each is mined from observed practice (none invented-in-anticipation), per-entry instance lines cite what exists today, and entries short of the landing bar carry the deferral as an in-entry disclosure. Membership is ODP-FP4 (§9). Scope note: the batch covers four of the five skills — prior-art-search has no pattern here because no observed composition instance exists yet (admission rule); declaring that exclusion explicitly rather than leaving the §2 "five skills" framing silent.
 
-[ANNOTATED 2026-12-27: the "ODP-FP4 pending" wording above contradicts line 3 ("ODP-FP1–FP6 rulings recorded 2026-12-09") and PD ADR #84 — no separate ODP-FP4 ruling record exists in-repo; disclosed residual debt in the landed catalog: FP1/FP2 run-level exemplars pending mining, FP6 PROPOSED/unverified with no run-level anchor.]
+[ANNOTATED 2026-12-27: the "ODP-FP4 pending" wording above contradicts line 3 ("ODP-FP1–FP6 rulings recorded 2026-12-09") and PD ADR #84 — no separate ODP-FP4 ruling record exists in-repo; disclosed residual debt in the landed catalog: FP1/FP2 run-level exemplars pending mining, FP6 PROPOSED/unverified with no run-level anchor.] [ANNOTATED 2026-12-28: the FP6 residual is closed — run-level anchor landed: docs/open-adr-disposition-record.md; catalog FP6 entry updated; PD ADR #90. FP1/FP2 run-level exemplars remain pending.]
 
 ### FP1 full-pipeline-reviewed（全流程·带人审）
 
@@ -157,9 +157,9 @@ Admission rule (§4) gates LANDING, not candidacy. The seven below are PROPOSED,
 - evidence posture: the four convergent vendor attributes (containment boundary; money/credential/auth; reversibility+blast radius; ambiguity) and MIT CISR's ambiguity × risk quadrants are the external substrate; bc ADR #22's L1/L2/L3 layering is the in-repo substrate — the pattern's delta is the auto-follow tier, which external search found NO prior art for (spec-kit clarify asks the human; no vendor names a research-then-auto-resolve class — coverage disclosed in §10).
 - enforcement honesty (workspace rule 3): the triage classification itself is model judgment — advisory, never gate-backed. Only the never-auto list COULD become deterministic (a wrapper check refusing auto-follow for listed classes); landing that check is future work, disclosed as a coverage note, not silently assumed.
 - anti-patterns: auto-following in production/irreversible contexts (the maintainer's practice scopes it to MVP harness runs — throwaway context, wrong-call cost is a redo); skipping the disposition record (an auto-follow without a cited disposition is an untracked decision).
-- status: PROPOSED, unverified — testimony-only instance, no run-level anchor; no landed catalog entry or code change may cite FP6 as precedent until one dogfood run lands its anchor (round-3 review).
-- exemplar: the maintainer's MVP-harness practice (this session's testimony; a run-level anchor to be captured on first dogfood — disclosed).
-- instances [snapshot]: the maintainer's MVP-harness practice only (testimony, 2026-12-09); second instance + run-level anchor both deferred — disclosed.
+- status: PROPOSED, unverified — testimony-only instance, no run-level anchor; no landed catalog entry or code change may cite FP6 as precedent until one dogfood run lands its anchor (round-3 review). [ANNOTATED 2026-12-28: superseded — the run-level anchor landed: docs/open-adr-disposition-record.md (2026-12-27 FP6 triage, posture OFF — escalate path exercised, auto-follow unexercised); catalog FP6 entry updated; PD ADR #90.]
+- exemplar: the maintainer's MVP-harness practice (this session's testimony; a run-level anchor to be captured on first dogfood — disclosed). [ANNOTATED 2026-12-28: exemplar anchor = docs/open-adr-disposition-record.md.]
+- instances [snapshot]: the maintainer's MVP-harness practice only (testimony, 2026-12-09); second instance + run-level anchor both deferred — disclosed. [ANNOTATED 2026-12-28: second instance + anchor landed — docs/open-adr-disposition-record.md + docs/branch-disposition-record.md.]
 
 ### FP7 research-then-author（研究后成文）
 
