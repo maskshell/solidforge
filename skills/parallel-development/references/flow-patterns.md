@@ -38,8 +38,8 @@ Landed 2026-12-16 from the converged proposal (docs/flow-patterns-proposal.md; s
   - `pd (parallel-development, rich path) — frozen spec exists — gate+AI`
 - convergence policy: each instance runs its owning skill's machinery (enforced there); no pattern-level bound.
 - anti-patterns: skipping the human-review instance when requirements are fuzzy (bc formalizes, it does not discover — USER_GUIDE callout); running csr-reqs on a low-stakes one-page input (cost > yield).
-- exemplar: USER_GUIDE "Specify, then implement" workflow (carrier; run-level exemplar pending mining — disclosed).
-- instances [snapshot]: USER_GUIDE :73 carrier + the proposal's own staged flow (research → author → csr, 2026-12-09).
+- exemplar: run-level exemplar = the project-root-profile run (human-review-included full pipeline; research node ABSENT — disclosed): csr-converged proposal docs/project-root-profile-proposal.md (5 rounds, r4+r5 clean; record docs/project-root-profile-proposal.convergence-record.json); human-review = maintainer ruling 2026-09-23, commit 24fc19c (outcome-axis confirmed); bc plan docs/project-root-profile-iteration-plan.md + frozen queue (9 items, producer blueprint-crafting, frozen_at 2026-09-23) + run-record process_converged=true (commit bbe4b90); pd rich-path landing 867b4c6. Carrier doc: USER_GUIDE "Specify, then implement" workflow.
+- instances [snapshot]: USER_GUIDE :89 carrier + the project-root-profile run (run-level exemplar, above) + the proposal's own staged flow (research → author → csr, 2026-12-09).
 
 ## FP2 一键直通 — one-shot spec → implement, human review skipped
 
@@ -50,8 +50,8 @@ Landed 2026-12-16 from the converged proposal (docs/flow-patterns-proposal.md; s
 - convergence policy: bc/pd machinery (enforced there).
 - anti-patterns: fuzzy requirements (bc's assumptions ride straight into code); high-stakes surface changes without the skipped review's compensations.
 - decision-rights note: this pattern's DEFINING property is the removed human instance — the entry says what the removal costs and when it is tolerable.
-- exemplar: USER_GUIDE "One-shot bc → pd" workflow.
-- instances [snapshot]: USER_GUIDE :93 carrier; run-level instance not yet mined — disclosed.
+- exemplar: run-level instance = the csr-exec-observability run (bc → pd rich path, human review skipped — the skipped node is the pattern's defining property): frozen blueprint docs/intent-blueprints/csr-exec-observability-v1.blueprint.md (2026-09-16); frozen queue docs/plan-queues/csr-exec-observability.queue.md (8 items, producer blueprint-crafting); pd landing 4c1fcca (2026-09-16). Disclosed limits: the bc run-record (workspace/blueprint-crafting/csr-exec-observability/product-spec.run-record.json) and the pd run-record live in gitignored workspace/ (volatile, not repo-reader-reachable); no committed pd run-record. Carrier doc: USER_GUIDE "One-shot bc → pd" workflow.
+- instances [snapshot]: USER_GUIDE :109 carrier + the csr-exec-observability run (run-level instance, above).
 
 ## FP3 文档实质收敛 — standalone doc convergence
 
@@ -75,7 +75,7 @@ Landed 2026-12-16 from the converged proposal (docs/flow-patterns-proposal.md; s
 - anti-patterns: local-citation docs (csr alone suffices); short docs (gate conduct economics per psv SKILL.md: ≈1.5 rounds cost vs ≤2 rounds max saved — never pays).
 - carriers of record: psv SKILL.md gate-mode paragraph (the loaded authority — reach conditions + gate conduct), csr SKILL.md coordination line, USER_GUIDE two-axis section (human mirror), workspace rule 13 (pointer only since 2026-12-27 — retired into this entry + psv SKILL.md per rule 14 single-home) — this entry NAMES them; the psv/csr SKILL.md pair stays the loaded authority (enforcement-locus declaration per workspace rule 14).
 - exemplar: docs/psv-gate-mode-proposal.md + docs/psv-gate-dogfood.gate-record.json.
-- instances [snapshot]: docs/psv-gate-mode-proposal.md (csr-record + run beside it) + docs/psv-gate-dogfood.gate-record.json. The terminology table's recorded rule-13 gate-SKIP decision (docs/terminology.zh-CN.md:111 footer) is this pattern's ANTI-PATTERN instance (the skip half, low-citation docs), not a topology instance.
+- instances [snapshot]: docs/psv-gate-mode-proposal.md (csr-record + run beside it) + docs/psv-gate-dogfood.gate-record.json. The terminology table's recorded rule-13 gate-SKIP decision (docs/terminology.zh-CN.md:126 footer) is this pattern's ANTI-PATTERN instance (the skip half, low-citation docs), not a topology instance.
 
 ## FP5 按既有计划实现 — implement from an existing plan
 

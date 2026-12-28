@@ -82,7 +82,7 @@ Loop notation: pattern-level loops are written `re-enter X ≤ N (bound source)`
 
 Admission rule (§4) gates LANDING, not candidacy. The seven below are PROPOSED, subject to the ODP-FP4 ruling (pending — not yet admitted): each is mined from observed practice (none invented-in-anticipation), per-entry instance lines cite what exists today, and entries short of the landing bar carry the deferral as an in-entry disclosure. Membership is ODP-FP4 (§9). Scope note: the batch covers four of the five skills — prior-art-search has no pattern here because no observed composition instance exists yet (admission rule); declaring that exclusion explicitly rather than leaving the §2 "five skills" framing silent.
 
-[ANNOTATED 2026-12-27: the "ODP-FP4 pending" wording above contradicts line 3 ("ODP-FP1–FP6 rulings recorded 2026-12-09") and PD ADR #84 — no separate ODP-FP4 ruling record exists in-repo; disclosed residual debt in the landed catalog: FP1/FP2 run-level exemplars pending mining, FP6 PROPOSED/unverified with no run-level anchor.] [ANNOTATED 2026-12-28: the FP6 residual is closed — run-level anchor landed: docs/open-adr-disposition-record.md; catalog FP6 entry updated; PD ADR #90. FP1/FP2 run-level exemplars remain pending.]
+[ANNOTATED 2026-12-27: the "ODP-FP4 pending" wording above contradicts line 3 ("ODP-FP1–FP6 rulings recorded 2026-12-09") and PD ADR #84 — no separate ODP-FP4 ruling record exists in-repo; disclosed residual debt in the landed catalog: FP1/FP2 run-level exemplars pending mining, FP6 PROPOSED/unverified with no run-level anchor.] [ANNOTATED 2026-12-28: the FP6 residual is closed — run-level anchor landed: docs/open-adr-disposition-record.md; catalog FP6 entry updated; PD ADR #90. FP1/FP2 run-level exemplars remain pending.] [ANNOTATED 2026-12-28: FP1/FP2 run-level exemplars now mined — see the catalog FP1/FP2 entries + PD ADR #91.]
 
 ### FP1 full-pipeline-reviewed（全流程·带人审）
 
@@ -95,8 +95,8 @@ Admission rule (§4) gates LANDING, not candidacy. The seven below are PROPOSED,
   - `pd (parallel-development, rich path) — frozen spec exists — gate+AI`
 - convergence policy: pointers to csr/bc/pd machinery; no pattern-level bound.
 - anti-patterns: skipping the human-review instance when requirements are fuzzy (bc cannot discover them — USER_GUIDE callout); running csr on a low-stakes one-page input (cost > yield).
-- exemplar: USER_GUIDE "Specify, then implement" workflow (instances documented; run-level exemplar to be mined — disclosed).
-- instances [snapshot]: USER_GUIDE :73 workflow carrier + this proposal's own staged flow (research → author → csr, 2026-12-09); run-level exemplar deferred — disclosed.
+- exemplar: USER_GUIDE "Specify, then implement" workflow (instances documented; run-level exemplar to be mined — disclosed). [ANNOTATED 2026-12-28: run-level exemplar MINED — the project-root-profile run (see catalog FP1 entry; PD ADR #91); research node ABSENT — disclosed.]
+- instances [snapshot]: USER_GUIDE :73 workflow carrier + this proposal's own staged flow (research → author → csr, 2026-12-09); run-level exemplar deferred — disclosed. [ANNOTATED 2026-12-28: USER_GUIDE line anchor corrected :73 → :89; run-level exemplar = the project-root-profile run.]
 
 ### FP2 one-shot-spec-implement（一键直通·跳过人审）
 
@@ -108,7 +108,7 @@ Admission rule (§4) gates LANDING, not candidacy. The seven below are PROPOSED,
 - anti-patterns: fuzzy requirements (bc's assumptions ride straight into code — USER_GUIDE documents this tradeoff); high-stakes surface changes without the skipped review's compensations.
 - decision-rights note: this pattern's DEFINING property is the removed human instance; the entry must say what the removal costs and when it is tolerable.
 - exemplar: USER_GUIDE "One-shot bc → pd" workflow.
-- instances [snapshot]: USER_GUIDE :93 workflow carrier; run-level instance not yet mined — disclosed.
+- instances [snapshot]: USER_GUIDE :93 workflow carrier; run-level instance not yet mined — disclosed. [ANNOTATED 2026-12-28: USER_GUIDE line anchor corrected :93 → :109; run-level instance = the csr-exec-observability run (PD ADR #91); no committed pd run-record — disclosed.]
 
 ### FP3 doc-convergence-standalone（文档实质收敛）
 
@@ -132,7 +132,7 @@ Admission rule (§4) gates LANDING, not candidacy. The seven below are PROPOSED,
 - anti-patterns: local-citation docs (csr alone suffices); short docs (gate ≈1.5 rounds cost vs ≤2 rounds max saved — never pays).
 - status: this pattern ALREADY EXISTS as rule 13 + USER_GUIDE §Two-axis + psv/csr SKILL.md cross-references; the catalog entry consolidates the four carriers into one named, dispatch-time-readable unit and declares them (enforcement-locus: the SKILL.md pair is the loaded surface; USER_GUIDE the human mirror; workspace rule 13 the maintainer-side restatement — flagged as the known drift surface, see §8).
 - exemplar: psv-gate-mode-proposal + its dogfood records.
-- instances [snapshot]: psv-gate-mode-proposal (csr-record + run on file) + psv-gate-dogfood.gate-record.json. The terminology table's recorded rule-13 gate-SKIP decision (terminology.zh-CN.md:111 maintenance footer) is FP4's ANTI-PATTERN instance, not a topology instance: it documents skipping the gate for a low-citation doc — the skip half of this pattern, not the gate-runs-first half.
+- instances [snapshot]: psv-gate-mode-proposal (csr-record + run on file) + psv-gate-dogfood.gate-record.json. The terminology table's recorded rule-13 gate-SKIP decision (terminology.zh-CN.md:111 maintenance footer) is FP4's ANTI-PATTERN instance, not a topology instance: it documents skipping the gate for a low-citation doc — the skip half of this pattern, not the gate-runs-first half. [ANNOTATED 2026-12-28: terminology footer line anchor drifted :111 → :126.]
 
 ### FP5 implement-from-plan（按既有计划实现）
 
@@ -207,7 +207,7 @@ Decision packets per bc ADR #22 (recommendation → rationale → alternatives �
 - ODP-FP1 catalog home — recommendation: plugin doc + explicit command + per-skill links (§7). Owner: human.
 - ODP-FP2 command identity — recommendation: explicit-only activation, name TBD (candidates: `advance`, `flow`); explicit-only matches the csr/psv Phase-A family rule. Owner: human.
 - ODP-FP3 auto-follow posture default — recommendation: OFF by default, per-project opt-in; the MVP-harness pattern (FP6) documents the opted-in posture. Cost of OFF: one extra confirmation per ODP in interactive runs. Rollback: flip the posture. Owner: human.
-- ODP-FP4 first-batch membership — recommendation: FP1–FP7 as mined; FP6's run-level exemplar captured on first dogfood; FP1's run-level exemplar mined from an existing full-pipeline run if one exists (census first). Owner: human.
+- ODP-FP4 first-batch membership — recommendation: FP1–FP7 as mined; FP6's run-level exemplar captured on first dogfood; FP1's run-level exemplar mined from an existing full-pipeline run if one exists (census first). Owner: human. [LANDED 2026-12-28: census done; FP1's run-level exemplar mined (project-root-profile run), FP2's run-level instance mined (csr-exec-observability run) — catalog FP1/FP2 entries + PD ADR #91.]
 - ODP-FP5 naming language — recommendation: English pattern names + 中文 aliases, aliases into the terminology table (repo convention: docs English, table governs Chinese). Owner: human.
 - ODP-FP6 convergence path for THIS doc — recommendation: csr (process axis), psv-gate SKIPPED (honest rule-13 self-application: the surface condition HOLDS — the load-bearing claims are predominantly external and fetchable — but the ODP-5 economics resolve by EXPECTED investment, not a range's upper edge: the EX-ANTE intake estimate was 2 rounds (9 enumerated core claims, one integration surface, mid-length), bounded by declared cap 7, and the gate pays only when the expectation itself is ≥3 rounds — the realized trajectory ran longer (the round-3 different-family seat pass re-opened the converged record; the record's rounds field reflects its emission point), so the packet's economics are the frozen ex-ante basis of the gate-skip ruling, not the realized count; the E-row external claims carry same-day VERIFIED leg fetches (2026-12-09), disclosed as non-authoritative for a mid-stakes doc). Alternatives: full two-axis (gate + full-M) if the maintainer rates this doc's citations stakes-higher than the economics; direct landing without csr (rejected: the doc itself argues every upstream artifact converges before consumption). Owner: human.
 
