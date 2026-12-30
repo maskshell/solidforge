@@ -94,7 +94,14 @@ Flags used:
     --max-turns <cap>                  hard agentic-turn cap — print mode has NO
                                        default turn limit (ADR #52); the hit
                                        DEGRADES (error_max_turns, ADR #41)
-    [--allowedTools "Read Grep Glob Bash"]
+    --tools "Read Grep Glob Bash"      built-in tool-surface RESTRICTION (from the
+                                       --allowed-tools CLI flag; default Read
+                                       Grep Glob Bash; an empty string = zero
+                                       built-in tools). NOT --allowedTools: under
+                                       --permission-mode bypassPermissions that
+                                       flag is only a permission allow-list and
+                                       every built-in tool stays visible
+                                       (measured CC v2.1.358; csr ADR #37).
     -p "<adversarial prompt>"
 `--settings` receives a THROWAWAY temp file the wrapper builds (the committed
 profile is a TEMPLATE — resolved two-layer: a project-root `.llm-provider.<name>.json`
@@ -1150,8 +1157,12 @@ def _claude_argv(
     (--no-stream fallback) — no incremental telemetry. `--strict-mcp-config`
     isolates the child from the HOST machine's MCP config — zero MCP servers
     load (no --mcp-config passed; no leg consumer uses MCP); a BLOCKING MCP
-    server (consent-dialog class) must never hang a leg (pd ADR #74). The two
-    trailing kwargs
+    server (consent-dialog class) must never hang a leg (pd ADR #74). The
+    `allowed_tools` list rides the child as `--tools <list>` — a real tool-set
+    restriction (an empty string = zero built-in tools; pd ADR #74 / csr ADR
+    #37). NOT `--allowedTools`: under `--permission-mode bypassPermissions`
+    that flag is only a permission allow-list and every built-in tool stays
+    visible in the request (measured CC v2.1.358). The two trailing kwargs
     are ADDITIVE: pre-ADR-#52 positional callers stay source-compatible (the
     divergence.md contract row updates in lockstep with pd's copy)."""
     argv = [
@@ -1188,8 +1199,10 @@ def _claude_argv(
     else:
         argv += ["--output-format", "json"]
     argv += ["--json-schema", schema_json]
-    if allowed_tools:
-        argv += ["--allowedTools", allowed_tools]
+    if allowed_tools is not None:
+        # --tools RESTRICTS the built-in tool set; --allowedTools under
+        # bypassPermissions is only an allow-list (csr ADR #37).
+        argv += ["--tools", allowed_tools]
     argv += ["-p", prompt]
     return argv
 
@@ -2064,7 +2077,11 @@ def main():
     ap.add_argument(
         "--allowed-tools",
         default="Read Grep Glob Bash",
-        help="Tools the different-family subprocess may wield (read-only review surface).",
+        help="Built-in tools the different-family subprocess may wield (read-only "
+        "review surface). Passed to the child as `--tools <list>` (a real tool-set "
+        "restriction; an empty string = zero built-in tools) — NOT --allowedTools, "
+        "which under --permission-mode bypassPermissions leaves every built-in tool "
+        "visible (csr ADR #37).",
     )
     ap.add_argument(
         "--timeout",

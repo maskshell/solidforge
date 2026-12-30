@@ -26,7 +26,7 @@ claude -p --settings profiles/deepseek.json --model flash \
   --output-format json --permission-mode bypassPermissions \
   --no-session-persistence --strict-mcp-config \
   --max-budget-usd <cap> --max-turns <cap> \
-  --allowedTools "WebSearch WebFetch Read Grep Glob" \
+  --tools "WebSearch WebFetch Read Grep Glob" \
   -p "<research prompt>"
 ```
 

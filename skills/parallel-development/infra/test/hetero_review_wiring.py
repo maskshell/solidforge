@@ -29,6 +29,7 @@ Cases:
      in BOTH spawn modes — the child loads ZERO MCP servers; a host machine's
      blocking MCP server (consent-dialog class) must never hang a leg.
   13. adversarial_prompt whole-surface assert (PD ADR #92; spec L6 arm (a)): the rules cited in full, the declared ambient channel NOTE, the repo-state routing paragraph, the hunt-targets framing IFF prior findings, the round token; a needle-stripped prompt is REFUSED by the wrapper's own assert (mutation probes).
+  14. built-in tool-surface restriction (csr ADR #37): _claude_argv emits the allowed-tools list as `--tools <list>` (a real tool-set restriction; empty string = zero built-in tools, None = neither flag) and NEVER `--allowedTools`, whose effect under `--permission-mode bypassPermissions` is only a permission allow-list (measured CC v2.1.358).
 
 Run: python3 infra/test/hetero_review_wiring.py
 """
@@ -807,6 +808,50 @@ def check_claude_argv_mcp_isolation():
         )
         assert "--strict-mcp-config" in argv, argv
     print("  _claude_argv --strict-mcp-config (both spawn modes): PASS")
+
+
+def check_claude_argv_tool_surface_restriction():
+    """Case 14 (csr ADR #37): the allowed-tools list rides the child as
+    `--tools <list>` (a real built-in tool-set restriction) — NEVER
+    `--allowedTools`, which under `--permission-mode bypassPermissions` is
+    only a permission allow-list while every built-in tool stays visible in
+    the request (measured CC v2.1.358 against a local mock endpoint). Empty
+    string = zero built-in tools; None = neither flag."""
+    for stream in (True, False):
+        for tools, expect_value in (
+            ("Read Grep Glob Bash", "Read Grep Glob Bash"),
+            ("Read Grep", "Read Grep"),
+            ("", ""),
+        ):
+            argv = h._claude_argv(
+                "p.json",
+                "opus",
+                "{}",
+                "prompt",
+                12.0,
+                tools,
+                False,
+                max_turns=7,
+                stream=stream,
+            )
+            assert "--allowedTools" not in argv, argv
+            assert "--tools" in argv, argv
+            assert argv[argv.index("--tools") + 1] == expect_value, argv
+        argv_none = h._claude_argv(
+            "p.json",
+            "opus",
+            "{}",
+            "prompt",
+            12.0,
+            None,
+            False,
+            max_turns=7,
+            stream=stream,
+        )
+        assert "--tools" not in argv_none and "--allowedTools" not in argv_none, (
+            argv_none
+        )
+    print("  _claude_argv --tools restriction (both spawn modes): PASS")
 
 
 def check_live_code_review_rejects_circular_verification():
@@ -2059,6 +2104,7 @@ def main():
         check_bundled_dry_run_source_line,
         check_family_advisory_exactly_once,
         check_claude_argv_mcp_isolation,
+        check_claude_argv_tool_surface_restriction,
         check_live_code_review_rejects_circular_verification,
         check_finding_identity_and_code_review_verification,
         check_embedded_preserves_review_and_blocks_unresolved_convergence,

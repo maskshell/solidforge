@@ -54,6 +54,7 @@ scripts:
      shaped half). Closes the silent-filter refactor path that checks 7-13
      cannot see.
   16. adversarial-prompt base-needle mutation probes (spec L6 AC-7 arm (a); ODP-2 gate, csr ADR #36) — the csr wrapper's adversarial_prompt self-asserts its base needles (rules 3/4 in full, declared ambient channel, repo-state routing paragraph, hunt-targets framing IFF prior findings, round token); stripping ANY needle must make the assert raise (a needle in the list alone does not observe the raise — the csr ADR #21/#23 mutation-probe pattern).
+  17. built-in tool-surface restriction (csr ADR #37) — _claude_argv emits the allowed-tools list as `--tools <list>` (a real tool-set restriction; empty string = zero built-in tools, None = neither flag) and NEVER `--allowedTools`, whose effect under `--permission-mode bypassPermissions` is only a permission allow-list (measured CC v2.1.358: the request still advertises Bash/Edit/Write/Agent).
 
 Usage:
     python3 infra/test/hetero_doc_guards.py
@@ -216,7 +217,7 @@ def _run_hetero(args, cwd, env):
 
 
 def run():
-    """Twenty-one checks. Returns (findings, coverage)."""
+    """Twenty-two checks. Returns (findings, coverage)."""
     coverage = [
         "hetero-doc-guards (BLOCKER, rule 4 codifiable): the ADR #52 substrate "
         "guards — argv surface, streamed telemetry + heartbeat, byte-cap "
@@ -1018,6 +1019,52 @@ def run():
         "declared ambient channel, repo-state routing, framing IFF prior, round "
         "token); a needle-stripped prompt must raise (spec L6 AC-7 arm (a), "
         "ODP-2 gate, csr ADR #36)",
+        findings,
+        coverage,
+    )
+
+    # --- check 17: built-in tool-surface restriction (csr ADR #37) ----------
+    # --allowedTools under --permission-mode bypassPermissions is only a
+    # permission allow-list: the child request still advertises every built-in
+    # tool (measured CC v2.1.358 against a local mock endpoint). --tools is the
+    # flag that actually restricts the built-in tool set. Pin the emission
+    # shape so a silent regression back to --allowedTools fails loud.
+    parts17 = {}
+    for stream17 in (True, False):
+        for label17, tools17 in (
+            ("list", "Read Grep Glob Bash"),
+            ("empty", ""),
+            ("none", None),
+        ):
+            argv17 = mod._claude_argv(
+                "p.json",
+                "opus",
+                "{}",
+                "prompt",
+                12.0,
+                tools17,
+                False,
+                max_turns=7,
+                stream=stream17,
+            )
+            parts17[f"{stream17}-{label17}-no-allowedTools"] = (
+                "--allowedTools" not in argv17
+            )
+            if tools17 is None:
+                parts17[f"{stream17}-{label17}-no-tools"] = "--tools" not in argv17
+            else:
+                parts17[f"{stream17}-{label17}-tools-value"] = (
+                    _flag_value(argv17, "--tools") == tools17
+                )
+    ok17 = all(parts17.values())
+    _check(
+        "tool-surface-restriction",
+        ok17,
+        f"parts={parts17}",
+        "_claude_argv must emit the allowed-tools list as `--tools <list>` "
+        "(a real built-in tool-set restriction; empty string = zero tools, "
+        "None = emit nothing) and never `--allowedTools` (only a permission "
+        "allow-list under bypassPermissions; csr ADR #37)",
         findings,
         coverage,
     )

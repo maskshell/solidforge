@@ -61,6 +61,34 @@ The leg subprocess also runs with `--strict-mcp-config` (zero MCP servers load �
 reviewer needs none, and a host machine's blocking MCP server must never hang a leg;
 pd ADR #74).
 
+The leg's built-in tool surface is restricted with `--tools <list>` (the wrapper's
+`--allowed-tools` flag, default `Read Grep Glob Bash`; an empty string means zero
+built-in tools). It is deliberately NOT `--allowedTools`: under
+`--permission-mode bypassPermissions` that flag is only a permission allow-list and
+every built-in tool (Bash, Edit, Write, Agent, ...) stays visible in the child's
+request (measured CC v2.1.358; csr ADR #37). `--tools` actually narrows the
+built-in set — e.g. `--allowed-tools "Read Grep Glob"` (passed to the child as
+`--tools "Read Grep Glob"`) leaves exactly those three visible. Shell commands via Bash remain reachable when `Bash` is in the list; the
+child's working directory and the prompt's own read-range instruction are the
+operating boundary (see `references/review-trust.md` § Residual isolation — the
+wrapper does not sandbox the provider-side environment).
+
+**Opt-in is the configuration.** `HETERO_DOC_PROFILE` (with its provider token)
+present in `<cwd>/.env.solidforge` or the shell env IS the opt-in: with a configured
+provider the different-family leg runs by default, with no per-run confirmation step.
+Without one the leg is skipped and the round records `hetero_status: not-run` in
+coverage. Different-family names the model family only — not a harness (a different
+CLI harness is the separate `tools/harness_seat.py` mechanism) and not an "external
+review service": the wrapper itself sends to the configured provider endpoint
+only, and a constraint that blocks the leg must come from the user or a project file, never from
+the orchestrator's own restatement of the task.
+
+Do NOT lower `--max-turns` or `--timeout` below the wrapper defaults (60 turns and
+`$HETERO_DOC_TIMEOUT` or 600 s when unset) on the assumption that a smaller cap is
+cheaper: a caller-lowered cap measured at 12 turns / 210 s killed two consecutive
+real legs (`hetero-subprocess-timeout`, then `error_max_turns` degraded) with zero
+findings. Raise a knob only along the ADR #31 wall-source ladder; never lower one.
+
 ## Optional — the profile selector (`HETERO_DOC_PROFILE`)
 
 `HETERO_DOC_PROFILE` selects the provider NAME(S). A name resolves in TWO layers: the
